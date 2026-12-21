@@ -1,0 +1,26 @@
+const labels={docs:'Overview',learn:'First program',guide:'Cheatsheet',examples:'Examples',editor:'VS Code',contributing:'Build and test',reference:'Language reference',library:'Standard library',stability:'Stability',benchmarks:'Benchmarks',links:'HTML extraction',agents:'For agents'}
+function render(pages, {header,footer,version,html,save,icons}){
+  const nav=Object.entries(labels)
+  for(const {slug,title,body,toc} of pages){
+    const name=slug==='agents'?'For agents':title||labels[slug]
+    const docs=nav.map(([s,t])=>`<a href="${s}.html"${slug===s?' aria-current="page"':''}>${t}</a>`).join('')
+    const contents=toc.map(h=>`<a href="#${html(h.id)}">${html(h.title)}</a>`).join('')
+    const raw={guide:'ai.txt',agents:'llms.txt'}[slug]
+    const aside=`<aside><div class="kicker">qq ${version}</div>${docs}${raw?`<a class="file-link" href="${raw}">${raw} ${icons.external}</a>`:''}</aside>`
+    let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
+    if(slug==='examples') clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
+    save(slug+'.html',`<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafbf6">
+<title>${html(name)}${/\bqq\b/.test(name)?'':' · qq'}</title>
+<link rel="icon" href="qq.svg" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>${header}
+<main class="wrap docs">
+<details><summary>Documentation ${icons.chevron}</summary>${aside}</details>
+${aside}<article id="main" tabindex="-1">${clean}</article>
+<aside class="contents">${toc.length?'<div class="kicker">On this page</div>'+contents:''}</aside>
+</main>${footer}</body></html>`)
+  }
+  save('docs.css',require('node:fs').readFileSync(__dirname+'/docs.css'))
+}
+module.exports={render}

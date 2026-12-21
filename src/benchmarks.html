@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#086353">
+<title>Benchmarks · qq</title>
+<link rel="icon" href="qq.svg" type="image/svg+xml">
+<script src="site.js"></script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="benchmarks.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!--header-->
+<main class="wrap measures" id="main" data-picker>
+  <div class="measure-title"><h1>Benchmarks</h1><!--backend--></div>
+  <div class="bench-top">
+    <div>
+      <p>We ran four programs in qq, Rust, Go and Python on one Apple Silicon Mac. Each version gets the same input. We check every answer.</p>
+      <p><!--links--></p>
+      <h2>How often did qq win?</h2>
+      <!--totals-->
+      <p class="fine">Each row compares four programs. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
+      <p><a href="#method">Run them yourself</a> · <a href="#size">Source totals</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
+    </div>
+    <figure id="map">
+      <!--map-->
+      <figcaption>
+        <output id="route">The terrain benchmark covers 393,216 cells.</output>
+        <span id="route-help" hidden>Pick a destination or use the arrow keys.</span>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="key">All times include startup, file I/O and exit. Each dot is one run. The bar ends at the median.</p>
+  <!--sections-->
+  <section id="size">
+    <h2>All four programs together</h2>
+    <!--size-->
+    <p>Lines include blanks and comments. Tokens use <code>o200k_base</code> on the whole file. Prompts, retries and tool output cost tokens too. See <a href="<!--repo-->/tree/main/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
+  </section>
+  <details id="kernels">
+    <summary>Which qq backend is faster?</summary>
+    <!--kernels-->
+  </details>
+  <section id="method">
+    <h2>Run them yourself</h2>
+    <p>The first tab uses qq’s direct ARM64 backend on macOS. The second compiles the same files through C11 and Clang. We rerun Rust, Go and Python for each set.</p>
+    <p>Start with a fresh copy of <a href="<!--checkout-->"><!--compiler--></a> and <a href="contributing.html#build-and-test">build the compiler</a>. The <a href="<!--checkout-->/bench/apps">runner and programs</a> are in the checkout. Run both commands from the repository root on Apple Silicon macOS. On other hosts, use the second command.</p>
+    <pre tabindex="0"><code>python3 -B bench/apps/run.py --json
+python3 -B bench/apps/run.py --target native --json</code></pre>
+    <p class="fine"><!--versions--></p>
+    <p>For token counts, install <code>js-tiktoken</code> in the repository root or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="apps.zip" download>source ZIP</a> and <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
+    <p>Give your agent <a href="benchmarks.txt">benchmarks.txt</a> for the numbers and <a href="llms.txt">llms.txt</a> to try qq on your project.</p>
+    <p>We build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. After one warmup per program, we time 12 fresh processes each, rotating which language goes first. We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
+    <p>The inputs are synthetic. For the map, each step costs 1 to 9. You can move up, down, left or right over land. All four programs group pending cells by cost. A separate implementation uses a priority queue to check every distance. The map traces one of the cheapest routes using those distances.</p>
+    <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
+    <p>The <a href="links.html#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>
+  </section>
+</main>
+<!--footer-->
+<script src="terrain.js"></script>
+</body></html>

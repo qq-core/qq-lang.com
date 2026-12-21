@@ -1,0 +1,13 @@
+main() uses io alloc:
+ hex=arg(1)
+ buf=encoding.hex_decode(hex) !bad_hex {
+  return puts("Invalid hex")
+ }
+ r=bytes.reader(buf.as_str())
+ n=r.u16_be() !short {
+  return puts("Missing length")
+ }
+ body=r.take(n) !short {
+  return puts("Incomplete packet")
+ }
+ puts(f"{n} B -> {body}")

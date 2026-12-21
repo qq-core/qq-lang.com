@@ -1,0 +1,8 @@
+node_modules/
+out/
+public/
+logs/
+proof/
+tmp/
+.DS_Store
+__pycache__/

@@ -1,0 +1,7 @@
+triangular(n uint) uint:
+ total=0
+ for i..n:
+  total+=i+1
+ total
+
+main() uint: triangular(10)

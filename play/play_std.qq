@@ -1,0 +1,47 @@
+import ast.*
+
+// main.qq is module 0. Queue order gives each bundled module its final ID.
+_request(seen *map.StrMap,queue *Vec<str>,name str) uint uses alloc:
+ if mid=seen.get(name): return mid
+ if play_std_sources.source(name).len==0: return NO
+ queue.push(name)
+ seen.set(name,queue.len)
+ queue.len
+
+/// Resolve explicit and implicit imports from the bundled sources only.
+load(ctx *Ctx) bool uses alloc mem io:
+ seen=map.str_new();queue=vec.new<str>();refs=vec.new<str>()
+ marks=map.str_new();miss=map.str_new()
+ pe=0;pt=0;first=peer_refs.Start{}
+ toks=vec.new<tok.Tok>();ind=vec.new<uint>();scratch=prs.scratch_new()
+ while true:
+  m=ctx.mods[ctx.mods.len-1]
+  for i..m.imp_n:
+   imp=ctx.imports[m.imp_s+i]
+   name=imp.path
+   if str.starts_with(name,"std/"): name=name[4..]
+   target=_request(&seen,&queue,name)
+   if target==NO:
+    msg=pool.join3(&ctx.sp,"module '",imp.path,"' is unavailable in the playground")
+    err_code(ctx,"E108",m.file,imp.line,imp.col,msg)
+    return false
+   ctx.imports[m.imp_s+i].target=target
+  prelude=imports.collect_prelude_refs(ctx,m,pe,pt)
+  if (prelude&1)!=0: _=_request(&seen,&queue,"vec")
+  if (prelude&2)!=0: _=_request(&seen,&queue,"str")
+  refs.clear()
+  ra=query_cache.RefAcc{=ctx seen=&seen rmap=&marks miss=&miss out=&refs gen=ctx.mods.len<<32}
+  query_cache.collect(&ra,m,pe,first.stmts,first.pats)
+  peer_refs.prune(&ra,m,first)
+  for name in refs: _=_request(&seen,&queue,name)
+  if ctx.mods.len>queue.len: return true
+  pe=ctx.exprs.len;pt=ctx.tys.len;first=peer_refs.start(ctx)
+  name=queue[ctx.mods.len-1]
+  fi=ctx.files.len
+  path=pool.join3(&ctx.sp,"std/",name,".qq")
+  ctx.files.push(File{=path src=play_std_sources.source(name)})
+  lex.Lexer{=ctx file=fi out=&toks indents=&ind}.scan()
+  if ctx.errs!=0: return false
+  mid=prs.parse_module_with(ctx,name,fi,&toks,&scratch)
+  if ctx.errs!=0: return false
+  ctx.mods[mid].is_std=true

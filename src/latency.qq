@@ -1,0 +1,14 @@
+main() uses io alloc:
+ times=vec.new<uint>()
+ for item in str.split_byte(arg(1),' '):
+  if item.len==0: continue
+  ms=str.parse_u64(item) !badint {
+   return puts("Use whole milliseconds")
+  }
+  times.push(ms)
+ if times.len==0:
+  return puts("No samples")
+ sort.slice_u64(times.as_slice())
+ for p in [50,95,100]:
+  ms=times[(p*times.len-1)/100]
+  puts(f"p{p} = {ms} ms")

@@ -1,0 +1,79 @@
+.measures{padding:36px 0 58px}
+.measures h1{font-size:34px}
+.measures p{margin-top:15px;max-width:78ch}
+.measures code{font-size:.9em}
+.measures .styles{align-self:auto}
+.measures .styles button{padding:8px 0}
+.bench-top,.side-by-side{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:5%}
+.bench-top{margin:8px 0 26px;align-items:center}
+.bench-top h2{margin:26px 0 10px}
+.bench-top table{margin:0}
+.bench-top .fine,.volume,.key,#method .fine{font-size:14px;color:var(--soft)}
+#map{margin:15px 0 0;scroll-margin-top:22px}
+#terrain-map[tabindex]{cursor:crosshair}
+#terrain-map:focus-visible{outline:3px solid var(--fill);outline-offset:4px}
+figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+#route{font-family:var(--mono);font-size:13px}
+#route-help{color:var(--soft)}
+.measures .key{max-width:none;margin:0 0 18px}
+.workload,#size,#kernels,#method{border-top:var(--rule1);padding:28px 0;scroll-margin-top:4px}
+#size .scroll-table,#kernels :is(p,table){max-width:700px}
+#kernels td:first-child{text-align:left}
+#kernels summary{font-weight:600}
+#kernels :is(th,td){white-space:normal}
+.workload p{max-width:none;margin:10px 0 18px}
+.workload table{margin:0;table-layout:fixed}
+.measures :is(th,td){padding:9px 14px;font-variant-numeric:tabular-nums}
+.workload :is(th,td){width:12%}
+.workload :is(th,td):nth-child(3){width:36%}
+.workload :is(th,td):nth-child(4){width:16%}
+.trials{overflow:visible;color:var(--fill);fill:currentColor}
+.trials circle{opacity:.67}
+.trials rect{opacity:.24}
+.volume{margin:14px 0 0;float:right;font-variant-numeric:tabular-nums}
+.program-source summary{margin-top:12px}
+.side-by-side{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:10px}
+.side-by-side .styles,.code-name{min-height:46px;font-size:15px}
+.code-name{display:flex;align-items:center;font-weight:bold}
+.measures pre{tab-size:4;font:13px/1.65 var(--mono);background:var(--tint);border:var(--rule1);border-radius:var(--round);overflow:auto;padding:14px 16px}
+.measures pre code{font:inherit}
+.side-by-side pre{max-height:65vh;white-space:pre-wrap;overflow-wrap:anywhere}
+#method pre{margin-top:18px;max-width:74ch;white-space:pre-wrap;overflow-wrap:anywhere}
+#method p{max-width:88ch}
+@media (max-width:1080px){
+ .measures :is(th,td){padding:9px}
+ .workload :is(th,td){width:14%}
+ .workload :is(th,td):nth-child(3){width:26%}
+ .workload :is(th,td):nth-child(4){width:18%}
+ .bench-top{gap:3%;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+}
+@media(max-width:905px){
+ .bench-top{grid-template-columns:minmax(0,1fr);gap:10px}
+ #map{max-width:630px}
+ .measures h1{font-size:29px}
+ .workload table{table-layout:auto}
+ .workload :is(th,td){width:auto}
+}
+@media(max-width:760px){
+ .measures{padding-top:20px}
+ .side-by-side{grid-template-columns:minmax(0,1fr);gap:5px}
+ .measures .key{display:none}
+ .volume{float:none;font-size:13px}
+ .measures :is(th,td){font-size:13px;padding:8px 5px}
+ .workload :is(th,td):nth-child(3){display:none}
+ .bench-top h2{margin-top:22px}
+ .bench-top th{white-space:normal;line-height:1.22}
+}
+@media(max-width:520px){
+ .measures :is(th,td){padding:8px 4px;font-size:12px}
+ .workload :is(th,td):nth-child(4){width:auto}
+ .measures .measure-title{display:block}
+ .measures .styles{margin-top:5px}
+ .measures .styles button{font-size:15px}
+ .measures pre{padding:11px;font-size:12px}
+ #route{font-size:12px}
+}
+@media(max-width:380px){
+ .measures :is(th,td){padding:7px 3px}
+ .workload thead th{white-space:normal;line-height:1.2}
+}

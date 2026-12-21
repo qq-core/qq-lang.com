@@ -1,0 +1,161 @@
+const fs = require('node:fs')
+const {execFileSync} = require('node:child_process')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const icons = require('./src/icons.cjs')
+const {build, modules} = require('./play/build.mjs')
+const {run} = require('./play/worker.mjs')
+const {docs} = require('./src/markdown.cjs')
+
+const root = path.resolve(process.argv[2] || '..')
+const qq = path.resolve(process.argv[3] || path.join(root, 'bin/qq'))
+const view = path.resolve(process.argv[4] || root)
+const repo = 'https://github.com/qq-core/qq'
+const origin = 'https://qq-lang.com/'
+const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'utf8')
+const out = path.join(__dirname, 'out')
+const site = path.join(__dirname, 'public')
+const mark = read('.github/qq.svg', root)
+const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base64')
+
+const urls = []
+const descriptions = {
+  index: 'qq is a general-purpose programming language for coding agents. Edit and run qq in your browser. Read the same code in a Python, JavaScript or Go style.',
+  play: 'Edit and run qq examples in your browser. Read the same program in a Python, JavaScript or Go style as you type.',
+  docs: 'Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.',
+  learn: 'Walk through a ten-line qq program. Extract links from HTML, handle a missing attribute and see what the compiler checks.',
+  library: 'Search the qq standard library by module, type or function. Follow a signature back to its definition.',
+  guide: 'A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.',
+  agents: 'Try qq on a task from your own project. Check platform support, run the same tests and count the edits and retries.',
+  editor: 'Set up qq in VS Code. Jump to definitions across files, apply compiler fixes and review a diff in a familiar syntax.',
+  examples: 'Run qq examples from a multi-file log analyser to a browser flame graph and a bare-metal RISC-V kernel.',
+  reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
+  stability: 'Check which qq features and compiler interfaces are stable, evolving or experimental before choosing a toolchain.',
+  contributing: 'Build and test the qq compiler and standard library from source, starting with the Rust bootstrap compiler.',
+  benchmarks: 'Compare the runtime, line counts and source tokens of four complete programs in qq, Rust, Go and Python. Download all the measurements and run them yourself.',
+  links: 'Compare HTML parsing, loopback HTTP, command-line startup and peak memory in qq, Rust, Go and Python.',
+  flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.'
+}
+
+// Serve /docs/ and /play/ under either a custom domain or a GitHub Pages project.
+// The offline copy keeps explicit filenames so links work when opened from disk.
+function save(file, contents) {
+  if (file.endsWith('.html')) contents = contents.replace('href="qq.svg"', 'href="'+favicon+'"')
+  fs.writeFileSync(path.join(out, file), contents)
+  if (file.startsWith('local-')) return
+  if (file.endsWith('.html')) {
+    const slug = file.slice(0,-5)
+    const route = slug === 'index' ? '' : slug+'/'
+    urls.push(origin + route)
+    assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
+    const description = html(descriptions[slug])
+    const title = contents.match(/<title>(.*?)<\/title>/)[1]
+    contents = contents.replace('<head>', `<head><base href="${route ? '../' : './'}">
+<link rel="canonical" href="${origin}${route}">
+<meta name="description" content="${description}">
+<meta property="og:description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${origin}${route}">
+<meta property="og:title" content="${title}">
+<meta property="og:image" content="${origin}share.png">
+<meta property="og:image:alt" content="A quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta name="twitter:card" content="summary_large_image">`)
+    if (slug !== 'index') {
+      fs.mkdirSync(path.join(site, slug), {recursive:true})
+      file = slug+'/index.html'
+      if (slug !== 'play') contents = contents.replaceAll('href="#', 'href="'+slug+'/#')
+    }
+    contents = contents.replace(/href="([\w-]+)\.html(?=["?#])/g, (_, name) => 'href="'+(name === 'index' ? './' : name+'/'))
+  }
+  fs.writeFileSync(path.join(site, file), contents)
+}
+const html = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const template = (file, data) => read('src/'+file).replace(/<!--(\w+)-->/g, (_, key) => {
+  assert(Object.hasOwn(data, key), 'unknown template value ' + key)
+  return data[key]
+})
+const version = read('llms.txt',root).match(/^# qq (v\S+)/)[1]
+const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')
+const header = template('nav.html',{...icons,repo,logo})
+const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="${repo}/blob/main/LICENSE">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer>`
+
+const examples = {
+  links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
+  latency: ['Latency', 'Milliseconds', '8 21 7 16 67 4 12 44 19 97 9 28 10 27 231 3 16 14 11 1230 2 8 19 26 641', 'p50 = 16 ms\np95 = 641 ms\np100 = 1230 ms'],
+  packet: ['Binary packet', 'Hex', '000668656c6c6f21', '6 B -> hello!'],
+  fib: ['Fibonacci', '', null, '6765'],
+  sum: ['Sum', '', null, '55'],
+  hello: ['Hello, world', '', null, 'hello from qq']
+}
+
+function runtime(compiler, reader) {
+  const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
+  save('playground.js', read('src/runner.js') + '\n' + read('src/playground.js'))
+  save('compiler.wasm', compiler)
+  save('worker.js', worker)
+  // Offline previews cannot fetch file URLs. Load the fallback only on first use.
+  save('local-compiler.js', `window.localCompiler={bytes:"${compiler.toString('base64')}",worker:${JSON.stringify(worker)}}\n`)
+  const adapter = read('editors/vscode/reading/reader.js',view)
+  const script = `const module={exports:{}}\nconst Buffer={byteLength:s=>new TextEncoder().encode(s).length}\n${adapter}\n${read('src/read-worker.js')}`
+  save('read-worker.js',script)
+  save('reader.wasm',reader)
+  save('local-reader.js', `window.localReader={bytes:"${reader.toString('base64')}",worker:${JSON.stringify(script)}}\n`)
+}
+
+async function main() {
+  for (const dir of [out,site]) fs.mkdirSync(dir,{recursive:true})
+  for(const file of ['site.css','site.js','library.js','highlight.js']) save(file,read('src/'+file))
+  fs.copyFileSync(path.join(__dirname,'assets/share.png'), path.join(site,'share.png'))
+  save('qq.svg', mark)
+  for(const file of ['wave.svg','quokka.svg']) save(file,read('assets/'+file))
+  save('mono.woff2', fs.readFileSync(path.join(__dirname, 'assets/ibmplexmono.woff2')))
+  save('OFL.txt',read('assets/ibmplexmono-OFL.txt'))
+  save('LICENSE.txt',read('LICENSE'))
+
+  const {compiler, reader, flame} = build(root, qq, view)
+  save('flame.html',flame)
+  runtime(compiler,reader)
+  const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader)
+  const mod = await WebAssembly.compile(compiler)
+  const programs = {}
+  const buttons = []
+  for (const [name, [title,label,input,output]] of Object.entries(examples)) {
+    const source = read('src/'+name+'.qq').trimEnd()
+    const result = run({compiler:mod,source,arg:input ?? undefined})
+    assert(result.ok, result.stderr)
+    assert.equal([result.stdout.trimEnd(),result.result].filter(Boolean).join('\n'),output,name)
+    const views = [1,2,3].map(style => {
+      const {text,lines,mixed,paused} = project(source,style)
+      assert(!mixed && !paused, name+' '+style)
+      return {text:text.trimEnd(),lines}
+    })
+    programs[name] = {source,label,input,output,views}
+    buttons.push(`<button data-example="${name}" aria-pressed="${name==='links'}">${title}</button>`)
+  }
+  save('programs.js','const programs='+JSON.stringify(programs)+'\n')
+  const p = programs.links
+  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo})
+  const main = template('index.html',{...icons,overview,header,footer,repo,version,
+    examples:buttons.join(''), first:html(p.source), input:html(p.input), output:html(p.output),
+    reading:html(p.views[0].text), modules:modules.map(m => '<code>'+m+'</code>').join(', ')
+  }).replaceAll('href="index.html#','href="#')
+  save('index.html', main)
+  save('play.html', main.replace('The qq Programming Language</title>', 'Playground · qq</title>'))
+  const pages = docs(root, repo, save)
+  for (const slug of ['docs','learn']) {
+    const body = template(slug+'.html',{sample:require('./src/highlight.js')(p.source)})
+    const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
+    const toc = [...body.matchAll(/<h2 id="([^"]+)">([^<]+)/g)].map(([,id,title])=>({id,title}))
+    pages.push({slug,title,body,toc})
+  }
+  // Source line numbers belong to the checkout that supplied the signatures.
+  const revision = fs.existsSync(path.join(root,'.git'))
+    ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : 'main'
+  pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
+  require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons})
+  const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
+  fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
+  fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')
+  console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
+}
+main().catch(e => {console.error(e);process.exitCode=1})

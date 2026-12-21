@@ -1,0 +1,33 @@
+/// A fresh Wasm instance compiles one main.qq from a fixed buffer.
+extern "source" _source(p *byte, cap word) word uses io
+extern "module_bytes" _module(p const *byte, n word, unsigned bool) uses io
+
+main() int uses alloc mem io:
+ data byte[16384]
+ n=trust { _source(&data[0],data.len as word) } as uint
+ if n>data.len: return 1
+ _compile(str(data[..n]))
+
+_compile(src str) int:
+ ctx=ast.ctx_new()
+ ctx.files.push(ast.File{path="main.qq" src=src})
+ toks=lex.lex_vec(&ctx,0,src)
+ if ctx.errs!=0: return 1
+ _=prs.parse_module(&ctx,"main",0,toks)
+ if ctx.errs!=0: return 1
+ for d in ctx.decls:
+  if d.kind==ast.DK_EXTERN {io.eprintln("External functions are unavailable in the playground.");return 1}
+ if !play_std.load(&ctx): return 1
+ sm=chk.check(&ctx)
+ if ctx.errs!=0: return 1
+ if sm.main_fn==ast.NO {io.eprintln("No main() function found.");return 1}
+ f=&sm.fns[sm.main_fn]
+ unsigned=f.ret!=tys.T_VOID&&!sm.is_signed(f.ret)
+ if f.par_n!=0: ast.err_code(sm.ctx,"E111",f.file,f.line,f.col,"main() takes no parameters")
+ elif f.ret!=tys.T_VOID&&!sm.is_int(f.ret): ast.err_code(sm.ctx,"E116",f.file,f.line,f.col,"main() must return void or an integer")
+ if ctx.errs!=0: return 1
+ drop_plan.materialize_views(&sm)
+ use output=wasm_gen.emit_wasm_ex(&sm,sm.main_fn,false,false,false,true)
+ if !output.ok {io.eprintln(output.err);return 1}
+ trust { _module(output.data.ptr,output.data.len as word,unsigned) }
+ 0

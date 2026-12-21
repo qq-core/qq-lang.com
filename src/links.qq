@@ -1,0 +1,10 @@
+main() uses io alloc:
+ page=html.parse(arg(1))
+ pos=0
+ text=Buf{}
+ while page.next(&pos) as tag:
+  if !str.eq_ignore_ascii(tag.name,"a"):
+   continue
+  href=tag.attr("href") else continue
+  label=page.text(&pos,tag.name,&text)
+  puts(f"{label} -> {href}")
