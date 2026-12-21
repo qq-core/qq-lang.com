@@ -15,10 +15,10 @@ const pages = new Map([
   ["editors/vscode/README.md", "editor"],
 ])
 
-function docs(repo, github, save) {
+function docs(repo, sources, origin, save) {
   const url = (file, hash = "") => {
     const folder = fs.statSync(path.join(repo, file)).isDirectory()
-    return github + (folder ? "/tree/" : "/blob/") + "main/" + file + hash
+    return (folder ? sources.tree : sources.blob) + "/" + file + hash
   }
   const anchors = new Set(), fragments = []
   const result = Array.from(pages, ([file, slug]) => {
@@ -56,9 +56,17 @@ function docs(repo, github, save) {
     const extra = slug === "agents" ? "\n[Whole-program benchmarks in qq, Rust, Go and Python](benchmarks.txt)\n" : ""
     const body = md.parse(text + extra)
     if (file.endsWith(".txt")) {
-      const raw = text.replace(/(\[[^\]\n]+\]\()([\w./-]+)(#[^)]*)?\)/g,
-        (_, prefix, target, hash) => prefix + url(target, hash) + ")")
-      save(file, raw + extra)
+      // Give agents plain source files. Keep links to named sections navigable.
+      const raw = (text + extra).replace(/(\[[^\]\n]+\]\()([\w./-]+)(#[^)]*)?\)/g,
+        (_, prefix, target, hash) => {
+          let link
+          if (target.endsWith(".txt")) link = origin + target
+          else if (target === "LICENSE") link = origin + "LICENSE.txt"
+          else if (!hash && !target.endsWith("/")) link = sources.raw + "/" + target
+          else link = url(target, hash)
+          return prefix + link + ")"
+        })
+      save(file, raw)
     }
     return { slug, title, body, toc }
   })

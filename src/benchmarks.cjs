@@ -6,15 +6,14 @@ const {compiler_revision:revision,direct,native,sources,width,height} = require(
 const languages = ['qq','Rust','Go','Python']
 const jobs = {
   reports: ['Request report', 'Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency.'],
-  stacks: ['Stack profile', 'Turn 200,000 folded call stacks into a profile. Count the samples in each function and its callees, then write 20,217 paths in sorted order.'],
+  stacks: ['Stack profile', 'Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order.'],
   terrain: ['Terrain routing', 'Find the cheapest way from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost for every cell, including a marker for water and unreachable land.'],
-  links: ['HTML catalogue', 'Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. The line counts include all four programs’ HTTP support, even though this run reads a local file.']
+  links: ['HTML catalogue', 'Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file.']
 }
 const keys = Object.keys(jobs)
 const link = key => `<a href="benchmarks.html#${key}">${jobs[key][0]}</a>`
-const totals = metric => languages.map(lang=>keys.reduce((sum,job)=>sum+direct.tasks[job].programs[lang][metric],0))
 const count = n => n.toLocaleString('en-US')
-const table = (head, rows, foot='') => `<div class="scroll-table"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>${foot?`<tfoot>${foot}</tfoot>`:''}</table></div>`
+const table = (head, rows) => `<div class="scroll-table"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 const row = (name,cells) => `<tr><th scope="row">${name}</th>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`
 const ms = t => (t/1e6).toFixed(2)
 function median({ns}) {
@@ -23,8 +22,6 @@ function median({ns}) {
 }
 
 function results(report) {
-  const total = [0,0,0,0]
-  const score = (label,values,n) => row(label,values.map(value=>value+' / '+n))
   const scores = languages.slice(1).map(lang => {
     let faster=0, shorter=0, both=0, tokens=0
     for (const {programs} of Object.values(report.tasks)) {
@@ -35,14 +32,12 @@ function results(report) {
       both+=fast && short
       tokens+=a.o200k<b.o200k
     }
-    const counts = [faster,shorter,both,tokens]
-    counts.forEach((n,i)=>total[i]+=n)
-    return score(lang,counts,keys.length)
+    return row(lang,[faster,shorter,both,tokens].map(n=>n+' / '+keys.length))
   })
-  return table(['Against','Faster','Fewer lines','Both','Fewer tokens'],scores,score('Total',total,keys.length*scores.length))
+  return table(['Against','Faster','Fewer lines','Both','Fewer tokens'],scores)
 }
 
-function forAgents(versions,checkout) {
+function forAgents(versions,checkout,origin) {
   const lines = [
     '# qq whole-program benchmarks',
     '',
@@ -50,7 +45,7 @@ function forAgents(versions,checkout) {
     '[Compiler and standard library]('+checkout+')',
     '',
     'Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. The order rotates. Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.',
-    'Lines and o200k_base tokens cover the complete source file, including comments and tests. Prompt, retry and tool costs are separate.',
+    'Lines and o200k_base tokens cover the complete source file, including comments and tests. Library source, prompts, retries and tool output are excluded.',
     '',
     'job\tlanguage\tlines\ttokens\tdirect_set_ms\tclang_set_ms'
   ]
@@ -63,7 +58,7 @@ function forAgents(versions,checkout) {
     'The linked checkout includes the runner. From its root, run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.',
     'For a project decision, pick a representative task. Use the same tests, count failed attempts and report any missing library or platform support.',
     '',
-    '[Raw samples and source](results.json) · [Runner and programs](apps.zip) · [Agent guide](llms.txt) · [Cheatsheet](ai.txt)','')
+    `[Raw samples and source](${origin}results.json) · [Runner and programs](${origin}apps.zip) · [Agent guide](${origin}llms.txt) · [Cheatsheet](${origin}ai.txt)`,'')
   return lines.join('\n')
 }
 
@@ -74,10 +69,11 @@ function controls(name,options) {
 }
 function overview(){
   const metrics = {time:'Time (ms)',lines:'Lines',o200k:'Tokens'}
+  const html = 'The HTML example uses qq’s standard library. Rust scans tags without crates.'
   const notes = {
-    time: 'Median of 12 runs on Apple Silicon, including startup and file I/O.',
-    lines: 'Whole files, including comments and blank lines.',
-    o200k: 'Whole files with o200k_base. Prompts and retries are separate.'
+    time: 'Direct ARM64 on Apple Silicon. Median of 12 runs including startup and file I/O.',
+    lines: 'Whole files, including blanks and comments. '+html,
+    o200k: 'Whole files with o200k_base. Prompts and retries excluded. '+html
   }
   const tables = Object.keys(metrics).map(key=>{
     const rows = keys.map(job=>{
@@ -88,8 +84,7 @@ function overview(){
         return n===Math.min(...values)?`<strong>${text}</strong>`:text
       }))
     })
-    const foot=key==='time'?'':row('Total',totals(key).map(count))
-    return `<div data-panel="${key}" ${key==='time'?'':'hidden'}>${table(['Program',...languages],rows,foot)}
+    return `<div data-panel="${key}" ${key==='time'?'':'hidden'}>${table(['Program',...languages],rows)}
       <p class="fine">${direct.versions.qq}. ${notes[key]} <a href="benchmarks.html">Compare all ${keys.length*languages.length} programs</a></p></div>`
   }).join('')
   return `<section class="wrap overview" id="benchmarks">
@@ -128,7 +123,7 @@ function source(name,html) {
   </details>`
 }
 
-function benchmarks({save,read,html,template,header,footer,repo}) {
+function benchmarks({save,read,html,template,header,footer,repo,origin}) {
   for (const file of ['apps.zip','results.json']) save(file,fs.readFileSync(path.join(__dirname,'../data',file)))
   const bytes=fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
@@ -148,13 +143,12 @@ function benchmarks({save,read,html,template,header,footer,repo}) {
   const versions = Object.entries(native.versions).map(([lang,v])=>html(lang==='Python'?'Python '+v:v)).join(' · ')
   const checkout = repo+'/tree/'+revision
   const kernels = read('data/kernels.md')
-  save('benchmarks.txt',forAgents(versions,checkout)+'\n## Seven smaller programs\n\n'+kernels)
+  save('benchmarks.txt',forAgents(versions,checkout,origin)+'\n## Seven smaller programs\n\n'+kernels)
   const backend = controls('qq compiler backend',{aarch64:'Direct ARM64',native:'C11 + Clang'})
   save('benchmarks.html',template('benchmarks.html',{
     kernels:require('marked').parse(kernels),
-    header,footer,backend,sections,versions,repo,checkout,compiler:direct.versions.qq,links:keys.map(link).join(' · '),
-    size:table(['Whole files',...languages],[row('Lines',totals('lines').map(count)),row('Tokens',totals('o200k').map(count))]),
-    totals:readings(results),map:canvas(true)
+    header,footer,backend,sections,versions,checkout,compiler:direct.versions.qq,links:keys.map(link).join(' · '),
+    scores:readings(results),map:canvas(true)
   }))
   return overview()
 }

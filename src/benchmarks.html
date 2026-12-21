@@ -17,12 +17,12 @@
   <div class="measure-title"><h1>Benchmarks</h1><!--backend--></div>
   <div class="bench-top">
     <div>
-      <p>We ran four programs in qq, Rust, Go and Python on one Apple Silicon Mac. Each version gets the same input. We check every answer.</p>
+      <p>We ran four programs in qq, Rust, Go and Python on one Apple M5 Max. Each version gets the same input. We check every answer.</p>
       <p><!--links--></p>
       <h2>How often did qq win?</h2>
-      <!--totals-->
-      <p class="fine">Each row compares four programs. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
-      <p><a href="#method">Run them yourself</a> · <a href="#size">Source totals</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
+      <!--scores-->
+      <p class="fine">Each row covers four jobs. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
+      <p><a href="#method">Run them yourself</a> · <a href="#size">Source counts</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
     </div>
     <figure id="map">
       <!--map-->
@@ -32,12 +32,12 @@
       </figcaption>
     </figure>
   </div>
-  <p class="key">All times include startup, file I/O and exit. Each dot is one run. The bar ends at the median.</p>
+  <p class="key">These four jobs include startup, file I/O and exit. Each dot is one run. The bar ends at the median.</p>
   <!--sections-->
   <section id="size">
-    <h2>All four programs together</h2>
-    <!--size-->
-    <p>Lines include blanks and comments. Tokens use <code>o200k_base</code> on the whole file. Prompts, retries and tool output cost tokens too. See <a href="<!--repo-->/tree/main/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
+    <h2>What counts as source?</h2>
+    <p>Rust takes fewer lines and tokens than qq for the request report and stack profile. qq takes fewer for terrain and HTML. The biggest gap is in HTML, where qq ships a parser and the Rust example uses no external crates.</p>
+    <p>We count the whole file, including tests, comments and blank lines. We leave out library code and use <code>o200k_base</code> for tokens. Prompts, retries and tool output cost tokens too. See <a href="<!--checkout-->/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
   </section>
   <details id="kernels">
     <summary>Which qq backend is faster?</summary>
@@ -52,7 +52,7 @@ python3 -B bench/apps/run.py --target native --json</code></pre>
     <p class="fine"><!--versions--></p>
     <p>For token counts, install <code>js-tiktoken</code> in the repository root or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="apps.zip" download>source ZIP</a> and <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
     <p>Give your agent <a href="benchmarks.txt">benchmarks.txt</a> for the numbers and <a href="llms.txt">llms.txt</a> to try qq on your project.</p>
-    <p>We build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. After one warmup per program, we time 12 fresh processes each, rotating which language goes first. We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
+    <p>For the four jobs above, we build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. Python uses the interpreter running the benchmark. After one warmup per program, we time 12 fresh processes each, rotating which language goes first. We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
     <p>The inputs are synthetic. For the map, each step costs 1 to 9. You can move up, down, left or right over land. All four programs group pending cells by cost. A separate implementation uses a priority queue to check every distance. The map traces one of the cheapest routes using those distances.</p>
     <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
     <p>The <a href="links.html#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>

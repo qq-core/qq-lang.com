@@ -11,7 +11,16 @@ npm ci --ignore-scripts
 npm run build -- ../qq ../qq/bin/qq
 ```
 
-The build checks all six examples against their expected output and verifies all three reading styles. When you build from a Git checkout, the library’s source links point to that exact commit. It works in a temporary source tree and leaves the compiler checkout alone. If you’re building against an older release, a third argument can point at a compatible checkout with the reading tools.
+The build checks the compiler version against `ai.txt` and `llms.txt`, runs all six examples and verifies all three reading styles. It works in a temporary directory and leaves the compiler checkout alone. Library source links use the checkout’s commit. An optional third argument selects a separate checkout for the reading tools.
+
+To reproduce the 0.8.10 site, use the [v0.8.10 checkout](https://github.com/qq-core/qq/tree/v0.8.10) and its compiler for the first two arguments. The [reader fixes](https://github.com/qq-core/qq/compare/v0.8.10...574397b07de601941c1e4c7703e4a47cdf418972) distinguish discarded errors from propagated ones. From a full clone with the reader branch fetched, run the following once.
+
+```sh
+git -C ../qq worktree add --detach ../qq-reader 574397b07de601941c1e4c7703e4a47cdf418972
+npm run build -- ../qq ../qq/bin/qq ../qq-reader
+```
+
+The homepage and install guide share the command templates. Both installers come from the compiler checkout under `scripts/`. Before publishing, check that the corresponding GitHub release contains all four archives and `SHA256SUMS.txt`. The download links use the version reported by `qq --version`.
 
 Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
 

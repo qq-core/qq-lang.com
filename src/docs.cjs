@@ -1,4 +1,4 @@
-const labels={docs:'Overview',learn:'First program',guide:'Cheatsheet',examples:'Examples',editor:'VS Code',contributing:'Build and test',reference:'Language reference',library:'Standard library',stability:'Stability',benchmarks:'Benchmarks',links:'HTML extraction',agents:'For agents'}
+const labels={docs:'Overview',install:'Install',learn:'First program',guide:'Cheatsheet',packages:'Packages',examples:'Examples',editor:'VS Code',contributing:'Build and test',reference:'Language reference',library:'Standard library',stability:'Stability',benchmarks:'Benchmarks',links:'HTML extraction',agents:'For agents'}
 function render(pages, {header,footer,version,html,save,icons}){
   const nav=Object.entries(labels)
   for(const {slug,title,body,toc} of pages){

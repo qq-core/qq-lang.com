@@ -1,0 +1,33 @@
+<h1>Install qq <!--version--></h1>
+<p>Get the compiler, standard library and language server together. They live in <code>~/.qq</code>. You don’t need administrator access.</p>
+<!--setup-->
+<p><a href="<!--tag-->/scripts/install.sh">Read the shell script</a> · <a href="<!--tag-->/scripts/install.ps1">Read the PowerShell script</a> · <a href="#downloads">Download an archive</a></p>
+<h2 id="first">Run a program</h2>
+<p>Start in an empty directory. The built-in interpreter lets you run the program and its test without a C compiler.</p>
+<!--starter-->
+<p>The test prints <code>ok 1</code>. The program prints <code>hello</code>. Try changing <code>src/main.qq</code> and running the test again.</p>
+<p>On Linux and Windows, the default native build uses Clang. On Apple Silicon, qq emits machine code directly. <a href="editor.html">Set up VS Code</a>, <a href="packages.html">make a library</a> or <a href="examples.html">open a larger example</a>.</p>
+<h2 id="agents">Agents and CI</h2>
+<p>Choose <a id="agent-install" href="install.html?mode=ci">Agents and CI</a> for a pinned, noninteractive install with JSON output. Use <code>--prefix DIR</code> or <code>-Prefix DIR</code> to isolate a job. Run <code>DIR/bin/qq</code> or <code>DIR\bin\qq.exe</code> directly. The compiler finds its own standard library. Unset <code>QQ_STD</code> if it points to another checkout.</p>
+<p>Check the exit status before using the result. A successful install reports <code>ok</code>, <code>version</code> and <code>changed</code>. If the same archive is installed, only the checksum list is fetched. See <a href="llms.txt">llms.txt</a> for project commands.</p>
+<h2 id="updates">Updates</h2>
+<p>qq checks for releases when you ask. Builds and tests never check for updates.</p>
+<pre id="update-commands" tabindex="0">qq update --check --json
+qq update</pre>
+<p>For a specific release, add <code>--version <!--number--></code> to the update command. The installer checks the archive’s SHA-256 against the release, runs the new compiler and checks that it can find its library before replacing the old copy. Close running language servers first. If Windows keeps the old executable open, the next install or update retries cleanup.</p>
+<p>If the installer reports a legacy installation, run <code>sh scripts/install.sh --uninstall --modify-path</code> from the old checkout, then install again. Include the original <code>--prefix DIR</code> if you used one.</p>
+<h2 id="downloads">Downloads</h2>
+<p><a href="<!--release-->">Release notes for <!--version--></a> · <a href="<!--assets-->/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="<!--repo-->/releases">All releases</a></p>
+<table><thead><tr><th>System</th><th>Processor</th><th>Download</th></tr></thead><tbody>
+<!--downloads-->
+</tbody></table>
+<p>Extract the archive and keep <code>bin</code> and <code>std</code> together. From the extracted directory, run <code>sh scripts/install.sh</code> or <code>.\scripts\install.ps1</code> for a local install. Add <code>--modify-path</code> or <code>-ModifyPath</code> to set up your user PATH.</p>
+<p>If your Windows policy blocks PowerShell scripts, extract the zip and run <code>.\bin\qq.exe</code> directly. Replace the extracted folder to update a portable copy.</p>
+<p>For other hosts, try the <a href="contributing.html#build-and-test">Rust bootstrap compiler</a> or <a href="play.html">the playground</a>. The <a href="reference.html#compilers--targets">target list</a> covers the platforms qq can build for.</p>
+<h2 id="remove">Uninstall</h2>
+<p>Run this in your usual shell to remove the SDK and the PATH entry the installer added. Your projects and the package cache in <code>~/.qq/pkg</code> stay where they are.</p>
+<h3>macOS and Linux</h3>
+<pre>~/.qq/bin/qqup --uninstall --modify-path</pre>
+<h3>Windows PowerShell</h3>
+<pre>&amp; "$HOME\.qq\bin\qqup.ps1" -Uninstall -ModifyPath</pre>
+<script src="install.js" defer></script>

@@ -1,0 +1,32 @@
+<h1>Use a library in another project</h1>
+<p>Make a library and a small app that imports it. The first part runs locally with <a href="install.html">qq</a>. You’ll need Git only if you want to share the library.</p>
+<h2 id="library">Make a library</h2>
+<p>Start in an empty directory. The first command creates a library with <code>src/lib.qq</code>. The second creates an app with <code>src/main.qq</code>.</p>
+<pre>qq init --lib units
+qq init demo</pre>
+<p>Replace <code>units/src/lib.qq</code> with a function that converts kibibytes to bytes and a test for it.</p>
+<pre><code><!--library--></code></pre>
+<p>Run the test, then add the library to the app.</p>
+<pre>cd units
+qq t -t interp
+cd ../demo
+qq add ../units</pre>
+<h2 id="import">Import the library</h2>
+<p>Replace <code>demo/src/main.qq</code> with this program. The first part of the import is the package name. The second is the module in its <code>src</code> directory.</p>
+<pre><code><!--app--></code></pre>
+<p>From <code>demo</code>, run <code>qq run -t interp</code>. It prints <code>2048</code>. To see what the library exports, run <code>qq info units --json</code>.</p>
+<p>Adding the library records its location in <code>qq.toml</code> and a hash of its contents in <code>qq.lock</code>. The app uses a cached copy. Edit the original <code>units/src/lib.qq</code>, rerun its test and repeat <code>qq add ../units</code> in the app to accept the change.</p>
+<h2 id="git">Share it with Git</h2>
+<p>Put <code>qq.toml</code> and <code>src/</code> at the root of the library repository. Push the tested revision and a tag such as <code>v0.1.0</code>. There’s no separate publishing step.</p>
+<p>In the app, replace <code>OWNER</code> with the account that owns the repository. Preview the tag, then replace <code>COMMIT</code> with the full <code>pkgs[0].commit</code> you reviewed. That pins the same code even if the tag moves.</p>
+<pre>qq add github.com/OWNER/units@v0.1.0 --dry-run --json
+qq add github.com/OWNER/units@COMMIT</pre>
+<p>The preview may fill the cache. Only the second command changes your project. The import stays the same. You can also use <code>gitlab.com</code>, <code>codeberg.org</code> or <code>git:URL#REV</code>. Use <code>--as units</code> if the repository has a different name.</p>
+<h2 id="sync">Reproduce a build</h2>
+<p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. The lock records the exact Git commit and the source tree’s SHA-256. Run <code>qq cache dir</code> to find the shared cache. It defaults to <code>~/.qq/pkg</code>. Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
+<ul>
+  <li>On a fresh machine, <code>qq sync --json</code> restores dependencies. In CI, run <code>git diff --exit-code -- qq.lock</code> to catch unexpected changes.</li>
+  <li>With a populated cache, <code>qq sync --locked --json</code> checks the lockfile, cached packages and local sources offline. It fails if any are missing or out of date.</li>
+  <li>Use <code>qq list --json</code> to see what’s locked and <code>qq rm units</code> to remove a dependency.</li>
+</ul>
+<p><a href="stability.html#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide.html#projects-and-dependencies">Cheatsheet</a> · <a href="agents.html">Agent guide</a></p>

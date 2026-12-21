@@ -115,16 +115,31 @@ textarea{border-radius:var(--round)}
 .details{border-block:var(--rule1);background:var(--tint)}
 .columns,.lower{display:grid;gap:4%;padding:36px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
 .lower{grid-template-columns:1fr 1fr}
+.columns>div{display:flex;flex-direction:column}
 .columns p,.lower p,.limits p{margin-top:12px}
+.columns p:last-child{margin-top:auto;padding-top:12px}
+.lower h2+p{display:flex;align-items:center;min-height:42px;margin-top:14px}
+.lower code{font-size:.94em}
 .columns p:last-child,.lower .fine,.limits{font-size:14px;color:var(--soft)}
 .scroll-table{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin:16px 0 0;font-size:14px}
 th,td{text-align:right;white-space:nowrap;border-bottom:var(--rule1);padding:7px 10px}
 th:first-child{text-align:left}
 thead th{background:var(--tint);font-weight:600}
-.shell{position:relative;background:var(--tint);border:var(--rule1);margin:16px 0;border-radius:var(--round)}
-.shell pre{padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.85}
-.shell button{position:absolute;right:4px;top:3px}
+.setup{margin-block:14px}
+.setup-options,.setup-bar{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.setup .styles{min-height:42px;font-size:15px;gap:18px}
+.setup label,.setup-bar button{cursor:pointer;display:flex;align-items:center;gap:6px;font-size:14px;min-height:36px}
+.setup input{margin:0;accent-color:var(--fill);width:16px;height:16px}
+.shell{background:var(--tint);border:var(--rule1);margin:10px 0;border-radius:var(--round)}
+.setup-bar{padding:0 13px;border-bottom:var(--rule1);font-size:13px;color:var(--soft)}
+.setup-bar button{color:var(--accent)}
+.setup-bar button:hover{text-decoration:underline}
+.setup-bar svg{width:15px;height:15px}
+.shell pre[id]{border:0;background:none;margin:0;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
+.shell pre[id] span{display:inline-block;max-width:100%}
+.setup .setup-note{margin:0;font-size:14px;color:var(--soft)}
+.setup-note code{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .limits{padding-bottom:40px}
 summary{width:fit-content;color:var(--accent);font-size:16px}
 .base{border-top:var(--rule1);font-size:14px}
@@ -143,6 +158,7 @@ dialog::backdrop{background:#0017117d}
 
 /* Expand the same controls in place so edits and selection survive. */
 body.expanded{overflow:hidden}
+.expanded .map-link{display:none}
 .expanded :is(.skip,.nav,.intro,.overview,.details,.lower,.limits,.base){visibility:hidden}
 .expanded .play,.expanded .codearea,.expanded .reading{display:flex;flex-direction:column;min-height:0}
 .expanded .play{position:fixed;inset:0;z-index:12;background:var(--page);width:100%;height:100%;padding:24px 3vw;overflow:auto}
@@ -244,10 +260,10 @@ body.expanded{overflow:hidden}
   #run{min-width:72px;padding-inline:12px}
   .columns,.lower{padding:25px 0}
   h2{font-size:21px}
-  .shell pre{padding:16px 10px;font-size:12px}
+  .shell pre[id]{padding:12px 10px;font-size:12px}
   #benchmarks table{font-size:12px}
   #benchmarks :is(th,td){padding:8px 4px}
-  .shell button{background:var(--tint)}
+  .setup-bar{padding-inline:10px}
 }
 @media(max-width:425px){
   .footlinks{font-size:13px;column-gap:10px}
@@ -271,7 +287,6 @@ body.expanded{overflow:hidden}
 .overview table{font-variant-numeric:tabular-nums}
 .overview .fine,.map-link{font-size:14px;color:var(--soft);margin-top:12px}
 .overview strong{color:var(--heading)}
-.overview tfoot{background:var(--tint);font-weight:600}
 .map-link{color:var(--accent);margin:0}
 #terrain-map{display:block;width:100%;height:auto;border-radius:var(--round)}
 .map-link canvas{margin-bottom:6px}

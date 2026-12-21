@@ -59,3 +59,20 @@ function decodeBytes(s) {
     refresh()
   })
 })()
+
+let toast
+async function copy(text, success) {
+  try {
+    await navigator.clipboard.writeText(text)
+    const notice = document.getElementById('message')
+    notice.hidden = false
+    notice.textContent = success
+    clearTimeout(toast)
+    toast = setTimeout(() => notice.hidden = true, 2300)
+  } catch {
+    const dialog = document.getElementById('clipboard'), area = dialog.querySelector('textarea')
+    area.value = text
+    dialog.showModal()
+    area.select()
+  }
+}

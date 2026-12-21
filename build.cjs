@@ -10,7 +10,8 @@ const {docs} = require('./src/markdown.cjs')
 const root = path.resolve(process.argv[2] || '..')
 const qq = path.resolve(process.argv[3] || path.join(root, 'bin/qq'))
 const view = path.resolve(process.argv[4] || root)
-const repo = 'https://github.com/qq-core/qq'
+const repository = 'qq-core/qq'
+const repo = 'https://github.com/' + repository
 const origin = 'https://qq-lang.com/'
 const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'utf8')
 const out = path.join(__dirname, 'out')
@@ -23,6 +24,8 @@ const descriptions = {
   index: 'qq is a general-purpose programming language for coding agents. Edit and run qq in your browser. Read the same code in a Python, JavaScript or Go style.',
   play: 'Edit and run qq examples in your browser. Read the same program in a Python, JavaScript or Go style as you type.',
   docs: 'Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.',
+  packages: 'Create a qq library, use it from an app, share it through Git and check the lockfile offline.',
+  install: 'Install qq on macOS, Linux or Windows. Pin the compiler and standard library for an agent or CI job, check for updates or download the release archives.',
   learn: 'Walk through a ten-line qq program. Extract links from HTML, handle a missing attribute and see what the compiler checks.',
   library: 'Search the qq standard library by module, type or function. Follow a signature back to its definition.',
   guide: 'A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.',
@@ -74,10 +77,23 @@ const template = (file, data) => read('src/'+file).replace(/<!--(\w+)-->/g, (_, 
   assert(Object.hasOwn(data, key), 'unknown template value ' + key)
   return data[key]
 })
-const version = read('llms.txt',root).match(/^# qq (v\S+)/)[1]
+const number = execFileSync(qq,['--version'], {
+  encoding:'utf8', env:{...process.env,QQ_STD:path.join(root,'std')}
+}).trim().match(/^qq (\d+\.\d+\.\d+)$/)[1]
+const version = 'v'+number
+const guide = read('llms.txt',root)
+assert.equal(guide.split('\n',1)[0], '# qq '+version)
+for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
+  assert.equal(pin,number,'llms.txt installer version')
+}
+assert.equal(read('ai.txt',root).split('\n',1)[0], '# qq '+version+' cheatsheet')
+const sourceLinks = {
+  blob:repo+'/blob/'+version, tree:repo+'/tree/'+version,
+  raw:'https://raw.githubusercontent.com/'+repository+'/'+version
+}
 const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')
 const header = template('nav.html',{...icons,repo,logo})
-const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="${repo}/blob/main/LICENSE">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer>`
+const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer>`
 
 const examples = {
   links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
@@ -104,7 +120,7 @@ function runtime(compiler, reader) {
 
 async function main() {
   for (const dir of [out,site]) fs.mkdirSync(dir,{recursive:true})
-  for(const file of ['site.css','site.js','library.js','highlight.js']) save(file,read('src/'+file))
+  for(const file of ['site.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   fs.copyFileSync(path.join(__dirname,'assets/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
   for(const file of ['wave.svg','quokka.svg']) save(file,read('assets/'+file))
@@ -134,23 +150,47 @@ async function main() {
   }
   save('programs.js','const programs='+JSON.stringify(programs)+'\n')
   const p = programs.links
-  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo})
-  const main = template('index.html',{...icons,overview,header,footer,repo,version,
+  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo,origin})
+  for (const file of ['install.sh','install.ps1']) save(file,read('scripts/'+file,root))
+  const assets = repo+'/releases/download/'+version
+  const downloads = [
+    ['macOS','Apple Silicon','aarch64-macos.tar.gz'],
+    ['Linux','x86-64','x86_64-linux.tar.gz'],
+    ['Linux','ARM64','aarch64-linux.tar.gz'],
+    ['Windows','x86-64','x86_64-windows.zip']
+  ].map(([os,cpu,file]) => {
+    const format = file.slice(file.indexOf('.'))
+    const label = `${format} for ${os} ${cpu}, qq ${version}`
+    return `<tr><td>${os}</td><td>${cpu}</td><td><a href="${assets}/qq-${version}-${file}" aria-label="${label}">${format}</a></td></tr>`
+  }).join('')
+  const shell = (id,title,label='',code='') => template('shell.html',{id,title,label,code,copy:icons.copy})
+  const commands = shell('commands','install commands')
+  const setup = template('setup.html',{number,commands})
+  const starter = shell('starter','first program commands','First program',
+    'qq init hello\ncd hello\nqq t -t interp\nqq run -t interp -- hello')
+  const clipboard = template('clipboard.html',icons)
+  const main = template('index.html',{...icons,...sourceLinks,overview,header,footer,version,setup,starter,clipboard,
     examples:buttons.join(''), first:html(p.source), input:html(p.input), output:html(p.output),
     reading:html(p.views[0].text), modules:modules.map(m => '<code>'+m+'</code>').join(', ')
   }).replaceAll('href="index.html#','href="#')
   save('index.html', main)
   save('play.html', main.replace('The qq Programming Language</title>', 'Playground · qq</title>'))
-  const pages = docs(root, repo, save)
-  for (const slug of ['docs','learn']) {
-    const body = template(slug+'.html',{sample:require('./src/highlight.js')(p.source)})
+  const pages = docs(root, sourceLinks, origin, save)
+  const highlight = require('./src/highlight.js')
+  for (const slug of ['docs','learn','install','packages']) {
+    const body = template(slug+'.html',{
+      sample:highlight(p.source), version,number,repo,setup,starter,downloads,assets,
+      library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
+      app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
+      tag:sourceLinks.blob, release:repo+'/releases/tag/'+version
+    })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     const toc = [...body.matchAll(/<h2 id="([^"]+)">([^<]+)/g)].map(([,id,title])=>({id,title}))
-    pages.push({slug,title,body,toc})
+    pages.push({slug,title,body:slug === 'install' ? body+clipboard : body,toc})
   }
   // Source line numbers belong to the checkout that supplied the signatures.
   const revision = fs.existsSync(path.join(root,'.git'))
-    ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : 'main'
+    ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
   require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')

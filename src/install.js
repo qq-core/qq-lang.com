@@ -1,0 +1,113 @@
+(() => {
+  const setup = document.querySelector('.setup')
+  const {version} = setup.dataset
+  const buttons = [...setup.querySelectorAll('[data-os]')]
+  const ci = document.getElementById('ci')
+  const code = document.getElementById('commands')
+  const snippets = [...document.querySelectorAll('#starter,#update-commands')].map(el => [el, el.textContent])
+  const agentLink = document.getElementById('agent-install')
+  const guide = document.querySelector('nav [data-install]')
+  const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
+  const base = document.querySelector('base')
+  const platform = (navigator.userAgentData?.platform || navigator.platform).toLowerCase()
+  const mobile = /Android|iPad|iPhone|iPod/.test(navigator.userAgent) || (platform.startsWith('mac') && navigator.maxTouchPoints > 1)
+  const labels = {macos:'macOS · Apple Silicon',linux:'Linux · x86-64 or ARM64',windows:'Windows x64 · PowerShell'}
+  function detect() {
+    if (mobile) return ''
+    if (platform.startsWith('win')) return 'windows'
+    if (platform.startsWith('mac')) return 'macos'
+    if (/^linux( (x86_64|aarch64|arm64))?$/.test(platform)) return 'linux'
+    return ''
+  }
+  const system = detect()
+  let os
+  function show(save = false) {
+    if (!save) {
+      const params = new URLSearchParams(history.state?.setup ?? location.search)
+      os = Object.hasOwn(labels, params.get('os')) ? params.get('os') : system
+      ci.checked = params.get('mode') === 'ci'
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.os === os)
+    const choice = new URLSearchParams()
+    if (os && os !== system) choice.set('os', os)
+    if (ci.checked) choice.set('mode', 'ci')
+    for (const link of links) link.search = choice
+    if (save) {
+      if (base) {
+        const url = new URL(location.href)
+        for (const key of ['os','mode']) {
+          if (choice.has(key)) url.searchParams.set(key,choice.get(key))
+          else url.searchParams.delete(key)
+        }
+        history.replaceState(null,'',url)
+        if (!agentLink) base.href = url
+      } else history.replaceState({setup:choice.toString()},'')
+    }
+    if (agentLink) {
+      choice.set('mode','ci')
+      agentLink.search = choice
+    }
+    setup.querySelector('.shell').hidden = !os
+    setup.querySelector('[role=status]').textContent = labels[os] || ''
+    const win = os === 'windows'
+    const compiler = ci.checked && os ? (win ? '& "$HOME\\.qq\\bin\\qq.exe"' : '~/.qq/bin/qq') : 'qq'
+    for (const [block, text] of snippets) {
+      const container = block.closest('.shell') || block
+      container.hidden = ci.checked && !os
+      block.textContent = text.replace(/^qq /gm, () => compiler+' ').replace(/^cd /m, win ? 'Set-Location ' : 'cd ')
+    }
+    const note = document.getElementById('setup-note')
+    if (!os) {
+      note.textContent = 'Choose the system you want to install on.'
+      return
+    }
+    const commands = win
+      ? `$url = "https://qq-lang.com/install.ps1"
+$file = "$env:TEMP\\$([guid]::NewGuid()).ps1"
+try {
+  Invoke-WebRequest $url -UseBasicParsing -OutFile $file -ErrorAction Stop
+  & $file -Version ${version} ${ci.checked ? '-Json' : '-ModifyPath'}
+} finally {
+  Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue
+}`
+      : `(
+  file=$(mktemp) || exit 1
+  trap 'rm -f "$file"' EXIT
+  curl -qfsS https://qq-lang.com/install.sh -o "$file" &&
+    sh "$file" --version ${version} ${ci.checked ? '--json' : '--modify-path'}
+)`
+    code.replaceChildren(...commands.split(/(\s+)/).map(word => {
+      if (!word.startsWith('-')) return word
+      const flag = document.createElement('span')
+      flag.textContent = word
+      return flag
+    }))
+    const run = document.createElement('code')
+    run.textContent = compiler + ' --version'
+    const instruction = ci.checked ? 'Returns JSON and leaves PATH alone. Run ' :
+      'Adds qq to your ' + (win ? 'user PATH.' : 'shell profile.') + ' Open a new terminal and run '
+    note.replaceChildren(instruction, run, '.')
+  }
+  ci.onchange = () => show(true)
+  addEventListener('pageshow', event => { if (event.persisted) show() })
+  addEventListener('popstate', () => show())
+  if (agentLink) agentLink.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    ci.checked = true
+    show(true)
+    ci.focus()
+    setup.scrollIntoView({block:'center'})
+  }
+  for (const button of buttons) button.onclick = () => {
+    os = button.dataset.os
+    show(true)
+  }
+  for (const block of document.querySelectorAll('.shell')) {
+    const button = block.querySelector('button')
+    button.onclick = () => copy(block.querySelector('pre').textContent, 'Commands copied')
+    button.hidden = false
+  }
+  show()
+  setup.hidden = false
+})()
