@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<link rel="canonical" href="https://qq-lang.com/links/">
+<meta name="description" content="Compare HTML parsing, loopback HTTP, command-line startup and peak memory in qq, Rust, Go and Python.">
+<meta property="og:description" content="Compare HTML parsing, loopback HTTP, command-line startup and peak memory in qq, Rust, Go and Python.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qq-lang.com/links/">
+<meta property="og:title" content="Extract links and form fields · qq">
+<meta property="og:image" content="https://qq-lang.com/share.png">
+<meta property="og:image:alt" content="A quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta name="twitter:card" content="summary_large_image"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafbf6">
+<title>Extract links and form fields · qq</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css"></head>
+<body><a class="skip" href="links/#main">Skip to content</a><header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a>
+    <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+    <nav id="navbar" aria-label="Main">
+      <a href="learn/">Learn</a>
+      <a href="docs/">Docs</a>
+      <a href="examples/">Examples</a>
+      <a href="play/" id="play-link">Playground</a>
+      <a href="benchmarks/">Benchmarks</a>
+      <a href="agents/">For agents</a>
+      <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </nav>
+    <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path fill="currentColor" d="M10 2a8 8 0 0 1 0 16Z"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap docs">
+<details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.9</div><a href="docs/">Overview</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/" aria-current="page">HTML extraction</a><a href="agents/">For agents</a></aside></details>
+<aside><div class="kicker">qq v0.8.9</div><a href="docs/">Overview</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/" aria-current="page">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1 id="extract-links-and-form-fields">Extract links and form fields</h1>
+<p>Run these commands from the repository root with Python 3.9 or later, Rust, Go and qq. The benchmark uses <code>bin/qq</code> on Apple Silicon macOS and <code>target/release/qqc</code> with Clang on other Unix hosts. Set <code>QQ_BIN</code> to use another compiler.</p>
+<pre tabindex="0"><code class="language-sh">python3 bench/links.py
+python3 bench/links.py --runs 7 --live
+</code></pre>
+<p>The qq app uses the borrowed tag and attribute views in <code>std/html</code>, a reusable buffer for decoded text, and <code>http.get_url</code> for HTTPS input. It requires curl for public HTTPS fetches. The loopback measurement uses <code>std/http</code> directly.</p>
+<p>The first command stays on your machine. It builds the <a href="https://github.com/qq-core/qq/blob/main/bench/links/links.qq">qq</a>, <a href="https://github.com/qq-core/qq/blob/main/bench/links/links.rs">Rust</a> and <a href="https://github.com/qq-core/qq/blob/main/bench/links/links.go">Go</a> examples in a temporary directory and runs them alongside <a href="https://github.com/qq-core/qq/blob/main/bench/links/links.py">Python</a>. All four must match <a href="https://github.com/qq-core/qq/blob/main/bench/links/fixture.json">the expected JSON</a> for <a href="https://github.com/qq-core/qq/blob/main/bench/links/fixture.html">the sample page</a>. The optional <code>--live</code> check downloads <code>https://example.com/</code> once with curl and sends the same HTML through all four loopback servers. A page with no links or controls gives two empty arrays.</p>
+<h2 id="check-individual-gets">Check individual GETs</h2>
+<p>Run <code>QQ_STD=std ./bin/qq run bench/links/latency.qq -- 50 4096 first 0</code> for 50 requests with a 4,096-byte body. The arguments are the request count, body size in bytes, connection mode and delay between requests in microseconds. Compare <code>first</code> with <code>eager</code>, then change the body to 4,097 bytes or the delay to 2,000. The first mode permits a deferred connection on Darwin. Both modes can connect eagerly on other targets.</p>
+<p>Each GET uses a fresh loopback connection and a five-second budget. This probe measures the call through receipt of the whole response, then verifies status and every byte. It excludes extraction, pacing and output. It reports the listener port, counts and nearest-rank p50, p95, p99 and maximum in nanoseconds for completed GETs. On a failed GET it reports the partial counts and failed duration and exits nonzero without retrying. Keep failed runs when comparing distributions. The four-language benchmark measures complete batches separately.</p>
+<h2 id="run-one-app">Run one app</h2>
+<pre tabindex="0"><code class="language-sh">QQ_STD=std ./bin/qq run bench/links/links.qq -- --loopback bench/links/fixture.html
+mkdir -p .local
+rustc --edition=2021 -O bench/links/links.rs -o .local/links-rs
+.local/links-rs --loopback bench/links/fixture.html
+go run bench/links/links.go --loopback bench/links/fixture.html
+python3 bench/links/links.py --loopback bench/links/fixture.html
+</code></pre>
+<p>Each app accepts <code>[--loopback] [FILE|HTTPS_URL [COUNT]]</code>. With no arguments it downloads <code>https://example.com/</code>. HTTPS uses curl with a 15-second timeout and a 4 MiB limit. A count repeats the work on the same input, writes elapsed nanoseconds to stderr and prints the last JSON result to stdout. Each app fetches a remote source only once.</p>
+<ul>
+<li><code>links</code> includes every <code>a</code> or <code>area</code> with an <code>href</code>, in source order. Each entry has the original URL in <code>href</code>, the remaining attributes in <code>attrs</code> and the trimmed link text in <code>text</code>. Relative URLs and duplicates are preserved.</li>
+<li><code>fields</code> includes <code>input</code>, <code>select</code>, <code>textarea</code> and <code>button</code> elements with their tag, attributes and trimmed text. An input&#39;s value is in <code>attrs.value</code>. A select&#39;s text includes all its options. Boolean attributes have an empty string value.</li>
+</ul>
+<p>Use static UTF-8 HTML. The samples skip comments and scripts, never execute JavaScript and never follow extracted links. qq, Rust and Go scan a limited subset of HTML. Python uses <code>html.parser</code>. Malformed HTML and unusual character references can give different results. Keep in mind that field attributes can contain private data.</p>
+<h2 id="read-the-timings">Read the timings</h2>
+<p>Each measured batch runs inside one process. The runner rotates language order, discards one warmup batch and reports the median of the batch averages. It checks JSON values, so object key order and equivalent escape sequences can differ.</p>
+<ul>
+<li><strong>Parse + JSON</strong> includes extraction and serialization from memory.</li>
+<li><strong>HTTP + parse + JSON</strong> adds a sequential HTTP/1.1 GET to a server in the same process on an OS-assigned <code>127.0.0.1</code> port. Each request opens a fresh TCP connection. The range spans the fastest and slowest batch averages. Requests/s is the reciprocal of the median time.</li>
+<li><strong>File CLI</strong> includes process startup, reading the sample, extraction, JSON output and exit. <strong>HTTP peak RSS</strong> comes from a separate one-request invocation.</li>
+</ul>
+<p>The results describe these programs and libraries on your machine. qq uses <code>std/http</code>, Go uses <code>net/http</code>, Python uses <code>http.server</code> and <code>http.client</code>, and Rust implements only the fixed loopback exchange over <code>std::net</code>. Build time and public network latency are separate from the table.</p>
+<h2 id="results">Results</h2>
+<p>On macOS arm64, <code>python3 bench/links.py --runs 7</code> checked five links and five fields against <a href="https://github.com/qq-core/qq/blob/main/bench/links/fixture.json">the expected JSON</a>. Each batch used the same 995-byte page for 3,000 in-memory extractions or 50 loopback requests. The runner discarded one warmup batch and took the median of the next seven.</p>
+<div tabindex="0" class="scroll-table"><table>
+<thead>
+<tr>
+<th>Program</th>
+<th align="right">Parse + JSON</th>
+<th align="right">HTTP + parse + JSON</th>
+<th align="right">File CLI</th>
+<th align="right">HTTP peak RSS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.qq">qq 0.8.7</a></td>
+<td align="right">1.33 µs</td>
+<td align="right">114.34 µs</td>
+<td align="right">2.99 ms</td>
+<td align="right">1.88 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.rs">Rust 1.100.1</a></td>
+<td align="right">3.81 µs</td>
+<td align="right">136.62 µs</td>
+<td align="right">2.66 ms</td>
+<td align="right">2.14 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.go">Go 1.27.4</a></td>
+<td align="right">7.12 µs</td>
+<td align="right">184.24 µs</td>
+<td align="right">4.69 ms</td>
+<td align="right">12.62 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.py">Python 3.9.6</a></td>
+<td align="right">117.62 µs</td>
+<td align="right">365.45 µs</td>
+<td align="right">35.29 ms</td>
+<td align="right">16.12 MiB</td>
+</tr>
+</tbody></table></div>
+<p>The <a href="https://github.com/qq-core/qq/blob/main/bench/links.py">runner</a> used <code>qq build -t aarch64 --release -O3</code>, <code>rustc --edition=2021 -O</code> and <code>go build</code>. qq uses <a href="https://github.com/qq-core/qq/blob/main/std/html.qq">std/html</a>. The Rust program includes its own scanner. Python uses <code>html.parser</code>. The timings compare these implementations on this input. Rust had the shortest file CLI time.</p>
+<p>The <a href="https://github.com/qq-core/qq/blob/main/README.md">README</a> counts each whole source file with <code>o200k_base</code> from <code>js-tiktoken</code> 1.0.21, including comments, tests and the final newline. The qq program is 1,217 tokens with its two inline tests and 1,034 without them. These counts exclude library code and the tokens spent prompting, checking and fixing a program.</p>
+<h2 id="qq-089">qq 0.8.9</h2>
+<p>We ran the same command again on macOS arm64. All four programs returned the expected five links and five fields, both from the file and over loopback HTTP. These are medians from seven measured batches after one warmup. Peak memory comes from a separate request.</p>
+<div tabindex="0" class="scroll-table"><table>
+<thead>
+<tr>
+<th>Program</th>
+<th align="right">Parse + JSON</th>
+<th align="right">HTTP + parse + JSON</th>
+<th align="right">File CLI</th>
+<th align="right">HTTP peak RSS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.qq">qq 0.8.9</a></td>
+<td align="right">1.40 µs</td>
+<td align="right">130.26 µs</td>
+<td align="right">2.78 ms</td>
+<td align="right">1.88 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.rs">Rust 1.100.1</a></td>
+<td align="right">3.88 µs</td>
+<td align="right">144.47 µs</td>
+<td align="right">3.12 ms</td>
+<td align="right">2.14 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.go">Go 1.27.4</a></td>
+<td align="right">7.49 µs</td>
+<td align="right">198.26 µs</td>
+<td align="right">5.11 ms</td>
+<td align="right">12.50 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qq-core/qq/blob/main/bench/links/links.py">Python 3.9.6</a></td>
+<td align="right">124.37 µs</td>
+<td align="right">387.96 µs</td>
+<td align="right">39.26 ms</td>
+<td align="right">16.14 MiB</td>
+</tr>
+</tbody></table></div>
+<p>qq had the shortest median time in all three measurements. Rust led the file CLI in the earlier run. On a 995-byte input, process startup can change the order. For a larger input, <a href="https://github.com/qq-core/qq/tree/main/bench/apps/">the whole-program benchmark</a> runs these same four programs on a package index with 8,192 links and 16,384 form controls.</p>
+</article>
+<aside class="contents"><div class="kicker">On this page</div><a href="links/#check-individual-gets">Check individual GETs</a><a href="links/#run-one-app">Run one app</a><a href="links/#read-the-timings">Read the timings</a><a href="links/#results">Results</a><a href="links/#qq-089">qq 0.8.9</a></aside>
+</main><footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="https://github.com/qq-core/qq/blob/main/LICENSE">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer></body></html>

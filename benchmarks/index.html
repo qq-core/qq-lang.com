@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<link rel="canonical" href="https://qq-lang.com/benchmarks/">
+<meta name="description" content="Compare the runtime, line counts and source tokens of four complete programs in qq, Rust, Go and Python. Download all the measurements and run them yourself.">
+<meta property="og:description" content="Compare the runtime, line counts and source tokens of four complete programs in qq, Rust, Go and Python. Download all the measurements and run them yourself.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qq-lang.com/benchmarks/">
+<meta property="og:title" content="Benchmarks · qq">
+<meta property="og:image" content="https://qq-lang.com/share.png">
+<meta property="og:image:alt" content="A quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta name="twitter:card" content="summary_large_image">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#086353">
+<title>Benchmarks · qq</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
+<script src="site.js"></script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="benchmarks.css">
+</head>
+<body>
+<a class="skip" href="benchmarks/#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a>
+    <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+    <nav id="navbar" aria-label="Main">
+      <a href="learn/">Learn</a>
+      <a href="docs/">Docs</a>
+      <a href="examples/">Examples</a>
+      <a href="play/" id="play-link">Playground</a>
+      <a href="benchmarks/">Benchmarks</a>
+      <a href="agents/">For agents</a>
+      <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </nav>
+    <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path fill="currentColor" d="M10 2a8 8 0 0 1 0 16Z"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap measures" id="main" data-picker>
+  <div class="measure-title"><h1>Benchmarks</h1><div class="styles" role="group" aria-label="qq compiler backend"><button data-show="aarch64" aria-pressed="true">Direct ARM64</button><button data-show="native" aria-pressed="false">C11 + Clang</button></div></div>
+  <div class="bench-top">
+    <div>
+      <p>We ran four programs in qq, Rust, Go and Python on one Apple Silicon Mac. Each version gets the same input. We check every answer.</p>
+      <p><a href="benchmarks/#reports">Request report</a> · <a href="benchmarks/#stacks">Stack profile</a> · <a href="benchmarks/#terrain">Terrain routing</a> · <a href="benchmarks/#links">HTML catalogue</a></p>
+      <h2>How often did qq win?</h2>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Against</th><th scope="col">Faster</th><th scope="col">Fewer lines</th><th scope="col">Both</th><th scope="col">Fewer tokens</th></tr></thead><tbody><tr><th scope="row">Rust</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>2 / 4</td></tr><tr><th scope="row">Go</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>3 / 4</td></tr><tr><th scope="row">Python</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>1 / 4</td></tr></tbody><tfoot><tr><th scope="row">Total</th><td>12 / 12</td><td>8 / 12</td><td>8 / 12</td><td>6 / 12</td></tr></tfoot></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Against</th><th scope="col">Faster</th><th scope="col">Fewer lines</th><th scope="col">Both</th><th scope="col">Fewer tokens</th></tr></thead><tbody><tr><th scope="row">Rust</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>2 / 4</td></tr><tr><th scope="row">Go</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>3 / 4</td></tr><tr><th scope="row">Python</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>1 / 4</td></tr></tbody><tfoot><tr><th scope="row">Total</th><td>12 / 12</td><td>8 / 12</td><td>8 / 12</td><td>6 / 12</td></tr></tfoot></table></div></div>
+      <p class="fine">Each row compares four programs. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
+      <p><a href="benchmarks/#method">Run them yourself</a> · <a href="benchmarks/#size">Source totals</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
+    </div>
+    <figure id="map">
+      <canvas id="terrain-map" width="768" height="512" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
+      <figcaption>
+        <output id="route">The terrain benchmark covers 393,216 cells.</output>
+        <span id="route-help" hidden>Pick a destination or use the arrow keys.</span>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="key">All times include startup, file I/O and exit. Each dot is one run. The bar ends at the median.</p>
+  <section class="workload" id="reports">
+      <h2>Request report</h2><p>Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency.</p>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>43.59</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="8.708%" height="6" y="7"/><circle cx="9.056%" cy="10" r="2.6"/><circle cx="8.634%" cy="10" r="2.6"/><circle cx="8.685%" cy="10" r="2.6"/><circle cx="8.893%" cy="10" r="2.6"/><circle cx="8.876%" cy="10" r="2.6"/><circle cx="8.848%" cy="10" r="2.6"/><circle cx="8.642%" cy="10" r="2.6"/><circle cx="8.629%" cy="10" r="2.6"/><circle cx="8.753%" cy="10" r="2.6"/><circle cx="8.730%" cy="10" r="2.6"/><circle cx="8.658%" cy="10" r="2.6"/><circle cx="8.681%" cy="10" r="2.6"/></svg></td><td>43.20–45.34</td><td>41</td><td>366</td></tr><tr><th scope="row">Rust</th><td><b>63.66</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.716%" height="6" y="7"/><circle cx="12.861%" cy="10" r="2.6"/><circle cx="12.705%" cy="10" r="2.6"/><circle cx="12.787%" cy="10" r="2.6"/><circle cx="12.747%" cy="10" r="2.6"/><circle cx="12.715%" cy="10" r="2.6"/><circle cx="13.103%" cy="10" r="2.6"/><circle cx="12.717%" cy="10" r="2.6"/><circle cx="12.724%" cy="10" r="2.6"/><circle cx="12.671%" cy="10" r="2.6"/><circle cx="12.604%" cy="10" r="2.6"/><circle cx="12.656%" cy="10" r="2.6"/><circle cx="12.696%" cy="10" r="2.6"/></svg></td><td>63.10–65.60</td><td>40</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>106.79</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="21.330%" height="6" y="7"/><circle cx="21.975%" cy="10" r="2.6"/><circle cx="21.566%" cy="10" r="2.6"/><circle cx="21.206%" cy="10" r="2.6"/><circle cx="21.099%" cy="10" r="2.6"/><circle cx="21.429%" cy="10" r="2.6"/><circle cx="21.786%" cy="10" r="2.6"/><circle cx="21.218%" cy="10" r="2.6"/><circle cx="21.392%" cy="10" r="2.6"/><circle cx="21.518%" cy="10" r="2.6"/><circle cx="20.886%" cy="10" r="2.6"/><circle cx="21.269%" cy="10" r="2.6"/><circle cx="21.179%" cy="10" r="2.6"/></svg></td><td>104.56–110.01</td><td>57</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>474.09</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="94.701%" height="6" y="7"/><circle cx="94.331%" cy="10" r="2.6"/><circle cx="92.874%" cy="10" r="2.6"/><circle cx="95.070%" cy="10" r="2.6"/><circle cx="92.080%" cy="10" r="2.6"/><circle cx="95.469%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="95.744%" cy="10" r="2.6"/><circle cx="93.526%" cy="10" r="2.6"/><circle cx="93.900%" cy="10" r="2.6"/><circle cx="95.349%" cy="10" r="2.6"/><circle cx="95.323%" cy="10" r="2.6"/><circle cx="94.104%" cy="10" r="2.6"/></svg></td><td>460.97–500.62</td><td>32</td><td>221</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>44.09</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="8.769%" height="6" y="7"/><circle cx="8.839%" cy="10" r="2.6"/><circle cx="8.672%" cy="10" r="2.6"/><circle cx="8.685%" cy="10" r="2.6"/><circle cx="8.618%" cy="10" r="2.6"/><circle cx="9.185%" cy="10" r="2.6"/><circle cx="8.845%" cy="10" r="2.6"/><circle cx="8.967%" cy="10" r="2.6"/><circle cx="8.814%" cy="10" r="2.6"/><circle cx="8.590%" cy="10" r="2.6"/><circle cx="9.053%" cy="10" r="2.6"/><circle cx="8.700%" cy="10" r="2.6"/><circle cx="8.724%" cy="10" r="2.6"/></svg></td><td>43.19–46.18</td><td>41</td><td>366</td></tr><tr><th scope="row">Rust</th><td><b>64.63</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.853%" height="6" y="7"/><circle cx="12.722%" cy="10" r="2.6"/><circle cx="12.909%" cy="10" r="2.6"/><circle cx="12.922%" cy="10" r="2.6"/><circle cx="12.724%" cy="10" r="2.6"/><circle cx="12.721%" cy="10" r="2.6"/><circle cx="12.871%" cy="10" r="2.6"/><circle cx="13.052%" cy="10" r="2.6"/><circle cx="12.835%" cy="10" r="2.6"/><circle cx="13.151%" cy="10" r="2.6"/><circle cx="13.304%" cy="10" r="2.6"/><circle cx="12.746%" cy="10" r="2.6"/><circle cx="12.700%" cy="10" r="2.6"/></svg></td><td>63.86–66.90</td><td>40</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>107.82</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="21.442%" height="6" y="7"/><circle cx="21.306%" cy="10" r="2.6"/><circle cx="21.533%" cy="10" r="2.6"/><circle cx="20.658%" cy="10" r="2.6"/><circle cx="20.911%" cy="10" r="2.6"/><circle cx="21.350%" cy="10" r="2.6"/><circle cx="22.073%" cy="10" r="2.6"/><circle cx="21.074%" cy="10" r="2.6"/><circle cx="22.507%" cy="10" r="2.6"/><circle cx="21.600%" cy="10" r="2.6"/><circle cx="20.870%" cy="10" r="2.6"/><circle cx="21.622%" cy="10" r="2.6"/><circle cx="21.627%" cy="10" r="2.6"/></svg></td><td>103.88–113.18</td><td>57</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>479.89</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="95.435%" height="6" y="7"/><circle cx="95.825%" cy="10" r="2.6"/><circle cx="94.849%" cy="10" r="2.6"/><circle cx="93.616%" cy="10" r="2.6"/><circle cx="94.596%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="97.680%" cy="10" r="2.6"/><circle cx="93.348%" cy="10" r="2.6"/><circle cx="98.255%" cy="10" r="2.6"/><circle cx="94.403%" cy="10" r="2.6"/><circle cx="95.364%" cy="10" r="2.6"/><circle cx="95.507%" cy="10" r="2.6"/><circle cx="98.700%" cy="10" r="2.6"/></svg></td><td>469.39–502.84</td><td>32</td><td>221</td></tr></tbody></table></div></div>
+      <div class="volume">32,644,772 bytes in · 6,851 bytes checked</div>
+      <details class="program-source"><summary>Read the source</summary>
+    <div class="side-by-side">
+      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="kw">struct</span> Report:
+ route <span class="kw">str</span>
+ errors,total <span class="kw">uint</span>
+ times Vec&lt;<span class="kw">uint</span>&gt;
+
+Report.<span class="fn">percentile</span>(p <span class="kw">uint</span>) <span class="kw">uint</span>: times[(times.len*p-<span class="num">1</span>)/<span class="num">100</span>]
+
+<span class="fn">field</span>(text <span class="kw">str</span>,pos *<span class="kw">uint</span>,sep <span class="kw">byte</span>) <span class="kw">str</span>:
+ start=*pos
+ n=<span class="kw">str</span>.<span class="fn">index_of_byte</span>(text[start..],sep)??(text.len-start)
+ *pos=start+n+<span class="num">1</span>
+ text[start..start+n]
+
+<span class="fn">summarize</span>(text <span class="kw">str</span>) <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
+ ids=map.<span class="fn">str_new</span>()
+ reports=vec.new&lt;Report&gt;()
+ pos=<span class="num">0</span>
+ <span class="kw">while</span> pos&lt;text.len:
+  route=<span class="fn">field</span>(text,&amp;pos,<span class="str">'\t'</span>)
+  status=<span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">field</span>(text,&amp;pos,<span class="str">'\t'</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
+  size=<span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">field</span>(text,&amp;pos,<span class="str">'\t'</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
+  latency=<span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">field</span>(text,&amp;pos,<span class="str">'\n'</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
+  i=ids.<span class="fn">get</span>(route)??reports.len
+  <span class="kw">if</span> i==reports.len:
+   ids.<span class="fn">set</span>(route,i)
+   reports.<span class="fn">push</span>(Report{=route})
+  r=&amp;reports[i]
+  <span class="kw">if</span> status&gt;=<span class="num">500</span>: r.errors++
+  r.total+=size
+  r.times.<span class="fn">push</span>(latency)
+
+ reports.<span class="fn">sort_by</span>(|a,b|<span class="kw">str</span>.<span class="fn">cmp</span>(a.route,b.route))
+ <span class="kw">for</span> i..reports.len:
+  sort.<span class="fn">slice_u64</span>(reports[i].times.<span class="fn">as_slice</span>())
+  r=&amp;reports[i]
+  <span class="fn">puts</span>(<span class="str">f"{r.route}\t{r.times.len}\t{r.errors}\t{r.total}\t{r.percentile(50)}\t{r.percentile(95)}\t{r.percentile(99)}"</span>)
+ <span class="num">0</span>
+
+<span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
+ input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
+ <span class="fn">summarize</span>(input.<span class="fn">as_str</span>())</code></pre></div>
+      <div data-picker><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><pre tabindex="0"><code>use std::{collections::HashMap, env, fs};
+
+#[derive(Default)]
+struct Report {
+    errors: u64,
+    total: u64,
+    times: Vec&lt;u64&gt;,
+}
+
+fn main() {
+    let input = fs::read_to_string(env::args().nth(1).unwrap()).unwrap();
+    let mut reports = HashMap::&lt;&amp;str, Report&gt;::new();
+    for line in input.lines() {
+        let mut fields = line.split('\t');
+        let route = fields.next().unwrap();
+        let mut number = || fields.next().unwrap().parse::&lt;u64&gt;().unwrap();
+        let report = reports.entry(route).or_default();
+        if number() &gt;= 500 {
+            report.errors += 1;
+        }
+        report.total += number();
+        report.times.push(number());
+    }
+
+    let mut rows: Vec&lt;_&gt; = reports.into_iter().collect();
+    rows.sort_unstable_by_key(|(route, _)| *route);
+    for (route, mut report) in rows {
+        report.times.sort_unstable();
+        let n = report.times.len();
+        let percentile = |p: usize| report.times[(n * p - 1) / 100];
+        println!(
+            &quot;{route}\t{n}\t{}\t{}\t{}\t{}\t{}&quot;,
+            report.errors,
+            report.total,
+            percentile(50),
+            percentile(95),
+            percentile(99)
+        );
+    }
+}</code></pre></div><div data-panel="Go" hidden><pre tabindex="0"><code>package main
+
+import (
+	&quot;bytes&quot;
+	&quot;fmt&quot;
+	&quot;maps&quot;
+	&quot;os&quot;
+	&quot;slices&quot;
+	&quot;strconv&quot;
+)
+
+type report struct {
+	errors, total uint64
+	times         []uint64
+}
+
+func number(field []byte) uint64 {
+	n, err := strconv.ParseUint(string(field), 10, 64)
+	if err != nil {
+		panic(err)
+	}
+	return n
+}
+
+func main() {
+	input, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	reports := make(map[string]*report)
+	tab := []byte{'\t'}
+	for len(input) &gt; 0 {
+		route, rest, _ := bytes.Cut(input, tab)
+		status, rest, _ := bytes.Cut(rest, tab)
+		size, rest, _ := bytes.Cut(rest, tab)
+		latency, rest, _ := bytes.Cut(rest, []byte{'\n'})
+		input = rest
+		r := reports[string(route)]
+		if r == nil {
+			r = &amp;report{}
+			reports[string(route)] = r
+		}
+		if number(status) &gt;= 500 {
+			r.errors++
+		}
+		r.total += number(size)
+		r.times = append(r.times, number(latency))
+	}
+
+	for _, route := range slices.Sorted(maps.Keys(reports)) {
+		r := reports[route]
+		slices.Sort(r.times)
+		n := len(r.times)
+		percentile := func(p int) uint64 { return r.times[(n*p-1)/100] }
+		fmt.Printf(&quot;%s\t%d\t%d\t%d\t%d\t%d\t%d\n&quot;, route, n, r.errors, r.total, percentile(50), percentile(95), percentile(99))
+	}
+}</code></pre></div><div data-panel="Python" hidden><pre tabindex="0"><code>import sys
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Report:
+    errors: int = 0
+    total: int = 0
+    times: list[int] = field(default_factory=list)
+
+
+def main():
+    reports = defaultdict(Report)
+    with open(sys.argv[1], &quot;rb&quot;) as data:
+        for line in data:
+            route, status, size, latency = line.split(b&quot;\t&quot;)
+            report = reports[route]
+            if int(status) &gt;= 500:
+                report.errors += 1
+            report.total += int(size)
+            report.times.append(int(latency))
+
+    for route, report in sorted(reports.items()):
+        report.times.sort()
+        n = len(report.times)
+        ranks = [report.times[(n * p - 1) // 100] for p in (50, 95, 99)]
+        print(route.decode(&quot;ascii&quot;), n, report.errors, report.total, *ranks, sep=&quot;\t&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre></div></div>
+    </div>
+  </details>
+    </section><section class="workload" id="stacks">
+      <h2>Stack profile</h2><p>Turn 200,000 folded call stacks into a profile. Count the samples in each function and its callees, then write 20,217 paths in sorted order.</p>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>18.60</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="14.166%" height="6" y="7"/><circle cx="14.490%" cy="10" r="2.6"/><circle cx="14.052%" cy="10" r="2.6"/><circle cx="14.115%" cy="10" r="2.6"/><circle cx="13.801%" cy="10" r="2.6"/><circle cx="14.058%" cy="10" r="2.6"/><circle cx="14.583%" cy="10" r="2.6"/><circle cx="14.020%" cy="10" r="2.6"/><circle cx="13.831%" cy="10" r="2.6"/><circle cx="14.530%" cy="10" r="2.6"/><circle cx="14.217%" cy="10" r="2.6"/><circle cx="14.434%" cy="10" r="2.6"/><circle cx="14.328%" cy="10" r="2.6"/></svg></td><td>18.12–19.15</td><td>41</td><td>335</td></tr><tr><th scope="row">Rust</th><td><b>20.27</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="15.441%" height="6" y="7"/><circle cx="15.567%" cy="10" r="2.6"/><circle cx="15.028%" cy="10" r="2.6"/><circle cx="15.294%" cy="10" r="2.6"/><circle cx="15.388%" cy="10" r="2.6"/><circle cx="15.494%" cy="10" r="2.6"/><circle cx="15.601%" cy="10" r="2.6"/><circle cx="14.966%" cy="10" r="2.6"/><circle cx="15.720%" cy="10" r="2.6"/><circle cx="15.246%" cy="10" r="2.6"/><circle cx="15.209%" cy="10" r="2.6"/><circle cx="16.138%" cy="10" r="2.6"/><circle cx="15.765%" cy="10" r="2.6"/></svg></td><td>19.65–21.19</td><td>31</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>21.52</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.386%" height="6" y="7"/><circle cx="16.718%" cy="10" r="2.6"/><circle cx="16.355%" cy="10" r="2.6"/><circle cx="16.638%" cy="10" r="2.6"/><circle cx="15.519%" cy="10" r="2.6"/><circle cx="15.665%" cy="10" r="2.6"/><circle cx="16.987%" cy="10" r="2.6"/><circle cx="15.870%" cy="10" r="2.6"/><circle cx="17.486%" cy="10" r="2.6"/><circle cx="15.577%" cy="10" r="2.6"/><circle cx="15.420%" cy="10" r="2.6"/><circle cx="16.418%" cy="10" r="2.6"/><circle cx="16.749%" cy="10" r="2.6"/></svg></td><td>20.25–22.96</td><td>50</td><td>314</td></tr><tr><th scope="row">Python</th><td><b>121.58</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="92.596%" height="6" y="7"/><circle cx="99.430%" cy="10" r="2.6"/><circle cx="95.281%" cy="10" r="2.6"/><circle cx="91.470%" cy="10" r="2.6"/><circle cx="91.762%" cy="10" r="2.6"/><circle cx="90.985%" cy="10" r="2.6"/><circle cx="92.758%" cy="10" r="2.6"/><circle cx="93.442%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="90.934%" cy="10" r="2.6"/><circle cx="90.399%" cy="10" r="2.6"/><circle cx="92.434%" cy="10" r="2.6"/><circle cx="93.842%" cy="10" r="2.6"/></svg></td><td>118.70–131.31</td><td>19</td><td>144</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>15.08</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="11.548%" height="6" y="7"/><circle cx="11.066%" cy="10" r="2.6"/><circle cx="11.469%" cy="10" r="2.6"/><circle cx="12.425%" cy="10" r="2.6"/><circle cx="11.627%" cy="10" r="2.6"/><circle cx="11.315%" cy="10" r="2.6"/><circle cx="11.358%" cy="10" r="2.6"/><circle cx="12.272%" cy="10" r="2.6"/><circle cx="11.439%" cy="10" r="2.6"/><circle cx="12.114%" cy="10" r="2.6"/><circle cx="11.931%" cy="10" r="2.6"/><circle cx="12.264%" cy="10" r="2.6"/><circle cx="11.174%" cy="10" r="2.6"/></svg></td><td>14.45–16.23</td><td>41</td><td>335</td></tr><tr><th scope="row">Rust</th><td><b>21.40</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.385%" height="6" y="7"/><circle cx="16.756%" cy="10" r="2.6"/><circle cx="15.378%" cy="10" r="2.6"/><circle cx="16.209%" cy="10" r="2.6"/><circle cx="17.736%" cy="10" r="2.6"/><circle cx="16.138%" cy="10" r="2.6"/><circle cx="15.251%" cy="10" r="2.6"/><circle cx="17.277%" cy="10" r="2.6"/><circle cx="16.619%" cy="10" r="2.6"/><circle cx="15.940%" cy="10" r="2.6"/><circle cx="16.560%" cy="10" r="2.6"/><circle cx="17.078%" cy="10" r="2.6"/><circle cx="15.529%" cy="10" r="2.6"/></svg></td><td>19.92–23.16</td><td>31</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>22.01</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.852%" height="6" y="7"/><circle cx="16.079%" cy="10" r="2.6"/><circle cx="16.204%" cy="10" r="2.6"/><circle cx="17.087%" cy="10" r="2.6"/><circle cx="16.916%" cy="10" r="2.6"/><circle cx="16.967%" cy="10" r="2.6"/><circle cx="15.405%" cy="10" r="2.6"/><circle cx="16.181%" cy="10" r="2.6"/><circle cx="16.848%" cy="10" r="2.6"/><circle cx="15.311%" cy="10" r="2.6"/><circle cx="16.856%" cy="10" r="2.6"/><circle cx="16.861%" cy="10" r="2.6"/><circle cx="16.919%" cy="10" r="2.6"/></svg></td><td>20.00–22.32</td><td>50</td><td>314</td></tr><tr><th scope="row">Python</th><td><b>125.80</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="96.315%" height="6" y="7"/><circle cx="96.390%" cy="10" r="2.6"/><circle cx="92.150%" cy="10" r="2.6"/><circle cx="96.240%" cy="10" r="2.6"/><circle cx="96.629%" cy="10" r="2.6"/><circle cx="93.528%" cy="10" r="2.6"/><circle cx="93.705%" cy="10" r="2.6"/><circle cx="97.699%" cy="10" r="2.6"/><circle cx="93.819%" cy="10" r="2.6"/><circle cx="97.386%" cy="10" r="2.6"/><circle cx="97.430%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="94.776%" cy="10" r="2.6"/></svg></td><td>120.36–130.61</td><td>19</td><td>144</td></tr></tbody></table></div></div>
+      <div class="volume">10,527,455 bytes in · 1,184,450 bytes checked</div>
+      <details class="program-source"><summary>Read the source</summary>
+    <div class="side-by-side">
+      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="kw">struct</span> Entry: path <span class="kw">str</span>,own,children <span class="kw">uint</span>
+<span class="kw">struct</span> Profile: ids map.StrMap,rows Vec&lt;Entry&gt;
+
+Profile.<span class="fn">index</span>(path <span class="kw">str</span>) <span class="kw">uint</span> <span class="kw">uses</span> <span class="kw">mem</span> <span class="kw">alloc</span>:
+ <span class="kw">if</span> i=ids.<span class="fn">get</span>(path): <span class="kw">return</span> i
+ i=rows.len
+ ids.<span class="fn">set</span>(path,i)
+ rows.<span class="fn">push</span>(Entry{=path})
+ i
+
+<span class="fn">summarize</span>(text <span class="kw">str</span>) <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
+ profile=Profile{ids=map.<span class="fn">str_new</span>()}
+ <span class="kw">while</span> text.len&gt;<span class="num">0</span>:
+  end=<span class="kw">str</span>.<span class="fn">index_of_byte</span>(text,<span class="str">'\n'</span>)??text.len
+  path,raw=<span class="kw">str</span>.<span class="fn">rsplit_once</span>(text[..end],<span class="str">" "</span>) <span class="kw">else</span> <span class="kw">return</span> <span class="num">1</span>
+  n=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw) !_: <span class="kw">return</span> <span class="num">1</span>
+  i=profile.<span class="fn">index</span>(path)
+  profile.rows[i].own+=n
+  <span class="kw">if</span> end==text.len: <span class="kw">break</span>
+  text=text[end+<span class="num">1</span>..]
+
+ <span class="com">// Expand each distinct stack once, regardless of how often it was sampled.</span>
+ leaves=profile.rows.len
+ <span class="kw">for</span> i..leaves:
+  row=profile.rows[i]
+  path=row.path
+  <span class="kw">while</span> pos=<span class="kw">str</span>.<span class="fn">last_index_of_byte</span>(path,<span class="str">';'</span>):
+   path=path[..pos]
+   j=profile.<span class="fn">index</span>(path)
+   profile.rows[j].children+=row.own
+
+ profile.rows.<span class="fn">sort_by</span>(|a,b|<span class="kw">str</span>.<span class="fn">cmp</span>(a.path,b.path))
+ out=Buf{}
+ <span class="kw">for</span> row <span class="kw">in</span> profile.rows:
+  out.<span class="fn">push</span>(<span class="str">f"{row.path}\t{row.own+row.children}\t{row.own}\n"</span>)
+ <span class="kw">io</span>.<span class="fn">print</span>(out.<span class="fn">as_str</span>())
+ <span class="num">0</span>
+
+<span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
+ input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
+ <span class="fn">summarize</span>(input.<span class="fn">as_str</span>())</code></pre></div>
+      <div data-picker><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><pre tabindex="0"><code>use std::collections::HashMap;
+use std::io::{self, BufWriter, Write};
+use std::{env, fs};
+
+fn main() -&gt; io::Result&lt;()&gt; {
+    let input = fs::read_to_string(env::args_os().nth(1).unwrap())?;
+    let mut own = HashMap::&lt;&amp;str, u64&gt;::new();
+    for line in input.lines() {
+        let (path, count) = line.rsplit_once(' ').unwrap();
+        *own.entry(path).or_default() += count.parse::&lt;u64&gt;().unwrap();
+    }
+
+    // Expand each distinct stack once, regardless of how often it was sampled.
+    let mut total = own.clone();
+    for (&amp;stack, &amp;samples) in &amp;own {
+        let mut path = stack;
+        while let Some((parent, _)) = path.rsplit_once(';') {
+            *total.entry(parent).or_default() += samples;
+            path = parent;
+        }
+    }
+
+    let mut rows: Vec&lt;_&gt; = total.into_iter().collect();
+    rows.sort_unstable();
+    let mut out = BufWriter::new(io::stdout().lock());
+    for (path, samples) in rows {
+        let local = own.get(path).copied().unwrap_or_default();
+        writeln!(out, &quot;{path}\t{samples}\t{local}&quot;)?;
+    }
+    out.flush()
+}</code></pre></div><div data-panel="Go" hidden><pre tabindex="0"><code>package main
+
+import (
+	&quot;bufio&quot;
+	&quot;maps&quot;
+	&quot;os&quot;
+	&quot;slices&quot;
+	&quot;strconv&quot;
+	&quot;strings&quot;
+)
+
+func main() {
+	data, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	own := make(map[string]uint64)
+	for line := range strings.Lines(string(data)) {
+		path, raw, _ := strings.Cut(strings.TrimSuffix(line, &quot;\n&quot;), &quot; &quot;)
+		n, err := strconv.ParseUint(raw, 10, 64)
+		if err != nil {
+			panic(err)
+		}
+		own[path] += n
+	}
+
+	// Expand each distinct stack once, regardless of how often it was sampled.
+	total := maps.Clone(own)
+	for path, n := range own {
+		for {
+			i := strings.LastIndexByte(path, ';')
+			if i &lt; 0 {
+				break
+			}
+			path = path[:i]
+			total[path] += n
+		}
+	}
+
+	out := bufio.NewWriter(os.Stdout)
+	for _, path := range slices.Sorted(maps.Keys(total)) {
+		row := append(out.AvailableBuffer(), path...)
+		row = strconv.AppendUint(append(row, '\t'), total[path], 10)
+		row = strconv.AppendUint(append(row, '\t'), own[path], 10)
+		out.Write(append(row, '\n'))
+	}
+	if err := out.Flush(); err != nil {
+		panic(err)
+	}
+}</code></pre></div><div data-panel="Python" hidden><pre tabindex="0"><code>import sys
+from collections import Counter
+
+own = Counter()
+with open(sys.argv[1], &quot;rb&quot;) as profile:
+    for line in profile:
+        path, count = line.rsplit(b&quot; &quot;, 1)
+        own[path] += int(count)
+
+# Expand each distinct stack once, regardless of how often it was sampled.
+total = own.copy()
+for path, samples in own.items():
+    while (end := path.rfind(b&quot;;&quot;)) &gt;= 0:
+        path = path[:end]
+        total[path] += samples
+
+sys.stdout.buffer.writelines(
+    b&quot;%s\t%d\t%d\n&quot; % (path, total[path], own[path]) for path in sorted(total)
+)</code></pre></div></div>
+    </div>
+  </details>
+    </section><section class="workload" id="terrain">
+      <h2>Terrain routing</h2><p>Find the cheapest way from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost for every cell, including a marker for water and unreachable land.</p>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>7.18</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.768%" height="6" y="7"/><circle cx="6.777%" cy="10" r="2.6"/><circle cx="6.760%" cy="10" r="2.6"/><circle cx="6.907%" cy="10" r="2.6"/><circle cx="6.548%" cy="10" r="2.6"/><circle cx="7.001%" cy="10" r="2.6"/><circle cx="6.816%" cy="10" r="2.6"/><circle cx="6.903%" cy="10" r="2.6"/><circle cx="6.171%" cy="10" r="2.6"/><circle cx="6.818%" cy="10" r="2.6"/><circle cx="6.715%" cy="10" r="2.6"/><circle cx="6.236%" cy="10" r="2.6"/><circle cx="6.283%" cy="10" r="2.6"/></svg></td><td>6.55–7.43</td><td>46</td><td>430</td></tr><tr><th scope="row">Rust</th><td><b>7.69</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.243%" height="6" y="7"/><circle cx="7.256%" cy="10" r="2.6"/><circle cx="7.017%" cy="10" r="2.6"/><circle cx="7.357%" cy="10" r="2.6"/><circle cx="7.425%" cy="10" r="2.6"/><circle cx="7.834%" cy="10" r="2.6"/><circle cx="7.004%" cy="10" r="2.6"/><circle cx="7.526%" cy="10" r="2.6"/><circle cx="6.949%" cy="10" r="2.6"/><circle cx="7.230%" cy="10" r="2.6"/><circle cx="6.710%" cy="10" r="2.6"/><circle cx="7.275%" cy="10" r="2.6"/><circle cx="7.054%" cy="10" r="2.6"/></svg></td><td>7.12–8.31</td><td>59</td><td>590</td></tr><tr><th scope="row">Go</th><td><b>8.31</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.826%" height="6" y="7"/><circle cx="7.800%" cy="10" r="2.6"/><circle cx="8.101%" cy="10" r="2.6"/><circle cx="8.525%" cy="10" r="2.6"/><circle cx="7.823%" cy="10" r="2.6"/><circle cx="8.037%" cy="10" r="2.6"/><circle cx="7.721%" cy="10" r="2.6"/><circle cx="8.089%" cy="10" r="2.6"/><circle cx="7.830%" cy="10" r="2.6"/><circle cx="7.748%" cy="10" r="2.6"/><circle cx="7.536%" cy="10" r="2.6"/><circle cx="7.642%" cy="10" r="2.6"/><circle cx="8.054%" cy="10" r="2.6"/></svg></td><td>8.00–9.05</td><td>75</td><td>594</td></tr><tr><th scope="row">Python</th><td><b>103.99</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="97.983%" height="6" y="7"/><circle cx="99.264%" cy="10" r="2.6"/><circle cx="98.628%" cy="10" r="2.6"/><circle cx="97.201%" cy="10" r="2.6"/><circle cx="98.276%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="97.423%" cy="10" r="2.6"/><circle cx="97.691%" cy="10" r="2.6"/><circle cx="96.986%" cy="10" r="2.6"/><circle cx="99.638%" cy="10" r="2.6"/><circle cx="97.164%" cy="10" r="2.6"/><circle cx="98.956%" cy="10" r="2.6"/><circle cx="96.771%" cy="10" r="2.6"/></svg></td><td>102.71–106.13</td><td>61</td><td>479</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>6.95</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.261%" height="6" y="7"/><circle cx="6.363%" cy="10" r="2.6"/><circle cx="6.622%" cy="10" r="2.6"/><circle cx="6.016%" cy="10" r="2.6"/><circle cx="6.641%" cy="10" r="2.6"/><circle cx="5.993%" cy="10" r="2.6"/><circle cx="6.605%" cy="10" r="2.6"/><circle cx="6.860%" cy="10" r="2.6"/><circle cx="5.954%" cy="10" r="2.6"/><circle cx="6.158%" cy="10" r="2.6"/><circle cx="6.114%" cy="10" r="2.6"/><circle cx="6.392%" cy="10" r="2.6"/><circle cx="5.802%" cy="10" r="2.6"/></svg></td><td>6.44–7.61</td><td>46</td><td>430</td></tr><tr><th scope="row">Rust</th><td><b>7.70</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.935%" height="6" y="7"/><circle cx="6.935%" cy="10" r="2.6"/><circle cx="7.264%" cy="10" r="2.6"/><circle cx="7.938%" cy="10" r="2.6"/><circle cx="6.936%" cy="10" r="2.6"/><circle cx="7.133%" cy="10" r="2.6"/><circle cx="7.133%" cy="10" r="2.6"/><circle cx="6.824%" cy="10" r="2.6"/><circle cx="6.804%" cy="10" r="2.6"/><circle cx="7.209%" cy="10" r="2.6"/><circle cx="6.932%" cy="10" r="2.6"/><circle cx="6.722%" cy="10" r="2.6"/><circle cx="6.417%" cy="10" r="2.6"/></svg></td><td>7.12–8.81</td><td>59</td><td>590</td></tr><tr><th scope="row">Go</th><td><b>8.53</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.685%" height="6" y="7"/><circle cx="8.362%" cy="10" r="2.6"/><circle cx="7.620%" cy="10" r="2.6"/><circle cx="8.300%" cy="10" r="2.6"/><circle cx="7.982%" cy="10" r="2.6"/><circle cx="7.593%" cy="10" r="2.6"/><circle cx="7.922%" cy="10" r="2.6"/><circle cx="7.588%" cy="10" r="2.6"/><circle cx="7.731%" cy="10" r="2.6"/><circle cx="7.724%" cy="10" r="2.6"/><circle cx="7.625%" cy="10" r="2.6"/><circle cx="7.217%" cy="10" r="2.6"/><circle cx="7.646%" cy="10" r="2.6"/></svg></td><td>8.01–9.28</td><td>75</td><td>594</td></tr><tr><th scope="row">Python</th><td><b>104.11</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="93.828%" height="6" y="7"/><circle cx="91.825%" cy="10" r="2.6"/><circle cx="93.533%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="95.372%" cy="10" r="2.6"/><circle cx="93.834%" cy="10" r="2.6"/><circle cx="97.477%" cy="10" r="2.6"/><circle cx="93.846%" cy="10" r="2.6"/><circle cx="93.822%" cy="10" r="2.6"/><circle cx="92.949%" cy="10" r="2.6"/><circle cx="93.257%" cy="10" r="2.6"/><circle cx="93.549%" cy="10" r="2.6"/><circle cx="94.030%" cy="10" r="2.6"/></svg></td><td>101.89–110.96</td><td>61</td><td>479</td></tr></tbody></table></div></div>
+      <div class="volume">393,224 bytes in · 1,572,864 bytes checked</div>
+      <details class="program-source"><summary>Read the source</summary>
+    <div class="side-by-side">
+      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="com">// The pending costs lie between the current cost and current + 9.</span>
+<span class="fn">distances</span>(grid bytes,stride <span class="kw">uint</span>) Vec&lt;word&gt; <span class="kw">uses</span> <span class="kw">alloc</span>:
+ cost=vec.new&lt;word&gt;()
+ cost.<span class="fn">grow_fill</span>(grid.len,0xffff_ffff)
+ buckets Vec&lt;<span class="kw">uint</span>&gt;[<span class="num">10</span>]
+ start=stride+<span class="num">1</span>
+ cost[start]=<span class="num">0</span>
+ grid[start]=<span class="num">0</span>
+ buckets[<span class="num">0</span>].<span class="fn">push</span>(start)
+ distance=<span class="num">0</span>
+ pending=<span class="num">1</span>
+ <span class="kw">while</span> pending&gt;<span class="num">0</span>:
+  slot=distance%<span class="num">10</span>
+  <span class="kw">while</span> cell=buckets[slot].<span class="fn">pop</span>():
+   pending--
+   <span class="kw">for</span> next <span class="kw">in</span> [cell-<span class="num">1</span>,cell+<span class="num">1</span>,cell-stride,cell+stride]:
+    weight=grid[next]
+    <span class="kw">if</span> weight==<span class="num">0</span>: <span class="kw">continue</span>
+    <span class="com">// Every way into this cell costs the same, so first discovery is final.</span>
+    grid[next]=<span class="num">0</span>
+    candidate=distance+weight
+    cost[next]=candidate <span class="kw">as</span> word
+    buckets[candidate%<span class="num">10</span>].<span class="fn">push</span>(next)
+    pending++
+  distance++
+ cost
+
+<span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
+ file=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
+ data=file.<span class="fn">as_str</span>()
+ width=bytes.<span class="fn">read_u32_le</span>(data,<span class="num">0</span>)
+ height=bytes.<span class="fn">read_u32_le</span>(data,<span class="num">4</span>)
+ <span class="kw">if</span> width==<span class="num">0</span>||width&gt;<span class="num">2048</span>||height==<span class="num">0</span>||height&gt;<span class="num">2048</span>||data.len!=<span class="num">8</span>+width*height: <span class="kw">return</span> <span class="num">1</span>
+ <span class="com">// A blocked border keeps row ends from connecting.</span>
+ stride=width+<span class="num">2</span>
+ grid=vec.zeros&lt;<span class="kw">byte</span>&gt;(stride*(height+<span class="num">2</span>))
+ <span class="kw">for</span> y..height:
+  src=<span class="num">8</span>+y*width
+  dst=(y+<span class="num">1</span>)*stride+<span class="num">1</span>
+  _=bytes.<span class="fn">copy_slice</span>(grid[dst..dst+width],data[src..src+width])
+ cost=<span class="fn">distances</span>(grid[..],stride)
+ output=bytes.<span class="fn">writer_with_cap</span>(width*height*<span class="num">4</span>)
+ <span class="kw">for</span> y..height:
+  row=(y+<span class="num">1</span>)*stride+<span class="num">1</span>
+  <span class="kw">for</span> value <span class="kw">in</span> cost[row..row+width]: output.<span class="fn">u32_le</span>(value)
+ <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,output.<span class="fn">as_str</span>()): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span></code></pre></div>
+      <div data-picker><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><pre tabindex="0"><code>use std::io::{self, Write};
+use std::{env, fs};
+
+// The pending costs lie between the current cost and current + 9.
+fn distances(grid: &amp;mut [u8], stride: usize) -&gt; Vec&lt;u32&gt; {
+    let mut cost = vec![u32::MAX; grid.len()];
+    let mut buckets = [const { Vec::new() }; 10];
+    let start = stride + 1;
+    cost[start] = 0;
+    grid[start] = 0;
+    buckets[0].push(start);
+    let mut distance = 0;
+    let mut pending = 1;
+    while pending &gt; 0 {
+        let slot = distance % 10;
+        while let Some(cell) = buckets[slot].pop() {
+            pending -= 1;
+            for next in [cell - 1, cell + 1, cell - stride, cell + stride] {
+                let weight = grid[next];
+                if weight == 0 {
+                    continue;
+                }
+                // Every way into this cell costs the same, so first discovery is final.
+                grid[next] = 0;
+                let candidate = distance + usize::from(weight);
+                cost[next] = candidate as u32;
+                buckets[candidate % 10].push(next);
+                pending += 1;
+            }
+        }
+        distance += 1;
+    }
+    cost
+}
+
+fn main() -&gt; io::Result&lt;()&gt; {
+    let data = fs::read(env::args_os().nth(1).expect(&quot;expected a terrain file&quot;))?;
+    let width = u32::from_le_bytes(data[..4].try_into().unwrap()) as usize;
+    let height = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;
+    assert!((1..=2048).contains(&amp;width) &amp;&amp; (1..=2048).contains(&amp;height));
+    assert_eq!(data.len(), 8 + width * height);
+
+    // A blocked border keeps row ends from connecting.
+    let stride = width + 2;
+    let mut grid = vec![0; stride * (height + 2)];
+    for (y, row) in data[8..].chunks_exact(width).enumerate() {
+        let dst = (y + 1) * stride + 1;
+        grid[dst..dst + width].copy_from_slice(row);
+    }
+    let cost = distances(&amp;mut grid, stride);
+    let mut output = Vec::with_capacity(width * height * 4);
+    for y in 0..height {
+        let row = (y + 1) * stride + 1;
+        for value in &amp;cost[row..row + width] {
+            output.extend_from_slice(&amp;value.to_le_bytes());
+        }
+    }
+    io::stdout().lock().write_all(&amp;output)
+}</code></pre></div><div data-panel="Go" hidden><pre tabindex="0"><code>package main
+
+import (
+	&quot;encoding/binary&quot;
+	&quot;os&quot;
+)
+
+// The pending costs lie between the current cost and current + 9.
+func distances(grid []byte, stride int) []uint32 {
+	cost := make([]uint32, len(grid))
+	for i := range cost {
+		cost[i] = 0xffffffff
+	}
+	var buckets [10][]int
+	start := stride + 1
+	cost[start] = 0
+	grid[start] = 0
+	buckets[0] = append(buckets[0], start)
+	pending := 1
+	for distance := 0; pending &gt; 0; distance++ {
+		slot := distance % 10
+		for len(buckets[slot]) &gt; 0 {
+			last := len(buckets[slot]) - 1
+			cell := buckets[slot][last]
+			buckets[slot] = buckets[slot][:last]
+			pending--
+			for _, next := range [...]int{cell - 1, cell + 1, cell - stride, cell + stride} {
+				weight := grid[next]
+				if weight == 0 {
+					continue
+				}
+				// Every way into this cell costs the same, so first discovery is final.
+				grid[next] = 0
+				candidate := distance + int(weight)
+				cost[next] = uint32(candidate)
+				dst := candidate % 10
+				buckets[dst] = append(buckets[dst], next)
+				pending++
+			}
+		}
+	}
+	return cost
+}
+
+func main() {
+	data, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	width := int(binary.LittleEndian.Uint32(data))
+	height := int(binary.LittleEndian.Uint32(data[4:]))
+	if width &lt; 1 || width &gt; 2048 || height &lt; 1 || height &gt; 2048 || len(data) != 8+width*height {
+		panic(&quot;invalid terrain size&quot;)
+	}
+
+	// A blocked border keeps row ends from connecting.
+	stride := width + 2
+	grid := make([]byte, stride*(height+2))
+	for y := range height {
+		src := 8 + y*width
+		dst := (y+1)*stride + 1
+		copy(grid[dst:dst+width], data[src:src+width])
+	}
+	cost := distances(grid, stride)
+	output := make([]byte, 0, width*height*4)
+	for y := range height {
+		row := (y+1)*stride + 1
+		for _, value := range cost[row : row+width] {
+			output = binary.LittleEndian.AppendUint32(output, value)
+		}
+	}
+	if _, err := os.Stdout.Write(output); err != nil {
+		panic(err)
+	}
+}</code></pre></div><div data-panel="Python" hidden><pre tabindex="0"><code>import struct
+import sys
+from array import array
+
+
+def distances(grid, stride):
+    &quot;&quot;&quot;The pending costs lie between the current cost and current + 9.&quot;&quot;&quot;
+    cost = array(&quot;I&quot;, [0xFFFFFFFF]) * len(grid)
+    buckets = [[] for _ in range(10)]
+    start = stride + 1
+    cost[start] = 0
+    grid[start] = 0
+    buckets[0].append(start)
+    distance = 0
+    pending = 1
+    while pending:
+        bucket = buckets[distance % 10]
+        while bucket:
+            cell = bucket.pop()
+            pending -= 1
+            for neighbor in (cell - 1, cell + 1, cell - stride, cell + stride):
+                weight = grid[neighbor]
+                if not weight:
+                    continue
+                # Every way into this cell costs the same, so first discovery is final.
+                grid[neighbor] = 0
+                candidate = distance + weight
+                cost[neighbor] = candidate
+                buckets[candidate % 10].append(neighbor)
+                pending += 1
+        distance += 1
+    return cost
+
+
+def main():
+    with open(sys.argv[1], &quot;rb&quot;) as terrain:
+        data = terrain.read()
+    width, height = struct.unpack_from(&quot;&lt;II&quot;, data)
+    if not (1 &lt;= width &lt;= 2048 and 1 &lt;= height &lt;= 2048 and len(data) == 8 + width * height):
+        raise ValueError(&quot;invalid terrain size&quot;)
+
+    # A blocked border keeps row ends from connecting.
+    stride = width + 2
+    grid = bytearray(stride * (height + 2))
+    for y in range(height):
+        src = 8 + y * width
+        dst = (y + 1) * stride + 1
+        grid[dst:dst + width] = data[src:src + width]
+
+    cost = distances(grid, stride)
+    output = array(&quot;I&quot;)
+    for y in range(height):
+        row = (y + 1) * stride + 1
+        output.extend(cost[row:row + width])
+    if sys.byteorder != &quot;little&quot;:
+        output.byteswap()
+    sys.stdout.buffer.write(output)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre></div></div>
+    </div>
+  </details>
+    </section><section class="workload" id="links">
+      <h2>HTML catalogue</h2><p>Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. The line counts include all four programs’ HTTP support, even though this run reads a local file.</p>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>9.18</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="3.083%" height="6" y="7"/><circle cx="2.865%" cy="10" r="2.6"/><circle cx="3.085%" cy="10" r="2.6"/><circle cx="3.094%" cy="10" r="2.6"/><circle cx="2.975%" cy="10" r="2.6"/><circle cx="3.233%" cy="10" r="2.6"/><circle cx="3.345%" cy="10" r="2.6"/><circle cx="3.552%" cy="10" r="2.6"/><circle cx="3.076%" cy="10" r="2.6"/><circle cx="2.889%" cy="10" r="2.6"/><circle cx="3.093%" cy="10" r="2.6"/><circle cx="2.953%" cy="10" r="2.6"/><circle cx="3.080%" cy="10" r="2.6"/></svg></td><td>8.53–10.58</td><td>111</td><td>1217</td></tr><tr><th scope="row">Rust</th><td><b>14.07</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="4.725%" height="6" y="7"/><circle cx="4.643%" cy="10" r="2.6"/><circle cx="4.823%" cy="10" r="2.6"/><circle cx="4.932%" cy="10" r="2.6"/><circle cx="4.737%" cy="10" r="2.6"/><circle cx="4.712%" cy="10" r="2.6"/><circle cx="4.858%" cy="10" r="2.6"/><circle cx="5.023%" cy="10" r="2.6"/><circle cx="4.740%" cy="10" r="2.6"/><circle cx="4.528%" cy="10" r="2.6"/><circle cx="4.534%" cy="10" r="2.6"/><circle cx="4.709%" cy="10" r="2.6"/><circle cx="4.597%" cy="10" r="2.6"/></svg></td><td>13.49–14.96</td><td>320</td><td>2662</td></tr><tr><th scope="row">Go</th><td><b>28.67</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.625%" height="6" y="7"/><circle cx="9.186%" cy="10" r="2.6"/><circle cx="9.286%" cy="10" r="2.6"/><circle cx="9.958%" cy="10" r="2.6"/><circle cx="9.623%" cy="10" r="2.6"/><circle cx="9.627%" cy="10" r="2.6"/><circle cx="9.881%" cy="10" r="2.6"/><circle cx="9.741%" cy="10" r="2.6"/><circle cx="9.743%" cy="10" r="2.6"/><circle cx="9.212%" cy="10" r="2.6"/><circle cx="9.647%" cy="10" r="2.6"/><circle cx="9.398%" cy="10" r="2.6"/><circle cx="9.219%" cy="10" r="2.6"/></svg></td><td>27.36–29.66</td><td>279</td><td>2013</td></tr><tr><th scope="row">Python</th><td><b>277.17</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="93.061%" height="6" y="7"/><circle cx="91.543%" cy="10" r="2.6"/><circle cx="90.995%" cy="10" r="2.6"/><circle cx="93.849%" cy="10" r="2.6"/><circle cx="93.767%" cy="10" r="2.6"/><circle cx="93.015%" cy="10" r="2.6"/><circle cx="93.997%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="94.317%" cy="10" r="2.6"/><circle cx="93.107%" cy="10" r="2.6"/><circle cx="91.940%" cy="10" r="2.6"/><circle cx="91.985%" cy="10" r="2.6"/><circle cx="91.821%" cy="10" r="2.6"/></svg></td><td>271.02–297.84</td><td>135</td><td>1036</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>8.41</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="2.963%" height="6" y="7"/><circle cx="2.961%" cy="10" r="2.6"/><circle cx="2.919%" cy="10" r="2.6"/><circle cx="2.914%" cy="10" r="2.6"/><circle cx="2.984%" cy="10" r="2.6"/><circle cx="2.759%" cy="10" r="2.6"/><circle cx="2.862%" cy="10" r="2.6"/><circle cx="3.073%" cy="10" r="2.6"/><circle cx="2.924%" cy="10" r="2.6"/><circle cx="3.109%" cy="10" r="2.6"/><circle cx="2.965%" cy="10" r="2.6"/><circle cx="3.031%" cy="10" r="2.6"/><circle cx="3.013%" cy="10" r="2.6"/></svg></td><td>7.83–8.83</td><td>111</td><td>1217</td></tr><tr><th scope="row">Rust</th><td><b>14.10</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="4.965%" height="6" y="7"/><circle cx="5.273%" cy="10" r="2.6"/><circle cx="4.969%" cy="10" r="2.6"/><circle cx="4.791%" cy="10" r="2.6"/><circle cx="4.863%" cy="10" r="2.6"/><circle cx="5.024%" cy="10" r="2.6"/><circle cx="4.964%" cy="10" r="2.6"/><circle cx="4.927%" cy="10" r="2.6"/><circle cx="4.911%" cy="10" r="2.6"/><circle cx="5.032%" cy="10" r="2.6"/><circle cx="5.040%" cy="10" r="2.6"/><circle cx="4.952%" cy="10" r="2.6"/><circle cx="4.966%" cy="10" r="2.6"/></svg></td><td>13.60–14.97</td><td>320</td><td>2662</td></tr><tr><th scope="row">Go</th><td><b>27.81</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.793%" height="6" y="7"/><circle cx="10.596%" cy="10" r="2.6"/><circle cx="9.641%" cy="10" r="2.6"/><circle cx="9.787%" cy="10" r="2.6"/><circle cx="9.749%" cy="10" r="2.6"/><circle cx="9.911%" cy="10" r="2.6"/><circle cx="10.002%" cy="10" r="2.6"/><circle cx="9.800%" cy="10" r="2.6"/><circle cx="9.829%" cy="10" r="2.6"/><circle cx="9.889%" cy="10" r="2.6"/><circle cx="9.775%" cy="10" r="2.6"/><circle cx="9.686%" cy="10" r="2.6"/><circle cx="9.600%" cy="10" r="2.6"/></svg></td><td>27.26–30.09</td><td>279</td><td>2013</td></tr><tr><th scope="row">Python</th><td><b>272.19</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="95.863%" height="6" y="7"/><circle cx="97.298%" cy="10" r="2.6"/><circle cx="96.287%" cy="10" r="2.6"/><circle cx="95.313%" cy="10" r="2.6"/><circle cx="96.188%" cy="10" r="2.6"/><circle cx="95.308%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="94.931%" cy="10" r="2.6"/><circle cx="97.396%" cy="10" r="2.6"/><circle cx="96.130%" cy="10" r="2.6"/><circle cx="95.415%" cy="10" r="2.6"/><circle cx="94.723%" cy="10" r="2.6"/><circle cx="95.596%" cy="10" r="2.6"/></svg></td><td>268.96–283.94</td><td>135</td><td>1036</td></tr></tbody></table></div></div>
+      <div class="volume">2,285,736 bytes in · 24,576 records checked</div>
+      <details class="program-source"><summary>Read the source</summary>
+    <div class="side-by-side">
+      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="kw">import</span> std/fs
+<span class="kw">import</span> std/http
+<span class="kw">import</span> std/json
+<span class="kw">import</span> std/par
+<span class="kw">import</span> std/<span class="kw">str</span>
+<span class="kw">import</span> std/html
+
+<span class="fn">extract</span>(page <span class="kw">str</span>) Buf <span class="kw">uses</span> <span class="kw">alloc</span>:
+ h=html.<span class="fn">parse</span>(page);pos=<span class="num">0</span>
+ hint=page.len;hint min=<span class="num">4096</span>
+ result=<span class="kw">str</span>.<span class="fn">buf_with_cap</span>(hint);result.<span class="fn">push</span>(<span class="str">"{\"links\":["</span>)
+ first=result.len;fields=Buf{}
+ scratch=Buf{};names=Buf{};attrs=html.<span class="fn">attrs</span>()
+ <span class="kw">while</span> h.<span class="fn">next</span>(&amp;pos) <span class="kw">as</span> tag:
+  name=match tag.name[<span class="num">0</span>]|<span class="num">32</span>:
+   <span class="str">'a'</span>: <span class="kw">if</span> tag.name.len==<span class="num">1</span>: <span class="str">"a"</span> <span class="kw">else</span>: <span class="str">"area"</span>
+   <span class="str">'i'</span>: <span class="str">"input"</span>
+   <span class="str">'b'</span>: <span class="str">"button"</span>
+   <span class="str">'s'</span>: <span class="str">"select"</span>
+   <span class="str">'t'</span>: <span class="str">"textarea"</span>
+   _: <span class="kw">continue</span>
+  <span class="kw">if</span> name.len&gt;<span class="num">1</span>&amp;&amp;!<span class="kw">str</span>.<span class="fn">eq_ignore_ascii</span>(tag.name,name): <span class="kw">continue</span>
+  link=name <span class="kw">in</span> <span class="str">"a"</span>,<span class="str">"area"</span>
+  out=<span class="kw">if</span> link: &amp;result <span class="kw">else</span>: &amp;fields
+  <span class="kw">if</span> link:
+   href=tag.<span class="fn">attr</span>(<span class="str">"href"</span>) <span class="kw">else</span> <span class="kw">continue</span>
+   out.<span class="fn">push</span>(<span class="kw">if</span> out.len&gt;first: <span class="str">",{\"href\":"</span> <span class="kw">else</span>: <span class="str">"{\"href\":"</span>)
+   json.<span class="fn">push_str</span>(out,html.<span class="fn">decode</span>(href,&amp;scratch))
+  <span class="kw">else</span>:
+   <span class="kw">if</span> out.len==<span class="num">0</span>: out.<span class="fn">reserve</span>(hint)
+   out.<span class="fn">push</span>(<span class="kw">if</span> out.len&gt;<span class="num">0</span>: <span class="str">",{\"tag\":"</span> <span class="kw">else</span>: <span class="str">"{\"tag\":"</span>)
+   json.<span class="fn">push_str</span>(out,name)
+  out.<span class="fn">push</span>(<span class="str">",\"attrs\":{"</span>)
+  attrs.<span class="fn">clear</span>();start=out.len
+  <span class="kw">while</span> tag.<span class="fn">next_attr</span>(&amp;attrs,&amp;names,&amp;scratch) <span class="kw">as</span> a:
+   <span class="kw">if</span> link&amp;&amp;a.key==<span class="str">"href"</span>: <span class="kw">continue</span>
+   json.<span class="fn">push_kv_str</span>(out,out.len==start,a.key,a.value)
+  label=<span class="kw">if</span> name <span class="kw">in</span> <span class="str">"input"</span>,<span class="str">"area"</span>: <span class="str">""</span> <span class="kw">else</span>: h.<span class="fn">text</span>(&amp;pos,name,&amp;scratch)
+  out.<span class="fn">push</span>(<span class="str">"},\"text\":"</span>);json.<span class="fn">push_str</span>(out,label);out.<span class="fn">push_byte</span>(<span class="str">'}'</span>)
+ result.<span class="fn">push</span>(<span class="str">f"],\"fields\":[{fields.as_str()}]}}"</span>)
+ result
+
+<span class="kw">test</span> <span class="str">"links, fields and ignored markup"</span>:
+ doc=<span class="fn">extract</span>(<span class="str">"&lt;header&gt;&lt;b&gt;1&lt;/b&gt;&lt;strong&gt;2&lt;/strong&gt;&lt;script&gt;&lt;a href=z&gt;&lt;/script&gt;&lt;/header&gt;&lt;A HREF='/a&amp;amp;b'&gt;x&lt;b&gt;y&lt;/b&gt;&lt;/A&gt;&lt;label&gt;&lt;InPuT name=q&gt;&lt;/label&gt;"</span>)
+ <span class="fn">assert</span>(doc.<span class="fn">as_str</span>()==<span class="str">"{\"links\":[{\"href\":\"/a&amp;b\",\"attrs\":{},\"text\":\"xy\"}],\"fields\":[{\"tag\":\"input\",\"attrs\":{\"name\":\"q\"},\"text\":\"\"}]}"</span>)
+
+<span class="kw">test</span> <span class="str">"keep first attributes and decode numeric references"</span>:
+ doc=<span class="fn">extract</span>(<span class="str">"&lt;a\x0chref='' href=x title='&amp;#x1f600;' TITLE=y&gt; &amp;#65; &lt;/a&gt;"</span>)
+ <span class="fn">assert</span>(doc.<span class="fn">as_str</span>()==<span class="str">"{\"links\":[{\"href\":\"\",\"attrs\":{\"title\":\"😀\"},\"text\":\"A\"}],\"fields\":[]}"</span>)
+
+!<span class="fn">_read</span>(source <span class="kw">str</span>) Buf:
+ <span class="kw">if</span> <span class="kw">str</span>.<span class="fn">starts_with</span>(source,<span class="str">"https://"</span>): <span class="kw">return</span> http.<span class="fn">get_url</span>(source) !_: fail fetch
+ fs.<span class="fn">read_buf</span>(source)?
+
+<span class="kw">struct</span> Server: listener http.Server,page Buf,count
+
+<span class="fn">_die</span>(msg <span class="kw">str</span>):
+ <span class="fn">eputs</span>(msg)
+ <span class="fn">exit</span>(<span class="num">1</span>)
+
+<span class="fn">_error</span>(i,n <span class="kw">uint</span>,stage <span class="kw">str</span>) <span class="kw">bool</span>:
+ <span class="fn">eputs</span>(<span class="str">f"Server {stage} failed on GET {i+1}/{n}"</span>)
+ <span class="kw">false</span>
+
+<span class="fn">serve</span>(use s Server) <span class="kw">bool</span> <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> net:
+ <span class="kw">for</span> i..count:
+  conn=listener.<span class="fn">accept</span>() !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"accept"</span>)
+  req=http.<span class="fn">read_req</span>(&amp;conn,<span class="num">0</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"read"</span>)
+  <span class="kw">if</span> req.method!=<span class="str">"GET"</span>||req.path!=<span class="str">"/"</span>: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"request"</span>)
+  http.<span class="fn">write_resp</span>(&amp;conn,<span class="num">200</span>,<span class="str">"text/html"</span>,page.<span class="fn">as_str</span>()) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"write"</span>)
+ <span class="kw">true</span>
+
+<span class="fn">_run</span>(page Buf,loopback,timed <span class="kw">bool</span>,count):
+ output=Buf{}
+ elapsed=<span class="num">0</span>
+ <span class="kw">if</span> loopback:
+  host=<span class="str">"127.0.0.1"</span>
+  listener=http.<span class="fn">serve_listen</span>(host,<span class="num">0</span>) !_: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Cannot listen on loopback"</span>)
+  port=listener.<span class="fn">port</span>() !_: <span class="fn">exit</span>(<span class="num">1</span>)
+  size=page.len
+  server=par.<span class="fn">go</span>(serve,Server{=listener page count}) !_: <span class="fn">exit</span>(<span class="num">1</span>)
+  start=<span class="fn">clock_ns</span>()
+  <span class="kw">for</span> i..count:
+   resp=http.<span class="fn">request_timeout</span>(<span class="str">"GET"</span>,host,port,<span class="str">"/"</span>,<span class="str">""</span>,<span class="str">""</span>,size,<span class="num">5000</span>) <span class="kw">catch</span> {
+    limit: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Response too large"</span>)
+    badhttp: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Malformed response"</span>)
+    net: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">f"GET {i+1}/{count} failed on port {port}"</span>)
+   }
+   <span class="kw">if</span> resp.status!=<span class="num">200</span>||resp.<span class="fn">body</span>().len!=size: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Unexpected HTTP response"</span>)
+   output=<span class="fn">extract</span>(resp.<span class="fn">body</span>())
+  elapsed=<span class="fn">clock_ns</span>()-start
+  <span class="kw">if</span> !server.<span class="fn">join</span>(): <span class="fn">exit</span>(<span class="num">1</span>)
+ <span class="kw">else</span>:
+  start=<span class="fn">clock_ns</span>()
+  <span class="kw">for</span> _..count: output=<span class="fn">extract</span>(page.<span class="fn">as_str</span>())
+  elapsed=<span class="fn">clock_ns</span>()-start
+ <span class="kw">if</span> timed: <span class="fn">eputs</span>(<span class="str">f"{elapsed}"</span>)
+ <span class="fn">puts</span>(output.<span class="fn">as_str</span>())
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> net sync panic:
+ n=<span class="fn">args_len</span>()
+ i=<span class="kw">if</span> n&gt;<span class="num">1</span>&amp;&amp;<span class="fn">arg</span>(<span class="num">1</span>)==<span class="str">"--loopback"</span>: <span class="num">2</span> <span class="kw">else</span>: <span class="num">1</span>
+ source=<span class="kw">if</span> n&gt;i: <span class="fn">arg</span>(i) <span class="kw">else</span>: <span class="str">"https://example.com/"</span>
+ timed=n&gt;i+<span class="num">1</span>
+ count=<span class="kw">if</span> timed: <span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">arg</span>(i+<span class="num">1</span>)) !_: <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span>
+ <span class="kw">if</span> n&gt;i+<span class="num">2</span>||count==<span class="num">0</span>:
+  <span class="fn">eputs</span>(<span class="str">"usage: links [--loopback] [URL|FILE [positive repeat count]]"</span>)
+  <span class="fn">exit</span>(<span class="num">2</span>)
+ page=<span class="fn">_read</span>(source) !_: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Could not read HTML"</span>)
+ <span class="kw">if</span> !<span class="kw">str</span>.<span class="fn">is_utf8</span>(page.<span class="fn">as_str</span>()): <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Expected UTF-8 HTML"</span>)
+ <span class="fn">_run</span>(page,i==<span class="num">2</span>,timed,count)</code></pre></div>
+      <div data-picker><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><pre tabindex="0"><code>use std::collections::HashSet;
+use std::error::Error;
+use std::fmt::Write as _;
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::process::Command;
+use std::time::{Duration, Instant};
+use std::{env, fs, thread};
+
+const SPACE: &amp;[char] = &amp;[' ', '\t', '\r', '\n', '\x0c'];
+
+fn entity(name: &amp;str) -&gt; Option&lt;char&gt; {
+    let c = match name {
+        &quot;amp&quot; =&gt; '&amp;',
+        &quot;quot&quot; =&gt; '&quot;',
+        &quot;apos&quot; =&gt; '\'',
+        &quot;gt&quot; =&gt; '&gt;',
+        &quot;lt&quot; =&gt; '&lt;',
+        &quot;nbsp&quot; =&gt; '\u{a0}',
+        _ =&gt; {
+            let digits = name.strip_prefix('#')?;
+            let code = if let Some(hex) = digits.strip_prefix(['x', 'X']) {
+                u32::from_str_radix(hex, 16).ok()?
+            } else {
+                digits.parse().ok()?
+            };
+            char::from_u32(code)
+                .filter(|&amp;c| c != '\0')
+                .unwrap_or(char::REPLACEMENT_CHARACTER)
+        }
+    };
+    Some(c)
+}
+
+fn quote(out: &amp;mut String, s: &amp;str) {
+    out.push('&quot;');
+    let mut chars = s.chars();
+    while let Some(mut c) = chars.next() {
+        if c == '&amp;' {
+            let rest = chars.as_str();
+            if let Some(end) = rest.bytes().take(12).position(|b| b == b';') {
+                if let Some(decoded) = entity(&amp;rest[..end]) {
+                    c = decoded;
+                    chars = rest[end + 1..].chars();
+                }
+            }
+        }
+        match c {
+            '&quot;' | '\\' =&gt; {
+                out.push('\\');
+                out.push(c);
+            }
+            '\0'..='\x1f' =&gt; write!(out, &quot;\\u{:04x}&quot;, c as u32).unwrap(),
+            _ =&gt; out.push(c),
+        }
+    }
+    out.push('&quot;');
+}
+
+// shortcut: scan static HTML, use an HTML5 parser for malformed markup or all entities.
+struct Html&lt;'a&gt; {
+    rest: &amp;'a str,
+}
+
+impl&lt;'a&gt; Html&lt;'a&gt; {
+    fn raw(&amp;mut self, name: &amp;str) -&gt; &amp;'a str {
+        let raw = self.rest;
+        for (i, _) in raw.match_indices(&quot;&lt;/&quot;) {
+            let close = &amp;raw[i + 2..];
+            if close
+                .get(..name.len())
+                .is_some_and(|key| key.eq_ignore_ascii_case(name))
+                &amp;&amp; close[name.len()..].starts_with(|c| c == '&gt;' || SPACE.contains(&amp;c))
+            {
+                self.rest = close.split_once('&gt;').map_or(&quot;&quot;, |(_, tail)| tail);
+                return &amp;raw[..i];
+            }
+        }
+        self.rest = &quot;&quot;;
+        raw
+    }
+
+    fn next(&amp;mut self, mut text: Option&lt;&amp;mut String&gt;) -&gt; Option&lt;(String, &amp;'a str)&gt; {
+        while !self.rest.is_empty() {
+            let Some((before, tag)) = self.rest.split_once('&lt;') else {
+                if let Some(t) = text {
+                    t.push_str(self.rest)
+                }
+                self.rest = &quot;&quot;;
+                return None;
+            };
+            if let Some(t) = &amp;mut text {
+                t.push_str(before)
+            }
+            self.rest = tag;
+            if let Some(comment) = tag.strip_prefix(&quot;!--&quot;) {
+                self.rest = comment.split_once(&quot;--&gt;&quot;).map_or(&quot;&quot;, |(_, tail)| tail);
+                continue;
+            }
+            if !tag.starts_with(|c: char| c.is_ascii_alphabetic() || &quot;/!?&quot;.contains(c)) {
+                if let Some(t) = &amp;mut text {
+                    t.push('&lt;')
+                }
+                continue;
+            }
+            let mut quote = None;
+            let end = tag.find(|c| match quote {
+                Some(q) =&gt; {
+                    if c == q {
+                        quote = None;
+                    }
+                    false
+                }
+                None if c == '&quot;' || c == '\'' =&gt; {
+                    quote = Some(c);
+                    false
+                }
+                None =&gt; c == '&gt;',
+            })?;
+            self.rest = &amp;tag[end + 1..];
+            let tag = &amp;tag[..end];
+            let split = tag[1..]
+                .find(|c| c == '/' || SPACE.contains(&amp;c))
+                .map_or(end, |i| i + 1);
+            let name = tag[..split].to_ascii_lowercase();
+            match name.as_str() {
+                &quot;script&quot; | &quot;style&quot; | &quot;title&quot; =&gt; {
+                    self.raw(&amp;name);
+                }
+                _ =&gt; return Some((name, &amp;tag[split..])),
+            }
+        }
+        None
+    }
+}
+
+fn attributes&lt;'a&gt;(mut raw: &amp;'a str, link: bool, attrs: &amp;mut String) -&gt; Option&lt;&amp;'a str&gt; {
+    let mut href = None;
+    let mut seen = HashSet::new();
+    let sep = |c| c == '/' || c == '=' || SPACE.contains(&amp;c);
+    raw = raw.trim_start_matches(sep);
+    while !raw.is_empty() {
+        let end = raw.find(sep).unwrap_or(raw.len());
+        let key = raw[..end].to_ascii_lowercase();
+        raw = raw[end..].trim_start_matches(SPACE);
+        let mut value = &quot;&quot;;
+        if let Some(v) = raw.strip_prefix('=') {
+            let v = v.trim_start_matches(SPACE);
+            if v.starts_with(['&quot;', '\'']) {
+                (value, raw) = v[1..].split_once(v.as_bytes()[0] as char)?;
+            } else {
+                (value, raw) = v.split_at(v.find(SPACE).unwrap_or(v.len()));
+            }
+        }
+        if link &amp;&amp; key == &quot;href&quot; {
+            href.get_or_insert(value);
+        } else if !seen.contains(&amp;key) {
+            if !attrs.is_empty() {
+                attrs.push(',');
+            }
+            quote(attrs, &amp;key);
+            attrs.push(':');
+            quote(attrs, value);
+            seen.insert(key);
+        }
+        raw = raw.trim_start_matches(sep);
+    }
+    href
+}
+
+fn extract(page: &amp;str) -&gt; String {
+    let mut html = Html { rest: page };
+    let (mut links, mut fields) = (String::new(), String::new());
+    let (mut attrs, mut text) = (String::new(), String::new());
+    while let Some((name, raw)) = html.next(None) {
+        let link = match name.as_str() {
+            &quot;a&quot; | &quot;area&quot; =&gt; true,
+            &quot;input&quot; | &quot;button&quot; | &quot;textarea&quot; | &quot;select&quot; =&gt; false,
+            _ =&gt; continue,
+        };
+        attrs.clear();
+        let href = attributes(raw, link, &amp;mut attrs);
+        let (out, key, value) = if link {
+            let Some(href) = href else { continue };
+            (&amp;mut links, &quot;href&quot;, href)
+        } else {
+            (&amp;mut fields, &quot;tag&quot;, name.as_str())
+        };
+        if !out.is_empty() {
+            out.push(',');
+        }
+        write!(out, &quot;{{\&quot;{key}\&quot;:&quot;).unwrap();
+        quote(out, value);
+        write!(out, &quot;,\&quot;attrs\&quot;:{{{attrs}}},\&quot;text\&quot;:&quot;).unwrap();
+        text.clear();
+        match name.as_str() {
+            &quot;textarea&quot; =&gt; text.push_str(html.raw(&amp;name)),
+            &quot;a&quot; | &quot;select&quot; | &quot;button&quot; =&gt; {
+                while let Some((child, _)) = html.next(Some(&amp;mut text)) {
+                    if child.strip_prefix('/') == Some(&amp;name) {
+                        break;
+                    }
+                }
+            }
+            _ =&gt; {}
+        }
+        quote(out, text.trim_matches(SPACE));
+        out.push('}');
+    }
+    format!(&quot;{{\&quot;links\&quot;:[{links}],\&quot;fields\&quot;:[{fields}]}}&quot;)
+}
+
+fn read(source: &amp;str) -&gt; Result&lt;String, Box&lt;dyn Error&gt;&gt; {
+    if !source.starts_with(&quot;https://&quot;) {
+        return Ok(fs::read_to_string(source)?);
+    }
+    let result = Command::new(&quot;curl&quot;)
+        .args([
+            &quot;-q&quot;,
+            &quot;-fsSLg&quot;,
+            &quot;--proto&quot;,
+            &quot;=https&quot;,
+            &quot;--max-time&quot;,
+            &quot;15&quot;,
+            &quot;--max-filesize&quot;,
+            &quot;4194304&quot;,
+            &quot;--&quot;,
+            source,
+        ])
+        .output()?;
+    if !result.status.success() {
+        return Err(String::from_utf8_lossy(&amp;result.stderr).into_owned().into());
+    }
+    Ok(String::from_utf8(result.stdout)?)
+}
+
+const TIMEOUT: Duration = Duration::from_secs(5);
+
+fn serve(listener: TcpListener, page: String, count: usize) -&gt; io::Result&lt;()&gt; {
+    for _ in 0..count {
+        let (mut conn, _) = listener.accept()?;
+        conn.set_read_timeout(Some(TIMEOUT))?;
+        conn.set_write_timeout(Some(TIMEOUT))?;
+        let mut reader = BufReader::new((&amp;conn).take(8192));
+        let mut line = String::new();
+        reader.read_line(&amp;mut line)?;
+        if line != &quot;GET / HTTP/1.1\r\n&quot; {
+            return Err(io::Error::other(&quot;unexpected request&quot;));
+        }
+        while line != &quot;\r\n&quot; {
+            line.clear();
+            if reader.read_line(&amp;mut line)? == 0 {
+                return Err(io::Error::other(&quot;incomplete headers&quot;));
+            }
+        }
+        let header = format!(&quot;HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n&quot;,page.len());
+        conn.write_all(header.as_bytes())?;
+        conn.write_all(page.as_bytes())?;
+    }
+    Ok(())
+}
+
+// Only our own server uses this fixed, length-delimited HTTP response.
+fn loopback(page: String, count: usize) -&gt; Result&lt;(String, Duration), Box&lt;dyn Error&gt;&gt; {
+    let listener = TcpListener::bind((&quot;127.0.0.1&quot;, 0))?;
+    let addr = listener.local_addr()?;
+    let size = page.len();
+    let server = thread::spawn(move || serve(listener, page, count));
+    let mut out = String::new();
+    let start = Instant::now();
+    for _ in 0..count {
+        let mut conn = TcpStream::connect_timeout(&amp;addr, TIMEOUT)?;
+        conn.set_read_timeout(Some(TIMEOUT))?;
+        conn.set_write_timeout(Some(TIMEOUT))?;
+        let request = format!(&quot;GET / HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n&quot;);
+        conn.write_all(request.as_bytes())?;
+        let mut response = String::new();
+        conn.take(size as u64 + 8192)
+            .read_to_string(&amp;mut response)?;
+        let (header, body) = response
+            .split_once(&quot;\r\n\r\n&quot;)
+            .ok_or(&quot;missing response headers&quot;)?;
+        if !header.starts_with(&quot;HTTP/1.1 200 OK\r\n&quot;) || body.len() != size {
+            return Err(&quot;unexpected HTTP response&quot;.into());
+        }
+        out = extract(body);
+    }
+    let elapsed = start.elapsed();
+    server.join().map_err(|_| &quot;server panicked&quot;)??;
+    Ok((out, elapsed))
+}
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let mut args = env::args().skip(1).peekable();
+    let local = args.next_if(|s| s == &quot;--loopback&quot;).is_some();
+    let source = args
+        .next()
+        .unwrap_or_else(|| &quot;https://example.com/&quot;.to_string());
+    let repeats = args.next();
+    let count = repeats.as_deref().unwrap_or(&quot;1&quot;).parse::&lt;usize&gt;()?;
+    if count == 0 || args.next().is_some() {
+        return Err(&quot;usage: links [--loopback] [URL|FILE [positive repeat count]]&quot;.into());
+    }
+    let page = read(&amp;source)?;
+    let (out, elapsed) = if local {
+        loopback(page, count)?
+    } else {
+        let mut out = String::new();
+        let start = Instant::now();
+        for _ in 0..count {
+            out = extract(std::hint::black_box(&amp;page));
+        }
+        (out, start.elapsed())
+    };
+    if repeats.is_some() {
+        eprintln!(&quot;{}&quot;, elapsed.as_nanos());
+    }
+    println!(&quot;{out}&quot;);
+    Ok(())
+}</code></pre></div><div data-panel="Go" hidden><pre tabindex="0"><code>package main
+
+import (
+	&quot;encoding/json&quot;
+	&quot;errors&quot;
+	&quot;fmt&quot;
+	&quot;html&quot;
+	&quot;io&quot;
+	&quot;net&quot;
+	&quot;net/http&quot;
+	&quot;os&quot;
+	&quot;os/exec&quot;
+	&quot;strconv&quot;
+	&quot;strings&quot;
+	&quot;time&quot;
+	&quot;unicode/utf8&quot;
+)
+
+const space = &quot; \t\r\n\f&quot;
+
+// shortcut: scan static HTML, use an HTML5 parser for malformed markup.
+type scanner struct{ rest string }
+
+func (s *scanner) raw(name string) string {
+	raw := s.rest
+	for {
+		i := strings.Index(s.rest, &quot;&lt;/&quot;)
+		if i &lt; 0 {
+			break
+		}
+		s.rest = s.rest[i+2:]
+		if len(s.rest) &gt; len(name) &amp;&amp; strings.EqualFold(s.rest[:len(name)], name) &amp;&amp;
+			strings.IndexByte(space+&quot;&gt;&quot;, s.rest[len(name)]) &gt;= 0 {
+			body := raw[:len(raw)-len(s.rest)-2]
+			_, s.rest, _ = strings.Cut(s.rest, &quot;&gt;&quot;)
+			return body
+		}
+	}
+	s.rest = &quot;&quot;
+	return raw
+}
+
+func (s *scanner) next(text *strings.Builder) (string, string) {
+	for s.rest != &quot;&quot; {
+		before, tag, found := strings.Cut(s.rest, &quot;&lt;&quot;)
+		if text != nil {
+			text.WriteString(before)
+		}
+		s.rest = tag
+		if !found {
+			break
+		}
+		if strings.HasPrefix(tag, &quot;!--&quot;) {
+			_, s.rest, _ = strings.Cut(tag[3:], &quot;--&gt;&quot;)
+			continue
+		}
+		if tag == &quot;&quot; || !(tag[0] &gt;= 'A' &amp;&amp; tag[0] &lt;= 'Z' || tag[0] &gt;= 'a' &amp;&amp; tag[0] &lt;= 'z' || strings.IndexByte(&quot;/!?&quot;, tag[0]) &gt;= 0) {
+			if text != nil {
+				text.WriteByte('&lt;')
+			}
+			continue
+		}
+		i := 0
+		for i &lt; len(tag) &amp;&amp; tag[i] != '&gt;' {
+			if tag[i] == '&quot;' || tag[i] == '\'' {
+				n := strings.IndexByte(tag[i+1:], tag[i])
+				if n &lt; 0 {
+					return &quot;&quot;, &quot;&quot;
+				}
+				i += n + 1
+			}
+			i++
+		}
+		if i == len(tag) {
+			return &quot;&quot;, &quot;&quot;
+		}
+		s.rest = tag[i+1:]
+		tag = tag[:i]
+		end := strings.IndexAny(tag[1:], space+&quot;/&quot;) + 1
+		if end == 0 {
+			end = len(tag)
+		}
+		name := strings.ToLower(tag[:end])
+		switch name {
+		case &quot;script&quot;, &quot;style&quot;, &quot;title&quot;:
+			s.raw(name)
+		default:
+			return name, tag[end:]
+		}
+	}
+	return &quot;&quot;, &quot;&quot;
+}
+
+func attributes(s string) map[string]string {
+	attrs := make(map[string]string)
+	for {
+		s = strings.TrimLeft(s, space+&quot;/=&quot;)
+		if s == &quot;&quot; {
+			return attrs
+		}
+		i := strings.IndexAny(s, space+&quot;/=&quot;)
+		if i &lt; 0 {
+			i = len(s)
+		}
+		key := strings.ToLower(s[:i])
+		s = strings.TrimLeft(s[i:], space)
+		value := &quot;&quot;
+		if strings.HasPrefix(s, &quot;=&quot;) {
+			s = strings.TrimLeft(s[1:], space)
+			if len(s) &gt; 0 &amp;&amp; (s[0] == '&quot;' || s[0] == '\'') {
+				value, s, _ = strings.Cut(s[1:], s[:1])
+			} else if end := strings.IndexAny(s, space); end &gt;= 0 {
+				value, s = s[:end], s[end:]
+			} else {
+				value, s = s, &quot;&quot;
+			}
+		}
+		if _, found := attrs[key]; !found {
+			attrs[key] = html.UnescapeString(value)
+		}
+	}
+}
+
+type element struct {
+	Href  *string           `json:&quot;href,omitempty&quot;`
+	Tag   string            `json:&quot;tag,omitempty&quot;`
+	Attrs map[string]string `json:&quot;attrs&quot;`
+	Text  string            `json:&quot;text&quot;`
+}
+
+func extract(page string) []byte {
+	s := scanner{page}
+	result := map[string][]element{&quot;links&quot;: {}, &quot;fields&quot;: {}}
+	for {
+		name, raw := s.next(nil)
+		if name == &quot;&quot; {
+			break
+		}
+		link := name == &quot;a&quot; || name == &quot;area&quot;
+		if !link &amp;&amp; name != &quot;input&quot; &amp;&amp; name != &quot;select&quot; &amp;&amp; name != &quot;textarea&quot; &amp;&amp; name != &quot;button&quot; {
+			continue
+		}
+		item := element{Attrs: attributes(raw)}
+		group := &quot;fields&quot;
+		if link {
+			href, found := item.Attrs[&quot;href&quot;]
+			if !found {
+				continue
+			}
+			delete(item.Attrs, &quot;href&quot;)
+			item.Href = &amp;href
+			group = &quot;links&quot;
+		} else {
+			item.Tag = name
+		}
+		var text strings.Builder
+		switch name {
+		case &quot;textarea&quot;:
+			text.WriteString(s.raw(name))
+		case &quot;a&quot;, &quot;select&quot;, &quot;button&quot;:
+			for {
+				child, _ := s.next(&amp;text)
+				if child == &quot;&quot; || child == &quot;/&quot;+name {
+					break
+				}
+			}
+		}
+		item.Text = html.UnescapeString(strings.Trim(text.String(), space))
+		result[group] = append(result[group], item)
+	}
+	out, err := json.Marshal(result)
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
+
+func read(source string) ([]byte, error) {
+	if strings.HasPrefix(source, &quot;https://&quot;) {
+		cmd := exec.Command(&quot;curl&quot;, &quot;-q&quot;, &quot;-fsSLg&quot;, &quot;--proto&quot;, &quot;=https&quot;, &quot;--max-time&quot;, &quot;15&quot;, &quot;--max-filesize&quot;, &quot;4194304&quot;, &quot;--&quot;, source)
+		cmd.Stderr = os.Stderr
+		return cmd.Output()
+	}
+	return os.ReadFile(source)
+}
+
+func loopback(page []byte, count int) ([]byte, time.Duration, error) {
+	listener, err := net.Listen(&quot;tcp4&quot;, &quot;127.0.0.1:0&quot;)
+	if err != nil {
+		return nil, 0, err
+	}
+	server := &amp;http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != &quot;GET&quot; || r.URL.Path != &quot;/&quot; {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set(&quot;Connection&quot;, &quot;close&quot;)
+		w.Header().Set(&quot;Content-Type&quot;, &quot;text/html&quot;)
+		w.Header().Set(&quot;Content-Length&quot;, strconv.Itoa(len(page)))
+		w.Write(page)
+	})}
+	go server.Serve(listener)
+	defer server.Close()
+	url := &quot;http://&quot; + listener.Addr().String() + &quot;/&quot;
+	client := http.Client{Transport: &amp;http.Transport{DisableKeepAlives: true, DisableCompression: true}, Timeout: 5 * time.Second}
+	var output []byte
+	start := time.Now()
+	for i := 0; i &lt; count; i++ {
+		response, err := client.Get(url)
+		if err != nil {
+			return nil, 0, fmt.Errorf(&quot;request %d/%d: %w&quot;, i+1, count, err)
+		}
+		body, err := io.ReadAll(response.Body)
+		response.Body.Close()
+		if err != nil {
+			return nil, 0, err
+		}
+		if response.StatusCode != 200 || len(body) != len(page) {
+			return nil, 0, errors.New(&quot;unexpected HTTP response&quot;)
+		}
+		output = extract(string(body))
+	}
+	return output, time.Since(start), nil
+}
+
+func run(args []string) error {
+	local := len(args) &gt; 0 &amp;&amp; args[0] == &quot;--loopback&quot;
+	if local {
+		args = args[1:]
+	}
+	source, count := &quot;https://example.com/&quot;, 1
+	if len(args) &gt; 0 {
+		source = args[0]
+	}
+	if len(args) == 2 {
+		n, err := strconv.Atoi(args[1])
+		if err != nil {
+			return err
+		}
+		count = n
+	}
+	if count &lt; 1 || len(args) &gt; 2 {
+		return errors.New(&quot;usage: links [--loopback] [URL|FILE [positive repeat count]]&quot;)
+	}
+	page, err := read(source)
+	if err != nil {
+		return err
+	}
+	if !utf8.Valid(page) {
+		return errors.New(&quot;expected UTF-8 HTML&quot;)
+	}
+	var output []byte
+	var elapsed time.Duration
+	if local {
+		output, elapsed, err = loopback(page, count)
+		if err != nil {
+			return err
+		}
+	} else {
+		src := string(page)
+		start := time.Now()
+		for i := 0; i &lt; count; i++ {
+			output = extract(src)
+		}
+		elapsed = time.Since(start)
+	}
+	if len(args) == 2 {
+		fmt.Fprintln(os.Stderr, elapsed.Nanoseconds())
+	}
+	_, err = fmt.Println(string(output))
+	return err
+}
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}</code></pre></div><div data-panel="Python" hidden><pre tabindex="0"><code>&quot;&quot;&quot;Extract links and form fields from a UTF-8 HTML file or HTTPS URL.&quot;&quot;&quot;
+import json
+import subprocess
+import sys
+import threading
+import time
+from html import unescape
+from html.parser import HTMLParser
+from http.client import HTTPConnection, HTTPException
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+
+class Links(HTMLParser):
+    CDATA_CONTENT_ELEMENTS = (&quot;script&quot;, &quot;style&quot;, &quot;title&quot;, &quot;textarea&quot;)
+
+    def __init__(self):
+        super().__init__()
+        self.result = {&quot;links&quot;: [], &quot;fields&quot;: []}
+        self.active = None
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in (&quot;a&quot;, &quot;area&quot;, &quot;input&quot;, &quot;button&quot;, &quot;select&quot;, &quot;textarea&quot;):
+            return
+        attrs = {k: v or &quot;&quot; for k, v in reversed(attrs)}
+        if tag in (&quot;a&quot;, &quot;area&quot;):
+            if &quot;href&quot; not in attrs:
+                return
+            item = {&quot;href&quot;: attrs.pop(&quot;href&quot;), &quot;attrs&quot;: attrs, &quot;text&quot;: &quot;&quot;}
+            self.result[&quot;links&quot;].append(item)
+        else:
+            item = {&quot;tag&quot;: tag, &quot;attrs&quot;: attrs, &quot;text&quot;: &quot;&quot;}
+            self.result[&quot;fields&quot;].append(item)
+        if tag not in (&quot;area&quot;, &quot;input&quot;):
+            self.finish()
+            self.active = tag, item
+
+    def handle_data(self, data):
+        if self.active and self.cdata_elem not in (&quot;script&quot;, &quot;style&quot;, &quot;title&quot;):
+            self.text.append(unescape(data) if self.cdata_elem == &quot;textarea&quot; else data)
+
+    def handle_endtag(self, tag):
+        if self.active and tag == self.active[0]:
+            self.finish()
+
+    def finish(self):
+        if self.active:
+            self.active[1][&quot;text&quot;] = &quot;&quot;.join(self.text).strip(&quot; \t\r\n\f&quot;)
+            self.text.clear()
+            self.active = None
+
+
+def extract(page):
+    parser = Links()
+    parser.feed(page)
+    parser.close()
+    parser.finish()
+    return json.dumps(parser.result, ensure_ascii=False, separators=(&quot;,&quot;, &quot;:&quot;))
+
+
+def read(source):
+    if source.startswith(&quot;https://&quot;):
+        return subprocess.check_output([
+            &quot;curl&quot;, &quot;-q&quot;, &quot;-fsSLg&quot;, &quot;--proto&quot;, &quot;=https&quot;, &quot;--max-time&quot;, &quot;15&quot;,
+            &quot;--max-filesize&quot;, &quot;4194304&quot;, &quot;--&quot;, source,
+        ]).decode(&quot;utf-8&quot;)
+    return Path(source).read_bytes().decode(&quot;utf-8&quot;)
+
+
+def loopback(page, count):
+    body = page.encode(&quot;utf-8&quot;)
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = &quot;HTTP/1.1&quot;
+        timeout = 5
+
+        def do_GET(self):
+            if self.path != &quot;/&quot;:
+                self.send_error(404)
+                return
+            self.send_response_only(200)
+            self.send_header(&quot;Content-Type&quot;, &quot;text/html&quot;)
+            self.send_header(&quot;Content-Length&quot;, str(len(body)))
+            self.send_header(&quot;Connection&quot;, &quot;close&quot;)
+            self.end_headers()
+            self.wfile.write(body)
+
+    with HTTPServer((&quot;127.0.0.1&quot;, 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, args=(0.01,))
+        thread.start()
+        try:
+            start = time.perf_counter_ns()
+            for _ in range(count):
+                conn = HTTPConnection(*server.server_address, timeout=5)
+                try:
+                    conn.request(&quot;GET&quot;, &quot;/&quot;, headers={&quot;Connection&quot;: &quot;close&quot;})
+                    response = conn.getresponse()
+                    data = response.read()
+                    if response.status != 200 or len(data) != len(body):
+                        raise ValueError(&quot;Unexpected HTTP response&quot;)
+                    output = extract(data.decode(&quot;utf-8&quot;))
+                finally:
+                    conn.close()
+            return output, time.perf_counter_ns() - start
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def main(args):
+    local = args[:1] == [&quot;--loopback&quot;]
+    if local:
+        args = args[1:]
+    count = int(args[1]) if len(args) == 2 else 1
+    if len(args) &gt; 2 or count &lt; 1:
+        raise ValueError(&quot;usage: links.py [--loopback] [URL|FILE [positive repeat count]]&quot;)
+    page = read(args[0] if args else &quot;https://example.com/&quot;)
+    if local:
+        output, elapsed = loopback(page, count)
+    else:
+        start = time.perf_counter_ns()
+        for _ in range(count):
+            output = extract(page)
+        elapsed = time.perf_counter_ns() - start
+    if len(args) == 2:
+        print(elapsed, file=sys.stderr)
+    print(output)
+
+
+if __name__ == &quot;__main__&quot;:
+    try:
+        main(sys.argv[1:])
+    except (OSError, ValueError, subprocess.CalledProcessError, HTTPException) as error:
+        sys.exit(str(error))</code></pre></div></div>
+    </div>
+  </details>
+    </section>
+  <section id="size">
+    <h2>All four programs together</h2>
+    <div class="scroll-table"><table><thead><tr><th scope="col">Whole files</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Python</th></tr></thead><tbody><tr><th scope="row">Lines</th><td>239</td><td>450</td><td>461</td><td>247</td></tr><tr><th scope="row">Tokens</th><td>2,348</td><td>3,832</td><td>3,297</td><td>1,880</td></tr></tbody></table></div>
+    <p>Lines include blanks and comments. Tokens use <code>o200k_base</code> on the whole file. Prompts, retries and tool output cost tokens too. See <a href="https://github.com/qq-core/qq/tree/main/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
+  </section>
+  <details id="kernels">
+    <summary>Which qq backend is faster?</summary>
+    <p>Recursive Fibonacci ran faster with direct ARM64. Sorting was faster when qq generated C11 for Clang. On this Mac, qq 0.8.9 had a lower median than both C and Rust on all seven programs with direct ARM64 and on three with C11.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Median (ms)</th>
+<th align="right">qq ARM64</th>
+<th align="right">qq C11</th>
+<th align="right">C</th>
+<th align="right">Rust</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Integer mix</td>
+<td align="right">147.30</td>
+<td align="right">146.42</td>
+<td align="right">148.27</td>
+<td align="right">151.48</td>
+</tr>
+<tr>
+<td align="left">Fibonacci</td>
+<td align="right">44.66</td>
+<td align="right">66.24</td>
+<td align="right">68.29</td>
+<td align="right">62.29</td>
+</tr>
+<tr>
+<td align="left">Sieve</td>
+<td align="right">12.85</td>
+<td align="right">15.98</td>
+<td align="right">15.02</td>
+<td align="right">15.12</td>
+</tr>
+<tr>
+<td align="left">Sort</td>
+<td align="right">14.08</td>
+<td align="right">12.64</td>
+<td align="right">101.42</td>
+<td align="right">25.76</td>
+</tr>
+<tr>
+<td align="left">Matrix multiply</td>
+<td align="right">5.09</td>
+<td align="right">5.29</td>
+<td align="right">5.24</td>
+<td align="right">10.40</td>
+</tr>
+<tr>
+<td align="left">Hash map</td>
+<td align="right">14.01</td>
+<td align="right">12.19</td>
+<td align="right">19.45</td>
+<td align="right">21.89</td>
+</tr>
+<tr>
+<td align="left">Byte scan</td>
+<td align="right">21.18</td>
+<td align="right">33.24</td>
+<td align="right">32.41</td>
+<td align="right">33.11</td>
+</tr>
+</tbody></table>
+<p>Each median covers seven fresh processes after two warmups. All four versions returned the same checksum for each program. The sort and hash map use different algorithms across languages, and small differences can change between runs.</p>
+<p>To repeat the comparison, run <code>python3 -B bench/suite.py --qq bin/qq</code> from <a href="https://github.com/qq-core/qq/tree/1cc832774b8964b571eb5a9c634abab5e4d133b4">this checkout</a>. The <a href="https://github.com/qq-core/qq/blob/1cc832774b8964b571eb5a9c634abab5e4d133b4/bench/suite.py">runner</a> includes the source for each program.</p>
+
+  </details>
+  <section id="method">
+    <h2>Run them yourself</h2>
+    <p>The first tab uses qq’s direct ARM64 backend on macOS. The second compiles the same files through C11 and Clang. We rerun Rust, Go and Python for each set.</p>
+    <p>Start with a fresh copy of <a href="https://github.com/qq-core/qq/tree/1cc832774b8964b571eb5a9c634abab5e4d133b4">qq 0.8.9</a> and <a href="contributing/#build-and-test">build the compiler</a>. The <a href="https://github.com/qq-core/qq/tree/1cc832774b8964b571eb5a9c634abab5e4d133b4/bench/apps">runner and programs</a> are in the checkout. Run both commands from the repository root on Apple Silicon macOS. On other hosts, use the second command.</p>
+    <pre tabindex="0"><code>python3 -B bench/apps/run.py --json
+python3 -B bench/apps/run.py --target native --json</code></pre>
+    <p class="fine">qq 0.8.9 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3)</p>
+    <p>For token counts, install <code>js-tiktoken</code> in the repository root or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="apps.zip" download>source ZIP</a> and <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
+    <p>Give your agent <a href="benchmarks.txt">benchmarks.txt</a> for the numbers and <a href="llms.txt">llms.txt</a> to try qq on your project.</p>
+    <p>We build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. After one warmup per program, we time 12 fresh processes each, rotating which language goes first. We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
+    <p>The inputs are synthetic. For the map, each step costs 1 to 9. You can move up, down, left or right over land. All four programs group pending cells by cost. A separate implementation uses a priority queue to check every distance. The map traces one of the cheapest routes using those distances.</p>
+    <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
+    <p>The <a href="links/#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>
+  </section>
+</main>
+<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="https://github.com/qq-core/qq/blob/main/LICENSE">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer>
+<script src="terrain.js"></script>
+</body></html>

@@ -1,0 +1,48 @@
+# qq v0.8.9
+
+> qq is an experimental systems programming language for coding agents. The goal is to spend less time and fewer tokens getting to tested code. [Source](https://github.com/qq-core/qq) · [Apache-2.0](https://github.com/qq-core/qq/blob/main/LICENSE)
+
+## Would qq fit this project?
+
+Try qq for a parser, a CLI, a native library with a C interface or a WebAssembly component. The compiler checks ownership, borrowing and effects. There’s no garbage collector or lifetime syntax. You can ask the compiler which inputs a result borrows, which callers a change affects and which tests exercise a function.
+
+Check [target and library support](https://github.com/qq-core/qq/blob/main/SPEC.md#compilers--targets) for the actual deployment first. The language is still changing. Pin the compiler and `std/` together. If the project needs a particular SDK, an existing package or a stable ABI, verify that requirement before choosing qq.
+
+## Try a small parser
+
+Save this as `frame.qq`. It reads a two-byte big-endian length and borrows the payload. An incomplete frame returns `short`.
+
+```qq
+payload(packet str) str!short:
+ r=bytes.reader(packet)
+ n=r.u16_be()?
+ r.take(n)?
+
+test "read a length-prefixed payload":
+ assert(payload("\x00\x02ok")?=="ok")
+```
+
+With the self-hosted compiler, run `qq t frame.qq` and `qq ownership payload --json frame.qq`. Expect one passing test and `"return_from":["packet"]`. Try adding a test for a truncated packet. [The full example](https://github.com/qq-core/qq/blob/main/examples/frames.qq) handles chunks arriving across a ring buffer boundary.
+
+## One comparison
+
+The [qq, Rust, Go and Python programs](https://github.com/qq-core/qq/blob/main/README.md#pull-links-out-of-html) used different parsers to extract five links and five form fields from the same 995-byte HTML page. All produced [matching JSON](https://github.com/qq-core/qq/blob/main/bench/links/fixture.json).
+
+On macOS arm64, qq 0.8.9 had the shortest median latency across in-memory parsing, loopback HTTP and the file CLI (Rust led the file CLI in the earlier 0.8.7 run). Python used the fewest whole-file `o200k_base` tokens. Source counts exclude prompts, tool output and retries. [Method, versions and results](https://github.com/qq-core/qq/blob/main/bench/links/README.md#results) include both runs and memory measurements.
+
+For a decision, try one representative task in qq and the current language against the same acceptance tests. Include setup, failed attempts and repairs. Report what worked, what blocked you and whether a larger trial is worth it.
+
+## Write qq
+
+- [Cheatsheet](https://github.com/qq-core/qq/blob/main/ai.txt) — one working program, language rules, standard library and commands
+- [Agent skill](https://github.com/qq-core/qq/blob/main/skills/qq/SKILL.md) — edit and verify a project with the compiler
+- [Specification](https://github.com/qq-core/qq/blob/main/SPEC.md) and [stability](https://github.com/qq-core/qq/blob/main/STABILITY.md) — targets, safety limits, diagnostic codes and JSON contracts
+- [Standard library](https://github.com/qq-core/qq/tree/main/std/) — `qq find "borrowed substring"` and `qq std bytes`
+
+## Source checkout
+
+- [First run](https://github.com/qq-core/qq/blob/main/README.md) and [build guide](https://github.com/qq-core/qq/blob/main/CONTRIBUTING.md)
+- [Shared tasks](https://github.com/qq-core/qq/blob/main/bench/README.md#shared-tasks), [attempt scoring](https://github.com/qq-core/qq/blob/main/bench/README.md#source-cost-per-verified-solution) and [historical results](https://github.com/qq-core/qq/blob/main/bench/agent_cost/RESULTS.md)
+- [Mistakes and fixes](https://github.com/qq-core/qq/blob/main/bench/agent_cost/friction.md)
+
+[Whole-program benchmarks in qq, Rust, Go and Python](benchmarks.txt)

@@ -1,0 +1,54 @@
+# qq whole-program benchmarks
+
+qq 0.8.9 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3) · macOS arm64
+[Compiler and standard library](https://github.com/qq-core/qq/tree/1cc832774b8964b571eb5a9c634abab5e4d133b4)
+
+Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. The order rotates. Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.
+Lines and o200k_base tokens cover the complete source file, including comments and tests. Prompt, retry and tool costs are separate.
+
+job	language	lines	tokens	direct_set_ms	clang_set_ms
+reports	qq	41	366	43.59	44.09
+reports	Rust	40	296	63.66	64.63
+reports	Go	57	376	106.79	107.82
+reports	Python	32	221	474.09	479.89
+stacks	qq	41	335	18.60	15.08
+stacks	Rust	31	284	20.27	21.40
+stacks	Go	50	314	21.52	22.01
+stacks	Python	19	144	121.58	125.80
+terrain	qq	46	430	7.18	6.95
+terrain	Rust	59	590	7.69	7.70
+terrain	Go	75	594	8.31	8.53
+terrain	Python	61	479	103.99	104.11
+links	qq	111	1217	9.18	8.41
+links	Rust	320	2662	14.07	14.10
+links	Go	279	2013	28.67	27.81
+links	Python	135	1036	277.17	272.19
+
+reports — Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency.
+stacks — Turn 200,000 folded call stacks into a profile. Count the samples in each function and its callees, then write 20,217 paths in sorted order.
+terrain — Find the cheapest way from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost for every cell, including a marker for water and unreachable land.
+links — Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. The line counts include all four programs’ HTTP support, even though this run reads a local file.
+
+Only the qq backend changes between sets. Direct uses qq build -t aarch64 --release -O3. The Clang set uses -t native. The other commands are rustc --edition=2024 -O, go build and python3.
+The linked checkout includes the runner. From its root, run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.
+For a project decision, pick a representative task. Use the same tests, count failed attempts and report any missing library or platform support.
+
+[Raw samples and source](results.json) · [Runner and programs](apps.zip) · [Agent guide](llms.txt) · [Cheatsheet](ai.txt)
+
+## Seven smaller programs
+
+Recursive Fibonacci ran faster with direct ARM64. Sorting was faster when qq generated C11 for Clang. On this Mac, qq 0.8.9 had a lower median than both C and Rust on all seven programs with direct ARM64 and on three with C11.
+
+| Median (ms) | qq ARM64 | qq C11 | C | Rust |
+| :--- | ---: | ---: | ---: | ---: |
+| Integer mix | 147.30 | 146.42 | 148.27 | 151.48 |
+| Fibonacci | 44.66 | 66.24 | 68.29 | 62.29 |
+| Sieve | 12.85 | 15.98 | 15.02 | 15.12 |
+| Sort | 14.08 | 12.64 | 101.42 | 25.76 |
+| Matrix multiply | 5.09 | 5.29 | 5.24 | 10.40 |
+| Hash map | 14.01 | 12.19 | 19.45 | 21.89 |
+| Byte scan | 21.18 | 33.24 | 32.41 | 33.11 |
+
+Each median covers seven fresh processes after two warmups. All four versions returned the same checksum for each program. The sort and hash map use different algorithms across languages, and small differences can change between runs.
+
+To repeat the comparison, run `python3 -B bench/suite.py --qq bin/qq` from [this checkout](https://github.com/qq-core/qq/tree/1cc832774b8964b571eb5a9c634abab5e4d133b4). The [runner](https://github.com/qq-core/qq/blob/1cc832774b8964b571eb5a9c634abab5e4d133b4/bench/suite.py) includes the source for each program.

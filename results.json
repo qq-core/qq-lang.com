@@ -1,0 +1,744 @@
+{
+  "compiler_revision": "1cc832774b8964b571eb5a9c634abab5e4d133b4",
+  "direct": {
+    "platform": "macOS arm64",
+    "target": "aarch64",
+    "versions": {
+      "qq": "qq 0.8.9",
+      "Rust": "rustc 1.100.1",
+      "Go": "go1.27.4",
+      "Python": "3.9.6"
+    },
+    "tasks": {
+      "reports": {
+        "input_bytes": 32644772,
+        "input_sha256": "212fc0af8738d990d6784aea77b6a5a08093cc0a8caf246eb387623334232e01",
+        "output_bytes": 6851,
+        "output_sha256": "4d7d27467c89b7420dc6b91941d96a7b0155eec95db06918f754b6a370989b37",
+        "programs": {
+          "qq": {
+            "lines": 41,
+            "o200k": 366,
+            "sha256": "cc295ca395b0a45a09c122afdb85f6deeb4e97641c74627eb61b685e3cde4914",
+            "ns": [
+              45337458,
+              43224125,
+              43479083,
+              44521792,
+              44434833,
+              44297541,
+              43263208,
+              43196875,
+              43821250,
+              43705500,
+              43345917,
+              43460833
+            ]
+          },
+          "Rust": {
+            "lines": 40,
+            "o200k": 296,
+            "sha256": "45d7c0538d5a574a27a7563be285d14566c9632436be99ea8112d6a5ca44623b",
+            "ns": [
+              64386500,
+              63602375,
+              64012375,
+              63815334,
+              63656125,
+              65595666,
+              63666625,
+              63701500,
+              63434459,
+              63099208,
+              63356417,
+              63556667
+            ]
+          },
+          "Go": {
+            "lines": 57,
+            "o200k": 376,
+            "sha256": "0f307d031555add69b0f75c86b6855c2a48d9b106994d28b204387460800e3ca",
+            "ns": [
+              110012708,
+              107962750,
+              106161208,
+              105626333,
+              107278417,
+              109064333,
+              106222167,
+              107095333,
+              107722250,
+              104558500,
+              106475334,
+              106027750
+            ]
+          },
+          "Python": {
+            "lines": 32,
+            "o200k": 221,
+            "sha256": "77c2000b74e696ed1350dd6b9ddd87560046386348d655d4ead11e7c87bc94dc",
+            "ns": [
+              472241833,
+              464948500,
+              475943416,
+              460974875,
+              477940125,
+              500622833,
+              479318375,
+              468210958,
+              470087000,
+              477340042,
+              477207458,
+              471106250
+            ]
+          }
+        }
+      },
+      "stacks": {
+        "input_bytes": 10527455,
+        "input_sha256": "b03685fff70493db261724afccc189321a9d288e468ddb9d311e65aaf4cd4f0f",
+        "output_bytes": 1184450,
+        "output_sha256": "7e8b551a37117253fb16dfd21b515cc6adddb735c12321cfae5a21089985bb85",
+        "programs": {
+          "qq": {
+            "lines": 41,
+            "o200k": 335,
+            "sha256": "5701af7aed582848dc1fce1abc122c4491aae83ef2d608f50941d7a2657bab8a",
+            "ns": [
+              19026083,
+              18450458,
+              18533458,
+              18121000,
+              18458375,
+              19148541,
+              18409334,
+              18160500,
+              19078416,
+              18667500,
+              18952333,
+              18813375
+            ]
+          },
+          "Rust": {
+            "lines": 31,
+            "o200k": 284,
+            "sha256": "3d601743180b1cc7066db0284738346e1f885d29fcd6410cd69e135359c6c9a8",
+            "ns": [
+              20440041,
+              19732292,
+              20081167,
+              20205667,
+              20344208,
+              20484417,
+              19650875,
+              20641708,
+              20018834,
+              19970167,
+              21190083,
+              20699875
+            ]
+          },
+          "Go": {
+            "lines": 50,
+            "o200k": 314,
+            "sha256": "da894dc31834d7a22228a37785c5c35c324a13fb03e7aa2b71d0ee0ffca7baf1",
+            "ns": [
+              21952167,
+              21474666,
+              21847125,
+              20377750,
+              20568750,
+              22304709,
+              20838500,
+              22959583,
+              20453375,
+              20246625,
+              21557833,
+              21992917
+            ]
+          },
+          "Python": {
+            "lines": 19,
+            "o200k": 144,
+            "sha256": "2d8306ed9e1f895c6d5543bd4cfe1eda028ece3acdead9dff52b25d29affa897",
+            "ns": [
+              130556666,
+              125108542,
+              120104125,
+              120488292,
+              119467709,
+              121796417,
+              122694500,
+              131305000,
+              119400958,
+              118698542,
+              121370792,
+              123219291
+            ]
+          }
+        }
+      },
+      "terrain": {
+        "input_bytes": 393224,
+        "input_sha256": "46ebd21dc027fe719c1d7a484293ef2b4a920903377d8178a2d7274bad7296f1",
+        "output_bytes": 1572864,
+        "output_sha256": "444fcaefd703378e2d9fef212c24e629435f02bfedd1afe159c73176dac709b2",
+        "programs": {
+          "qq": {
+            "lines": 46,
+            "o200k": 430,
+            "sha256": "834c1efd36f39f61363d993e289011dc53eff6a37b056120d36105a7fa7286da",
+            "ns": [
+              7192167,
+              7174209,
+              7330167,
+              6949125,
+              7430583,
+              7233583,
+              7326584,
+              6549958,
+              7236083,
+              7127292,
+              6618958,
+              6668583
+            ]
+          },
+          "Rust": {
+            "lines": 59,
+            "o200k": 590,
+            "sha256": "71ec4706f9a31067d26a93042113e64a9be56fa4fc65e40fc68616d5ba19de76",
+            "ns": [
+              7701375,
+              7446875,
+              7808250,
+              7880291,
+              8314250,
+              7433500,
+              7987292,
+              7374708,
+              7673792,
+              7121209,
+              7721459,
+              7486333
+            ]
+          },
+          "Go": {
+            "lines": 75,
+            "o200k": 594,
+            "sha256": "e15577bcc1e1511219ab053403bdab48e47c28170692a4f4558ad25cc249693b",
+            "ns": [
+              8278458,
+              8597333,
+              9048167,
+              8302583,
+              8529583,
+              8194417,
+              8585000,
+              8310083,
+              8223084,
+              7998458,
+              8110834,
+              8547708
+            ]
+          },
+          "Python": {
+            "lines": 61,
+            "o200k": 479,
+            "sha256": "21cd55e3bea5ca878f23a8e238a368bb3346aeed5536324d53c511f471a5df64",
+            "ns": [
+              105352083,
+              104676667,
+              103162125,
+              104302792,
+              106132875,
+              103398167,
+              103682458,
+              102934291,
+              105748500,
+              103123125,
+              105025375,
+              102705875
+            ]
+          }
+        }
+      },
+      "links": {
+        "input_bytes": 2285736,
+        "input_sha256": "1a9f692ddbecc07dcc39577660ba57792f5ee4e2d63125fa68f366f91d25052d",
+        "output_bytes": 2196662,
+        "output_sha256": "6544396c7a0a90a87222d8d9e5fd2eafcc209019e2cf207de026245262fa64fc",
+        "programs": {
+          "qq": {
+            "lines": 111,
+            "o200k": 1217,
+            "sha256": "8efccaa0d4b9734742c39cc694ed678a57693b614be13afb24567d119637e9e3",
+            "ns": [
+              8531625,
+              9187875,
+              9214667,
+              8860916,
+              9630500,
+              9962834,
+              10579708,
+              9161792,
+              8604625,
+              9212250,
+              8794583,
+              9174000
+            ],
+            "output_bytes": 2196663,
+            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
+          },
+          "Rust": {
+            "lines": 320,
+            "o200k": 2662,
+            "sha256": "ab5c94d16b6e762587b7b48e92376569ae8f82c72afcb775781bf96f012015ee",
+            "ns": [
+              13829500,
+              14365708,
+              14690000,
+              14108333,
+              14034417,
+              14468667,
+              14960083,
+              14117917,
+              13486583,
+              13503166,
+              14026084,
+              13690834
+            ],
+            "output_bytes": 2196663,
+            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
+          },
+          "Go": {
+            "lines": 279,
+            "o200k": 2013,
+            "sha256": "e72b2ee5bd0479eb7ad271c86ec326e6ae939565730e811d5be929bbac221ec1",
+            "ns": [
+              27359125,
+              27656416,
+              29659750,
+              28659250,
+              28673250,
+              29430292,
+              29011167,
+              29018292,
+              27437292,
+              28732958,
+              27991458,
+              27457875
+            ],
+            "output_bytes": 2278583,
+            "output_sha256": "3174c648e851dcacd0caf9d84f43d10ab4ca8769fa918a1daea8ebcef9b6d87a"
+          },
+          "Python": {
+            "lines": 135,
+            "o200k": 1036,
+            "sha256": "bb97e5e34a0d917522112c3c32e39d466f0b885896648a110f1831cce179d470",
+            "ns": [
+              272647708,
+              271016250,
+              279513958,
+              279271500,
+              277030375,
+              279956500,
+              297835292,
+              280908083,
+              277306459,
+              273828584,
+              273964208,
+              273474750
+            ],
+            "output_bytes": 2196663,
+            "output_sha256": "74d863de1c4d657809dc24e2811a173e45a2f0c53be8aa0c2f8287cefaa34468"
+          }
+        }
+      }
+    }
+  },
+  "native": {
+    "platform": "macOS arm64",
+    "target": "native",
+    "versions": {
+      "qq": "qq 0.8.9",
+      "Rust": "rustc 1.100.1",
+      "Go": "go1.27.4",
+      "Python": "3.9.6",
+      "Clang": "Apple clang version 21.0.0 (clang-2100.5.3.3)"
+    },
+    "tasks": {
+      "reports": {
+        "input_bytes": 32644772,
+        "input_sha256": "212fc0af8738d990d6784aea77b6a5a08093cc0a8caf246eb387623334232e01",
+        "output_bytes": 6851,
+        "output_sha256": "4d7d27467c89b7420dc6b91941d96a7b0155eec95db06918f754b6a370989b37",
+        "programs": {
+          "qq": {
+            "lines": 41,
+            "o200k": 366,
+            "sha256": "cc295ca395b0a45a09c122afdb85f6deeb4e97641c74627eb61b685e3cde4914",
+            "ns": [
+              44446083,
+              43608625,
+              43674125,
+              43337041,
+              46184833,
+              44476459,
+              45091750,
+              44319625,
+              43193833,
+              45523917,
+              43748875,
+              43868875
+            ]
+          },
+          "Rust": {
+            "lines": 40,
+            "o200k": 296,
+            "sha256": "45d7c0538d5a574a27a7563be285d14566c9632436be99ea8112d6a5ca44623b",
+            "ns": [
+              63973250,
+              64912750,
+              64975625,
+              63981500,
+              63967000,
+              64723042,
+              65628625,
+              64537375,
+              66127666,
+              66897125,
+              64091125,
+              63861625
+            ]
+          },
+          "Go": {
+            "lines": 57,
+            "o200k": 376,
+            "sha256": "0f307d031555add69b0f75c86b6855c2a48d9b106994d28b204387460800e3ca",
+            "ns": [
+              107133833,
+              108276584,
+              103876750,
+              105150208,
+              107358875,
+              110993291,
+              105967167,
+              113176250,
+              108614959,
+              104944667,
+              108723417,
+              108749041
+            ]
+          },
+          "Python": {
+            "lines": 32,
+            "o200k": 221,
+            "sha256": "77c2000b74e696ed1350dd6b9ddd87560046386348d655d4ead11e7c87bc94dc",
+            "ns": [
+              481849792,
+              476940417,
+              470739167,
+              475669875,
+              502841833,
+              491178167,
+              469394416,
+              494069292,
+              474699458,
+              479528709,
+              480248375,
+              496304875
+            ]
+          }
+        }
+      },
+      "stacks": {
+        "input_bytes": 10527455,
+        "input_sha256": "b03685fff70493db261724afccc189321a9d288e468ddb9d311e65aaf4cd4f0f",
+        "output_bytes": 1184450,
+        "output_sha256": "7e8b551a37117253fb16dfd21b515cc6adddb735c12321cfae5a21089985bb85",
+        "programs": {
+          "qq": {
+            "lines": 41,
+            "o200k": 335,
+            "sha256": "5701af7aed582848dc1fce1abc122c4491aae83ef2d608f50941d7a2657bab8a",
+            "ns": [
+              14453709,
+              14980041,
+              16228125,
+              15185958,
+              14777917,
+              14834459,
+              16028625,
+              14940250,
+              15822166,
+              15582583,
+              16018291,
+              14593791
+            ]
+          },
+          "Rust": {
+            "lines": 31,
+            "o200k": 284,
+            "sha256": "3d601743180b1cc7066db0284738346e1f885d29fcd6410cd69e135359c6c9a8",
+            "ns": [
+              21885000,
+              20085416,
+              21170584,
+              23164709,
+              21077833,
+              19918833,
+              22565667,
+              21705208,
+              20819334,
+              21628625,
+              22304959,
+              20282166
+            ]
+          },
+          "Go": {
+            "lines": 50,
+            "o200k": 314,
+            "sha256": "da894dc31834d7a22228a37785c5c35c324a13fb03e7aa2b71d0ee0ffca7baf1",
+            "ns": [
+              21000458,
+              21163292,
+              22317292,
+              22093500,
+              22159750,
+              20120209,
+              21133917,
+              22004250,
+              19997792,
+              22015834,
+              22022000,
+              22097917
+            ]
+          },
+          "Python": {
+            "lines": 19,
+            "o200k": 144,
+            "sha256": "2d8306ed9e1f895c6d5543bd4cfe1eda028ece3acdead9dff52b25d29affa897",
+            "ns": [
+              125893666,
+              120355208,
+              125697833,
+              126205666,
+              122155250,
+              122386042,
+              127603375,
+              122535375,
+              127194084,
+              127251291,
+              130608125,
+              123785500
+            ]
+          }
+        }
+      },
+      "terrain": {
+        "input_bytes": 393224,
+        "input_sha256": "46ebd21dc027fe719c1d7a484293ef2b4a920903377d8178a2d7274bad7296f1",
+        "output_bytes": 1572864,
+        "output_sha256": "444fcaefd703378e2d9fef212c24e629435f02bfedd1afe159c73176dac709b2",
+        "programs": {
+          "qq": {
+            "lines": 46,
+            "o200k": 430,
+            "sha256": "834c1efd36f39f61363d993e289011dc53eff6a37b056120d36105a7fa7286da",
+            "ns": [
+              7060542,
+              7347416,
+              6675083,
+              7369167,
+              6649833,
+              7329375,
+              7612042,
+              6606250,
+              6832917,
+              6784208,
+              7092959,
+              6437458
+            ]
+          },
+          "Rust": {
+            "lines": 59,
+            "o200k": 590,
+            "sha256": "71ec4706f9a31067d26a93042113e64a9be56fa4fc65e40fc68616d5ba19de76",
+            "ns": [
+              7694584,
+              8060583,
+              8807709,
+              7696041,
+              7915042,
+              7914625,
+              7571917,
+              7549625,
+              7998750,
+              7691291,
+              7458875,
+              7119791
+            ]
+          },
+          "Go": {
+            "lines": 75,
+            "o200k": 594,
+            "sha256": "e15577bcc1e1511219ab053403bdab48e47c28170692a4f4558ad25cc249693b",
+            "ns": [
+              9278333,
+              8455334,
+              9209500,
+              8857250,
+              8425583,
+              8789959,
+              8419625,
+              8578542,
+              8570666,
+              8461250,
+              8008458,
+              8483666
+            ]
+          },
+          "Python": {
+            "lines": 61,
+            "o200k": 479,
+            "sha256": "21cd55e3bea5ca878f23a8e238a368bb3346aeed5536324d53c511f471a5df64",
+            "ns": [
+              101888833,
+              103784667,
+              110960375,
+              105825208,
+              104118083,
+              108160709,
+              104131542,
+              104105167,
+              103136834,
+              103478291,
+              103802334,
+              104336583
+            ]
+          }
+        }
+      },
+      "links": {
+        "input_bytes": 2285736,
+        "input_sha256": "1a9f692ddbecc07dcc39577660ba57792f5ee4e2d63125fa68f366f91d25052d",
+        "output_bytes": 2196662,
+        "output_sha256": "6544396c7a0a90a87222d8d9e5fd2eafcc209019e2cf207de026245262fa64fc",
+        "programs": {
+          "qq": {
+            "lines": 111,
+            "o200k": 1217,
+            "sha256": "8efccaa0d4b9734742c39cc694ed678a57693b614be13afb24567d119637e9e3",
+            "ns": [
+              8406792,
+              8286958,
+              8273500,
+              8472291,
+              7834583,
+              8127000,
+              8725791,
+              8303542,
+              8828333,
+              8418541,
+              8605708,
+              8553709
+            ],
+            "output_bytes": 2196663,
+            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
+          },
+          "Rust": {
+            "lines": 320,
+            "o200k": 2662,
+            "sha256": "ab5c94d16b6e762587b7b48e92376569ae8f82c72afcb775781bf96f012015ee",
+            "ns": [
+              14972291,
+              14109167,
+              13602583,
+              13807917,
+              14264459,
+              14094833,
+              13988458,
+              13944833,
+              14288792,
+              14309375,
+              14059375,
+              14099666
+            ],
+            "output_bytes": 2196663,
+            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
+          },
+          "Go": {
+            "lines": 279,
+            "o200k": 2013,
+            "sha256": "e72b2ee5bd0479eb7ad271c86ec326e6ae939565730e811d5be929bbac221ec1",
+            "ns": [
+              30087000,
+              27375458,
+              27788209,
+              27681584,
+              28140084,
+              28400958,
+              27826709,
+              27907542,
+              28077500,
+              27754750,
+              27502166,
+              27257625
+            ],
+            "output_bytes": 2278583,
+            "output_sha256": "3174c648e851dcacd0caf9d84f43d10ab4ca8769fa918a1daea8ebcef9b6d87a"
+          },
+          "Python": {
+            "lines": 135,
+            "o200k": 1036,
+            "sha256": "bb97e5e34a0d917522112c3c32e39d466f0b885896648a110f1831cce179d470",
+            "ns": [
+              276267458,
+              273397417,
+              270631750,
+              273115542,
+              270616583,
+              283939000,
+              269546542,
+              276544750,
+              272950459,
+              270920000,
+              268956416,
+              271435000
+            ],
+            "output_bytes": 2196663,
+            "output_sha256": "74d863de1c4d657809dc24e2811a173e45a2f0c53be8aa0c2f8287cefaa34468"
+          }
+        }
+      }
+    }
+  },
+  "sources": {
+    "reports": {
+      "qq": "struct Report:\n route str\n errors,total uint\n times Vec<uint>\n\nReport.percentile(p uint) uint: times[(times.len*p-1)/100]\n\nfield(text str,pos *uint,sep byte) str:\n start=*pos\n n=str.index_of_byte(text[start..],sep)??(text.len-start)\n *pos=start+n+1\n text[start..start+n]\n\nsummarize(text str) int uses io alloc mem:\n ids=map.str_new()\n reports=vec.new<Report>()\n pos=0\n while pos<text.len:\n  route=field(text,&pos,'\\t')\n  status=str.parse_u64(field(text,&pos,'\\t')) !_: return 1\n  size=str.parse_u64(field(text,&pos,'\\t')) !_: return 1\n  latency=str.parse_u64(field(text,&pos,'\\n')) !_: return 1\n  i=ids.get(route)??reports.len\n  if i==reports.len:\n   ids.set(route,i)\n   reports.push(Report{=route})\n  r=&reports[i]\n  if status>=500: r.errors++\n  r.total+=size\n  r.times.push(latency)\n\n reports.sort_by(|a,b|str.cmp(a.route,b.route))\n for i..reports.len:\n  sort.slice_u64(reports[i].times.as_slice())\n  r=&reports[i]\n  puts(f\"{r.route}\\t{r.times.len}\\t{r.errors}\\t{r.total}\\t{r.percentile(50)}\\t{r.percentile(95)}\\t{r.percentile(99)}\")\n 0\n\nmain() int uses io alloc mem:\n input=fs.read_buf(arg(1)) !_: return 1\n summarize(input.as_str())\n",
+      "Rust": "use std::{collections::HashMap, env, fs};\n\n#[derive(Default)]\nstruct Report {\n    errors: u64,\n    total: u64,\n    times: Vec<u64>,\n}\n\nfn main() {\n    let input = fs::read_to_string(env::args().nth(1).unwrap()).unwrap();\n    let mut reports = HashMap::<&str, Report>::new();\n    for line in input.lines() {\n        let mut fields = line.split('\\t');\n        let route = fields.next().unwrap();\n        let mut number = || fields.next().unwrap().parse::<u64>().unwrap();\n        let report = reports.entry(route).or_default();\n        if number() >= 500 {\n            report.errors += 1;\n        }\n        report.total += number();\n        report.times.push(number());\n    }\n\n    let mut rows: Vec<_> = reports.into_iter().collect();\n    rows.sort_unstable_by_key(|(route, _)| *route);\n    for (route, mut report) in rows {\n        report.times.sort_unstable();\n        let n = report.times.len();\n        let percentile = |p: usize| report.times[(n * p - 1) / 100];\n        println!(\n            \"{route}\\t{n}\\t{}\\t{}\\t{}\\t{}\\t{}\",\n            report.errors,\n            report.total,\n            percentile(50),\n            percentile(95),\n            percentile(99)\n        );\n    }\n}\n",
+      "Go": "package main\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n\t\"maps\"\n\t\"os\"\n\t\"slices\"\n\t\"strconv\"\n)\n\ntype report struct {\n\terrors, total uint64\n\ttimes         []uint64\n}\n\nfunc number(field []byte) uint64 {\n\tn, err := strconv.ParseUint(string(field), 10, 64)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn n\n}\n\nfunc main() {\n\tinput, err := os.ReadFile(os.Args[1])\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treports := make(map[string]*report)\n\ttab := []byte{'\\t'}\n\tfor len(input) > 0 {\n\t\troute, rest, _ := bytes.Cut(input, tab)\n\t\tstatus, rest, _ := bytes.Cut(rest, tab)\n\t\tsize, rest, _ := bytes.Cut(rest, tab)\n\t\tlatency, rest, _ := bytes.Cut(rest, []byte{'\\n'})\n\t\tinput = rest\n\t\tr := reports[string(route)]\n\t\tif r == nil {\n\t\t\tr = &report{}\n\t\t\treports[string(route)] = r\n\t\t}\n\t\tif number(status) >= 500 {\n\t\t\tr.errors++\n\t\t}\n\t\tr.total += number(size)\n\t\tr.times = append(r.times, number(latency))\n\t}\n\n\tfor _, route := range slices.Sorted(maps.Keys(reports)) {\n\t\tr := reports[route]\n\t\tslices.Sort(r.times)\n\t\tn := len(r.times)\n\t\tpercentile := func(p int) uint64 { return r.times[(n*p-1)/100] }\n\t\tfmt.Printf(\"%s\\t%d\\t%d\\t%d\\t%d\\t%d\\t%d\\n\", route, n, r.errors, r.total, percentile(50), percentile(95), percentile(99))\n\t}\n}\n",
+      "Python": "import sys\nfrom collections import defaultdict\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Report:\n    errors: int = 0\n    total: int = 0\n    times: list[int] = field(default_factory=list)\n\n\ndef main():\n    reports = defaultdict(Report)\n    with open(sys.argv[1], \"rb\") as data:\n        for line in data:\n            route, status, size, latency = line.split(b\"\\t\")\n            report = reports[route]\n            if int(status) >= 500:\n                report.errors += 1\n            report.total += int(size)\n            report.times.append(int(latency))\n\n    for route, report in sorted(reports.items()):\n        report.times.sort()\n        n = len(report.times)\n        ranks = [report.times[(n * p - 1) // 100] for p in (50, 95, 99)]\n        print(route.decode(\"ascii\"), n, report.errors, report.total, *ranks, sep=\"\\t\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    },
+    "stacks": {
+      "qq": "struct Entry: path str,own,children uint\nstruct Profile: ids map.StrMap,rows Vec<Entry>\n\nProfile.index(path str) uint uses mem alloc:\n if i=ids.get(path): return i\n i=rows.len\n ids.set(path,i)\n rows.push(Entry{=path})\n i\n\nsummarize(text str) int uses io alloc mem:\n profile=Profile{ids=map.str_new()}\n while text.len>0:\n  end=str.index_of_byte(text,'\\n')??text.len\n  path,raw=str.rsplit_once(text[..end],\" \") else return 1\n  n=str.parse_u64(raw) !_: return 1\n  i=profile.index(path)\n  profile.rows[i].own+=n\n  if end==text.len: break\n  text=text[end+1..]\n\n // Expand each distinct stack once, regardless of how often it was sampled.\n leaves=profile.rows.len\n for i..leaves:\n  row=profile.rows[i]\n  path=row.path\n  while pos=str.last_index_of_byte(path,';'):\n   path=path[..pos]\n   j=profile.index(path)\n   profile.rows[j].children+=row.own\n\n profile.rows.sort_by(|a,b|str.cmp(a.path,b.path))\n out=Buf{}\n for row in profile.rows:\n  out.push(f\"{row.path}\\t{row.own+row.children}\\t{row.own}\\n\")\n io.print(out.as_str())\n 0\n\nmain() int uses io alloc mem:\n input=fs.read_buf(arg(1)) !_: return 1\n summarize(input.as_str())\n",
+      "Rust": "use std::collections::HashMap;\nuse std::io::{self, BufWriter, Write};\nuse std::{env, fs};\n\nfn main() -> io::Result<()> {\n    let input = fs::read_to_string(env::args_os().nth(1).unwrap())?;\n    let mut own = HashMap::<&str, u64>::new();\n    for line in input.lines() {\n        let (path, count) = line.rsplit_once(' ').unwrap();\n        *own.entry(path).or_default() += count.parse::<u64>().unwrap();\n    }\n\n    // Expand each distinct stack once, regardless of how often it was sampled.\n    let mut total = own.clone();\n    for (&stack, &samples) in &own {\n        let mut path = stack;\n        while let Some((parent, _)) = path.rsplit_once(';') {\n            *total.entry(parent).or_default() += samples;\n            path = parent;\n        }\n    }\n\n    let mut rows: Vec<_> = total.into_iter().collect();\n    rows.sort_unstable();\n    let mut out = BufWriter::new(io::stdout().lock());\n    for (path, samples) in rows {\n        let local = own.get(path).copied().unwrap_or_default();\n        writeln!(out, \"{path}\\t{samples}\\t{local}\")?;\n    }\n    out.flush()\n}\n",
+      "Go": "package main\n\nimport (\n\t\"bufio\"\n\t\"maps\"\n\t\"os\"\n\t\"slices\"\n\t\"strconv\"\n\t\"strings\"\n)\n\nfunc main() {\n\tdata, err := os.ReadFile(os.Args[1])\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\town := make(map[string]uint64)\n\tfor line := range strings.Lines(string(data)) {\n\t\tpath, raw, _ := strings.Cut(strings.TrimSuffix(line, \"\\n\"), \" \")\n\t\tn, err := strconv.ParseUint(raw, 10, 64)\n\t\tif err != nil {\n\t\t\tpanic(err)\n\t\t}\n\t\town[path] += n\n\t}\n\n\t// Expand each distinct stack once, regardless of how often it was sampled.\n\ttotal := maps.Clone(own)\n\tfor path, n := range own {\n\t\tfor {\n\t\t\ti := strings.LastIndexByte(path, ';')\n\t\t\tif i < 0 {\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tpath = path[:i]\n\t\t\ttotal[path] += n\n\t\t}\n\t}\n\n\tout := bufio.NewWriter(os.Stdout)\n\tfor _, path := range slices.Sorted(maps.Keys(total)) {\n\t\trow := append(out.AvailableBuffer(), path...)\n\t\trow = strconv.AppendUint(append(row, '\\t'), total[path], 10)\n\t\trow = strconv.AppendUint(append(row, '\\t'), own[path], 10)\n\t\tout.Write(append(row, '\\n'))\n\t}\n\tif err := out.Flush(); err != nil {\n\t\tpanic(err)\n\t}\n}\n",
+      "Python": "import sys\nfrom collections import Counter\n\nown = Counter()\nwith open(sys.argv[1], \"rb\") as profile:\n    for line in profile:\n        path, count = line.rsplit(b\" \", 1)\n        own[path] += int(count)\n\n# Expand each distinct stack once, regardless of how often it was sampled.\ntotal = own.copy()\nfor path, samples in own.items():\n    while (end := path.rfind(b\";\")) >= 0:\n        path = path[:end]\n        total[path] += samples\n\nsys.stdout.buffer.writelines(\n    b\"%s\\t%d\\t%d\\n\" % (path, total[path], own[path]) for path in sorted(total)\n)\n"
+    },
+    "terrain": {
+      "qq": "// The pending costs lie between the current cost and current + 9.\ndistances(grid bytes,stride uint) Vec<word> uses alloc:\n cost=vec.new<word>()\n cost.grow_fill(grid.len,0xffff_ffff)\n buckets Vec<uint>[10]\n start=stride+1\n cost[start]=0\n grid[start]=0\n buckets[0].push(start)\n distance=0\n pending=1\n while pending>0:\n  slot=distance%10\n  while cell=buckets[slot].pop():\n   pending--\n   for next in [cell-1,cell+1,cell-stride,cell+stride]:\n    weight=grid[next]\n    if weight==0: continue\n    // Every way into this cell costs the same, so first discovery is final.\n    grid[next]=0\n    candidate=distance+weight\n    cost[next]=candidate as word\n    buckets[candidate%10].push(next)\n    pending++\n  distance++\n cost\n\nmain() int uses io alloc:\n file=fs.read_buf(arg(1)) !_: return 1\n data=file.as_str()\n width=bytes.read_u32_le(data,0)\n height=bytes.read_u32_le(data,4)\n if width==0||width>2048||height==0||height>2048||data.len!=8+width*height: return 1\n // A blocked border keeps row ends from connecting.\n stride=width+2\n grid=vec.zeros<byte>(stride*(height+2))\n for y..height:\n  src=8+y*width\n  dst=(y+1)*stride+1\n  _=bytes.copy_slice(grid[dst..dst+width],data[src..src+width])\n cost=distances(grid[..],stride)\n output=bytes.writer_with_cap(width*height*4)\n for y..height:\n  row=(y+1)*stride+1\n  for value in cost[row..row+width]: output.u32_le(value)\n if io.write_all_fd(1,output.as_str()): 0 else: 1\n",
+      "Rust": "use std::io::{self, Write};\nuse std::{env, fs};\n\n// The pending costs lie between the current cost and current + 9.\nfn distances(grid: &mut [u8], stride: usize) -> Vec<u32> {\n    let mut cost = vec![u32::MAX; grid.len()];\n    let mut buckets = [const { Vec::new() }; 10];\n    let start = stride + 1;\n    cost[start] = 0;\n    grid[start] = 0;\n    buckets[0].push(start);\n    let mut distance = 0;\n    let mut pending = 1;\n    while pending > 0 {\n        let slot = distance % 10;\n        while let Some(cell) = buckets[slot].pop() {\n            pending -= 1;\n            for next in [cell - 1, cell + 1, cell - stride, cell + stride] {\n                let weight = grid[next];\n                if weight == 0 {\n                    continue;\n                }\n                // Every way into this cell costs the same, so first discovery is final.\n                grid[next] = 0;\n                let candidate = distance + usize::from(weight);\n                cost[next] = candidate as u32;\n                buckets[candidate % 10].push(next);\n                pending += 1;\n            }\n        }\n        distance += 1;\n    }\n    cost\n}\n\nfn main() -> io::Result<()> {\n    let data = fs::read(env::args_os().nth(1).expect(\"expected a terrain file\"))?;\n    let width = u32::from_le_bytes(data[..4].try_into().unwrap()) as usize;\n    let height = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;\n    assert!((1..=2048).contains(&width) && (1..=2048).contains(&height));\n    assert_eq!(data.len(), 8 + width * height);\n\n    // A blocked border keeps row ends from connecting.\n    let stride = width + 2;\n    let mut grid = vec![0; stride * (height + 2)];\n    for (y, row) in data[8..].chunks_exact(width).enumerate() {\n        let dst = (y + 1) * stride + 1;\n        grid[dst..dst + width].copy_from_slice(row);\n    }\n    let cost = distances(&mut grid, stride);\n    let mut output = Vec::with_capacity(width * height * 4);\n    for y in 0..height {\n        let row = (y + 1) * stride + 1;\n        for value in &cost[row..row + width] {\n            output.extend_from_slice(&value.to_le_bytes());\n        }\n    }\n    io::stdout().lock().write_all(&output)\n}\n",
+      "Go": "package main\n\nimport (\n\t\"encoding/binary\"\n\t\"os\"\n)\n\n// The pending costs lie between the current cost and current + 9.\nfunc distances(grid []byte, stride int) []uint32 {\n\tcost := make([]uint32, len(grid))\n\tfor i := range cost {\n\t\tcost[i] = 0xffffffff\n\t}\n\tvar buckets [10][]int\n\tstart := stride + 1\n\tcost[start] = 0\n\tgrid[start] = 0\n\tbuckets[0] = append(buckets[0], start)\n\tpending := 1\n\tfor distance := 0; pending > 0; distance++ {\n\t\tslot := distance % 10\n\t\tfor len(buckets[slot]) > 0 {\n\t\t\tlast := len(buckets[slot]) - 1\n\t\t\tcell := buckets[slot][last]\n\t\t\tbuckets[slot] = buckets[slot][:last]\n\t\t\tpending--\n\t\t\tfor _, next := range [...]int{cell - 1, cell + 1, cell - stride, cell + stride} {\n\t\t\t\tweight := grid[next]\n\t\t\t\tif weight == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\t// Every way into this cell costs the same, so first discovery is final.\n\t\t\t\tgrid[next] = 0\n\t\t\t\tcandidate := distance + int(weight)\n\t\t\t\tcost[next] = uint32(candidate)\n\t\t\t\tdst := candidate % 10\n\t\t\t\tbuckets[dst] = append(buckets[dst], next)\n\t\t\t\tpending++\n\t\t\t}\n\t\t}\n\t}\n\treturn cost\n}\n\nfunc main() {\n\tdata, err := os.ReadFile(os.Args[1])\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\twidth := int(binary.LittleEndian.Uint32(data))\n\theight := int(binary.LittleEndian.Uint32(data[4:]))\n\tif width < 1 || width > 2048 || height < 1 || height > 2048 || len(data) != 8+width*height {\n\t\tpanic(\"invalid terrain size\")\n\t}\n\n\t// A blocked border keeps row ends from connecting.\n\tstride := width + 2\n\tgrid := make([]byte, stride*(height+2))\n\tfor y := range height {\n\t\tsrc := 8 + y*width\n\t\tdst := (y+1)*stride + 1\n\t\tcopy(grid[dst:dst+width], data[src:src+width])\n\t}\n\tcost := distances(grid, stride)\n\toutput := make([]byte, 0, width*height*4)\n\tfor y := range height {\n\t\trow := (y+1)*stride + 1\n\t\tfor _, value := range cost[row : row+width] {\n\t\t\toutput = binary.LittleEndian.AppendUint32(output, value)\n\t\t}\n\t}\n\tif _, err := os.Stdout.Write(output); err != nil {\n\t\tpanic(err)\n\t}\n}\n",
+      "Python": "import struct\nimport sys\nfrom array import array\n\n\ndef distances(grid, stride):\n    \"\"\"The pending costs lie between the current cost and current + 9.\"\"\"\n    cost = array(\"I\", [0xFFFFFFFF]) * len(grid)\n    buckets = [[] for _ in range(10)]\n    start = stride + 1\n    cost[start] = 0\n    grid[start] = 0\n    buckets[0].append(start)\n    distance = 0\n    pending = 1\n    while pending:\n        bucket = buckets[distance % 10]\n        while bucket:\n            cell = bucket.pop()\n            pending -= 1\n            for neighbor in (cell - 1, cell + 1, cell - stride, cell + stride):\n                weight = grid[neighbor]\n                if not weight:\n                    continue\n                # Every way into this cell costs the same, so first discovery is final.\n                grid[neighbor] = 0\n                candidate = distance + weight\n                cost[neighbor] = candidate\n                buckets[candidate % 10].append(neighbor)\n                pending += 1\n        distance += 1\n    return cost\n\n\ndef main():\n    with open(sys.argv[1], \"rb\") as terrain:\n        data = terrain.read()\n    width, height = struct.unpack_from(\"<II\", data)\n    if not (1 <= width <= 2048 and 1 <= height <= 2048 and len(data) == 8 + width * height):\n        raise ValueError(\"invalid terrain size\")\n\n    # A blocked border keeps row ends from connecting.\n    stride = width + 2\n    grid = bytearray(stride * (height + 2))\n    for y in range(height):\n        src = 8 + y * width\n        dst = (y + 1) * stride + 1\n        grid[dst:dst + width] = data[src:src + width]\n\n    cost = distances(grid, stride)\n    output = array(\"I\")\n    for y in range(height):\n        row = (y + 1) * stride + 1\n        output.extend(cost[row:row + width])\n    if sys.byteorder != \"little\":\n        output.byteswap()\n    sys.stdout.buffer.write(output)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    },
+    "links": {
+      "qq": "import std/fs\nimport std/http\nimport std/json\nimport std/par\nimport std/str\nimport std/html\n\nextract(page str) Buf uses alloc:\n h=html.parse(page);pos=0\n hint=page.len;hint min=4096\n result=str.buf_with_cap(hint);result.push(\"{\\\"links\\\":[\")\n first=result.len;fields=Buf{}\n scratch=Buf{};names=Buf{};attrs=html.attrs()\n while h.next(&pos) as tag:\n  name=match tag.name[0]|32:\n   'a': if tag.name.len==1: \"a\" else: \"area\"\n   'i': \"input\"\n   'b': \"button\"\n   's': \"select\"\n   't': \"textarea\"\n   _: continue\n  if name.len>1&&!str.eq_ignore_ascii(tag.name,name): continue\n  link=name in \"a\",\"area\"\n  out=if link: &result else: &fields\n  if link:\n   href=tag.attr(\"href\") else continue\n   out.push(if out.len>first: \",{\\\"href\\\":\" else: \"{\\\"href\\\":\")\n   json.push_str(out,html.decode(href,&scratch))\n  else:\n   if out.len==0: out.reserve(hint)\n   out.push(if out.len>0: \",{\\\"tag\\\":\" else: \"{\\\"tag\\\":\")\n   json.push_str(out,name)\n  out.push(\",\\\"attrs\\\":{\")\n  attrs.clear();start=out.len\n  while tag.next_attr(&attrs,&names,&scratch) as a:\n   if link&&a.key==\"href\": continue\n   json.push_kv_str(out,out.len==start,a.key,a.value)\n  label=if name in \"input\",\"area\": \"\" else: h.text(&pos,name,&scratch)\n  out.push(\"},\\\"text\\\":\");json.push_str(out,label);out.push_byte('}')\n result.push(f\"],\\\"fields\\\":[{fields.as_str()}]}}\")\n result\n\ntest \"links, fields and ignored markup\":\n doc=extract(\"<header><b>1</b><strong>2</strong><script><a href=z></script></header><A HREF='/a&amp;b'>x<b>y</b></A><label><InPuT name=q></label>\")\n assert(doc.as_str()==\"{\\\"links\\\":[{\\\"href\\\":\\\"/a&b\\\",\\\"attrs\\\":{},\\\"text\\\":\\\"xy\\\"}],\\\"fields\\\":[{\\\"tag\\\":\\\"input\\\",\\\"attrs\\\":{\\\"name\\\":\\\"q\\\"},\\\"text\\\":\\\"\\\"}]}\")\n\ntest \"keep first attributes and decode numeric references\":\n doc=extract(\"<a\\x0chref='' href=x title='&#x1f600;' TITLE=y> &#65; </a>\")\n assert(doc.as_str()==\"{\\\"links\\\":[{\\\"href\\\":\\\"\\\",\\\"attrs\\\":{\\\"title\\\":\\\"\ud83d\ude00\\\"},\\\"text\\\":\\\"A\\\"}],\\\"fields\\\":[]}\")\n\n!_read(source str) Buf:\n if str.starts_with(source,\"https://\"): return http.get_url(source) !_: fail fetch\n fs.read_buf(source)?\n\nstruct Server: listener http.Server,page Buf,count\n\n_die(msg str):\n eputs(msg)\n exit(1)\n\n_error(i,n uint,stage str) bool:\n eputs(f\"Server {stage} failed on GET {i+1}/{n}\")\n false\n\nserve(use s Server) bool uses alloc io net:\n for i..count:\n  conn=listener.accept() !_: return _error(i,count,\"accept\")\n  req=http.read_req(&conn,0) !_: return _error(i,count,\"read\")\n  if req.method!=\"GET\"||req.path!=\"/\": return _error(i,count,\"request\")\n  http.write_resp(&conn,200,\"text/html\",page.as_str()) !_: return _error(i,count,\"write\")\n true\n\n_run(page Buf,loopback,timed bool,count):\n output=Buf{}\n elapsed=0\n if loopback:\n  host=\"127.0.0.1\"\n  listener=http.serve_listen(host,0) !_: return _die(\"Cannot listen on loopback\")\n  port=listener.port() !_: exit(1)\n  size=page.len\n  server=par.go(serve,Server{=listener page count}) !_: exit(1)\n  start=clock_ns()\n  for i..count:\n   resp=http.request_timeout(\"GET\",host,port,\"/\",\"\",\"\",size,5000) catch {\n    limit: return _die(\"Response too large\")\n    badhttp: return _die(\"Malformed response\")\n    net: return _die(f\"GET {i+1}/{count} failed on port {port}\")\n   }\n   if resp.status!=200||resp.body().len!=size: return _die(\"Unexpected HTTP response\")\n   output=extract(resp.body())\n  elapsed=clock_ns()-start\n  if !server.join(): exit(1)\n else:\n  start=clock_ns()\n  for _..count: output=extract(page.as_str())\n  elapsed=clock_ns()-start\n if timed: eputs(f\"{elapsed}\")\n puts(output.as_str())\n\nmain() uses io alloc net sync panic:\n n=args_len()\n i=if n>1&&arg(1)==\"--loopback\": 2 else: 1\n source=if n>i: arg(i) else: \"https://example.com/\"\n timed=n>i+1\n count=if timed: str.parse_u64(arg(i+1)) !_: 0 else: 1\n if n>i+2||count==0:\n  eputs(\"usage: links [--loopback] [URL|FILE [positive repeat count]]\")\n  exit(2)\n page=_read(source) !_: return _die(\"Could not read HTML\")\n if !str.is_utf8(page.as_str()): return _die(\"Expected UTF-8 HTML\")\n _run(page,i==2,timed,count)\n",
+      "Rust": "use std::collections::HashSet;\nuse std::error::Error;\nuse std::fmt::Write as _;\nuse std::io::{self, BufRead, BufReader, Read, Write};\nuse std::net::{TcpListener, TcpStream};\nuse std::process::Command;\nuse std::time::{Duration, Instant};\nuse std::{env, fs, thread};\n\nconst SPACE: &[char] = &[' ', '\\t', '\\r', '\\n', '\\x0c'];\n\nfn entity(name: &str) -> Option<char> {\n    let c = match name {\n        \"amp\" => '&',\n        \"quot\" => '\"',\n        \"apos\" => '\\'',\n        \"gt\" => '>',\n        \"lt\" => '<',\n        \"nbsp\" => '\\u{a0}',\n        _ => {\n            let digits = name.strip_prefix('#')?;\n            let code = if let Some(hex) = digits.strip_prefix(['x', 'X']) {\n                u32::from_str_radix(hex, 16).ok()?\n            } else {\n                digits.parse().ok()?\n            };\n            char::from_u32(code)\n                .filter(|&c| c != '\\0')\n                .unwrap_or(char::REPLACEMENT_CHARACTER)\n        }\n    };\n    Some(c)\n}\n\nfn quote(out: &mut String, s: &str) {\n    out.push('\"');\n    let mut chars = s.chars();\n    while let Some(mut c) = chars.next() {\n        if c == '&' {\n            let rest = chars.as_str();\n            if let Some(end) = rest.bytes().take(12).position(|b| b == b';') {\n                if let Some(decoded) = entity(&rest[..end]) {\n                    c = decoded;\n                    chars = rest[end + 1..].chars();\n                }\n            }\n        }\n        match c {\n            '\"' | '\\\\' => {\n                out.push('\\\\');\n                out.push(c);\n            }\n            '\\0'..='\\x1f' => write!(out, \"\\\\u{:04x}\", c as u32).unwrap(),\n            _ => out.push(c),\n        }\n    }\n    out.push('\"');\n}\n\n// shortcut: scan static HTML, use an HTML5 parser for malformed markup or all entities.\nstruct Html<'a> {\n    rest: &'a str,\n}\n\nimpl<'a> Html<'a> {\n    fn raw(&mut self, name: &str) -> &'a str {\n        let raw = self.rest;\n        for (i, _) in raw.match_indices(\"</\") {\n            let close = &raw[i + 2..];\n            if close\n                .get(..name.len())\n                .is_some_and(|key| key.eq_ignore_ascii_case(name))\n                && close[name.len()..].starts_with(|c| c == '>' || SPACE.contains(&c))\n            {\n                self.rest = close.split_once('>').map_or(\"\", |(_, tail)| tail);\n                return &raw[..i];\n            }\n        }\n        self.rest = \"\";\n        raw\n    }\n\n    fn next(&mut self, mut text: Option<&mut String>) -> Option<(String, &'a str)> {\n        while !self.rest.is_empty() {\n            let Some((before, tag)) = self.rest.split_once('<') else {\n                if let Some(t) = text {\n                    t.push_str(self.rest)\n                }\n                self.rest = \"\";\n                return None;\n            };\n            if let Some(t) = &mut text {\n                t.push_str(before)\n            }\n            self.rest = tag;\n            if let Some(comment) = tag.strip_prefix(\"!--\") {\n                self.rest = comment.split_once(\"-->\").map_or(\"\", |(_, tail)| tail);\n                continue;\n            }\n            if !tag.starts_with(|c: char| c.is_ascii_alphabetic() || \"/!?\".contains(c)) {\n                if let Some(t) = &mut text {\n                    t.push('<')\n                }\n                continue;\n            }\n            let mut quote = None;\n            let end = tag.find(|c| match quote {\n                Some(q) => {\n                    if c == q {\n                        quote = None;\n                    }\n                    false\n                }\n                None if c == '\"' || c == '\\'' => {\n                    quote = Some(c);\n                    false\n                }\n                None => c == '>',\n            })?;\n            self.rest = &tag[end + 1..];\n            let tag = &tag[..end];\n            let split = tag[1..]\n                .find(|c| c == '/' || SPACE.contains(&c))\n                .map_or(end, |i| i + 1);\n            let name = tag[..split].to_ascii_lowercase();\n            match name.as_str() {\n                \"script\" | \"style\" | \"title\" => {\n                    self.raw(&name);\n                }\n                _ => return Some((name, &tag[split..])),\n            }\n        }\n        None\n    }\n}\n\nfn attributes<'a>(mut raw: &'a str, link: bool, attrs: &mut String) -> Option<&'a str> {\n    let mut href = None;\n    let mut seen = HashSet::new();\n    let sep = |c| c == '/' || c == '=' || SPACE.contains(&c);\n    raw = raw.trim_start_matches(sep);\n    while !raw.is_empty() {\n        let end = raw.find(sep).unwrap_or(raw.len());\n        let key = raw[..end].to_ascii_lowercase();\n        raw = raw[end..].trim_start_matches(SPACE);\n        let mut value = \"\";\n        if let Some(v) = raw.strip_prefix('=') {\n            let v = v.trim_start_matches(SPACE);\n            if v.starts_with(['\"', '\\'']) {\n                (value, raw) = v[1..].split_once(v.as_bytes()[0] as char)?;\n            } else {\n                (value, raw) = v.split_at(v.find(SPACE).unwrap_or(v.len()));\n            }\n        }\n        if link && key == \"href\" {\n            href.get_or_insert(value);\n        } else if !seen.contains(&key) {\n            if !attrs.is_empty() {\n                attrs.push(',');\n            }\n            quote(attrs, &key);\n            attrs.push(':');\n            quote(attrs, value);\n            seen.insert(key);\n        }\n        raw = raw.trim_start_matches(sep);\n    }\n    href\n}\n\nfn extract(page: &str) -> String {\n    let mut html = Html { rest: page };\n    let (mut links, mut fields) = (String::new(), String::new());\n    let (mut attrs, mut text) = (String::new(), String::new());\n    while let Some((name, raw)) = html.next(None) {\n        let link = match name.as_str() {\n            \"a\" | \"area\" => true,\n            \"input\" | \"button\" | \"textarea\" | \"select\" => false,\n            _ => continue,\n        };\n        attrs.clear();\n        let href = attributes(raw, link, &mut attrs);\n        let (out, key, value) = if link {\n            let Some(href) = href else { continue };\n            (&mut links, \"href\", href)\n        } else {\n            (&mut fields, \"tag\", name.as_str())\n        };\n        if !out.is_empty() {\n            out.push(',');\n        }\n        write!(out, \"{{\\\"{key}\\\":\").unwrap();\n        quote(out, value);\n        write!(out, \",\\\"attrs\\\":{{{attrs}}},\\\"text\\\":\").unwrap();\n        text.clear();\n        match name.as_str() {\n            \"textarea\" => text.push_str(html.raw(&name)),\n            \"a\" | \"select\" | \"button\" => {\n                while let Some((child, _)) = html.next(Some(&mut text)) {\n                    if child.strip_prefix('/') == Some(&name) {\n                        break;\n                    }\n                }\n            }\n            _ => {}\n        }\n        quote(out, text.trim_matches(SPACE));\n        out.push('}');\n    }\n    format!(\"{{\\\"links\\\":[{links}],\\\"fields\\\":[{fields}]}}\")\n}\n\nfn read(source: &str) -> Result<String, Box<dyn Error>> {\n    if !source.starts_with(\"https://\") {\n        return Ok(fs::read_to_string(source)?);\n    }\n    let result = Command::new(\"curl\")\n        .args([\n            \"-q\",\n            \"-fsSLg\",\n            \"--proto\",\n            \"=https\",\n            \"--max-time\",\n            \"15\",\n            \"--max-filesize\",\n            \"4194304\",\n            \"--\",\n            source,\n        ])\n        .output()?;\n    if !result.status.success() {\n        return Err(String::from_utf8_lossy(&result.stderr).into_owned().into());\n    }\n    Ok(String::from_utf8(result.stdout)?)\n}\n\nconst TIMEOUT: Duration = Duration::from_secs(5);\n\nfn serve(listener: TcpListener, page: String, count: usize) -> io::Result<()> {\n    for _ in 0..count {\n        let (mut conn, _) = listener.accept()?;\n        conn.set_read_timeout(Some(TIMEOUT))?;\n        conn.set_write_timeout(Some(TIMEOUT))?;\n        let mut reader = BufReader::new((&conn).take(8192));\n        let mut line = String::new();\n        reader.read_line(&mut line)?;\n        if line != \"GET / HTTP/1.1\\r\\n\" {\n            return Err(io::Error::other(\"unexpected request\"));\n        }\n        while line != \"\\r\\n\" {\n            line.clear();\n            if reader.read_line(&mut line)? == 0 {\n                return Err(io::Error::other(\"incomplete headers\"));\n            }\n        }\n        let header = format!(\"HTTP/1.1 200 OK\\r\\nContent-Type: text/html\\r\\nContent-Length: {}\\r\\nConnection: close\\r\\n\\r\\n\",page.len());\n        conn.write_all(header.as_bytes())?;\n        conn.write_all(page.as_bytes())?;\n    }\n    Ok(())\n}\n\n// Only our own server uses this fixed, length-delimited HTTP response.\nfn loopback(page: String, count: usize) -> Result<(String, Duration), Box<dyn Error>> {\n    let listener = TcpListener::bind((\"127.0.0.1\", 0))?;\n    let addr = listener.local_addr()?;\n    let size = page.len();\n    let server = thread::spawn(move || serve(listener, page, count));\n    let mut out = String::new();\n    let start = Instant::now();\n    for _ in 0..count {\n        let mut conn = TcpStream::connect_timeout(&addr, TIMEOUT)?;\n        conn.set_read_timeout(Some(TIMEOUT))?;\n        conn.set_write_timeout(Some(TIMEOUT))?;\n        let request = format!(\"GET / HTTP/1.1\\r\\nHost: {addr}\\r\\nConnection: close\\r\\n\\r\\n\");\n        conn.write_all(request.as_bytes())?;\n        let mut response = String::new();\n        conn.take(size as u64 + 8192)\n            .read_to_string(&mut response)?;\n        let (header, body) = response\n            .split_once(\"\\r\\n\\r\\n\")\n            .ok_or(\"missing response headers\")?;\n        if !header.starts_with(\"HTTP/1.1 200 OK\\r\\n\") || body.len() != size {\n            return Err(\"unexpected HTTP response\".into());\n        }\n        out = extract(body);\n    }\n    let elapsed = start.elapsed();\n    server.join().map_err(|_| \"server panicked\")??;\n    Ok((out, elapsed))\n}\n\nfn main() -> Result<(), Box<dyn Error>> {\n    let mut args = env::args().skip(1).peekable();\n    let local = args.next_if(|s| s == \"--loopback\").is_some();\n    let source = args\n        .next()\n        .unwrap_or_else(|| \"https://example.com/\".to_string());\n    let repeats = args.next();\n    let count = repeats.as_deref().unwrap_or(\"1\").parse::<usize>()?;\n    if count == 0 || args.next().is_some() {\n        return Err(\"usage: links [--loopback] [URL|FILE [positive repeat count]]\".into());\n    }\n    let page = read(&source)?;\n    let (out, elapsed) = if local {\n        loopback(page, count)?\n    } else {\n        let mut out = String::new();\n        let start = Instant::now();\n        for _ in 0..count {\n            out = extract(std::hint::black_box(&page));\n        }\n        (out, start.elapsed())\n    };\n    if repeats.is_some() {\n        eprintln!(\"{}\", elapsed.as_nanos());\n    }\n    println!(\"{out}\");\n    Ok(())\n}\n",
+      "Go": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"html\"\n\t\"io\"\n\t\"net\"\n\t\"net/http\"\n\t\"os\"\n\t\"os/exec\"\n\t\"strconv\"\n\t\"strings\"\n\t\"time\"\n\t\"unicode/utf8\"\n)\n\nconst space = \" \\t\\r\\n\\f\"\n\n// shortcut: scan static HTML, use an HTML5 parser for malformed markup.\ntype scanner struct{ rest string }\n\nfunc (s *scanner) raw(name string) string {\n\traw := s.rest\n\tfor {\n\t\ti := strings.Index(s.rest, \"</\")\n\t\tif i < 0 {\n\t\t\tbreak\n\t\t}\n\t\ts.rest = s.rest[i+2:]\n\t\tif len(s.rest) > len(name) && strings.EqualFold(s.rest[:len(name)], name) &&\n\t\t\tstrings.IndexByte(space+\">\", s.rest[len(name)]) >= 0 {\n\t\t\tbody := raw[:len(raw)-len(s.rest)-2]\n\t\t\t_, s.rest, _ = strings.Cut(s.rest, \">\")\n\t\t\treturn body\n\t\t}\n\t}\n\ts.rest = \"\"\n\treturn raw\n}\n\nfunc (s *scanner) next(text *strings.Builder) (string, string) {\n\tfor s.rest != \"\" {\n\t\tbefore, tag, found := strings.Cut(s.rest, \"<\")\n\t\tif text != nil {\n\t\t\ttext.WriteString(before)\n\t\t}\n\t\ts.rest = tag\n\t\tif !found {\n\t\t\tbreak\n\t\t}\n\t\tif strings.HasPrefix(tag, \"!--\") {\n\t\t\t_, s.rest, _ = strings.Cut(tag[3:], \"-->\")\n\t\t\tcontinue\n\t\t}\n\t\tif tag == \"\" || !(tag[0] >= 'A' && tag[0] <= 'Z' || tag[0] >= 'a' && tag[0] <= 'z' || strings.IndexByte(\"/!?\", tag[0]) >= 0) {\n\t\t\tif text != nil {\n\t\t\t\ttext.WriteByte('<')\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\ti := 0\n\t\tfor i < len(tag) && tag[i] != '>' {\n\t\t\tif tag[i] == '\"' || tag[i] == '\\'' {\n\t\t\t\tn := strings.IndexByte(tag[i+1:], tag[i])\n\t\t\t\tif n < 0 {\n\t\t\t\t\treturn \"\", \"\"\n\t\t\t\t}\n\t\t\t\ti += n + 1\n\t\t\t}\n\t\t\ti++\n\t\t}\n\t\tif i == len(tag) {\n\t\t\treturn \"\", \"\"\n\t\t}\n\t\ts.rest = tag[i+1:]\n\t\ttag = tag[:i]\n\t\tend := strings.IndexAny(tag[1:], space+\"/\") + 1\n\t\tif end == 0 {\n\t\t\tend = len(tag)\n\t\t}\n\t\tname := strings.ToLower(tag[:end])\n\t\tswitch name {\n\t\tcase \"script\", \"style\", \"title\":\n\t\t\ts.raw(name)\n\t\tdefault:\n\t\t\treturn name, tag[end:]\n\t\t}\n\t}\n\treturn \"\", \"\"\n}\n\nfunc attributes(s string) map[string]string {\n\tattrs := make(map[string]string)\n\tfor {\n\t\ts = strings.TrimLeft(s, space+\"/=\")\n\t\tif s == \"\" {\n\t\t\treturn attrs\n\t\t}\n\t\ti := strings.IndexAny(s, space+\"/=\")\n\t\tif i < 0 {\n\t\t\ti = len(s)\n\t\t}\n\t\tkey := strings.ToLower(s[:i])\n\t\ts = strings.TrimLeft(s[i:], space)\n\t\tvalue := \"\"\n\t\tif strings.HasPrefix(s, \"=\") {\n\t\t\ts = strings.TrimLeft(s[1:], space)\n\t\t\tif len(s) > 0 && (s[0] == '\"' || s[0] == '\\'') {\n\t\t\t\tvalue, s, _ = strings.Cut(s[1:], s[:1])\n\t\t\t} else if end := strings.IndexAny(s, space); end >= 0 {\n\t\t\t\tvalue, s = s[:end], s[end:]\n\t\t\t} else {\n\t\t\t\tvalue, s = s, \"\"\n\t\t\t}\n\t\t}\n\t\tif _, found := attrs[key]; !found {\n\t\t\tattrs[key] = html.UnescapeString(value)\n\t\t}\n\t}\n}\n\ntype element struct {\n\tHref  *string           `json:\"href,omitempty\"`\n\tTag   string            `json:\"tag,omitempty\"`\n\tAttrs map[string]string `json:\"attrs\"`\n\tText  string            `json:\"text\"`\n}\n\nfunc extract(page string) []byte {\n\ts := scanner{page}\n\tresult := map[string][]element{\"links\": {}, \"fields\": {}}\n\tfor {\n\t\tname, raw := s.next(nil)\n\t\tif name == \"\" {\n\t\t\tbreak\n\t\t}\n\t\tlink := name == \"a\" || name == \"area\"\n\t\tif !link && name != \"input\" && name != \"select\" && name != \"textarea\" && name != \"button\" {\n\t\t\tcontinue\n\t\t}\n\t\titem := element{Attrs: attributes(raw)}\n\t\tgroup := \"fields\"\n\t\tif link {\n\t\t\thref, found := item.Attrs[\"href\"]\n\t\t\tif !found {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tdelete(item.Attrs, \"href\")\n\t\t\titem.Href = &href\n\t\t\tgroup = \"links\"\n\t\t} else {\n\t\t\titem.Tag = name\n\t\t}\n\t\tvar text strings.Builder\n\t\tswitch name {\n\t\tcase \"textarea\":\n\t\t\ttext.WriteString(s.raw(name))\n\t\tcase \"a\", \"select\", \"button\":\n\t\t\tfor {\n\t\t\t\tchild, _ := s.next(&text)\n\t\t\t\tif child == \"\" || child == \"/\"+name {\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\titem.Text = html.UnescapeString(strings.Trim(text.String(), space))\n\t\tresult[group] = append(result[group], item)\n\t}\n\tout, err := json.Marshal(result)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn out\n}\n\nfunc read(source string) ([]byte, error) {\n\tif strings.HasPrefix(source, \"https://\") {\n\t\tcmd := exec.Command(\"curl\", \"-q\", \"-fsSLg\", \"--proto\", \"=https\", \"--max-time\", \"15\", \"--max-filesize\", \"4194304\", \"--\", source)\n\t\tcmd.Stderr = os.Stderr\n\t\treturn cmd.Output()\n\t}\n\treturn os.ReadFile(source)\n}\n\nfunc loopback(page []byte, count int) ([]byte, time.Duration, error) {\n\tlistener, err := net.Listen(\"tcp4\", \"127.0.0.1:0\")\n\tif err != nil {\n\t\treturn nil, 0, err\n\t}\n\tserver := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tif r.Method != \"GET\" || r.URL.Path != \"/\" {\n\t\t\thttp.NotFound(w, r)\n\t\t\treturn\n\t\t}\n\t\tw.Header().Set(\"Connection\", \"close\")\n\t\tw.Header().Set(\"Content-Type\", \"text/html\")\n\t\tw.Header().Set(\"Content-Length\", strconv.Itoa(len(page)))\n\t\tw.Write(page)\n\t})}\n\tgo server.Serve(listener)\n\tdefer server.Close()\n\turl := \"http://\" + listener.Addr().String() + \"/\"\n\tclient := http.Client{Transport: &http.Transport{DisableKeepAlives: true, DisableCompression: true}, Timeout: 5 * time.Second}\n\tvar output []byte\n\tstart := time.Now()\n\tfor i := 0; i < count; i++ {\n\t\tresponse, err := client.Get(url)\n\t\tif err != nil {\n\t\t\treturn nil, 0, fmt.Errorf(\"request %d/%d: %w\", i+1, count, err)\n\t\t}\n\t\tbody, err := io.ReadAll(response.Body)\n\t\tresponse.Body.Close()\n\t\tif err != nil {\n\t\t\treturn nil, 0, err\n\t\t}\n\t\tif response.StatusCode != 200 || len(body) != len(page) {\n\t\t\treturn nil, 0, errors.New(\"unexpected HTTP response\")\n\t\t}\n\t\toutput = extract(string(body))\n\t}\n\treturn output, time.Since(start), nil\n}\n\nfunc run(args []string) error {\n\tlocal := len(args) > 0 && args[0] == \"--loopback\"\n\tif local {\n\t\targs = args[1:]\n\t}\n\tsource, count := \"https://example.com/\", 1\n\tif len(args) > 0 {\n\t\tsource = args[0]\n\t}\n\tif len(args) == 2 {\n\t\tn, err := strconv.Atoi(args[1])\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tcount = n\n\t}\n\tif count < 1 || len(args) > 2 {\n\t\treturn errors.New(\"usage: links [--loopback] [URL|FILE [positive repeat count]]\")\n\t}\n\tpage, err := read(source)\n\tif err != nil {\n\t\treturn err\n\t}\n\tif !utf8.Valid(page) {\n\t\treturn errors.New(\"expected UTF-8 HTML\")\n\t}\n\tvar output []byte\n\tvar elapsed time.Duration\n\tif local {\n\t\toutput, elapsed, err = loopback(page, count)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t} else {\n\t\tsrc := string(page)\n\t\tstart := time.Now()\n\t\tfor i := 0; i < count; i++ {\n\t\t\toutput = extract(src)\n\t\t}\n\t\telapsed = time.Since(start)\n\t}\n\tif len(args) == 2 {\n\t\tfmt.Fprintln(os.Stderr, elapsed.Nanoseconds())\n\t}\n\t_, err = fmt.Println(string(output))\n\treturn err\n}\n\nfunc main() {\n\tif err := run(os.Args[1:]); err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n}\n",
+      "Python": "\"\"\"Extract links and form fields from a UTF-8 HTML file or HTTPS URL.\"\"\"\nimport json\nimport subprocess\nimport sys\nimport threading\nimport time\nfrom html import unescape\nfrom html.parser import HTMLParser\nfrom http.client import HTTPConnection, HTTPException\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom pathlib import Path\n\n\nclass Links(HTMLParser):\n    CDATA_CONTENT_ELEMENTS = (\"script\", \"style\", \"title\", \"textarea\")\n\n    def __init__(self):\n        super().__init__()\n        self.result = {\"links\": [], \"fields\": []}\n        self.active = None\n        self.text = []\n\n    def handle_starttag(self, tag, attrs):\n        if tag not in (\"a\", \"area\", \"input\", \"button\", \"select\", \"textarea\"):\n            return\n        attrs = {k: v or \"\" for k, v in reversed(attrs)}\n        if tag in (\"a\", \"area\"):\n            if \"href\" not in attrs:\n                return\n            item = {\"href\": attrs.pop(\"href\"), \"attrs\": attrs, \"text\": \"\"}\n            self.result[\"links\"].append(item)\n        else:\n            item = {\"tag\": tag, \"attrs\": attrs, \"text\": \"\"}\n            self.result[\"fields\"].append(item)\n        if tag not in (\"area\", \"input\"):\n            self.finish()\n            self.active = tag, item\n\n    def handle_data(self, data):\n        if self.active and self.cdata_elem not in (\"script\", \"style\", \"title\"):\n            self.text.append(unescape(data) if self.cdata_elem == \"textarea\" else data)\n\n    def handle_endtag(self, tag):\n        if self.active and tag == self.active[0]:\n            self.finish()\n\n    def finish(self):\n        if self.active:\n            self.active[1][\"text\"] = \"\".join(self.text).strip(\" \\t\\r\\n\\f\")\n            self.text.clear()\n            self.active = None\n\n\ndef extract(page):\n    parser = Links()\n    parser.feed(page)\n    parser.close()\n    parser.finish()\n    return json.dumps(parser.result, ensure_ascii=False, separators=(\",\", \":\"))\n\n\ndef read(source):\n    if source.startswith(\"https://\"):\n        return subprocess.check_output([\n            \"curl\", \"-q\", \"-fsSLg\", \"--proto\", \"=https\", \"--max-time\", \"15\",\n            \"--max-filesize\", \"4194304\", \"--\", source,\n        ]).decode(\"utf-8\")\n    return Path(source).read_bytes().decode(\"utf-8\")\n\n\ndef loopback(page, count):\n    body = page.encode(\"utf-8\")\n\n    class Handler(BaseHTTPRequestHandler):\n        protocol_version = \"HTTP/1.1\"\n        timeout = 5\n\n        def do_GET(self):\n            if self.path != \"/\":\n                self.send_error(404)\n                return\n            self.send_response_only(200)\n            self.send_header(\"Content-Type\", \"text/html\")\n            self.send_header(\"Content-Length\", str(len(body)))\n            self.send_header(\"Connection\", \"close\")\n            self.end_headers()\n            self.wfile.write(body)\n\n    with HTTPServer((\"127.0.0.1\", 0), Handler) as server:\n        thread = threading.Thread(target=server.serve_forever, args=(0.01,))\n        thread.start()\n        try:\n            start = time.perf_counter_ns()\n            for _ in range(count):\n                conn = HTTPConnection(*server.server_address, timeout=5)\n                try:\n                    conn.request(\"GET\", \"/\", headers={\"Connection\": \"close\"})\n                    response = conn.getresponse()\n                    data = response.read()\n                    if response.status != 200 or len(data) != len(body):\n                        raise ValueError(\"Unexpected HTTP response\")\n                    output = extract(data.decode(\"utf-8\"))\n                finally:\n                    conn.close()\n            return output, time.perf_counter_ns() - start\n        finally:\n            server.shutdown()\n            thread.join()\n\n\ndef main(args):\n    local = args[:1] == [\"--loopback\"]\n    if local:\n        args = args[1:]\n    count = int(args[1]) if len(args) == 2 else 1\n    if len(args) > 2 or count < 1:\n        raise ValueError(\"usage: links.py [--loopback] [URL|FILE [positive repeat count]]\")\n    page = read(args[0] if args else \"https://example.com/\")\n    if local:\n        output, elapsed = loopback(page, count)\n    else:\n        start = time.perf_counter_ns()\n        for _ in range(count):\n            output = extract(page)\n        elapsed = time.perf_counter_ns() - start\n    if len(args) == 2:\n        print(elapsed, file=sys.stderr)\n    print(output)\n\n\nif __name__ == \"__main__\":\n    try:\n        main(sys.argv[1:])\n    except (OSError, ValueError, subprocess.CalledProcessError, HTTPException) as error:\n        sys.exit(str(error))\n"
+    }
+  },
+  "width": 768,
+  "height": 512
+}

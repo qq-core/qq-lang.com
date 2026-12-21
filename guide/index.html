@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<link rel="canonical" href="https://qq-lang.com/guide/">
+<meta name="description" content="A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.">
+<meta property="og:description" content="A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qq-lang.com/guide/">
+<meta property="og:title" content="qq v0.8.9 cheatsheet">
+<meta property="og:image" content="https://qq-lang.com/share.png">
+<meta property="og:image:alt" content="A quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta name="twitter:card" content="summary_large_image"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafbf6">
+<title>qq v0.8.9 cheatsheet</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css"></head>
+<body><a class="skip" href="guide/#main">Skip to content</a><header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a>
+    <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+    <nav id="navbar" aria-label="Main">
+      <a href="learn/">Learn</a>
+      <a href="docs/">Docs</a>
+      <a href="examples/">Examples</a>
+      <a href="play/" id="play-link">Playground</a>
+      <a href="benchmarks/">Benchmarks</a>
+      <a href="agents/">For agents</a>
+      <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </nav>
+    <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path fill="currentColor" d="M10 2a8 8 0 0 1 0 16Z"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap docs">
+<details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.9</div><a href="docs/">Overview</a><a href="learn/">First program</a><a href="guide/" aria-current="page">Cheatsheet</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a><a class="file-link" href="ai.txt">ai.txt <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></aside></details>
+<aside><div class="kicker">qq v0.8.9</div><a href="docs/">Overview</a><a href="learn/">First program</a><a href="guide/" aria-current="page">Cheatsheet</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a><a class="file-link" href="ai.txt">ai.txt <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></aside><article id="main" tabindex="-1"><h1 id="qq-v089-cheatsheet">qq v0.8.9 cheatsheet</h1>
+<p>One file per module. Static types, no GC or lifetime annotations. Use the self-hosted <code>qq</code> with <code>std/</code> from the same revision. Check with <code>qq --version</code>. For a staged compiler, set <code>QQ_STD</code> to the absolute path of that library.</p>
+<h2 id="write-and-test-a-program">Write and test a program</h2>
+<p>Save as <code>sample.qq</code>. Run <code>qq c --json sample.qq</code>, <code>qq t sample.qq</code> and <code>qq run sample.qq</code>. Expect one passing test and <code>db took 17ms</code>.</p>
+<pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
+
+<span class="fn">parse</span>(line <span class="kw">str</span>) Sample!badline|badint:
+ pair=<span class="kw">str</span>.<span class="fn">split_once</span>(line,<span class="str">"="</span>) <span class="kw">else</span> badline
+ key,raw=pair
+ ms=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw)?
+ Sample{=key ms}
+
+<span class="kw">test</span> <span class="str">"parse a sample"</span>:
+ s=<span class="fn">parse</span>(<span class="str">"db=17"</span>)?
+ <span class="fn">assert</span>(s.key==<span class="str">"db"</span>&amp;&amp;s.ms==<span class="num">17</span>)
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
+ s=<span class="fn">parse</span>(<span class="str">"db=17"</span>) !_: <span class="kw">return</span>
+ <span class="fn">puts</span>(<span class="str">f"{s.key} took {s.ms}ms"</span>)</code></pre><p><code>split_once</code> returns an optional pair of views. <code>else badline</code> handles a missing separator. <code>?</code> propagates <code>badint</code>. <code>key</code> still borrows <code>line</code>. Inspect it with <code>qq ownership parse --json sample.qq</code>.</p>
+<h2 id="names-and-types">Names and types</h2>
+<ul>
+<li>Top-level names default to public. Prefix functions, methods, structs, enums or explicit <code>const</code> with <code>pkg</code> to share them within the nearest <code>qq.toml</code> source tree (otherwise the same directory). <code>_name</code> stays file-local even with <code>pkg</code>.</li>
+<li><code>mod.sym</code> resolves siblings before std. Disambiguate with <code>import std/iter as it</code>. Select names with <code>import m: A, B</code> or <code>import m.*</code>. <code>Vec</code> and <code>Buf</code> are preloaded.</li>
+<li>Bind <code>x=e</code> or <code>x T=e</code>. Globals include <code>mut g=0</code>, <code>LIMIT=255</code>, <code>const K byte[_]=[1,2]</code>. <code>K[..]</code> is read-only. A trailing type applies to the group in <code>f(a,b *T)</code>. Untyped <code>a,b</code> default to <code>uint</code>.</li>
+<li><code>byte half word uint</code> are unsigned 8/16/32/64-bit. <code>i8 i16 i32 int</code> are signed. Also <code>f32 f64 bool void</code>. <code>str</code> is a read-only byte view, <code>bytes</code> a writable one. <code>T[N]</code> is an array, <code>[]T</code> a writable slice, <code>const []T</code> a read-only slice. Pointers are <code>*T</code> or <code>const *T</code>.</li>
+<li><code>(A,B)</code> has <code>.0</code> and <code>.1</code>. Destructure with <code>a,b=f()</code>. <code>fn(A)R</code> is a function pointer, <code>Fn(A)R</code> a scoped closure such as <code>|x|x+1</code>. Generic types nest, e.g. <code>Box&lt;Pair&lt;uint,int&gt;&gt;</code>.</li>
+<li>Define <code>struct Pt: x,y int</code>, <code>packed struct H: a half</code>, <code>enum E: a b(int)</code> or structural <code>iface W: write(s str) int uses io</code>. Put methods at column zero. <code>Pt.d2() int: x*x+y*y</code> uses fields through <code>self *Pt</code>. <code>f(use p Pt)</code> and <code>with(p)</code> bring fields into scope. <code>f(use: Pt)</code> names a parameter <code>use</code>.</li>
+<li>Construct <code>Pt{1,2}</code>, <code>Pt{=x y}</code> or <code>Pt{x=1 =y}</code>. Named arguments evaluate left to right. Trailing defaults are constant, e.g. <code>scale(x,k=3) uint: x*k</code>.</li>
+</ul>
+<h2 id="expressions-and-control-flow">Expressions and control flow</h2>
+<ul>
+<li>After <code>:</code> use one statement or indent a block by one space. For several inline statements use <code>{ a; b }</code>. <code>f() Pt: {x=1 y=2}</code> returns a record. The last expression returns its value.</li>
+<li><code>if c: a elif d: b else: e</code>. <code>for i..n</code> excludes n, <code>for i..=n</code> includes it. Also <code>for _..n</code>, <code>for i in a..b</code>, <code>for x in s</code>, <code>for i,x in s</code>. Filter with <code>if</code> before an optional <code>inv</code>. Contracts use <code>req</code>, <code>ens</code> with <code>ret</code> and <code>inv</code>.</li>
+<li><code>match</code> takes literals, ranges, strings, <code>.V(a,b)</code> and <code>a|b</code> with identical bindings. Use <code>_</code> for the remaining cases. Reflect with <code>T.name</code>, <code>T.size</code>, <code>T.kind</code>, <code>for i,f in T.fields</code>, <code>f.name</code>, <code>f.type</code>, <code>f.get(v)</code>, <code>f.ptr(v)</code> and <code>comptime if</code> or <code>comptime match</code>.</li>
+<li><code>for v in T.variants</code> gives <code>v.name</code>, zero-based <code>v.index</code> and <code>v.field_count</code>. For <code>v.value</code>, check <code>T.is_plain_enum</code> or filter with <code>if v.field_count==0</code>. <code>Mode.kind</code> can name a variant. Generic <code>T.kind</code> reads the type property.</li>
+<li><code>?T</code> holds <code>none</code> or a value. Use <code>if x=opt:</code>, <code>while opt as x:</code>, <code>x=opt else return v</code>, <code>opt ?? v</code> or <code>opt?</code> in a function returning <code>?R</code>. <code>opt==none</code> checks the outer tag without moving it.</li>
+<li>Declare errors with <code>type E=a|b</code> and return <code>R!E</code>. Use <code>fail a</code> or a guard such as <code>n&lt;=255 else big</code>. Propagate with <code>?</code>, handle with <code>f() !a|b: 0</code> or <code>f() catch { a: 0 _: 1 }</code>. <code>_=f()</code> explicitly discards the result.</li>
+<li><code>+ - *</code> wrap on integers. Division by zero traps. Shift counts are masked. Use <code>lo&lt;=x&lt;=hi</code>, <code>x in 1,2</code>, <code>s?[i]</code> for optional indexing, <code>s[a..b]</code> for slicing. Updates include <code>max=</code>, <code>min=</code> and <code>??=</code>.</li>
+<li>Constants narrow in range and promote to floats when exact. Comparisons can widen. For <code>x uint</code>, <code>b byte=x&amp;255</code>, <code>x&gt;&gt;56</code> and <code>x%256</code> fit. Use <code>as</code> for intentional truncation. <code>f32</code> widens to <code>f64</code>.</li>
+<li><code>r&quot;raw&quot;</code>, <code>&#39;\x7f&#39;</code>, <code>f&quot;{x:04x} {y:.2}&quot;</code>. Integers support <code>:d :o :x :X :b :c</code>, spaces <code>:4d</code> and zeros <code>:04 :04o :08b</code> with widths 1–64. <code>:.0</code> through <code>:.9</code> round floats to nearest, ties to even. Append in place with <code>b.push(f&quot;k={v}&quot;)</code>. A non-retaining call like <code>puts(f&quot;{v}&quot;)</code> borrows for the call.</li>
+</ul>
+<h2 id="ownership-and-effects">Ownership and effects</h2>
+<ul>
+<li>Name the owner before taking a view. Finish reading <code>s=b.as_str()</code> before changing <code>b</code>. Independent fields can be written while a view is live. <code>r.take(2)?</code> can survive <code>r.u16_be()?</code> when only <code>pos</code> changes. For E130 check <code>mutation</code> and <code>binding</code> when present.</li>
+<li><code>if x=opt</code> takes an owned payload. <code>if x=*p</code> for <code>p const *?T</code> and <code>if x=r.item</code> through <code>r const *Row</code> borrow read-only. Use <code>if</code> for an owning field. A guard would move it.</li>
+<li>Owners drop in reverse order on exit. Infallible <code>T.close()</code> replaces field cleanup. <code>send(mk(),read()?)</code> cleans up the pending argument on failure. <code>x.buf=next()?</code> drops the old buffer only on success. To replace a direct pointer parameter, prepare <code>v</code> then <code>drop_val(p); *p=v</code>.</li>
+<li>Read through <code>const []T</code>. For disjoint writes, split a local scalar array or slice at stable <code>uint</code> bounds. Pass adjacent views inline or named to a non-retaining free function, e.g. <code>f(a[..m],a[m..])</code>. Bind all views first to reuse them. For 3–63 slices pass one per parameter in any order. A pair may include extra scalar names, fields or numeric and boolean literals. Methods need an independent non-owning local record of scalars and no retention, <code>mem</code> or <code>trust</code>.</li>
+<li>File-private and <code>pkg</code> helpers infer effects. Public callers declare <code>uses mem alloc io net mmio panic sync</code> as needed. Tests allow all effects. <code>*p</code> is safe. Raw pointer arithmetic, loads, stores and casting <code>str</code> to <code>bytes</code> require <code>mem</code> or <code>trust</code>. <code>trust</code> masks only <code>mem</code>. <code>trust arena</code> tracks views and uses <code>alloc</code>.</li>
+<li>A worker takes ownership of its argument. Use <code>f=par.go(worker,job)?</code> then <code>x=f.join()</code>, <code>par.go_void</code> for no result or <code>par.scope()</code> to join on exit. Arguments and results must be <code>Send</code>. Pass an owned <code>Buf</code> across threads. Keep borrowed views and thread-bound handles local.</li>
+</ul>
+<h2 id="find-code-and-check-changes">Find code and check changes</h2>
+<ul>
+<li><code>qq init demo</code> creates a project. <code>qq help COMMAND</code> writes to stderr. <code>qq std --json</code> lists modules. <code>qq std bytes</code> lists signatures. <code>qq doc --no-deps std/bytes</code> adds usage notes. <code>qq find &quot;borrowed substring&quot; --json</code> finds <code>str.split_once</code> and <code>str.rsplit_once</code>. <code>qq ownership Reader.take --json std/bytes</code> explains the returned view.</li>
+<li>Even with type errors, <code>qq s --json FILE</code> lists declarations. <code>--pub</code> hides <code>_</code> and <code>pkg</code> names. Use <code>qq x NAME -b 512 FILE</code> for context in UTF-8 bytes and <code>qq refs NAME FILE</code> for references. After checking, use <code>qq m FILE</code> and <code>qq impact NAME --tests FILE</code>.</li>
+<li><code>qq c --json FILE</code> exits 0 clean, 1 errors, 2 usage. <code>--warn-leaks</code> adds leak checks. <code>qq explain E130 --json</code> works offline. <code>--fix --dry-run</code> previews edits even at exit 1. <code>--fix --atomic</code> rechecks before writing.</li>
+<li><code>qq t FILE</code> runs inline tests. <code>qq d FILE</code> compares backends. Assert values. List each test root or omit files for the manifest entry. <code>-k TEXT</code> filters names across roots. <code>--affected NAME</code> takes one root and works with <code>-k</code>.</li>
+<li><code>qq fmt FILE</code> prints, <code>-w</code> writes and <code>--check</code> lists changes. <code>qq v --json FILE</code> reports proof status. Check <code>qq safety --json FILE</code> for unresolved or assumed obligations.</li>
+<li><code>qq cost --json FILE</code> reports effects and direct allocation sites. Add <code>--fn NAME</code> to select a declaration, including imports. For generics, quote a checked <code>name</code> from that result, e.g. <code>qq ownership &#39;main.id&lt;uint&gt;&#39; --full --json main.qq</code>.</li>
+<li><code>qq serve FILE</code> reuses work between queries. One UTF-8 line in, one JSON reply out, up to 4096 bytes before LF. Send <code>c</code>, <code>s</code>, <code>x NAME -b 512</code>, <code>safety</code>, <code>cost [--fn NAME]</code>, <code>refs NAME</code>, <code>impact NAME --tests</code>, <code>ownership NAME [--full]</code> or <code>find WORDS</code>. Paste names without shell quotes. Close stdin to finish.</li>
+<li><code>qq build -t native --release -o app FILE</code> uses Clang. Release builds keep bounds checks and strip contracts. Use <code>qq help build</code> for direct machine code, WebAssembly and C libraries. See <a href="reference/">SPEC.md</a> for the full rules and <a href="stability/">STABILITY.md</a> for tool contracts.</li>
+</ul>
+</article>
+<aside class="contents"><div class="kicker">On this page</div><a href="guide/#write-and-test-a-program">Write and test a program</a><a href="guide/#names-and-types">Names and types</a><a href="guide/#expressions-and-control-flow">Expressions and control flow</a><a href="guide/#ownership-and-effects">Ownership and effects</a><a href="guide/#find-code-and-check-changes">Find code and check changes</a></aside>
+</main><footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="https://github.com/qq-core/qq/blob/main/LICENSE">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer></body></html>

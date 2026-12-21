@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<link rel="canonical" href="https://qq-lang.com/learn/">
+<meta name="description" content="Walk through a ten-line qq program. Extract links from HTML, handle a missing attribute and see what the compiler checks.">
+<meta property="og:description" content="Walk through a ten-line qq program. Extract links from HTML, handle a missing attribute and see what the compiler checks.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qq-lang.com/learn/">
+<meta property="og:title" content="Read a qq program">
+<meta property="og:image" content="https://qq-lang.com/share.png">
+<meta property="og:image:alt" content="A quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta name="twitter:card" content="summary_large_image"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafbf6">
+<title>Read a qq program</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css"></head>
+<body><a class="skip" href="learn/#main">Skip to content</a><header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a>
+    <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+    <nav id="navbar" aria-label="Main">
+      <a href="learn/">Learn</a>
+      <a href="docs/">Docs</a>
+      <a href="examples/">Examples</a>
+      <a href="play/" id="play-link">Playground</a>
+      <a href="benchmarks/">Benchmarks</a>
+      <a href="agents/">For agents</a>
+      <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </nav>
+    <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path fill="currentColor" d="M10 2a8 8 0 0 1 0 16Z"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap docs">
+<details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.9</div><a href="docs/">Overview</a><a href="learn/" aria-current="page">First program</a><a href="guide/">Cheatsheet</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside></details>
+<aside><div class="kicker">qq v0.8.9</div><a href="docs/">Overview</a><a href="learn/" aria-current="page">First program</a><a href="guide/">Cheatsheet</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1>Read a qq program</h1>
+<p>Start with <a href="play/?example=links">the link extractor</a>. Give it this HTML and press Run.</p>
+<pre tabindex="0"><code>&lt;a href="/docs"&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</code></pre>
+<p>You get <code>Read the docs -&gt; /docs</code>. Try deleting <code>href="/docs"</code>. The program skips that link.</p>
+<h2 id="scan">Scan the HTML</h2>
+<pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
+ page=html.<span class="fn">parse</span>(<span class="fn">arg</span>(<span class="num">1</span>))
+ pos=<span class="num">0</span>
+ text=Buf{}
+ <span class="kw">while</span> page.<span class="fn">next</span>(&amp;pos) <span class="kw">as</span> tag:
+  <span class="kw">if</span> !<span class="kw">str</span>.<span class="fn">eq_ignore_ascii</span>(tag.name,<span class="str">"a"</span>):
+   <span class="kw">continue</span>
+  href=tag.<span class="fn">attr</span>(<span class="str">"href"</span>) <span class="kw">else</span> <span class="kw">continue</span>
+  label=page.<span class="fn">text</span>(&amp;pos,tag.name,&amp;text)
+  <span class="fn">puts</span>(<span class="str">f"{label} -&gt; {href}"</span>)</code></pre>
+<p><code>arg(1)</code> is the text in the input box. <a href="library/#html.parse"><code>html.parse</code></a> borrows that text. It doesn’t build a tree or copy the whole page.</p>
+<p><a href="library/#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. The loop ends when there’s no next tag.</p>
+<h2 id="skip">Skip a missing value</h2>
+<p><a href="library/#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present. Try it.</p>
+<p><a href="library/#html.Page.text"><code>page.text</code></a> reads the label across nested tags. The same buffer gets reused for the next link.</p>
+<h2 id="checks">Ask the compiler</h2>
+<p>Remove <code>io</code> from the first line and run it again. <code>puts</code> writes to standard output, so the compiler reports a missing effect. Put it back or press Reset.</p>
+<p>The second pane shows the same program in a familiar syntax. Switch between Python, JavaScript and Go. The reader uses the qq parser and makes no model calls. Only the qq source compiles and runs.</p>
+<p><a href="play/?example=links">Edit this program</a> · <a href="guide/">Language cheatsheet</a> · <a href="agents/">Try qq with an agent</a></p>
+</article>
+<aside class="contents"><div class="kicker">On this page</div><a href="learn/#scan">Scan the HTML</a><a href="learn/#skip">Skip a missing value</a><a href="learn/#checks">Ask the compiler</a></aside>
+</main><footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="https://github.com/qq-core/qq/blob/main/LICENSE">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer></body></html>

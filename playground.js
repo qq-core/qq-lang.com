@@ -1,0 +1,333 @@
+// Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
+function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL} = {}) {
+  return new Promise((resolve, reject) => {
+    let worker, timer
+    function stop() {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', abort)
+      worker?.terminate()
+    }
+    function abort() {
+      stop()
+      reject(new DOMException('Run stopped', 'AbortError'))
+    }
+    function finish(value) {
+      stop()
+      resolve(value)
+    }
+    const fail = stderr => finish({ok: false, stdout: '', stderr, result: null})
+    if (signal?.aborted) return abort()
+    if (typeof source !== 'string' || source.length > 16384) return fail('Source is limited to 16 KiB.')
+    if (arg !== undefined && (typeof arg !== 'string' || arg.length > 16384)) {
+      return fail('Program input is limited to 16 KiB.')
+    }
+    try {
+      worker = new Worker(workerURL)
+      signal?.addEventListener('abort', abort, {once: true})
+      worker.onmessage = event => finish(event.data)
+      worker.onerror = worker.onmessageerror = event => {
+        event.preventDefault()
+        fail('Could not start the local qq worker.')
+      }
+      const limit = Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 1), 15000) : 3000
+      timer = setTimeout(() => fail('Time limit reached. Check your loops or try a smaller example.'), limit)
+      worker.postMessage({compiler, source, arg})
+    } catch {
+      fail('This browser could not start the local qq worker.')
+    }
+  })
+}
+
+const el = id => document.getElementById(id)
+const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
+const drafts = new Map()
+let name, current, running, runtime, style = 1, revision = 0, toast
+const agents = 'Read https://qq-lang.com/llms.txt and the linked ai.txt. Pick one small, representative task from this project. Try it in qq in a separate directory. Use the same acceptance tests as the original. Report what worked, where you got stuck, how long it took and what you actually measured. Would you use qq here?'
+async function copy(text, success) {
+  try {
+    await navigator.clipboard.writeText(text)
+    const notice = el('message')
+    notice.hidden = false
+    notice.textContent = success
+    clearTimeout(toast)
+    toast = setTimeout(() => notice.hidden = true, 2300)
+  } catch {
+    const dialog = el('clipboard'), area = dialog.querySelector('textarea')
+    area.value = text
+    dialog.showModal()
+    area.select()
+  }
+}
+el('agent').onclick = () => copy(agents,'Agent prompt copied')
+el('copy-shell').onclick = () => copy(el('commands').textContent,'Commands copied')
+el('copy-code').onclick = () => copy(source.value,'Code copied')
+function load(src) {
+  return new Promise((resolve,reject) => {
+    const s = document.createElement('script')
+    s.onload = resolve
+    s.onerror = reject
+    s.src = src
+    document.head.append(s)
+  })
+}
+async function assets(name) {
+  if (location.protocol === 'file:') {
+    const key = name === 'compiler' ? 'localCompiler' : 'localReader'
+    if (!window[key]) await load('local-'+name+'.js')
+    const {worker,bytes} = window[key]
+    const workerURL = URL.createObjectURL(new Blob([worker],{type:'text/javascript'}))
+    return {workerURL,bytes:decodeBytes(bytes)}
+  }
+  const response = await fetch(name+'.wasm')
+  if (!response.ok) throw new Error('Could not load '+name)
+  return {bytes:await response.arrayBuffer(), workerURL:name === 'compiler' ? 'worker.js' : 'read-worker.js'}
+}
+async function compiler() {
+  const {bytes,workerURL} = await assets('compiler')
+  return {wasm:await WebAssembly.compile(bytes),workerURL}
+}
+
+function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
+function show(value, error = false) {
+  output.textContent = value || 'No output'
+  output.classList.toggle('error',error)
+  output.scrollTop = 0
+  if (!error) return
+  const location = /^(main\.qq:(\d+):(\d+)):/m.exec(value)
+  if (!location) return
+  const [, label, row, col] = location
+  const link = document.createElement('button')
+  link.textContent = label
+  link.title = 'Go to this position in the qq source'
+  link.onclick = () => {
+    // The compiler counts UTF-8 bytes. Textarea positions use UTF-16.
+    const lines = source.value.split('\n')
+    const bytes = new TextEncoder().encode(lines[row-1])
+    const before = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
+    const start = before + new TextDecoder().decode(bytes.subarray(0,col-1)).length
+    const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
+    source.focus()
+    source.setSelectionRange(start, start + word.length)
+    source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
+  }
+  output.replaceChildren(value.slice(0,location.index), link, value.slice(location.index+label.length))
+}
+function idle() {
+  running?.abort()
+  running = null
+  el('run').classList.remove('busy')
+  el('run').querySelector('span').textContent='Run'
+}
+async function run() {
+  if (running) {idle();status('Stopped');show('Program stopped.');return}
+  const task = running = new AbortController()
+  const {signal}=task
+  try {
+    status('Compiling locally…')
+    el('run').classList.add('busy')
+    el('run').querySelector('span').textContent='Stop'
+    runtime ??= compiler().catch(err=>{runtime=null;throw err})
+    const {wasm,workerURL} = await runtime
+    if(signal.aborted)return
+    const result=await runQQ(wasm,current.source,{arg:current.input??undefined, signal,workerURL})
+    if(signal.aborted)return
+    const log=[result.stdout.trimEnd(),result.stderr.trimEnd(),result.result].filter(Boolean).join('\n')
+    show(log,!result.ok)
+    status(result.ok?'Ran in this browser':'Check the output')
+    current.log={value:log,error:!result.ok}
+  } catch (e) {
+    if(!signal.aborted){show('Could not load the qq compiler. Reload this page and try again.',true);status('Unavailable')}
+  } finally { if(running===task)idle() }
+}
+el('run').onclick=run
+
+const options = document.querySelectorAll('[data-example]')
+const styles = document.querySelectorAll('[data-style]')
+const languages = ['qq','Python','JavaScript','Go']
+let worker, loading, debounce, deadline, pending, lines = []
+function unavailable(id) {
+  worker?.terminate()
+  worker = null
+  clearTimeout(deadline)
+  deadline = null
+  if (id !== revision) return
+  el('mixed').hidden = true
+  reading.textContent = 'Reading paused. Edit the source to try again.'
+  lines = []
+}
+function draw(view) {
+  moved.delete(source)
+  moved.delete(reading)
+  lines = view.lines
+  reading.innerHTML = highlight(view.text).split('\n').map(line => {
+    const indent = line.match(/^\s*/)[0].replaceAll('\t','    ').length
+    return '<span style="--indent:'+Math.min(indent+3,16)+'ch">'+line+'</span>'
+  }).join('\n')
+  el('mixed').hidden = !view.mixed
+  reading.scrollLeft = 0
+  align(source)
+}
+async function project(id) {
+  try {
+    loading ??= assets('reader')
+    const {bytes,workerURL} = await loading
+    if(id !== revision)return
+    const first = !worker
+    if (first) {
+      worker = new Worker(workerURL)
+      worker.onerror = worker.onmessageerror = () => unavailable(revision)
+      worker.onmessage = ({data}) => {
+        if (data.id !== pending) return
+        clearTimeout(deadline)
+        deadline = null
+        if (data.id !== revision) return
+        if (data.unavailable) unavailable(data.id)
+        else draw(data)
+      }
+    }
+    pending = id
+    deadline ??= setTimeout(() => unavailable(pending), 1500)
+    worker.postMessage({id,source:current.source,style,bytes:first ? bytes : undefined})
+  } catch { loading=null; unavailable(id) }
+}
+function preview(immediate=false) {
+  const id = ++revision
+  clearTimeout(debounce)
+  for(const b of styles)b.setAttribute('aria-pressed',Number(b.dataset.style)===style)
+  reading.setAttribute('aria-label',languages[style]+' style, read only')
+  const p = programs[name]
+  if(current.source === p.source)draw(p.views[style-1])
+  else {
+    if (immediate) reading.textContent = 'Reading…'
+    debounce = setTimeout(()=>project(id),immediate ? 0 : 70)
+  }
+}
+
+// The reader returns one 1-based source row per output row.
+const moved = new WeakMap()
+function align(from) {
+  if(from===source)el('syntax').style.transform = 'translate('+ -source.scrollLeft +'px,'+ -source.scrollTop +'px)'
+  if(!lines.length || moved.get(from) === from.scrollTop)return
+  const to = from===source ? reading : source
+  if(to.scrollHeight===to.clientHeight)return
+  const height = parseFloat(getComputedStyle(from).lineHeight)
+  const end = from.scrollTop > 0 && from.scrollHeight-from.clientHeight-from.scrollTop < 1
+  // A reading row can wrap on a phone. Use its rendered height in both directions.
+  const rows = reading.children
+  if (!rows.length) return
+  const y = i => rows[i].offsetTop - rows[0].offsetTop
+  if (end) to.scrollTop = to.scrollHeight
+  else if (from === source) {
+    const row = lines.findIndex(n => n > Math.floor(source.scrollTop/height))
+    to.scrollTop = row < 0 || row >= rows.length ? to.scrollHeight : y(row) + source.scrollTop%height
+  } else {
+    let lo = 0, hi = rows.length
+    while (hi-lo > 1) {
+      const mid = (lo+hi) >> 1
+      if (y(mid) <= from.scrollTop) lo = mid
+      else hi = mid
+    }
+    to.scrollTop = ((lines[lo]||1)-1)*height + Math.min(height,from.scrollTop-y(lo))
+  }
+  moved.set(to,to.scrollTop)
+  moved.delete(from)
+}
+source.onscroll = () => align(source)
+reading.onscroll = () => align(reading)
+function paint(immediate = false) {
+  el('syntax').innerHTML = highlight(current.source)+'\n'
+  preview(immediate)
+}
+function edit() {
+  idle()
+  current.source=source.value
+  if(current.input!==null)current.input=input.value
+  current.log=null
+  status('Edited locally')
+  show('Run to see the result.')
+}
+source.oninput=()=>{edit();paint()}
+input.oninput=edit
+// Check the whole replacement before maxlength can silently cut off a paste.
+source.onpaste = input.onpaste = event => {
+  const {value, selectionStart, selectionEnd, maxLength} = event.target
+  const text = event.clipboardData.getData('text/plain').replaceAll('\r\n','\n')
+  const next = value.slice(0,selectionStart) + text + value.slice(selectionEnd)
+  if (next.length <= maxLength && new TextEncoder().encode(next).length <= maxLength) return
+  event.preventDefault()
+  status('Paste cancelled. Limit 16 KiB')
+}
+function choose(n,reset=false) {
+  idle()
+  name=n
+  const p=programs[n]
+  if(reset||!drafts.has(n))drafts.set(n,{source:p.source,input:p.input,log:{value:p.output}})
+  current=drafts.get(n)
+  for(const b of options)b.setAttribute('aria-pressed',b.dataset.example===n)
+  el('programName').textContent=n+'.qq'
+  el('stdin').hidden=p.input===null
+  input.value=current.input??''
+  el('inputLabel').textContent=p.label
+  source.value=current.source
+  source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
+  el('syntax').style.transform=''
+  if(current.log)show(current.log.value,current.log.error)
+  else show('Run to see the result.')
+  status('Runs in your browser')
+  paint(true)
+}
+el('reset').onclick=()=>choose(name,true)
+for (const b of options) b.onclick = () => {
+  if (name === b.dataset.example) return
+  choose(b.dataset.example)
+  address(document.body.classList.contains('expanded'))
+}
+for(const b of styles)b.onclick=()=>{style=Number(b.dataset.style);preview(true)}
+const home = document.querySelector('.brand').href
+const playground = el('play-link').href
+const base = document.querySelector('base')
+function address(on, push = false) {
+  if (!base) return
+  const query = name === 'links' ? '' : '?example=' + name
+  // Keep fragment links in the current document, including its unsaved drafts.
+  base.href = home + query
+  const url = (on ? playground : home) + query
+  history[push ? 'pushState' : 'replaceState'](null, '', url)
+}
+function expand(on, navigate = true) {
+  if (navigate) address(on, on)
+  document.title = on ? 'Playground · qq' : 'The qq Programming Language'
+  document.body.classList.toggle('expanded',on)
+  const action=on?'Close the playground':'Open the playground'
+  el('expand').title=action
+  el('expand').setAttribute('aria-label',action)
+  el('expand').innerHTML=on ? el('clipboard').querySelector('button').innerHTML : expandIcon
+  if(on)source.focus({preventScroll:true})
+  else el('expand').focus()
+}
+const expandIcon=el('expand').innerHTML
+el('expand').onclick=()=>expand(!document.body.classList.contains('expanded'))
+el('play-link').onclick = e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  expand(true)
+}
+function restore() {
+  const url = new URL(location.href)
+  if (base) base.href = url.pathname === new URL(playground).pathname ? home + url.search : url.href
+  const preset = url.searchParams.get('example')
+  const next = Object.hasOwn(programs,preset) ? preset : 'links'
+  if (next !== name && (base || !name)) choose(next)
+  const open = url.hash ? url.hash === '#play' : url.pathname === new URL(playground).pathname
+  if (open !== document.body.classList.contains('expanded')) expand(open, false)
+}
+window.onpopstate = restore
+el('play').querySelector('a[href="#how"]').onclick = () => {
+  if (document.body.classList.contains('expanded')) expand(false)
+}
+document.addEventListener('keydown',e=>{
+  if(el('clipboard').open)return
+  if(e.key==='Escape'&&document.body.classList.contains('expanded'))expand(false)
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&el('play').contains(e.target)){e.preventDefault();run()}
+})
+restore()
