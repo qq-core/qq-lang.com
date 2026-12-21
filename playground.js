@@ -41,25 +41,9 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL} = {}
 const el = id => document.getElementById(id)
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
-let name, current, running, runtime, style = 1, revision = 0, toast
+let name, current, running, runtime, style = 1, revision = 0
 const agents = 'Read https://qq-lang.com/llms.txt and the linked ai.txt. Pick one small, representative task from this project. Try it in qq in a separate directory. Use the same acceptance tests as the original. Report what worked, where you got stuck, how long it took and what you actually measured. Would you use qq here?'
-async function copy(text, success) {
-  try {
-    await navigator.clipboard.writeText(text)
-    const notice = el('message')
-    notice.hidden = false
-    notice.textContent = success
-    clearTimeout(toast)
-    toast = setTimeout(() => notice.hidden = true, 2300)
-  } catch {
-    const dialog = el('clipboard'), area = dialog.querySelector('textarea')
-    area.value = text
-    dialog.showModal()
-    area.select()
-  }
-}
 el('agent').onclick = () => copy(agents,'Agent prompt copied')
-el('copy-shell').onclick = () => copy(el('commands').textContent,'Commands copied')
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 function load(src) {
   return new Promise((resolve,reject) => {
@@ -288,7 +272,10 @@ const playground = el('play-link').href
 const base = document.querySelector('base')
 function address(on, push = false) {
   if (!base) return
-  const query = name === 'links' ? '' : '?example=' + name
+  const currentURL = new URL(location.href)
+  if (name === 'links') currentURL.searchParams.delete('example')
+  else currentURL.searchParams.set('example',name)
+  const query = currentURL.search
   // Keep fragment links in the current document, including its unsaved drafts.
   base.href = home + query
   const url = (on ? playground : home) + query
@@ -331,3 +318,15 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&el('play').contains(e.target)){e.preventDefault();run()}
 })
 restore()
+
+// Reserve the map's space, but skip the data and canvas work in the full-screen playground.
+if (window.DecompressionStream && window.IntersectionObserver) {
+  const canvas = el('terrain-map')
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    load('terrain.js').catch(() => { canvas.hidden = true })
+  }, {rootMargin:'200px'})
+  canvas.hidden = false
+  observer.observe(canvas)
+}

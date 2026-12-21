@@ -17,7 +17,7 @@ figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:1
 #route-help{color:var(--soft)}
 .measures .key{max-width:none;margin:0 0 18px}
 .workload,#size,#kernels,#method{border-top:var(--rule1);padding:28px 0;scroll-margin-top:4px}
-#size .scroll-table,#kernels :is(p,table){max-width:700px}
+#kernels :is(p,table){max-width:700px}
 #kernels td:first-child{text-align:left}
 #kernels summary{font-weight:600}
 #kernels :is(th,td){white-space:normal}
