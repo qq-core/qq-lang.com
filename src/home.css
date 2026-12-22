@@ -3,7 +3,8 @@
 .intro::before{background:radial-gradient(circle at 1px 1px,#8ae7bf41 1.1px,transparent 1.25px) 0 0/20px 20px;mask-image:linear-gradient(to right,transparent 42%,black 82%)}
 .intro::after{background:right center/45% 100% no-repeat url(tracks.svg)}
 .welcome{position:relative;z-index:1;padding:31px 0 34px}
-.friend{position:absolute;inset:8% 1% auto auto;width:38%;height:84%;object-fit:contain}
+.friend{position:absolute;inset:8% 1% auto auto;width:38%;height:84%}
+.friend img,.friend svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .summary{width:60%}
 .intro h1{font-size:clamp(35px,3.8vw,50px);letter-spacing:-.043em;font-weight:660;line-height:1.07;color:inherit;text-wrap:pretty}
 .intro h1 em{display:block;font-style:normal;color:var(--mint)}
@@ -19,13 +20,23 @@
 .play{--line:1.56em;--side:18px;--inset:15px;--height:calc(12 * var(--line) + 30px);padding:28px 0 32px;scroll-margin-top:16px}
 .play>*,.pad>*,.terminal>*,.tools,.result>*,.terminal label>*{min-width:0}
 .tools,.choose,.samples,.below,.terminal label,.result,#reset{display:flex;align-items:center}
-.choose{gap:clamp(18px,2.5vw,32px);padding-bottom:13px}
+.choose{position:relative;gap:clamp(16px,2vw,30px);padding-bottom:13px}
 .choose h2,.overview h2,.lower h2{font-size:clamp(26px,2.38vw,32px);letter-spacing:-.035em}
 .choose h2{flex-shrink:0}
 .samples{flex-wrap:wrap;gap:5px}
 .samples button{min-height:36px;border-radius:var(--round);padding:5px 15px;color:var(--accent);font-weight:500}
 .samples button:hover{background:var(--tint)}
 .samples [aria-pressed=true]{background:var(--rail);color:var(--heading);font-weight:600}
+#open-game{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:36px;margin-left:auto;padding:0 12px;font-size:15px;font-weight:600;color:var(--accent);white-space:nowrap;line-height:1.1;border-radius:var(--round);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--rule));box-shadow:0 2px var(--rail);background:var(--paper)}
+#open-game:hover{background:var(--tint);border-color:var(--accent)}
+#open-game:active{box-shadow:none;transform:translateY(1px)}
+#open-game svg:first-child{width:22px;height:22px}
+#open-game svg:last-child{width:16px;height:16px}
+#open-game[aria-pressed=true]{background:var(--rail);color:var(--heading);border-color:transparent;box-shadow:none}
+#open-game[aria-pressed=true] svg:last-child{display:none}
+#open-game[aria-pressed=true]::after{content:'×';font:20px/1 var(--sans);color:var(--soft);width:16px}
+qq-game{display:block;scroll-margin-top:16px}
+qq-game[aria-busy=true]{min-height:370px;border:var(--rule1);background:var(--paper);border-radius:var(--round);display:grid;place-items:center;color:var(--soft)}
 .pad{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border:var(--rule1);border-radius:var(--round);box-shadow:0 3px 0 var(--rail);overflow:hidden}
 .reading{grid-area:1/2;border-left:var(--rule1)}
 .tools{flex-wrap:wrap;background:var(--tint);border-bottom:var(--rule1);min-height:43px;padding:0 10px 0 var(--side);font-size:14px;gap:14px;color:var(--soft)}
@@ -111,11 +122,14 @@ body.expanded{overflow:hidden}
   #input,#out{font-size:13px}
   .columns p,.field-note p{font-size:16px}
 }
+@media(max-width:1050px){
+  .choose{gap:14px}
+  .samples button{padding-inline:9px}
+}
 @media(max-width:1000px){
   .welcome{padding:27px 0 29px}
   .actions{gap:10px}
-  .choose{gap:17px}
-  .samples button{font-size:14px;padding-inline:10px}
+  .samples button{font-size:14px;padding-inline:7px}
   .pad{grid-template-columns:44% 56%}
   .tools{font-size:13px}
   .lower{grid-template-columns:1fr;gap:25px}
@@ -127,7 +141,8 @@ body.expanded{overflow:hidden}
   .actions .button{padding-inline:12px;gap:8px}
   .play{padding:20px 0}
   .choose{display:block}
-  .choose h2{margin-bottom:10px}
+  .choose h2{width:fit-content;margin-bottom:12px}
+  #open-game{position:absolute;right:0;top:0}
   .samples button{flex:auto}
   .pad{grid-template-columns:47% 53%}
   .editor,#reading{font-size:12.5px}
@@ -137,7 +152,6 @@ body.expanded{overflow:hidden}
   .columns>div>svg{margin:0;align-self:start}
   .below{font-size:13px}
   .expanded .play{padding:12px 2vw}
-  .expanded .choose h2{display:none}
 }
 @media(min-width:761px) and (max-width:1000px) and (min-height:930px){
   .play{--height:calc(15 * var(--line) + 30px)}
@@ -148,6 +162,7 @@ body.expanded{overflow:hidden}
   .intro h1,.intro p{max-width:57%}
   .friend{width:41%;right:0;height:68%}
   .samples button{padding-inline:6px}
+  #open-game{font-size:14px;min-height:34px;gap:7px}
   .pad{grid-template-columns:minmax(0,1fr)}
   .reading{grid-area:3/1;border-top:var(--rule1);border-left:none}
   .tools{gap:12px;min-height:41px}

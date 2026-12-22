@@ -18,7 +18,7 @@ async function assets(name) {
   const compiler = name === 'compiler'
   const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
   async function download(file) {
-    const response = await fetch(file, {mode:'same-origin'})
+    const response = await fetch(compiler ? file+'?v=2' : file, {mode:'same-origin'})
     if (!response.ok) throw new Error('Could not load '+file)
     return response
   }
@@ -46,6 +46,19 @@ async function assets(name) {
   return compiler ? {workerURL, wasm} : {workerURL, bytes:wasm}
 }
 
+async function runProgram(text, options) {
+  runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
+  const {wasm,workerURL} = await runtime
+  return runQQ(wasm,text,{...options,workerURL})
+}
+
+// Compiler columns count UTF-8 bytes. Textarea positions use UTF-16.
+function sourceOffset(text,row,col) {
+  const lines = text.split('\n')
+  const bytes = new TextEncoder().encode(lines[row-1])
+  const before = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
+  return before + new TextDecoder().decode(bytes.subarray(0,col-1)).length
+}
 function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
 function show(value, error = false) {
   output.textContent = value || 'No output'
@@ -59,11 +72,7 @@ function show(value, error = false) {
   link.textContent = label
   link.title = 'Go to this position in the qq source'
   link.onclick = () => {
-    // The compiler counts UTF-8 bytes. Textarea positions use UTF-16.
-    const lines = source.value.split('\n')
-    const bytes = new TextEncoder().encode(lines[row-1])
-    const before = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
-    const start = before + new TextDecoder().decode(bytes.subarray(0,col-1)).length
+    const start = sourceOffset(source.value,row,col)
     const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
     source.focus()
     source.setSelectionRange(start, start + word.length)
@@ -85,10 +94,7 @@ async function run() {
     status('Compiling locally…')
     el('run').classList.add('busy')
     el('run').querySelector('span').textContent='Stop'
-    runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
-    const {wasm,workerURL} = await runtime
-    if(signal.aborted)return
-    const result=await runQQ(wasm,current.source,{arg:current.input??undefined, signal,workerURL})
+    const result=await runProgram(current.source,{arg:current.input??undefined,signal})
     if(signal.aborted)return
     const log=[result.stdout.trimEnd(),result.stderr.trimEnd(),result.result].filter(Boolean).join('\n')
     show(log,!result.ok)
@@ -254,13 +260,14 @@ function edit() {
 source.oninput=()=>{edit();paint()}
 input.oninput=edit
 // Check the whole replacement before maxlength can silently cut off a paste.
-source.onpaste = input.onpaste = event => {
+source.onpaste = input.onpaste = event => checkPaste(event,status)
+function checkPaste(event, report) {
   const {value, selectionStart, selectionEnd, maxLength} = event.target
   const text = event.clipboardData.getData('text/plain').replaceAll('\r\n','\n')
   const next = value.slice(0,selectionStart) + text + value.slice(selectionEnd)
   if (next.length <= maxLength && new TextEncoder().encode(next).length <= maxLength) return
   event.preventDefault()
-  status('Paste cancelled. Limit 16 KiB')
+  report('Paste cancelled. Limit '+maxLength/1024+' KiB')
 }
 function choose(n,reset=false) {
   idle()
@@ -268,7 +275,7 @@ function choose(n,reset=false) {
   const p=programs[n]
   if(reset||!drafts.has(n))drafts.set(n,{source:p.source,input:p.input,log:{value:p.output}})
   current=drafts.get(n)
-  for(const b of options)b.setAttribute('aria-pressed',b.dataset.example===n)
+  selectExample(false)
   el('programName').textContent=n+'.qq'
   el('stdin').hidden=p.input===null
   input.value=current.input??''
@@ -281,11 +288,48 @@ function choose(n,reset=false) {
   status('Runs in your browser')
   paint(true)
 }
+const game = el('shift'), opener = el('open-game')
+const expanded = () => document.body.classList.contains('expanded')
+function selectExample(on) {
+  for (const b of options) b.setAttribute('aria-pressed',!on && b.dataset.example===name)
+  if (game.hidden !== on) return
+  if (on && running) { idle(); status('Stopped') }
+  game.hidden = !on
+  document.querySelector('.pad').hidden = document.querySelector('.below').hidden = on
+  opener.setAttribute('aria-pressed',on)
+  opener.title = on ? 'Back to '+name+'.qq' : 'Play Dead Shift here'
+  const display = document.querySelector('.friend svg')
+  display.toggleAttribute('hidden',!on)
+  const image = display.querySelector('image')
+  if (on && !image.hasAttribute('href')) image.setAttribute('href','court.jpg')
+  if (on && !game.shadowRoot && !game.hasAttribute('aria-busy')) {
+    game.setAttribute('aria-busy',true)
+    game.textContent='Loading Dead Shift…'
+    load('dead-shift.js').then(()=>{
+      game.focusMode(expanded())
+      game.visibility()
+    }).catch(()=>{
+      game.innerHTML='Could not load Dead Shift. <button>Try again</button>'
+      game.querySelector('button').onclick=()=>{selectExample(false);selectExample(true)}
+    }).finally(()=>game.removeAttribute('aria-busy'))
+  }
+  game.visibility?.()
+  if (on) requestAnimationFrame(()=>{
+    const r=game.getBoundingClientRect()
+    if (r.bottom>innerHeight+6 && r.top>innerHeight*.25 && !game.hidden) {
+      scrollBy(0,Math.min(r.bottom-innerHeight+16,Math.max(0,el('play').getBoundingClientRect().top)))
+    }
+  })
+}
+opener.onclick=()=>{
+  selectExample(game.hidden)
+  address(expanded())
+}
 el('reset').onclick=()=>choose(name,true)
 for (const b of options) b.onclick = () => {
-  if (name === b.dataset.example) return
-  choose(b.dataset.example)
-  address(document.body.classList.contains('expanded'))
+  if (name !== b.dataset.example) choose(b.dataset.example)
+  else selectExample(false)
+  address(expanded())
 }
 for(const b of styles)b.onclick=()=>{style=Number(b.dataset.style);preview(true)}
 const home = document.querySelector('.brand').href
@@ -294,8 +338,9 @@ const base = document.querySelector('base')
 function address(on, push = false) {
   if (!base) return
   const currentURL = new URL(location.href)
-  if (name === 'links') currentURL.searchParams.delete('example')
-  else currentURL.searchParams.set('example',name)
+  const example = game.hidden ? name : 'dead-shift'
+  if (example === 'links') currentURL.searchParams.delete('example')
+  else currentURL.searchParams.set('example',example)
   const query = currentURL.search
   // Keep fragment links in the current document, including its unsaved drafts.
   base.href = home + query
@@ -309,12 +354,14 @@ function expand(on, navigate = true) {
   const action=on?'Close the playground':'Open the playground'
   el('expand').title=action
   el('expand').setAttribute('aria-label',action)
-  el('expand').innerHTML=on ? el('clipboard').querySelector('button').innerHTML : expandIcon
-  if(on)source.focus({preventScroll:true})
+  el('expand').innerHTML=on ? closeIcon : expandIcon
+  game.focusMode?.(on)
+  if(!game.hidden)game.focus({preventScroll:true})
+  else if(on)source.focus({preventScroll:true})
   else el('expand').focus()
 }
-const expandIcon=el('expand').innerHTML
-el('expand').onclick=()=>expand(!document.body.classList.contains('expanded'))
+const expandIcon=el('expand').innerHTML, closeIcon=el('clipboard').querySelector('button').innerHTML
+el('expand').onclick=()=>expand(!expanded())
 el('play-link').onclick = e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
   e.preventDefault()
@@ -324,19 +371,30 @@ function restore() {
   const url = new URL(location.href)
   if (base) base.href = url.pathname === new URL(playground).pathname ? home + url.search : url.href
   const preset = url.searchParams.get('example')
-  const next = Object.hasOwn(programs,preset) ? preset : 'links'
-  if (next !== name && (base || !name)) choose(next)
+  if (base || !name) {
+    const showGame = preset === 'dead-shift'
+    const next = showGame && name ? name : Object.hasOwn(programs,preset) ? preset : 'links'
+    if (next !== name) choose(next)
+    selectExample(showGame)
+  }
   const open = url.hash ? url.hash === '#play' : url.pathname === new URL(playground).pathname
-  if (open !== document.body.classList.contains('expanded')) expand(open, false)
+  if (open !== expanded()) expand(open, false)
 }
 window.onpopstate = restore
 el('play').querySelector('a[href="#how"]').onclick = () => {
-  if (document.body.classList.contains('expanded')) expand(false)
+  if (expanded()) expand(false)
 }
 document.addEventListener('keydown',e=>{
-  if(el('clipboard').open)return
-  if(e.key==='Escape'&&document.body.classList.contains('expanded'))expand(false)
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&el('play').contains(e.target)){e.preventDefault();run()}
+  if(el('clipboard').open || e.defaultPrevented)return
+  if(e.key==='Escape'){
+    if(!game.hidden && game.collapseSource?.())return
+    if(expanded())expand(false)
+  }
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&el('play').contains(e.target)){
+    e.preventDefault()
+    if(game.hidden)run()
+    else if(!e.repeat)game.rebuild?.()
+  }
 })
 restore()
 

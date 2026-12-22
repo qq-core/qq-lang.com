@@ -1,23 +1,36 @@
-/// A fresh Wasm instance compiles one main.qq from a fixed buffer.
-extern "source" _source(p *byte, cap word) word uses io
+/// A fresh Wasm instance compiles one snippet or the four Dead Shift files.
+extern "file_count" _file_count() word uses io
+extern "source" _source(id word, p *byte, cap word) word uses io
 extern "module_bytes" _module(p const *byte, n word, unsigned bool) uses io
 
-main() int uses alloc mem io:
- data byte[16384]
- n=trust { _source(&data[0],data.len as word) } as uint
- if n>data.len: return 1
- _compile(str(data[..n]))
+mut data byte[65536]
+mut files str[4]
 
-_compile(src str) int:
+main() int uses alloc mem io state:
+ count=trust { _file_count() } as uint
+ if count!=1&&count!=files.len: return 1
+ at=0
+ for i..count:
+  if at>=data.len: return 1
+  n=trust { _source(i as word,&data[at],(data.len-at) as word) } as uint
+  if n>data.len-at: return 1
+  files[i]=str(data[at..at+n])
+  at+=n
+ _compile(files[..count])
+
+_compile(files const []str) int:
+ game=files.len>1
+ src=files[0]
  ctx=ast.ctx_new()
- ctx.files.push(ast.File{path="main.qq" src=src})
+ path=if game: "game.qq" else: "main.qq"
+ ctx.files.push(ast.File{=path =src})
  toks=lex.lex_vec(&ctx,0,src)
  if ctx.errs!=0: return 1
- _=prs.parse_module(&ctx,"main",0,toks)
+ _=prs.parse_module(&ctx,if game: "game" else: "main",0,toks)
  if ctx.errs!=0: return 1
  for d in ctx.decls:
-  if d.kind==ast.DK_EXTERN {io.eprintln("External functions are unavailable in the playground.");return 1}
- if !play_std.load(&ctx): return 1
+  if !game&&d.kind==ast.DK_EXTERN {io.eprintln("External functions are unavailable in the playground.");return 1}
+ if !play_std.load(&ctx,files): return 1
  sm=chk.check(&ctx)
  if ctx.errs!=0: return 1
  if sm.main_fn==ast.NO {io.eprintln("No main() function found.");return 1}
@@ -28,7 +41,7 @@ _compile(src str) int:
  if ctx.errs!=0: return 1
  drop_emit.materialize_views(&sm)
  exports=vec.new<str>()
- use output=wasm_gen.emit_wasm_ex(&sm,sm.main_fn,false,false,false,true,exports[..])
+ use output=wasm_gen.emit_wasm_ex(&sm,sm.main_fn,game,false,false,!game,exports[..])
  if !output.ok {io.eprintln(output.err);return 1}
  trust { _module(output.data.ptr,output.data.len as word,unsigned) }
  0

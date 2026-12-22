@@ -1,0 +1,418 @@
+import arena.*
+import art.*
+import sound as sfx
+import std/gfx: FONT_5X7
+
+const TUBE=6
+const DELAY=0.53
+const EYE=1.51
+// 40 units per metre at 128 Hz.
+const UNITS=40.0
+const TICK=1.0/128
+const RUN=214.0/UNITS
+const AIR_CAP=30.0/UNITS
+const GRAVITY=800.0/UNITS
+const MAX_SPEED=480.0/UNITS
+
+// Browser input. A fresh press is 2.
+struct Input: dt,mode,forward,strafe,dx,dy,fire,reload,aspect,jump f32
+extern attach(keys *Input,tick fn(),font const *uint,rebuild fn()) uses io
+extern view(x,y,z,yaw,pitch,lens,time,kick,hurt,gate f64) uses io
+extern hud(health,shells,kills,wave,left,loading,hit word,mark,rest,hurt,bearing,cue f64,speed word,power f64) uses io
+extern atan2(y,x f64) f64
+extern sound(id word,pan f64) uses io
+
+mut keys Input
+mut time=0.0
+
+_title():
+ t=time
+ arm=0.24+0.085*sin(t*1.38)
+ yaw=0.014*sin(t*0.3)
+ if keys.aspect<=0.75:
+  view(0,0.97,-4,yaw,0.063,1.12,t,0,0,0)
+  zombie(-0.06,-2.57,0.995,-0.1,0.14*sin(t*1.45)-0.35,arm,0,0,0)
+ else:
+  view(0,1.17,-4,yaw,0.125,1.57,t,0,0,0)
+  x=clip((keys.aspect as f64)*0.41,0.698)
+  zombie(x,-2.62,0.89,0.456,0.17*sin(t*1.45)-0.38,arm,0,0,0)
+  zombie(-0.23,0.1,0.99,-0.12,2.3+0.25*sin(t),0,0,0,1)
+  zombie(3.91,0.52,0.85,0.527,0.25+0.3*cos(t*1.6),0.26,0,0,2)
+  zombie(1.3,3.5,0.97,0.24,1+0.3*cos(t),0.15,0,0,0)
+ batch(1)
+
+struct Player:
+ x,y,z,vx,vy,vz,yaw,pitch,pace,bob,buffer,bank f64
+ health,shells,kills,wave,left,waiting,entry,lane uint
+ next,rest,cycle,load,hurt,bearing,mark,trigger,gate,power f64
+ refill,ready bool
+ hit uint
+
+struct Zombie:
+ x,z,c,s,step,speed,stun,attack,fall f64
+ hp,kind uint
+ decap bool
+
+struct Drop: x,y,z,dx,dy,dz,life,r f64,col uint
+
+mut hero Player
+mut horde Zombie[16]
+mut drops Drop[96]
+mut cursor=0
+mut seed=5
+
+_rand() f64:
+ seed=1664525*seed+1013904223
+ ((seed>>8)&65535) as f64/65536
+
+_decay(x,dt f64) f64: if x>dt: x-dt else: 0.0
+_len(x,z f64) f64: sqrt(x*x+z*z+0.000001)
+
+_add(i uint,x,z f64,kind uint):
+ speed=1.22+_rand()*0.4+clip((hero.wave as f64)*0.125,1.25)
+ if kind==1: speed*=1.6
+ if kind==2: speed*=0.8
+ horde[i]=Zombie{x=x,z=z,c=1,kind=kind,hp=if kind==2: 4 else: 2,step=_rand()*6,speed=speed}
+ hero.waiting--
+
+_entrance(opening bool) (f64,f64):
+ r=radius(hero.x,hero.z)
+ if r>INNER:
+  // Visit both flanks and the arch, then pick either of the other two routes.
+  step=if opening||_rand()<0.5: 1 else: 2
+  hero.lane=(hero.lane+step)%3
+  if hero.lane==0: return gate_point(hero.x,hero.z,clip(r-7,INNER-1))
+  offset=0.5+0.7*_rand()
+  a=atan2(hero.x,hero.z)+(if hero.lane==1: offset else: 0.0-offset)
+  x=sin(a);z=cos(a)
+  k=(OUTER+1+_rand()*(EDGE-OUTER-2))/radius(x,z)
+  return (x*k,z*k)
+ gate=(hero.waiting+hero.entry)%4
+ a=gate as f64*1.570796327
+ x=sin(a)*10.8;z=cos(a)*10.8
+ if _len(x-hero.x,z-hero.z)<6: return (0.0-x,0.0-z)
+ (x,z)
+
+_spawn(opening bool=false):
+ for i..horde.len:
+  if horde[i].hp>0||horde[i].fall>0: continue
+  x,z=_entrance(opening)
+  n=hero.waiting
+  kind=0
+  if hero.wave>=2:
+   if hero.wave%4==3&&n%3!=0: kind=1
+   elif (hero.wave%4==0&&n%2==0)||(hero.wave>=3&&n%5==0): kind=2
+   elif n%3==0: kind=1
+  bound=if hero.gate==1: EDGE else: INNER
+  _add(i,clip(x+_rand()-0.5,bound),clip(z+_rand()-0.5,bound),kind)
+  if hero.wave>1: _burst(x,0.15,z,0,0,FIRE,12)
+  hero.next=1.56-clip((hero.wave as f64)*0.105,1.09)
+  if hero.wave>1&&hero.wave%4==1&&n%3!=1: hero.next*=0.34
+  sound(6,clip(((x-hero.x)*cos(hero.yaw)-(z-hero.z)*sin(hero.yaw))*0.12,1))
+  return
+
+_wave():
+ hero.wave++
+ hero.left=4+hero.wave*2
+ hero.waiting=hero.left
+ if hero.wave==1:
+  hero.entry=2
+  _add(0,0,2,0)
+  _add(1,-3.2,4.8,0)
+  _add(2,3.37,3.8,0)
+  hero.next=2.6
+ else:
+  // Inside the yard, leave the nearest gate clear for the opening group.
+  skip=(_rand()*4) as uint
+  if radius(hero.x,hero.z)>4:
+   if abs(hero.x)>abs(hero.z): skip=if hero.x>0: 1 else: 3
+   else: skip=if hero.z>0: 0 else: 2
+  hero.entry=(skip+7-hero.left%4)%4
+  for _..3: _spawn(true)
+
+_start():
+ hero=Player{z=-4,health=100,shells=TUBE}
+ for i..horde.len: horde[i]=Zombie{}
+ for i..drops.len: drops[i].life=0
+ _wave()
+
+_burst(x,y,z,s,c f64,col,n uint):
+ for _..n:
+  v=1+_rand()*3
+  drops[cursor%drops.len]=Drop{x,y,z,(_rand()-0.5)*5+s*v,_rand()*4,(_rand()-0.5)*5+c*v,0.27+0.52*_rand(),0.024+0.044*_rand(),col}
+  cursor++
+
+_reload():
+ hero.refill=false
+ hero.load=1.36
+ sound(2,0)
+
+_fire():
+ hero.trigger=0
+ hero.cycle=DELAY
+ if hero.power==0: hero.shells--
+ before=hero.kills
+ hero.hit=0
+ sound(0,0)
+ s=sin(hero.yaw);c=cos(hero.yaw);slope=sin(hero.pitch)/cos(hero.pitch)
+ limit=trace(hero.x,hero.z,s,c,hero.gate==1)
+ for i..horde.len:
+  e=&horde[i]
+  if e.hp==0: continue
+  x=e.x-hero.x;z=e.z-hero.z
+  d=s*x+c*z
+  if d<0.05||d>limit+0.18: continue
+  size=zombie_scale(e.kind)
+  side=abs(c*x-s*z)
+  y=EYE+hero.y+(d-0.15)*slope
+  if side>0.35*size+d*0.04||y<0.21-d*0.03||y>1.76*size+d*0.025: continue
+  // A wide blast can straddle a doorway. Check the target's own line of sight.
+  if side>0.15:
+   r=_len(x,z)
+   if trace(hero.x,hero.z,x/r,z/r,hero.gate==1)<r-0.18: continue
+  head=y>1.45*size&&side<0.21*size+d*0.02
+  damage=if head: 4 elif d<9.5&&side<0.31*size+d*0.031: 2 else: 1
+  e.stun=0.16
+  _burst(e.x-0.21*s,y,e.z-0.21*c,s,c,BLOOD,if head: 20 else: 12)
+  hero.mark=0.4
+  if damage>=e.hp:
+   e.hp=0;e.fall=3.0
+   e.decap=head
+   if head: _burst(e.x,y,e.z,s,c,BONE,5)
+   hero.hit=if head: 3 else: 2
+   hero.kills++;hero.left--
+   if hero.left==0:
+    hero.rest=3.0
+    hero.ready=true
+    if hero.shells<TUBE: hero.refill=true
+    hero.health=if hero.health>75: 100 else: hero.health+25
+    sound(8,0)
+  else:
+   e.hp-=damage
+   if hero.hit==0: hero.hit=1
+ if hero.kills-before>1: hero.hit=4
+ if hero.hit>0: sound(if hero.hit==1: 3 else: 4,0)
+ else:
+  if slope<0&&EYE+hero.y+slope*limit<0: limit=(0.0-EYE-hero.y)/slope
+  _burst(hero.x+limit*s,EYE+hero.y+limit*slope,hero.z+limit*c,0.0-s,0.0-c,FIRE,7)
+
+// Accelerate along the requested direction only. Turning into a strafe can
+// add speed without erasing momentum perpendicular to that direction.
+_move(dt,yaw f64):
+ grounded=hero.y==0
+ jump=grounded&&(keys.jump>0||hero.buffer>0)
+ hero.buffer=_decay(hero.buffer,dt)
+ if jump:
+  hero.vy=6.708204
+  hero.buffer=0
+  sound(10,0)
+ elif grounded:
+  // Friction applies only if the player stays on the ground.
+  speed=sqrt(hero.vx*hero.vx+hero.vz*hero.vz)
+  if speed>0:
+   keep=_decay(speed,dt*4*(if speed<2.5: 2.5 else: speed))/speed
+   hero.vx*=keep;hero.vz*=keep
+
+ x=keys.strafe as f64;z=keys.forward as f64
+ if x!=0||z!=0:
+  magnitude=sqrt(x*x+z*z)
+  s=sin(yaw);c=cos(yaw)
+  dx=(x*c+z*s)/magnitude;dz=(z*c-x*s)/magnitude
+  wish=RUN*clip(magnitude,1)
+  // Source caps the air projection at 30 u/s but uses full wish speed for acceleration.
+  cap=if grounded&&!jump: wish else: clip(wish,AIR_CAP)
+  add=cap-hero.vx*dx-hero.vz*dz
+  if add>0:
+   push=wish*dt*10
+   if push>add: push=add
+   hero.vx+=dx*push;hero.vz+=dz*push
+
+ speed2=hero.vx*hero.vx+hero.vz*hero.vz
+ if speed2>MAX_SPEED*MAX_SPEED:
+  k=MAX_SPEED/sqrt(speed2)
+  hero.vx*=k;hero.vz*=k
+ x=hero.x+hero.vx*dt;z=hero.z+hero.vz*dt
+ u,v=position(hero.x,hero.z,x,z,hero.gate==1)
+ // Remove the inward velocity, preserving the slide along a wall or post.
+ nx=u-x;nz=v-z
+ dot=hero.vx*nx+hero.vz*nz
+ if dot<0:
+  k=dot/(nx*nx+nz*nz)
+  hero.vx-=nx*k;hero.vz-=nz*k
+ hero.x=u;hero.z=v
+ if jump||!grounded:
+  hero.y+=dt*(hero.vy-GRAVITY*0.5*dt)
+  hero.vy-=GRAVITY*dt
+  if hero.y<=0:
+   hero.y=0;hero.vy=0
+   if keys.jump==0&&hero.buffer==0: sound(12,0)
+
+ speed=sqrt(hero.vx*hero.vx+hero.vz*hero.vz)
+ stride=if hero.y==0: clip(speed/RUN,1) else: 0.0
+ hero.bob+=(stride-hero.bob)*dt*13
+ hero.pace+=dt*hero.bob*10.4
+
+_weapon(dt f64):
+ if hero.ready&&abs(abs(hero.x)-SHRINE)<1.6&&abs(abs(hero.z)-SHRINE)<1.6:
+  hero.ready=false
+  hero.power=6
+  hero.refill=false;hero.load=0;hero.shells=TUBE
+  _burst(hero.x,0.25,hero.z,0,0,FIRE,27)
+  sound(11,0)
+ if hero.rest==0: hero.power=_decay(hero.power,dt)
+ old=hero.cycle
+ hero.cycle=_decay(old,if hero.power>0: 2*dt else: dt)
+ if old>0.33&&hero.cycle<=0.33: sound(1,0)
+ hero.mark=_decay(hero.mark,dt)
+ hero.hurt=_decay(hero.hurt,dt)
+ hero.trigger=_decay(hero.trigger,dt)
+ if hero.load>0:
+  hero.load=_decay(hero.load,dt)
+  if hero.load==0: hero.shells=TUBE
+ elif hero.cycle==0:
+  if hero.shells==0||hero.refill: _reload()
+  elif keys.fire>0||hero.trigger>0: _fire()
+
+_chase(i uint,dt f64):
+ e=&horde[i]
+ e.stun=_decay(e.stun,dt)
+ if e.hp==0:
+  e.fall=_decay(e.fall,dt)
+  return
+ x=hero.x-e.x;z=hero.z-e.z
+ d=_len(x,z)
+ s=x/d;c=z/d
+ e.c=0.0-c;e.s=0.0-s
+ if d<1.42&&e.attack==0:
+  e.attack=1.33
+  sound(7,clip(c*sin(hero.yaw)-s*cos(hero.yaw),1))
+ if e.attack>0:
+  old=e.attack
+  e.attack=_decay(e.attack,dt)
+  if old>0.91&&e.attack<=0.91&&d<1.58&&hero.hurt<0.16&&e.stun==0&&(hero.y<0.81||e.kind==2):
+   power=if e.kind==2: 22 else: 13
+   hero.health=if hero.health>power: hero.health-power else: 0
+   hero.hurt=0.43
+   hero.bearing=atan2(e.s,e.c)-hero.yaw
+   sound(if hero.health==0: 9 else: 5,0)
+ oldX=e.x;oldZ=e.z
+ if d>0.91&&e.stun==0:
+  if hero.gate==1:
+   tx,tz=target(e.x,e.z,hero.x,hero.z)
+   x=tx-e.x;z=tz-e.z
+   d=_len(x,z);s=x/d;c=z/d
+   e.c=0.0-c;e.s=0.0-s
+  ahead,side=column(e.x,e.z,s,c,d,PILLAR)
+  if ahead<d:
+   // Aim tangent to the nearest blocking column.
+   r=_len(ahead,side)
+   across=clip((PILLAR+0.06)/r,1)
+   along=sqrt(1.0-across*across)
+   a=(s*ahead+c*side)/r;b=(c*ahead-s*side)/r
+   s=a*along-b*across*sign(side)
+   c=b*along+a*across*sign(side)
+  e.x+=s*e.speed*dt;e.z+=c*e.speed*dt
+  e.step+=dt*e.speed*4.6
+ elif d<0.78:
+  e.x-=s*(0.78-d);e.z-=c*(0.78-d)
+ for j..horde.len:
+  if j==i||horde[j].hp==0: continue
+  a=e.x-horde[j].x;b=e.z-horde[j].z
+  if a*a+b*b<0.57:
+   r=_len(a,b)
+   e.x+=a*dt*(0.76-r)*10/r
+   e.z+=b*dt*(0.76-r)*10/r
+ a,b=position(oldX,oldZ,e.x,e.z,hero.gate==1)
+ e.x=a;e.z=b
+
+_step(dt,yaw f64):
+ _move(dt,yaw)
+ _weapon(dt)
+ for i..horde.len:
+  _chase(i,dt)
+  if hero.health==0: return
+ if hero.rest>0:
+  if hero.gate<1: hero.gate=clip(hero.gate+dt,1)
+  hero.rest=_decay(hero.rest,dt)
+  if hero.rest==0: _wave()
+ elif hero.waiting>0:
+  hero.next=_decay(hero.next,dt)
+  if hero.next==0: _spawn()
+ for i..drops.len:
+  p=&drops[i]
+  if p.life<=0: continue
+  p.life-=dt;p.dy-=12*dt
+  p.x+=dt*p.dx;p.y+=dt*p.dy;p.z+=dt*p.dz
+
+_render():
+ kick=_decay(hero.cycle,DELAY-0.118)/0.118
+ pump=_decay(0.168,abs(hero.cycle-0.238))/0.168
+ hurt=hero.hurt/0.43
+ lens=if keys.aspect<1.0: 1.03 else: 1.52
+ // Draw between ticks without rounding camera motion to the physics rate.
+ t=hero.bank
+ x,z=position(hero.x,hero.z,hero.x+hero.vx*t,hero.z+hero.vz*t,hero.gate==1)
+ y=hero.y+hero.vy*t
+ if y<0: y=0
+ view(x,EYE+y+0.022*hero.bob*sin(hero.pace*2),z,hero.yaw,hero.pitch+0.039*kick,lens,time,kick,hurt,hero.gate)
+ near=10000.0;dir=0.0;visible=false
+ s=sin(hero.yaw);c=cos(hero.yaw)
+ for i..horde.len:
+  e=&horde[i]
+  if e.hp==0&&e.fall<=0: continue
+  dx=e.x-hero.x;dz=e.z-hero.z
+  side=dx*c-dz*s
+  depth=dx*s+dz*c
+  edge=abs(side)*lens/(keys.aspect as f64)
+  if e.hp>0:
+   d=_len(dx,dz)
+   if depth>=edge&&trace(hero.x,hero.z,dx/d,dz/d,hero.gate==1)>=d-0.18: visible=true
+   elif d<near:
+    near=d
+    tx,tz=target(hero.x,hero.z,e.x,e.z)
+    dir=sign((tx-hero.x)*c-(tz-hero.z)*s)
+  if depth+2.3<edge*0.76: continue
+  reach=_decay(0.32,abs(e.attack-0.91))/0.32
+  fall=0.0
+  if e.hp==0:
+   fall=clip((3-e.fall)*2.48,1)
+   pool(e.x+e.s*0.93,e.z+e.c*0.93,1.42*fall)
+   if e.fall<1.28: continue
+  zombie(e.x,e.z,e.c,e.s,e.step+0.12*sin(6*time),reach,e.stun*4,fall,e.kind,e.decap)
+ for i..drops.len:
+  p=&drops[i]
+  if p.life>0&&p.y>0: fragment(p.x,p.y,p.z,p.r,p.col)
+ if hero.ready&&radius(x,z)>9: crystals(time)
+ batch(1)
+ shotgun(time,hero.pace,hero.bob,kick,pump,sin(hero.load*2.31),hero.cycle)
+ if visible&&near>5: dir=0
+ if near<3.5: dir*=2
+ speed=(_len(hero.vx,hero.vz)*UNITS+0.5) as word
+ hud(hero.health as word,hero.shells as word,hero.kills as word,hero.wave as word,hero.left as word,if hero.load>0: 1 else: 0,hero.hit as word,hero.mark,hero.rest,hurt,hero.bearing,dir,speed,hero.power)
+
+_frame():
+ dt=keys.dt as f64
+ time+=dt
+ if keys.mode==0 {_title();return}
+ if keys.mode==1: _start()
+ if hero.health>0:
+  // Buffer a new press during the pump without queuing shots on release.
+  if keys.fire==2: hero.trigger=0.14
+  if keys.jump==2: hero.buffer=0.1
+  if keys.reload>0&&hero.shells<TUBE&&hero.load==0: hero.refill=true
+  hero.yaw+=keys.dx
+  hero.pitch=clip(hero.pitch+keys.dy,0.88)
+  hero.bank+=dt
+  n=(hero.bank/TICK) as uint
+  // Spread the mouse turn across this frame's movement ticks. Fire at the crosshair.
+  for i..n:
+   yaw=hero.yaw-(keys.dx as f64)*((n-i-1) as f64)/(n as f64)
+   _step(TICK,yaw)
+   hero.bank-=TICK
+   if hero.health==0 {hero.bank=0;break}
+ _render()
+
+main() uses io mem state:
+ sfx.bank()
+ fort()
+ attach(&keys,_frame,&FONT_5X7[0],fort)

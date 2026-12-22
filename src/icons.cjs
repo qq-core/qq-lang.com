@@ -7,6 +7,8 @@ module.exports = {
   chip:svg('M5 5h14v14H5zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z'),
   terminal:svg('M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm2 5 3 3-3 3m6 0h5'),
   external:svg('M6 18 18 6M7 6h11v11'),
+  gamepad:svg('M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4'),
+  download:svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5'),
   copy:svg('M8 8h12v13H8ZM16 8V3H3v13h5'),
   chevron:svg('m6 9 6 6 6-6'),
   reset:svg('M3.5 4v6h6M4 10a8 8 0 1 1 1 7'),

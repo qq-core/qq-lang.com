@@ -8,7 +8,7 @@
 <link rel="icon" href="qq.svg" type="image/svg+xml">
 <script src="site.js"></script>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="home.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,14 +24,25 @@
         <button class="button" id="agent"><!--copy--> Copy agent prompt</button>
       </div>
     </div>
-    <img class="friend" src="terminal.svg" width="480" height="300" alt="Cocoa the quokka pressing Enter at a mint computer running qq">
+    <div class="friend">
+      <img src="terminal.svg" width="480" height="300" alt="Cocoa the quokka pressing Enter at a mint computer">
+      <svg hidden aria-hidden="true" viewBox="98 3 1500 938" width="480" height="300">
+        <defs><clipPath id="display"><path d="M1021 260Q1197 242 1363 260Q1382 262 1384 292Q1393 393 1384 492Q1382 522 1360 523Q1180 537 1023 523Q1003 520 1001 494Q992 398 1001 289Q1003 265 1021 260Z"/></clipPath></defs>
+        <g clip-path="url(#display)">
+          <image x="995" y="247" width="395" height="286" preserveAspectRatio="xMidYMid slice"/>
+          <path d="M1018 331l2-32q1-18 19-19l48-5" stroke="#fff" opacity=".46" stroke-width="11" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
   </div>
 </section>
 <section class="wrap play" id="play" aria-label="qq playground">
   <div class="choose">
     <h2>Try qq</h2>
     <div class="samples" role="group" aria-label="Choose an example"><!--examples--></div>
+    <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><!--gamepad--> Dead Shift <!--arrow--></button>
   </div>
+  <qq-game id="shift" role="region" tabindex="-1" aria-label="Dead Shift playground" hidden></qq-game>
   <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="learn.html">read the program</a> or <a href="#start">run it locally</a>.</p></noscript>
   <div class="pad">
     <div class="codearea">
@@ -108,8 +119,9 @@
 </div>
 <section class="wrap limits">
   <details><summary>What runs in this playground?</summary>
-    <p>The self-hosted qq compiler runs as WebAssembly in your browser. It compiles a single file and runs it in a worker. Your code stays on this device. You can pass input with <code>arg(1)</code> and print to standard output or standard error.</p>
-    <p>You can import <!--modules-->. The playground has no filesystem or network access. Each run has a three-second time limit. Source, input and combined output are limited to 16 KiB each.</p>
+    <p>The self-hosted qq compiler runs as WebAssembly in your browser. Your code stays on this device. Programs run in a worker with no filesystem or network access.</p>
+    <p>The short examples take input via <code>arg(1)</code> and print to standard output or standard error. You can import <!--modules-->. Each run has three seconds. Source, input and combined output are limited to 16 KiB each.</p>
+    <p><a href="<!--gameRepo-->">Dead Shift</a> compiles four qq files together, up to 64 KiB in total. The browser player handles WebGL 2, controls and sound. Download the project to keep your edits.</p>
   </details>
 </section>
 </main>
@@ -118,5 +130,5 @@
 <script src="install.js" defer></script>
 <script src="highlight.js"></script>
 <script src="programs.js"></script>
-<script src="playground.js"></script>
+<script src="playground.js?v=2"></script>
 </body></html>

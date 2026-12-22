@@ -1,0 +1,85 @@
+/// Mix one-shot sounds once at startup. The browser only schedules and pans them.
+import art: sin
+extern samples(id word,data const *f32,n word) uses io
+mut _pcm f32[32768]
+mut _used=0
+mut _seed=4721
+
+_layer(delay,length,hz,end,noise,volume f64,filter f64=1.0,growl bool=false):
+ start=(delay*22050) as uint
+ n=(length*22050) as uint
+ if start+n>_used: _used=start+n
+ phase=0.0;rumble=0.0
+ for i..n:
+  _seed=_seed*1664525+1013904223
+  white=((_seed>>8)&65535) as f64/32768-1
+  u=(i as f64)/(n as f64)
+  tail=(1-u)*(1-u)
+  phase+=0.00028495*(end+(hz-end)*tail*tail)
+  rumble+=(white-rumble)*filter
+  tone=0.0
+  if growl:
+   tone=sin(phase+2.4*sin(phase*2.013)+rumble*1.7)
+   tail*=4*u*(1+0.41*sin(45*u))
+  elif noise<1: tone=sin(phase)
+  _pcm[start+i]+=((tone*(1-noise)+rumble*noise)*volume*tail) as f32
+
+_save(id word):
+ for i.._used:
+  x=_pcm[i] as f64
+  _pcm[i]=(x/(1+0.69*x*x)) as f32
+ samples(id,&_pcm[0],_used as word)
+ for i.._used: _pcm[i]=0
+ _used=0
+
+_clack(t,k f64):
+ _layer(t,0.109,1280*k,515*k,0.8,0.39,0.67)
+ _layer(t+0.025,0.085,436*k,208*k,0.62,0.33)
+ _layer(t+0.011,0.126,2752*k,2100*k,0,0.045)
+
+bank() uses io mem state:
+ // Blast, breech and shell rack.
+ _layer(0,0.082,227,41,0.93,1.6)
+ _layer(0,0.31,149,41,0.23,0.95)
+ _layer(0.013,0.72,82,36,1,2.4,0.084)
+ _layer(0.127,0.47,126,63,0.94,0.67,0.34)
+ _save(0)
+ _clack(0,0.91)
+ _clack(0.149,1.24)
+ _save(1)
+ for i..5: _clack(0.105+0.183*(i as f64),1.25-0.11*(i as f64))
+ _clack(1.105,0.72)
+ _save(2)
+ // Impact, kill and player damage.
+ _layer(0,0.31,182,62,0.74,0.61,0.55)
+ _save(3)
+ _layer(0,0.29,191,49,0.68,0.69,0.58)
+ _layer(0.064,0.19,1530,1140,0.12,0.159)
+ _layer(0.088,0.27,2102,1860,0.05,0.116)
+ _save(4)
+ _layer(0,0.29,235,33,0.34,0.71,0.42)
+ _layer(0,0.39,168,86,0.29,0.54,0.11,true)
+ _save(5)
+ // Distant and attacking voices.
+ _layer(0,1.28,92,59,0.22,0.31,0.07,true)
+ _layer(0,1.21,96,64,0.16,0.18,0.18,true)
+ _save(6)
+ _layer(0,0.63,142,69,0.18,0.45,0.16,true)
+ _layer(0,0.56,74,49,0.32,0.33,0.22,true)
+ _save(7)
+ for i,hz in [196.0,293.66,392.0]:
+  _layer((i as f64)*0.129,0.94,hz,hz,0,0.29)
+  _layer((i as f64)*0.129,0.56,hz*2.01,hz*2.01,0,0.11)
+ _save(8)
+ _layer(0,1.42,118,26,0.38,0.74,0.15)
+ _layer(0,1.4,160,34,0.12,0.46,0.06,true)
+ _save(9)
+ _layer(0,0.14,112,58,0.59,0.19,0.15)
+ _layer(0.01,0.2,45,0,1,0.18,0.055)
+ _save(10)
+ for i,hz in [392.0,523.25,784.0,1046.5]:
+  _layer((i as f64)*0.06,0.55,hz,hz*1.005,0,0.2)
+ _save(11)
+ _layer(0,0.16,110,48,0.68,0.33,0.23)
+ _layer(0.03,0.12,310,92,0.87,0.11,0.41)
+ _save(12)

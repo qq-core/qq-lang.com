@@ -1,5 +1,5 @@
 const labels={docs:'Overview',install:'Install',learn:'First program',guide:'Cheatsheet',packages:'Packages',examples:'Examples',editor:'VS Code',contributing:'Build and test',reference:'Language reference',library:'Standard library',stability:'Stability',benchmarks:'Benchmarks',links:'HTML extraction',agents:'For agents'}
-function render(pages, {header,footer,version,html,save,icons,vsix,checksums}){
+function render(pages, {header,footer,version,html,save,icons,vsix,checksums,gameRepo}){
   const nav=Object.entries(labels)
   for(const {slug,title,body,toc} of pages){
     const name=slug==='agents'?'For agents':title||labels[slug]
@@ -10,6 +10,7 @@ function render(pages, {header,footer,version,html,save,icons,vsix,checksums}){
     let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
     if(slug==='editor') clean=clean.replace('</h1>', `$&<p>${vsix} · ${checksums}</p>`)
     if(slug==='examples') {
+      clean=clean.replace('</h1>', `$&<p><a href="play.html?example=dead-shift">Play Dead Shift</a>. Edit the four qq files and rebuild the game in your browser. <a href="${gameRepo}">Source and build instructions</a></p>`)
       const build='To build it locally, use the compiler and standard library <a href="contributing.html#build-and-test">built from source</a>.'
       clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
       clean=clean.replace('id="move-96-bodies-under-gravity">Move 96 bodies under gravity</h2>', `$&<p><a href="orbit.html">Try Orbit lab</a>. ${build}</p>`)

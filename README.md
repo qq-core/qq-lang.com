@@ -2,7 +2,7 @@
 
 The playground compiles [qq](https://github.com/qq-core/qq) in your browser. The three reading styles use the same parser and printer as the VS Code extension. Documentation, examples and standard library signatures come from a local qq checkout.
 
-[Brand guide and SVG masters](brand/) · [Compiler and standard library](https://github.com/qq-core/qq)
+[Dead Shift game source](dead-shift/) · [Brand guide and SVG masters](brand/) · [Compiler and standard library](https://github.com/qq-core/qq)
 
 ## Build
 
@@ -13,7 +13,7 @@ npm ci --ignore-scripts
 npm run build -- ../qq ../qq/bin/qq
 ```
 
-The build checks the compiler version against `ai.txt` and `llms.txt`, runs all six examples and verifies all three reading styles. It works in a temporary directory and leaves the compiler checkout alone. Documentation and library links use the checkout’s commit. Release and installer links use the version reported by `qq --version`. An optional third argument selects a separate checkout for the reading tools.
+The build checks the compiler version against `ai.txt` and `llms.txt`, runs the six short examples and verifies all three reading styles. It also checks that [Dead Shift](https://qq-lang.com/?example=dead-shift) compiles to the same Wasm in the playground and on the command line, then replays the game. It works in a temporary directory and leaves the compiler checkout alone. Documentation and library links use the checkout’s commit. Release and installer links use the version reported by `qq --version`. An optional third argument selects a separate checkout for the reading tools.
 
 The browser demos require `web.surface` in that checkout’s `std/web.qq` and its `particle_field.qq` and `web_ui.qq` examples. Use the matching compiler revision. The live site’s source links identify its checkout.
 

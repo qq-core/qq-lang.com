@@ -3,7 +3,7 @@ const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const icons = require('./src/icons.cjs')
-const {build, modules} = require('./play/build.mjs')
+const {build, modules, gameFiles} = require('./play/build.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 
@@ -12,6 +12,7 @@ const qq = path.resolve(process.argv[3] || path.join(root, 'bin/qq'))
 const view = path.resolve(process.argv[4] || root)
 const repository = 'qq-core/qq'
 const repo = 'https://github.com/' + repository
+const gameRepo = 'https://github.com/qq-core/qq-lang.com/tree/main/dead-shift'
 const origin = 'https://qq-lang.com/'
 const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'utf8')
 const out = path.join(__dirname, 'out')
@@ -110,6 +111,20 @@ const examples = {
   hello: ['Hello, world', '', null, 'hello from qq']
 }
 
+function deadShift() {
+  const names = [...gameFiles, 'player.html', 'build.mjs', 'test.mjs', 'README.md']
+  const project = Object.fromEntries(names.map(name => [name,read('dead-shift/'+name)]))
+  project.LICENSE = read('LICENSE')
+  const pane = template('dead-shift.html', {
+    ...icons, gameRepo, zombie:read('brand/zombie.svg'), moonPixel:read('brand/moon.svg'), shells:read('brand/shells.svg')
+  })
+  const markup = '<link rel="stylesheet" href="site.css"><style>'+read('src/dead-shift.css')+'</style>'+pane
+  // Load the source, editor and player together on the first visit to Dead Shift.
+  const script = ['game-editor','download','game-player'].map(file => read('src/'+file+'.js')).join('\n')
+  save('dead-shift.js', `(function(host,markup,project){\n${script}\n})(el('shift'),${JSON.stringify(markup)},${JSON.stringify(project)})\n`)
+  save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/court.jpg')))
+}
+
 function runtime(compiler, reader) {
   const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
   save('playground.js', read('src/runner.js') + '\n' + read('src/playground.js'))
@@ -141,6 +156,7 @@ async function main() {
   save('orbit.html',orbit)
   save('ui.html',ui)
   runtime(compiler,reader)
+  deadShift()
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
   const mod = await WebAssembly.compile(compiler)
   const programs = {}
@@ -181,7 +197,7 @@ async function main() {
   const starter = shell('starter','first program commands','First program',
     'qq init hello\ncd hello\nqq t -t interp\nqq run -t interp -- hello')
   const clipboard = template('clipboard.html',icons)
-  const main = template('index.html',{...icons,...sourceLinks,overview,header,footer,version,setup,starter,clipboard,
+  const main = template('index.html',{...icons,...sourceLinks,gameRepo,overview,header,footer,version,setup,starter,clipboard,
     examples:buttons.join(''), first:html(p.source), input:html(p.input), output:html(p.output),
     reading:html(p.views[0].text), modules:modules.map(m => '<code>'+m+'</code>').join(', ')
   }).replaceAll('href="index.html#','href="#')
@@ -202,7 +218,7 @@ async function main() {
   }
   // Source line numbers belong to the checkout that supplied the signatures.
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
-  require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons,vsix,checksums})
+  require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons,vsix,checksums,gameRepo})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

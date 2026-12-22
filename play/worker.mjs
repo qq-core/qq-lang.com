@@ -1,4 +1,4 @@
-// One source, one compiler instance, one guest. Only the callbacks below are visible to Wasm.
+// One project, one compiler instance, one guest. Only the callbacks below are visible to Wasm.
 class Stop extends Error {}
 function stop(message) { throw new Stop(message) }
 
@@ -93,10 +93,14 @@ export function run({compiler, source, arg}) {
     }
   }
   try {
-    const src = encoder.encode(source)
+    const game = Array.isArray(source)
+    const files = game ? source : [source]
+    if (game && files.length !== 4) stop('Dead Shift needs four qq files.')
+    const inputs = files.map(text => encoder.encode(text))
+    if (game && inputs.reduce((n,v) => n+v.length,0) > 65536) stop('The four qq files are limited to 64 KiB in total.')
+    if (!game && inputs[0].length > 16384) stop('Source is limited to 16 KiB.')
     const args = [encoder.encode('main.qq')]
     if (arg !== undefined) args.push(encoder.encode(arg))
-    if (src.length > 16384) stop('Source is limited to 16 KiB.')
     if (args[1]?.length > 16384) stop('Program input is limited to 16 KiB.')
 
     // A precompiled module must come from the trusted, bounded build.
@@ -104,7 +108,9 @@ export function run({compiler, source, arg}) {
       ? compiler : new WebAssembly.Module(boundMemory(new Uint8Array(compiler)))
     const cc = instance(mod, {
       ...io(() => cc.memory),
-      source(p, cap) {
+      file_count() { return inputs.length },
+      source(id, p, cap) {
+        const src = inputs[id]
         if (src.length > cap) stop('Source is too large for the compiler.')
         new Uint8Array(cc.memory.buffer, p >>> 0, src.length).set(src)
         return src.length
@@ -118,10 +124,12 @@ export function run({compiler, source, arg}) {
     cc.__qq_init?.()
     if (cc.main() !== 0n || !guest) return finish(false, null, stderr ? '' : 'Compilation failed.')
 
+    const bytes = boundMemory(guest, 512)
+    if (game) return {...finish(true), bytes}
     stage = 'program'
     const ptrs = []
     const print = text => write(1, encoder.encode(text + '\n'))
-    const program = instance(new WebAssembly.Module(boundMemory(guest, 512)), {
+    const program = instance(new WebAssembly.Module(bytes), {
       ...io(() => program.memory),
       print_u64(v) { print(BigInt.asUintN(64, v)) },
       print_i64(v) { print(v) },
@@ -152,4 +160,7 @@ export function run({compiler, source, arg}) {
   }
 }
 
-if (typeof self !== 'undefined') self.onmessage = ({data}) => self.postMessage(run(data))
+if (typeof self !== 'undefined') self.onmessage = ({data}) => {
+  const result = run(data)
+  self.postMessage(result, result.bytes ? [result.bytes.buffer] : [])
+}

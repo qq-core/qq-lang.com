@@ -1,0 +1,97 @@
+extern sqrt(x f64) f64
+
+/// Walkable bounds allow clearance around the masonry and gate jambs.
+const POST=5.5
+const PILLAR=1.46
+const INNER=11.02
+const OUTER=14.05
+const DOOR=1.96
+const EDGE=21.5
+const SIDES f64[2]=[-1.0,1.0]
+
+abs(x f64) f64: if x<0: 0.0-x else: x
+sign(x f64) f64: if x<0: -1.0 else: 1.0
+clip(x,r f64) f64: if x>r: r elif x<0.0-r: 0.0-r else: x
+radius(x,z f64) f64: if abs(x)>abs(z): abs(x) else: abs(z)
+
+_solid(x,z f64) bool:
+ r=radius(x,z)
+ r>INNER&&r<OUTER&&abs(x)>DOOR&&abs(z)>DOOR
+
+// Steps are at most 10 cm. Resolve one axis at a time to slide past corners.
+position(oldX,oldZ,x,z f64,opened bool) (f64,f64) uses mem:
+ bound=if opened: EDGE else: INNER
+ x=clip(x,bound);z=clip(z,bound)
+ if opened&&_solid(x,z):
+  if !_solid(oldX,z): x=oldX
+  elif !_solid(x,oldZ): z=oldZ
+  else {x=oldX;z=oldZ}
+ a=x-sign(x)*POST;b=z-sign(z)*POST
+ d=a*a+b*b
+ if d<PILLAR*PILLAR&&d>0:
+  k=PILLAR/sqrt(d)-1
+  x+=a*k;z+=b*k
+ (x,z)
+
+// Pick a point on the centreline of the nearest arch.
+gate_point(x,z,r f64) (f64,f64):
+ if abs(x)>abs(z): (sign(x)*r,0.0) else: (0.0,sign(z)*r)
+
+_aligned(x,z,tx,tz f64) bool:
+ if abs(tx)>abs(tz): abs(z)<DOOR else: abs(x)<DOOR
+
+// The yard, four passages and four overlapping outer lanes are convex.
+// Route through the nearest shared doorway or corner, then pursue directly.
+target(x,z,tx,tz f64) (f64,f64):
+ entry=INNER-0.6;exit=OUTER+0.6
+ a=radius(x,z);b=radius(tx,tz)
+ if a<=INNER:
+  if b<=INNER: return (tx,tz)
+  return gate_point(tx,tz,if _aligned(x,z,tx,tz): exit else: entry)
+ if a<OUTER:
+  toward=if abs(x)>abs(z): sign(x)*tx else: sign(z)*tz
+  if toward>INNER&&toward<OUTER&&b<OUTER: return (tx,tz)
+  return gate_point(x,z,if toward>INNER: exit else: entry)
+ if b<=INNER: return gate_point(x,z,if _aligned(x,z,x,z): entry else: exit)
+ if b<OUTER:
+  tx,tz=gate_point(tx,tz,exit)
+  if _aligned(x,z,tx,tz)&&x*tx+z*tz>0: return gate_point(tx,tz,entry)
+ if (abs(x)>=OUTER&&sign(x)*tx>=OUTER)||(abs(z)>=OUTER&&sign(z)*tz>=OUTER): return (tx,tz)
+ if abs(x)>=OUTER&&(abs(z)<OUTER||abs(tz)>=OUTER): return (sign(x)*exit,sign(tz)*exit)
+ (sign(tx)*exit,sign(z)*exit)
+
+// Project the four pillars onto a ray. The same occluders divert pursuers and stop pellets.
+column(x,z,s,c,d,r f64) (f64,f64):
+ along=d;side=2.0
+ for i..4:
+  a=(if i&1==0: POST else: 0.0-POST)-x
+  b=(if i&2==0: POST else: 0.0-POST)-z
+  t=a*s+b*c
+  k=a*c-b*s
+  if t>0&&t<along&&abs(k)<r:
+   along=t;side=k
+ (along,side)
+
+// Intersect a ray with a rectangle using the two distances on each axis.
+_box(x,z,ix,iz,u,v,w,h,limit f64) f64:
+ a=(u-x)*ix;b=(v-z)*iz
+ dx=w*abs(ix);dz=h*abs(iz)
+ lo=a-dx;hi=a+dx
+ if b-dz>lo: lo=b-dz
+ if b+dz<hi: hi=b+dz
+ if lo>=0&&lo<=hi&&lo<limit: lo else: limit
+
+trace(x,z,s,c f64,opened bool) f64 uses mem:
+ edge=if opened: 21.98 else: 11.78
+ ix=1.0/(if abs(s)<0.0000001: 0.0000001 else: s)
+ iz=1.0/(if abs(c)<0.0000001: 0.0000001 else: c)
+ t=(edge-sign(ix)*x)*abs(ix)
+ other=(edge-sign(iz)*z)*abs(iz)
+ if other<t: t=other
+ if opened:
+  for a in SIDES:
+   for b in SIDES:
+    t=_box(x,z,ix,iz,a*7.9,b*12.65,5.6,0.85,t)
+    t=_box(x,z,ix,iz,a*12.65,b*7.9,0.85,5.6,t)
+ along,k=column(x,z,s,c,t,1.07)
+ if along<t: along-sqrt(1.07*1.07-k*k) else: t

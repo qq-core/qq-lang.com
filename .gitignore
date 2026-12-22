@@ -6,3 +6,7 @@ proof/
 tmp/
 .DS_Store
 __pycache__/
+
+/dead-shift/.build-*/
+/dead-shift/game.wasm
+/dead-shift/index.html

@@ -2,9 +2,12 @@ import {execFileSync} from 'node:child_process'
 import {copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {boundMemory} from './worker.mjs'
+import {fileURLToPath} from 'node:url'
+import assert from 'node:assert/strict'
+import {boundMemory, run} from './worker.mjs'
 
 const here = name => new URL(name, import.meta.url)
+export const gameFiles = ['game.qq', 'arena.qq', 'art.qq', 'sound.qq']
 export const modules = ['bytes', 'encoding', 'html', 'iter', 'map', 'map_iter', 'mem', 'sort', 'str', 'str_float', 'vec']
 
 export function build(repo, qq, view = repo) {
@@ -17,12 +20,24 @@ export function build(repo, qq, view = repo) {
     cpSync(join(repo, 'std'), std, {recursive: true})
     for (const file of ['play.qq', 'play_std.qq']) copyFileSync(here(file), join(src, file))
     // map_hash has no public declarations. Both map and map_iter import it.
-    const rows = [...modules, 'map_hash'].map(name => {
+    const rows = [...modules, 'map_hash', 'gfx'].map(name => {
       const source = readFileSync(join(std, name + '.qq'), 'utf8')
       return '  "' + name + '": ' + JSON.stringify(source)
     })
-    writeFileSync(join(src, 'play_std_sources.qq'),
-      'source(name str) str:\n match name:\n' + rows.join('\n') + '\n  _: ""\n')
+    const local = gameFiles.slice(1).map((file,i) => '  "' + file.slice(0,-3) + '": ' + (i+1))
+    writeFileSync(join(src, 'play_std_sources.qq'), `local(name str) uint:
+ match name:
+${local.join('\n')}
+  _: 0
+
+source(name str,files const []str) str:
+ i=local(name)
+ if i>0: return if i<files.len: files[i] else: ""
+ if files.len==1&&name=="gfx": return ""
+ match name:
+${rows.join('\n')}
+  _: ""
+`)
 
     function compile(root, file, source = 'selfhost/src/' + file + '.qq', release = false) {
       execFileSync(qq, ['build', '-t', 'web', ...(release ? ['--release'] : []), source, '-o', join(stage, file)], {
@@ -47,7 +62,20 @@ export function build(repo, qq, view = repo) {
     const flame = demo('graph', 'examples/flamegraph/main.qq', 'Flame graph', 'examples.html#draw-a-flame-graph-in-the-browser')
     const orbit = demo('orbit', 'examples/particle_field.qq', 'Orbit lab', 'examples.html#move-96-bodies-under-gravity', true)
     const ui = demo('ui', 'examples/web_ui.qq', 'Reflected UI', 'examples.html#edit-controls-generated-from-types', true)
-    return {compiler:compile(stage,'play'), reader:compile(view,'view'), flame, orbit, ui}
+    const compiler = compile(stage,'play')
+    // The site and a downloaded project must compile the same game.
+    const cwd = fileURLToPath(here('../dead-shift/'))
+    const source = gameFiles.map(file => readFileSync(join(cwd,file),'utf8'))
+    const game = run({compiler,source})
+    assert(game.ok,game.stderr)
+    const binary = join(stage,'game.wasm')
+    execFileSync(qq,['build','-t','wasm32','--release','-o',binary,gameFiles[0]], {
+      cwd, stdio:'inherit', env:{...process.env,QQ_STD:std}
+    })
+    assert(Buffer.from(game.bytes).equals(boundMemory(readFileSync(binary),512)), 'Dead Shift differs from the command-line build')
+    writeFileSync(binary,game.bytes)
+    execFileSync(process.execPath,['test.mjs',binary],{cwd,stdio:'inherit'})
+    return {compiler, reader:compile(view,'view'), flame, orbit, ui}
   } finally {
     rmSync(stage, {recursive: true, force: true})
   }

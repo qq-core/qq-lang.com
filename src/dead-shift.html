@@ -1,0 +1,39 @@
+<div class="workbench" id="workbench">
+  <section class="source" aria-label="Project source">
+    <div class="files" role="tablist" aria-label="Source files" id="files"></div>
+    <div id="editors"></div>
+    <div class="bar sourcebar">
+      <label class="jump"><!--code--><span id="section">Jump to…</span><!--chevron--><select id="outline" aria-label="Jump to a symbol"></select></label>
+      <span id="lines"></span>
+      <button class="plain" id="reset" title="Restore all four qq files"><!--reset--> Reset</button>
+      <button class="icon" id="copy" title="Copy file" aria-label="Copy active file"><!--copy--></button>
+      <button class="icon" id="stretch" title="Expand source" aria-label="Expand source" aria-pressed="false"><!--expand--></button>
+    </div>
+  </section>
+  <section class="game" aria-label="Game preview">
+    <div class="bar buildbar">
+      <span class="status" role="status" id="status">Compiling in your browser…</span>
+      <button class="button primary" id="rebuild" aria-keyshortcuts="Control+Enter Meta+Enter"><!--play--> Rebuild <kbd id="shortcut">⌘ ↵</kbd></button>
+    </div>
+    <div id="player">
+      <div id="boot">Building Dead Shift…</div>
+    </div>
+  </section>
+</div>
+<section id="error" hidden role="alert">
+  <button id="locate"></button>
+  <pre id="diagnostic"></pre>
+</section>
+<section class="mods" aria-labelledby="change">
+  <b id="change">Try a change</b>
+  <div id="choices">
+    <button id="skin" aria-pressed="false"><!--zombie--> Mint zombies</button>
+    <button id="gravity" aria-pressed="false"><!--moonPixel--> Moon gravity</button>
+    <button id="fire" aria-pressed="false"><!--shells--> Rapid fire</button>
+  </div>
+  <div class="extras">
+    <a class="plain" href="<!--gameRepo-->" target="_blank" rel="noopener" title="View the original source on GitHub">Source <!--external--></a>
+    <button id="download" class="plain" aria-label="Download project" title="Download project with your edits"><!--download--><span>Download project</span></button>
+    <button id="focus" class="icon" title="Expand playground" aria-label="Expand playground"><!--expand--></button>
+  </div>
+</section>
