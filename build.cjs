@@ -153,6 +153,8 @@ async function main() {
   const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo,origin})
   for (const file of ['install.sh','install.ps1']) save(file,read('scripts/'+file,root))
   const assets = repo+'/releases/download/'+version
+  const vsix = `<a href="${assets}/qq-${version}.vsix">Download qq-${version}.vsix</a>`
+  const checksums = `<a href="${assets}/SHA256SUMS.txt">Checksums</a>`
   const downloads = [
     ['macOS','Apple Silicon','aarch64-macos.tar.gz'],
     ['Linux','x86-64','x86_64-linux.tar.gz'],
@@ -179,7 +181,7 @@ async function main() {
   const highlight = require('./src/highlight.js')
   for (const slug of ['docs','learn','install','packages']) {
     const body = template(slug+'.html',{
-      sample:highlight(p.source), version,number,repo,setup,starter,downloads,assets,
+      sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
       tag:sourceLinks.blob, release:repo+'/releases/tag/'+version
@@ -192,7 +194,7 @@ async function main() {
   const revision = fs.existsSync(path.join(root,'.git'))
     ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
-  require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons})
+  require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons,vsix,checksums})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

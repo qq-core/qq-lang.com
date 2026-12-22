@@ -2,11 +2,13 @@
 import gzip
 import hashlib
 import json
+import re
 import struct
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from urllib.parse import urljoin
 
 data = Path(__file__).resolve().parent / "data"
 if not __debug__:
@@ -23,7 +25,7 @@ assert direct["target"] == "aarch64" and native["target"] == "native"
 assert direct["platform"] == native["platform"]
 assert direct["tasks"].keys() == native["tasks"].keys() == {"reports", "stacks", "terrain", "links"}
 langs = {"qq": "qq", "Rust": "rs", "Go": "go", "Python": "py"}
-files = [apps / name for name in ("README.md", "run.py", "fixtures.py")]
+files = [apps / name for name in ("run.py", "fixtures.py")]
 files.extend([apps.parent / "measure.py", apps.parent / "agent_cost/compare_langs.py"])
 sources = {}
 for name, task in direct["tasks"].items():
@@ -73,8 +75,26 @@ data.mkdir(exist_ok=True)
 (data / "terrain.gz").write_bytes(gzip.compress(grid, mtime=0))
 report = dict(compiler_revision=compiler_revision, direct=direct, native=native, sources=sources, width=width, height=height)
 (data / "results.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+# Move the guide to the ZIP root. Link missing docs to the measured checkout.
+def guide_link(match):
+    href = urljoin("bench/apps/", match[1])
+    path = root / href.partition("#")[0]
+    if path not in files and not any(f.parent == path for f in files):
+        href = urljoin(f"https://github.com/qq-core/qq/blob/{compiler_revision}/", href)
+    return f"]({href})"
+
+
 with zipfile.ZipFile(data / "apps.zip", "w") as archive:
-    for file in [root / "LICENSE", *files]:
-        info = zipfile.ZipInfo(file.relative_to(root).as_posix())
+    def write(name, contents):
+        info = zipfile.ZipInfo(name)
         info.external_attr = 0o100644 << 16
-        archive.writestr(info, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+        archive.writestr(info, contents, compress_type=zipfile.ZIP_DEFLATED)
+
+    guide = re.sub(r"\]\(([^)]+)\)", guide_link, (apps / "README.md").read_text(encoding="utf-8"))
+    title, body = guide.split("\n\n", 1)
+    setup = f"From the extracted folder, set `QQ_BIN` to the absolute path of your {direct['versions']['qq']} executable. With the default macOS or Linux install, run `export QQ_BIN=\"$HOME/.qq/bin/qq\"` before the commands below."
+    write("README.md", f"{title}\n\n{setup}\n\n{body}".encode())
+    for file in [root / "LICENSE", *files]:
+        write(file.relative_to(root).as_posix(), file.read_bytes())

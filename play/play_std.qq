@@ -45,3 +45,4 @@ load(ctx *Ctx) bool uses alloc mem io:
   mid=prs.parse_module_with(ctx,name,fi,&toks,&scratch)
   if ctx.errs!=0: return false
   ctx.mods[mid].is_std=true
+  ctx.mods[mid].origin=1 // One SDK package, separate from main.qq.

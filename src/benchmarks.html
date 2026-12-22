@@ -36,7 +36,9 @@
   <!--sections-->
   <section id="size">
     <h2>What counts as source?</h2>
-    <p>Rust takes fewer lines and tokens than qq for the request report and stack profile. qq takes fewer for terrain and HTML. The biggest gap is in HTML, where qq ships a parser and the Rust example uses no external crates.</p>
+    <p>Start with the <a href="#reports">request report</a>. All four programs group requests by route, sort the latencies and pick the same three percentiles. That takes <!--reportLines-->.</p>
+    <p>The <a href="#links">HTML example</a> also shows what comes with each language. qq and Python ship a parser. The Go and Rust programs scan the tags themselves.</p>
+    <p>Across all four programs, the source adds up to <!--sourceTokens-->.</p>
     <p>We count the whole file, including tests, comments and blank lines. We leave out library code and use <code>o200k_base</code> for tokens. Prompts, retries and tool output cost tokens too. See <a href="<!--checkout-->/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
   </section>
   <details id="kernels">
@@ -46,13 +48,14 @@
   <section id="method">
     <h2>Run them yourself</h2>
     <p>The first tab uses qq’s direct ARM64 backend on macOS. The second compiles the same files through C11 and Clang. We rerun Rust, Go and Python for each set.</p>
-    <p>Start with a fresh copy of <a href="<!--checkout-->"><!--compiler--></a> and <a href="contributing.html#build-and-test">build the compiler</a>. The <a href="<!--checkout-->/bench/apps">runner and programs</a> are in the checkout. Run both commands from the repository root on Apple Silicon macOS. On other hosts, use the second command.</p>
+    <p>Already have <a href="install.html"><!--compiler--></a>? Unpack the <a href="apps.zip" download>source ZIP</a> and set <code>QQ_BIN</code> to your compiler’s full path. With the default macOS or Linux install, run <code>export QQ_BIN="$HOME/.qq/bin/qq"</code>.</p>
+    <p>You can also <a href="contributing.html#build-and-test">build the compiler</a> in the <a href="<!--checkout-->">measured checkout</a>. Both copies include the <a href="<!--checkout-->/bench/apps">runner and programs</a>. From the top folder, run these commands on Apple Silicon macOS. Elsewhere, use the second one.</p>
     <pre tabindex="0"><code>python3 -B bench/apps/run.py --json
 python3 -B bench/apps/run.py --target native --json</code></pre>
     <p class="fine"><!--versions--></p>
-    <p>For token counts, install <code>js-tiktoken</code> in the repository root or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="apps.zip" download>source ZIP</a> and <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
+    <p>For token counts, install <code>js-tiktoken</code> in the same folder or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
     <p>Give your agent <a href="benchmarks.txt">benchmarks.txt</a> for the numbers and <a href="llms.txt">llms.txt</a> to try qq on your project.</p>
-    <p>For the four jobs above, we build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. Python uses the interpreter running the benchmark. After one warmup per program, we time 12 fresh processes each, rotating which language goes first. We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
+    <p>For the four jobs above, we build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. Python uses the interpreter running the benchmark. After one warmup per program, we time 12 fresh processes per language. <!--order--> We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
     <p>The inputs are synthetic. For the map, each step costs 1 to 9. You can move up, down, left or right over land. All four programs group pending cells by cost. A separate implementation uses a priority queue to check every distance. The map traces one of the cheapest routes using those distances.</p>
     <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
     <p>The <a href="links.html#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>

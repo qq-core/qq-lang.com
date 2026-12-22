@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {boundMemory} from './worker.mjs'
 
 const here = name => new URL(name, import.meta.url)
-export const modules = ['bytes', 'encoding', 'html', 'map', 'sort', 'str', 'str_float', 'vec']
+export const modules = ['bytes', 'encoding', 'html', 'map', 'map_iter', 'mem', 'sort', 'str', 'str_float', 'vec']
 
 export function build(repo, qq, view = repo) {
   // All compiler inputs, including the generated SDK module, stay in a temporary tree.
@@ -16,7 +16,8 @@ export function build(repo, qq, view = repo) {
     cpSync(join(repo, 'selfhost', 'src'), src, {recursive: true})
     cpSync(join(repo, 'std'), std, {recursive: true})
     for (const file of ['play.qq', 'play_std.qq']) copyFileSync(here(file), join(src, file))
-    const rows = modules.map(name => {
+    // map_hash has no public declarations. Both map and map_iter import it.
+    const rows = [...modules, 'map_hash'].map(name => {
       const source = readFileSync(join(std, name + '.qq'), 'utf8')
       return '  "' + name + '": ' + JSON.stringify(source)
     })

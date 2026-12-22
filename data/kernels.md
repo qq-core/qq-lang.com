@@ -1,17 +1,21 @@
-Direct ARM64 had the lower median on four of seven programs. C11 was quicker on integer mix, sort and hash map. Against both C and Rust, qq 0.8.10 led on six programs with direct ARM64 and four with C11. C finished 0.91 ms ahead of direct ARM64 on integer mix.
+Both qq backends had lower median times than C and Rust on all seven programs in this run. Direct ARM64 led on integer mix and sieve. C11 led on the other five. The gap on byte scan was 0.01 ms.
 
 | Median (ms) | qq ARM64 | qq C11 | C | Rust |
 | :--- | ---: | ---: | ---: | ---: |
-| Integer mix | 143.78 | 141.21 | 142.87 | 144.17 |
-| Fibonacci | 43.09 | 64.87 | 66.53 | 62.96 |
-| Sieve | 12.83 | 15.15 | 15.01 | 15.44 |
-| Sort | 13.18 | 12.76 | 98.76 | 24.80 |
-| Matrix multiply | 5.22 | 5.60 | 5.46 | 10.12 |
-| Hash map | 12.50 | 11.50 | 18.87 | 21.46 |
-| Byte scan | 20.09 | 32.50 | 32.65 | 35.63 |
+| Integer mix | 114.12 | 114.30 | 133.69 | 134.36 |
+| Fibonacci | 38.88 | 38.01 | 59.47 | 55.54 |
+| Sieve | 10.73 | 10.82 | 12.94 | 11.71 |
+| Sort | 12.53 | 11.56 | 90.90 | 23.51 |
+| Matrix multiply | 3.55 | 3.39 | 4.06 | 4.23 |
+| Hash map | 9.21 | 8.61 | 15.61 | 17.04 |
+| Byte scan | 18.12 | 18.11 | 28.71 | 28.89 |
 
-We ran these smaller programs separately on an Apple M5 Max with macOS 27.2.1. For each job we timed qq C11 (`-t native -O3 --release`), qq ARM64 (`-t aarch64 --release`), Apple Clang 21.0.0 (`-O3`) and Rust 1.100.1 (`-O`), in that order. Each median covers seven fresh processes after two warmups, including startup, input generation, computation, printing and exit.
+We ran this suite separately on an Apple M5 Max with macOS 27.2.1, qq 0.8.11, Apple Clang 21.0.0 and Rust 1.100.1.
 
-All four versions printed matching checksums. That check samples three sorted elements and sums the matrix. It can miss differences in individual values. Sort and hash map also compare different algorithms. For example, qq uses a radix hybrid, C uses quicksort and Rust uses `sort_unstable`.
+The runner builds qq ARM64 with `-t aarch64 --release`, qq C11 with `-t native -O3 --release`, C with `clang -O3` and Rust with `rustc -O`. After two warmups per program, it varies the order across seven measured rounds and reports the median. Each run starts a fresh process. Timing includes startup, input generation, computation, checksums, printing and exit. Builds and output comparisons happen outside the timer.
 
-To repeat the comparison, run `python3 -B bench/suite.py --qq bin/qq` from [this checkout](https://github.com/qq-core/qq/tree/2d4739820d1b92cb51a83eab199cbf8336f30127). The [runner](https://github.com/qq-core/qq/blob/2d4739820d1b92cb51a83eab199cbf8336f30127/bench/suite.py) includes the source for each program.
+The [timing code](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/measure.py) checks that each program’s output stays consistent and matches a fixed reference value. Sort verifies strict ascending order and weights every value by position. Matrix multiply uses a weighted sum of all cells. Matching checksums can still miss individual errors. Both checks changed since 0.8.10, so compare those timings within this run.
+
+Sort and hash map also measure algorithm choices. qq uses a radix hybrid and `U64Map`. C uses Hoare quicksort and a linear-probing table. Rust uses `sort_unstable` and `HashMap`.
+
+To repeat the comparison, run `python3 -B bench/suite.py --qq bin/qq` from [this checkout](https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a). The [runner](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/suite.py) includes the source for each program. It times direct ARM64 only on Apple Silicon macOS.

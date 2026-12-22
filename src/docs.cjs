@@ -1,5 +1,5 @@
 const labels={docs:'Overview',install:'Install',learn:'First program',guide:'Cheatsheet',packages:'Packages',examples:'Examples',editor:'VS Code',contributing:'Build and test',reference:'Language reference',library:'Standard library',stability:'Stability',benchmarks:'Benchmarks',links:'HTML extraction',agents:'For agents'}
-function render(pages, {header,footer,version,html,save,icons}){
+function render(pages, {header,footer,version,html,save,icons,vsix,checksums}){
   const nav=Object.entries(labels)
   for(const {slug,title,body,toc} of pages){
     const name=slug==='agents'?'For agents':title||labels[slug]
@@ -8,6 +8,7 @@ function render(pages, {header,footer,version,html,save,icons}){
     const raw={guide:'ai.txt',agents:'llms.txt'}[slug]
     const aside=`<aside><div class="kicker">qq ${version}</div>${docs}${raw?`<a class="file-link" href="${raw}">${raw} ${icons.external}</a>`:''}</aside>`
     let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
+    if(slug==='editor') clean=clean.replace('</h1>', `$&<p>${vsix} · ${checksums}</p>`)
     if(slug==='examples') clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
     save(slug+'.html',`<!doctype html>
 <html lang="en">

@@ -4,7 +4,7 @@ const modules = [...document.querySelectorAll('#modules details')].map(section =
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
 }))
 function search() {
-  const input = filter.value.trim().toLowerCase()
+  const input = filter.value.split('(', 1)[0].replace(/<[^>]+>/g, '').trim().toLowerCase()
   const anchored = input.startsWith('std/')
   const q = anchored ? input.slice(4) : input
   const matches = name => anchored ? name.startsWith(q) : name.includes(q)

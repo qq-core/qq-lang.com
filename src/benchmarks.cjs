@@ -11,6 +11,7 @@ const jobs = {
   links: ['HTML catalogue', 'Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file.']
 }
 const keys = Object.keys(jobs)
+const order = 'Each language runs once in every position in a block of four rounds.'
 const link = key => `<a href="benchmarks.html#${key}">${jobs[key][0]}</a>`
 const count = n => n.toLocaleString('en-US')
 const table = (head, rows) => `<div class="scroll-table"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
@@ -44,7 +45,7 @@ function forAgents(versions,checkout,origin) {
     versions+' · '+direct.platform,
     '[Compiler and standard library]('+checkout+')',
     '',
-    'Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. The order rotates. Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.',
+    'Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. '+order+' Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.',
     'Lines and o200k_base tokens cover the complete source file, including comments and tests. Library source, prompts, retries and tool output are excluded.',
     '',
     'job\tlanguage\tlines\ttokens\tdirect_set_ms\tclang_set_ms'
@@ -55,7 +56,7 @@ function forAgents(versions,checkout,origin) {
   }
   lines.push('',...keys.map(name=>name+' — '+jobs[name][1]),'',
     'Only the qq backend changes between sets. Direct uses qq build -t aarch64 --release -O3. The Clang set uses -t native. The other commands are rustc --edition=2024 -O, go build and python3.',
-    'The linked checkout includes the runner. From its root, run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.',
+    'Use the measured checkout or unpack apps.zip and set QQ_BIN to the full path of the matching qq executable. From the root run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.',
     'For a project decision, pick a representative task. Use the same tests, count failed attempts and report any missing library or platform support.',
     '',
     `[Raw samples and source](${origin}results.json) · [Runner and programs](${origin}apps.zip) · [Agent guide](${origin}llms.txt) · [Cheatsheet](${origin}ai.txt)`,'')
@@ -142,12 +143,16 @@ function benchmarks({save,read,html,template,header,footer,repo,origin}) {
   }).join('')
   const versions = Object.entries(native.versions).map(([lang,v])=>html(lang==='Python'?'Python '+v:v)).join(' · ')
   const checkout = repo+'/tree/'+revision
+  const counts = (unit,read) => new Intl.ListFormat('en-GB').format(languages.map((lang,i)=>
+    count(read(lang)) + (i ? ' in ' : ' '+unit+' in ') + lang))
+  const reportLines = counts('lines',lang=>direct.tasks.reports.programs[lang].lines)
+  const sourceTokens = counts('tokens',lang=>keys.reduce((sum,key)=>sum+direct.tasks[key].programs[lang].o200k,0))
   const kernels = read('data/kernels.md')
   save('benchmarks.txt',forAgents(versions,checkout,origin)+'\n## Seven smaller programs\n\n'+kernels)
   const backend = controls('qq compiler backend',{aarch64:'Direct ARM64',native:'C11 + Clang'})
   save('benchmarks.html',template('benchmarks.html',{
     kernels:require('marked').parse(kernels),
-    header,footer,backend,sections,versions,checkout,compiler:direct.versions.qq,links:keys.map(link).join(' · '),
+    header,footer,backend,sections,versions,checkout,order,reportLines,sourceTokens,compiler:direct.versions.qq,links:keys.map(link).join(' · '),
     scores:readings(results),map:canvas(true)
   }))
   return overview()

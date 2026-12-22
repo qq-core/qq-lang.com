@@ -3,16 +3,17 @@ const {execFileSync} = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
 
+const docLine = /^\s*\/\/\/(?!\/)/
 function doc(lines, end) {
   let start = end
-  while (start && /^\s*\/\/\//.test(lines[start - 1])) start--
+  while (start && docLine.test(lines[start - 1])) start--
   return lines.slice(start, end).map(s => s.replace(/^\s*\/\/\/ ?/, '').trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
 function reference(root, qq = path.resolve(root, 'bin/qq')) {
   const std = path.resolve(root, 'std')
   const files = fs.readdirSync(std).filter(f => f.endsWith('.qq')).sort().map(f => 'std/' + f)
-  // Text mode includes error aliases. --json in 0.8.8 omits them.
+  // Text mode renders complete signatures, including error aliases and externs.
   const text = execFileSync(qq, ['sigs', '--pub', '--no-deps', '--lines', ...files], {
     cwd: root, env: {...process.env, QQ_STD: std}, encoding: 'utf8'
   })
@@ -24,7 +25,7 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
       const name = path.basename(row, '.qq'), file = 'std/' + name + '.qq'
       assert.equal(file, files[modules.length])
       lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/)
-      const first = lines.findIndex(s => !/^\s*\/\/\//.test(s))
+      const first = lines.findIndex(s => !docLine.test(s))
       const summary = /^(?:\s*$|import |\/\/)/.test(lines[first]) ? doc(lines, first) : ''
       symbols = []
       names = new Set()

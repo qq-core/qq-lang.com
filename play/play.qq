@@ -27,7 +27,8 @@ _compile(src str) int:
  elif f.ret!=tys.T_VOID&&!sm.is_int(f.ret): ast.err_code(sm.ctx,"E116",f.file,f.line,f.col,"main() must return void or an integer")
  if ctx.errs!=0: return 1
  drop_plan.materialize_views(&sm)
- use output=wasm_gen.emit_wasm_ex(&sm,sm.main_fn,false,false,false,true)
+ exports=vec.new<str>()
+ use output=wasm_gen.emit_wasm_ex(&sm,sm.main_fn,false,false,false,true,exports[..])
  if !output.ok {io.eprintln(output.err);return 1}
  trust { _module(output.data.ptr,output.data.len as word,unsigned) }
  0
