@@ -2,7 +2,7 @@ const el = id => document.getElementById(id)
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
 let name, current, running, runtime, style = 1, revision = 0
-const agents = 'Read https://qq-lang.com/llms.txt. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?'
+const agents = 'Read https://qq-lang.com/llms.txt. Use the linked ai.txt as needed. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?'
 el('agent').onclick = () => copy(agents,'Agent prompt copied')
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 function load(src) {
