@@ -27,7 +27,7 @@
 <path d="M100 135Q115 146 130 139Q145 146 160 135Q150 169 130 169Q110 169 100 135Z" fill="#1c2224" stroke="#1c2224" stroke-width="3.2"/>
 <path d="M115 155Q121 148 130 153Q139 148 145 155Q130 178 115 155Z" fill="#ff8781"/>
 <path d="M130 128V140M98 137L102 133M158 133L162 137" fill="none" stroke="#1c2224" stroke-width="4.4"/>
-<path d="M19 207Q19 191 35 191H225Q241 191 241 207V264Q241 281 225 281H35Q19 281 19 264Z" fill="#b3efd9" stroke="#153d37" stroke-width="6.5"/>
+<path d="M19 207Q19 191 35 191H225Q241 191 241 207V264Q241 281 225 281H35Q19 281 19 264Z" fill="#88ddb3" stroke="#153d37" stroke-width="6.5"/>
 <g transform="translate(86.8 206) scale(0.4)">
 <path fill="#153d37" fill-rule="evenodd" d="
     M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
