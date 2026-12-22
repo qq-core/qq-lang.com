@@ -19,7 +19,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
 <script src="site.js"></script>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="home.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -59,14 +59,25 @@
         <button class="button" id="agent"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button>
       </div>
     </div>
-    <img class="friend" src="terminal.svg" width="480" height="300" alt="Cocoa the quokka pressing Enter at a mint computer running qq">
+    <div class="friend">
+      <img src="terminal.svg" width="480" height="300" alt="Cocoa the quokka pressing Enter at a mint computer">
+      <svg hidden aria-hidden="true" viewBox="98 3 1500 938" width="480" height="300">
+        <defs><clipPath id="display"><path d="M1021 260Q1197 242 1363 260Q1382 262 1384 292Q1393 393 1384 492Q1382 522 1360 523Q1180 537 1023 523Q1003 520 1001 494Q992 398 1001 289Q1003 265 1021 260Z"/></clipPath></defs>
+        <g clip-path="url(#display)">
+          <image x="995" y="247" width="395" height="286" preserveAspectRatio="xMidYMid slice"/>
+          <path d="M1018 331l2-32q1-18 19-19l48-5" stroke="#fff" opacity=".46" stroke-width="11" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
   </div>
 </section>
 <section class="wrap play" id="play" aria-label="qq playground">
   <div class="choose">
     <h2>Try qq</h2>
     <div class="samples" role="group" aria-label="Choose an example"><button data-example="links" aria-pressed="true">Extract links</button><button data-example="latency" aria-pressed="false">Latency</button><button data-example="packet" aria-pressed="false">Binary packet</button><button data-example="fib" aria-pressed="false">Fibonacci</button><button data-example="sum" aria-pressed="false">Sum</button><button data-example="hello" aria-pressed="false">Hello, world</button></div>
+    <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
   </div>
+  <qq-game id="shift" role="region" tabindex="-1" aria-label="Dead Shift playground" hidden></qq-game>
   <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="learn/">read the program</a> or <a href="#start">run it locally</a>.</p></noscript>
   <div class="pad">
     <div class="codearea">
@@ -220,8 +231,9 @@ qq run -t interp -- hello</pre>
 </div>
 <section class="wrap limits">
   <details><summary>What runs in this playground?</summary>
-    <p>The self-hosted qq compiler runs as WebAssembly in your browser. It compiles a single file and runs it in a worker. Your code stays on this device. You can pass input with <code>arg(1)</code> and print to standard output or standard error.</p>
-    <p>You can import <code>bytes</code>, <code>encoding</code>, <code>html</code>, <code>iter</code>, <code>map</code>, <code>map_iter</code>, <code>mem</code>, <code>sort</code>, <code>str</code>, <code>str_float</code>, <code>vec</code>. The playground has no filesystem or network access. Each run has a three-second time limit. Source, input and combined output are limited to 16 KiB each.</p>
+    <p>The self-hosted qq compiler runs as WebAssembly in your browser. Your code stays on this device. Programs run in a worker with no filesystem or network access.</p>
+    <p>The short examples take input via <code>arg(1)</code> and print to standard output or standard error. You can import <code>bytes</code>, <code>encoding</code>, <code>html</code>, <code>iter</code>, <code>map</code>, <code>map_iter</code>, <code>mem</code>, <code>sort</code>, <code>str</code>, <code>str_float</code>, <code>vec</code>. Each run has three seconds. Source, input and combined output are limited to 16 KiB each.</p>
+    <p><a href="https://github.com/qq-core/qq-lang.com/tree/main/dead-shift">Dead Shift</a> compiles four qq files together, up to 64 KiB in total. The browser player handles WebGL 2, controls and sound. Download the project to keep your edits.</p>
   </details>
 </section>
 </main>
@@ -238,5 +250,5 @@ qq run -t interp -- hello</pre>
 <script src="install.js" defer></script>
 <script src="highlight.js"></script>
 <script src="programs.js"></script>
-<script src="playground.js"></script>
+<script src="playground.js?v=2"></script>
 </body></html>
