@@ -56,23 +56,34 @@ function load(src) {
 }
 async function assets(name) {
   const compiler = name === 'compiler'
-  let bytes, workerURL
+  const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
+  async function download(file) {
+    const response = await fetch(file, {mode:'same-origin'})
+    if (!response.ok) throw new Error('Could not load '+file)
+    return response
+  }
+  async function binary() {
+    const response = await download(name+'.wasm')
+    if (compiler && WebAssembly.compileStreaming && response.headers.get('content-type') === 'application/wasm') {
+      return WebAssembly.compileStreaming(response)
+    }
+    return compile(await response.arrayBuffer())
+  }
+
+  let script, data
   if (location.protocol === 'file:') {
     const key = compiler ? 'localCompiler' : 'localReader'
     if (!window[key]) await load('local-'+name+'.js')
-    const local = window[key]
-    bytes = decodeBytes(local.bytes)
-    workerURL = URL.createObjectURL(new Blob([local.worker],{type:'text/javascript'}))
+    script = new Blob([window[key].worker],{type:'text/javascript'})
+    data = compile(decodeBytes(window[key].bytes))
   } else {
-    const response = await fetch(name+'.wasm')
-    if (!response.ok) throw new Error('Could not load '+name)
-    workerURL = compiler ? 'worker.js' : 'read-worker.js'
-    if (compiler && WebAssembly.compileStreaming && response.headers.get('content-type') === 'application/wasm') {
-      return {workerURL, wasm:await WebAssembly.compileStreaming(response)}
-    }
-    bytes = await response.arrayBuffer()
+    // Finish both downloads before starting the worker's execution timer.
+    script = download(compiler ? 'worker.js' : 'read-worker.js').then(r=>r.blob())
+    data = binary()
   }
-  return compiler ? {workerURL, wasm:await WebAssembly.compile(bytes)} : {workerURL, bytes}
+  const [blob,wasm] = await Promise.all([script,data])
+  const workerURL = URL.createObjectURL(blob)
+  return compiler ? {workerURL, wasm} : {workerURL, bytes:wasm}
 }
 
 function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
