@@ -1,10 +1,10 @@
 {
-  "compiler_revision": "60efab2b90363a11a77fe1d2c230f46f28ddfc3a",
+  "compiler_revision": "a8b741b0b064ba8818cc440688b1a66718c56b59",
   "direct": {
     "platform": "macOS arm64",
     "target": "aarch64",
     "versions": {
-      "qq": "qq 0.8.11",
+      "qq": "qq 0.8.12",
       "Rust": "rustc 1.100.1",
       "Go": "go1.27.4",
       "Python": "3.9.6"
@@ -18,21 +18,21 @@
         "programs": {
           "qq": {
             "lines": 21,
-            "o200k": 223,
-            "sha256": "0c81f0d6fa0ae35d57b2b98ba818f52e2314e5048360a7e554b7878e2ab96219",
+            "o200k": 204,
+            "sha256": "2fcf9a7946a115ba351284ab0e85f24d330b146c05799ddfa03a9eb8403423b8",
             "ns": [
-              52666541,
-              54740958,
-              53861917,
-              53309375,
-              52605625,
-              54862750,
-              54665250,
-              54273917,
-              54925625,
-              54805708,
-              54378084,
-              53843875
+              48067083,
+              48192583,
+              49516375,
+              47855500,
+              47841250,
+              48137583,
+              48076792,
+              48105917,
+              47697500,
+              48269667,
+              47994833,
+              48059666
             ]
           },
           "Rust": {
@@ -40,18 +40,18 @@
             "o200k": 296,
             "sha256": "45d7c0538d5a574a27a7563be285d14566c9632436be99ea8112d6a5ca44623b",
             "ns": [
-              58644708,
-              57615500,
-              60199500,
-              58268041,
-              58127250,
-              61354042,
-              62234959,
-              58591500,
-              59025833,
-              62787500,
-              59993125,
-              58816625
+              58719625,
+              58287500,
+              58422500,
+              59443333,
+              59476166,
+              59788084,
+              58382000,
+              58880792,
+              58940292,
+              59189750,
+              58646541,
+              60347959
             ]
           },
           "Go": {
@@ -59,18 +59,18 @@
             "o200k": 376,
             "sha256": "0f307d031555add69b0f75c86b6855c2a48d9b106994d28b204387460800e3ca",
             "ns": [
-              95385500,
-              97086542,
-              96081291,
-              98093208,
-              96511125,
-              101948833,
-              100541500,
-              97874750,
-              102015583,
-              103395625,
-              102307792,
-              97672416
+              96074292,
+              98463167,
+              98292166,
+              100832500,
+              99084791,
+              97931833,
+              97135292,
+              97221084,
+              96635542,
+              98328292,
+              98024000,
+              101960667
             ]
           },
           "Python": {
@@ -78,18 +78,18 @@
             "o200k": 221,
             "sha256": "77c2000b74e696ed1350dd6b9ddd87560046386348d655d4ead11e7c87bc94dc",
             "ns": [
-              432523042,
-              421553500,
-              429241042,
-              428195958,
-              429100250,
-              459216250,
-              452985208,
-              429948375,
-              433235625,
-              451717000,
-              454758209,
-              450204041
+              435313333,
+              432313292,
+              432571667,
+              436831458,
+              445181166,
+              432382750,
+              429812250,
+              431636208,
+              439069458,
+              447997792,
+              435597583,
+              429649250
             ]
           }
         }
@@ -105,18 +105,18 @@
             "o200k": 193,
             "sha256": "0a5958a5490ba254df10790bece7dab22b4e4ffcf6bb408142a27316c903fc6c",
             "ns": [
-              16561917,
-              16368125,
-              15833334,
-              16125459,
-              16022084,
-              15558750,
-              16902666,
-              16471500,
-              16278916,
-              15822542,
-              16061333,
-              16662333
+              16063584,
+              16521792,
+              16166500,
+              16473750,
+              16388542,
+              16135791,
+              16197375,
+              16419584,
+              17096500,
+              15679042,
+              16176042,
+              15546250
             ]
           },
           "Rust": {
@@ -124,18 +124,18 @@
             "o200k": 284,
             "sha256": "3d601743180b1cc7066db0284738346e1f885d29fcd6410cd69e135359c6c9a8",
             "ns": [
-              16611166,
-              17032708,
-              16521584,
-              16824292,
-              17122500,
-              16811000,
-              17702583,
-              16747000,
-              17308917,
-              17274541,
-              17678667,
-              16701958
+              16896833,
+              17995208,
+              17023125,
+              17443333,
+              17669875,
+              18982208,
+              17779708,
+              16884084,
+              17239834,
+              17217000,
+              17260000,
+              17623292
             ]
           },
           "Go": {
@@ -143,18 +143,18 @@
             "o200k": 338,
             "sha256": "890b87321e12df9541f1b01b5d877ea31818e772df3293940fc741938f42bc14",
             "ns": [
-              17808375,
-              16804375,
-              17768292,
-              16580209,
-              16967042,
-              16802167,
-              17844917,
-              17252792,
-              16481750,
-              17478334,
-              16838458,
-              16761250
+              19243375,
+              17447917,
+              17434666,
+              16950250,
+              17100375,
+              17440792,
+              17926083,
+              17589209,
+              17407417,
+              17584333,
+              17026416,
+              17364416
             ]
           },
           "Python": {
@@ -162,18 +162,18 @@
             "o200k": 144,
             "sha256": "2d8306ed9e1f895c6d5543bd4cfe1eda028ece3acdead9dff52b25d29affa897",
             "ns": [
-              110260083,
-              105722833,
-              106312750,
-              107638459,
-              105301125,
-              108442750,
-              114309792,
-              109346333,
-              107414958,
-              109185334,
-              106846000,
-              107311584
+              113585875,
+              108077750,
+              107309417,
+              107884417,
+              109288125,
+              112571625,
+              109426208,
+              110106208,
+              108385333,
+              107523625,
+              107709459,
+              107821791
             ]
           }
         }
@@ -185,22 +185,22 @@
         "output_sha256": "444fcaefd703378e2d9fef212c24e629435f02bfedd1afe159c73176dac709b2",
         "programs": {
           "qq": {
-            "lines": 45,
-            "o200k": 432,
-            "sha256": "888181e1df5dc5f4dbe5108ca29e06435a829a246e4ded8fb790806268b935b9",
+            "lines": 43,
+            "o200k": 421,
+            "sha256": "074700203ed9d9b633c93dc509c518e1d2bbe53706e53685834e5b8b961c856d",
             "ns": [
-              5523042,
-              5065083,
-              5055584,
-              5448667,
-              6440375,
-              5331958,
-              5366500,
-              5776416,
-              5425042,
-              5956292,
-              6121125,
-              6767125
+              5908167,
+              5265958,
+              5159250,
+              5464792,
+              6433417,
+              5465458,
+              5479333,
+              6008125,
+              5800667,
+              6432250,
+              5650542,
+              6829833
             ]
           },
           "Rust": {
@@ -208,18 +208,18 @@
             "o200k": 607,
             "sha256": "b1f861109826396c56fc3fe381d561e4f86eb936abcf7c9dda74a626a03c54ec",
             "ns": [
-              5740083,
-              6268333,
-              5597166,
-              6001667,
-              6790250,
-              5949167,
-              6478459,
-              5689875,
-              5822792,
-              6702750,
-              7200459,
-              6798541
+              5849750,
+              6907208,
+              5861083,
+              6180000,
+              6824333,
+              6156083,
+              6485208,
+              6187042,
+              6126125,
+              6592500,
+              7426334,
+              7133750
             ]
           },
           "Go": {
@@ -227,18 +227,18 @@
             "o200k": 596,
             "sha256": "c24a19827b2f4d5798fb202a25268aac2e0dc771c39e6856788c680c7469d473",
             "ns": [
-              7304084,
-              6656500,
-              7532417,
-              7272875,
-              7303041,
-              6500250,
-              7222459,
-              6278000,
-              6316375,
-              7389959,
-              6988959,
-              7723500
+              7160666,
+              6933208,
+              7332291,
+              6872375,
+              7051458,
+              6770958,
+              7504208,
+              7090583,
+              6686834,
+              7441625,
+              6923417,
+              8089583
             ]
           },
           "Python": {
@@ -246,18 +246,18 @@
             "o200k": 479,
             "sha256": "21cd55e3bea5ca878f23a8e238a368bb3346aeed5536324d53c511f471a5df64",
             "ns": [
-              92176958,
-              93224709,
-              95253250,
-              98613458,
-              95617167,
-              96910083,
-              97173167,
-              94881042,
-              94851375,
-              96898375,
-              107391500,
-              101763792
+              95214750,
+              94754208,
+              97115917,
+              96506667,
+              98602875,
+              96576083,
+              96484084,
+              96063875,
+              97034917,
+              105045667,
+              103235625,
+              101794667
             ]
           }
         }
@@ -273,18 +273,18 @@
             "o200k": 1245,
             "sha256": "0b05a07e0f5e05389ed39916a89165a09f403c892c696a564815fd219e63ed83",
             "ns": [
-              7742125,
-              7503792,
-              6576708,
-              7434292,
-              7481292,
-              6962875,
-              7638833,
-              7747416,
-              7571000,
-              6784625,
-              7513750,
-              7192458
+              8737667,
+              8710667,
+              8572209,
+              8272375,
+              8101208,
+              8407416,
+              8238250,
+              8167042,
+              8515875,
+              8392000,
+              8352792,
+              7995708
             ],
             "output_bytes": 2196663,
             "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
@@ -294,18 +294,18 @@
             "o200k": 2662,
             "sha256": "ab5c94d16b6e762587b7b48e92376569ae8f82c72afcb775781bf96f012015ee",
             "ns": [
-              11697250,
-              12730583,
-              12360083,
-              12567000,
-              12638958,
-              12104666,
-              12408375,
-              12017166,
-              12266750,
-              12807625,
-              12293916,
-              12425834
+              13851583,
+              14470375,
+              13460833,
+              13075208,
+              13518916,
+              13936500,
+              12929666,
+              13394833,
+              13477791,
+              13279083,
+              13568166,
+              13533166
             ],
             "output_bytes": 2196663,
             "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
@@ -315,18 +315,18 @@
             "o200k": 2013,
             "sha256": "e72b2ee5bd0479eb7ad271c86ec326e6ae939565730e811d5be929bbac221ec1",
             "ns": [
-              25198958,
-              24540792,
-              26425542,
-              24867083,
-              24569667,
-              24756667,
-              25993375,
-              24595208,
-              24772916,
-              25106125,
-              25089208,
-              24644875
+              28540542,
+              27342166,
+              26683292,
+              26408333,
+              26045250,
+              28382834,
+              26741709,
+              26381000,
+              27736042,
+              27577583,
+              27256375,
+              27301833
             ],
             "output_bytes": 2278583,
             "output_sha256": "3174c648e851dcacd0caf9d84f43d10ab4ca8769fa918a1daea8ebcef9b6d87a"
@@ -336,18 +336,18 @@
             "o200k": 1036,
             "sha256": "bb97e5e34a0d917522112c3c32e39d466f0b885896648a110f1831cce179d470",
             "ns": [
-              243760833,
-              241935792,
-              248976500,
-              249046667,
-              244281708,
-              247261333,
-              243858791,
-              245608709,
-              246815375,
-              250146042,
-              243242208,
-              244119000
+              264757625,
+              266065417,
+              262540458,
+              256940333,
+              259015292,
+              261350167,
+              257082166,
+              257904416,
+              257537333,
+              265808750,
+              260507167,
+              259295000
             ],
             "output_bytes": 2196663,
             "output_sha256": "74d863de1c4d657809dc24e2811a173e45a2f0c53be8aa0c2f8287cefaa34468"
@@ -360,7 +360,7 @@
     "platform": "macOS arm64",
     "target": "native",
     "versions": {
-      "qq": "qq 0.8.11",
+      "qq": "qq 0.8.12",
       "Rust": "rustc 1.100.1",
       "Go": "go1.27.4",
       "Python": "3.9.6",
@@ -375,21 +375,21 @@
         "programs": {
           "qq": {
             "lines": 21,
-            "o200k": 223,
-            "sha256": "0c81f0d6fa0ae35d57b2b98ba818f52e2314e5048360a7e554b7878e2ab96219",
+            "o200k": 204,
+            "sha256": "2fcf9a7946a115ba351284ab0e85f24d330b146c05799ddfa03a9eb8403423b8",
             "ns": [
-              48716125,
-              50562542,
-              49131584,
-              48922833,
-              48805125,
-              49434959,
-              48415125,
-              48139625,
-              48939958,
-              49475708,
-              49407875,
-              50451625
+              54656125,
+              52127833,
+              50959000,
+              55448500,
+              52223209,
+              50949333,
+              51456541,
+              50850875,
+              51490208,
+              50197209,
+              50905375,
+              53776291
             ]
           },
           "Rust": {
@@ -397,18 +397,18 @@
             "o200k": 296,
             "sha256": "45d7c0538d5a574a27a7563be285d14566c9632436be99ea8112d6a5ca44623b",
             "ns": [
-              58218083,
-              58275875,
-              59559166,
-              62127625,
-              59353166,
-              58979625,
-              60905041,
-              58722166,
-              60431333,
-              58739041,
-              60890125,
-              61282125
+              65272125,
+              63780917,
+              63244458,
+              62757083,
+              64160792,
+              64218750,
+              63754791,
+              61532958,
+              61483875,
+              61031042,
+              65942959,
+              64830083
             ]
           },
           "Go": {
@@ -416,18 +416,18 @@
             "o200k": 376,
             "sha256": "0f307d031555add69b0f75c86b6855c2a48d9b106994d28b204387460800e3ca",
             "ns": [
-              96124875,
-              101274041,
-              99402125,
-              102388541,
-              97524250,
-              98982792,
-              95937208,
-              98154917,
-              97727250,
-              98381792,
-              98641916,
-              100225750
+              104309167,
+              103186333,
+              106746833,
+              105417250,
+              107709708,
+              109824208,
+              107145792,
+              102224750,
+              101126750,
+              99980667,
+              100610708,
+              104310083
             ]
           },
           "Python": {
@@ -435,18 +435,18 @@
             "o200k": 221,
             "sha256": "77c2000b74e696ed1350dd6b9ddd87560046386348d655d4ead11e7c87bc94dc",
             "ns": [
-              429865583,
-              422395500,
-              433700666,
-              431365500,
-              435529167,
-              434356750,
-              439380833,
-              430675291,
-              434280000,
-              431369083,
-              446990042,
-              431953750
+              468579709,
+              471494708,
+              465336917,
+              465627000,
+              454941000,
+              454891042,
+              465495542,
+              455964500,
+              450395083,
+              446869042,
+              483235333,
+              455812833
             ]
           }
         }
@@ -462,18 +462,18 @@
             "o200k": 193,
             "sha256": "0a5958a5490ba254df10790bece7dab22b4e4ffcf6bb408142a27316c903fc6c",
             "ns": [
-              15806416,
-              14637541,
-              14133208,
-              14089708,
-              14578875,
-              14288416,
-              14079250,
-              14605417,
-              14253209,
-              13912750,
-              14126125,
-              14097917
+              16280917,
+              17568208,
+              15563000,
+              16221750,
+              15850791,
+              15211958,
+              15146917,
+              15451042,
+              15946209,
+              15364583,
+              14859416,
+              14919292
             ]
           },
           "Rust": {
@@ -481,18 +481,18 @@
             "o200k": 284,
             "sha256": "3d601743180b1cc7066db0284738346e1f885d29fcd6410cd69e135359c6c9a8",
             "ns": [
-              19104041,
-              17898208,
-              17178667,
-              17091542,
-              17130958,
-              17935792,
-              17596375,
-              16936500,
-              16878667,
-              16967625,
-              17146792,
-              16589959
+              19320208,
+              19363500,
+              18640666,
+              19390833,
+              19263959,
+              18906000,
+              18018042,
+              17968333,
+              20218625,
+              18319666,
+              18413750,
+              17666167
             ]
           },
           "Go": {
@@ -500,18 +500,18 @@
             "o200k": 338,
             "sha256": "890b87321e12df9541f1b01b5d877ea31818e772df3293940fc741938f42bc14",
             "ns": [
-              19136625,
-              16926542,
-              17682667,
-              16916958,
-              16884917,
-              17517208,
-              17665417,
-              16995291,
-              17467833,
-              18021333,
-              16779167,
-              16781625
+              19397459,
+              20765417,
+              19337458,
+              19770750,
+              19419792,
+              19569500,
+              18092541,
+              18566875,
+              19547666,
+              18206667,
+              17734500,
+              17531208
             ]
           },
           "Python": {
@@ -519,18 +519,18 @@
             "o200k": 144,
             "sha256": "2d8306ed9e1f895c6d5543bd4cfe1eda028ece3acdead9dff52b25d29affa897",
             "ns": [
-              116111125,
-              111958916,
-              111402625,
-              108584625,
-              112177375,
-              107688458,
-              109585167,
-              107663708,
-              109903417,
-              107210458,
-              110203542,
-              109100167
+              115524625,
+              115000250,
+              121890250,
+              115169208,
+              113171958,
+              113174292,
+              113413583,
+              111859375,
+              118881042,
+              121919750,
+              110605041,
+              116596750
             ]
           }
         }
@@ -542,22 +542,22 @@
         "output_sha256": "444fcaefd703378e2d9fef212c24e629435f02bfedd1afe159c73176dac709b2",
         "programs": {
           "qq": {
-            "lines": 45,
-            "o200k": 432,
-            "sha256": "888181e1df5dc5f4dbe5108ca29e06435a829a246e4ded8fb790806268b935b9",
+            "lines": 43,
+            "o200k": 421,
+            "sha256": "074700203ed9d9b633c93dc509c518e1d2bbe53706e53685834e5b8b961c856d",
             "ns": [
-              5521625,
-              4979042,
-              4908916,
-              4877042,
-              5376666,
-              4945542,
-              4765792,
-              5398667,
-              5562208,
-              4681750,
-              4683250,
-              5003750
+              6067084,
+              6647125,
+              6461666,
+              6573375,
+              6513667,
+              6447125,
+              6496875,
+              6462041,
+              6412500,
+              6130875,
+              6047667,
+              5697041
             ]
           },
           "Rust": {
@@ -565,18 +565,18 @@
             "o200k": 607,
             "sha256": "b1f861109826396c56fc3fe381d561e4f86eb936abcf7c9dda74a626a03c54ec",
             "ns": [
-              5678875,
-              6468792,
-              5962292,
-              5780417,
-              6620166,
-              5750625,
-              6210625,
-              5928625,
-              5645083,
-              5615084,
-              6431750,
-              5941375
+              6895333,
+              7020500,
+              7318666,
+              7465834,
+              7914000,
+              7500125,
+              7589459,
+              7122333,
+              7160917,
+              7177125,
+              7029917,
+              6335667
             ]
           },
           "Go": {
@@ -584,18 +584,18 @@
             "o200k": 596,
             "sha256": "c24a19827b2f4d5798fb202a25268aac2e0dc771c39e6856788c680c7469d473",
             "ns": [
-              7401458,
-              6657208,
-              7045000,
-              6141500,
-              6616958,
-              6368833,
-              6933000,
-              6251959,
-              6611709,
-              7225041,
-              6236291,
-              6382417
+              7904750,
+              7358000,
+              7902500,
+              7933791,
+              8194208,
+              8427875,
+              7857792,
+              7317833,
+              7875334,
+              7775750,
+              7516792,
+              6466167
             ]
           },
           "Python": {
@@ -603,18 +603,18 @@
             "o200k": 479,
             "sha256": "21cd55e3bea5ca878f23a8e238a368bb3346aeed5536324d53c511f471a5df64",
             "ns": [
-              92733334,
-              93396000,
-              93905791,
-              93805375,
-              93906583,
-              93615000,
-              94260083,
-              94673125,
-              94044166,
-              95126500,
-              95284792,
-              94045500
+              99409291,
+              101766542,
+              102139167,
+              108791041,
+              106290708,
+              106888709,
+              100811000,
+              100707333,
+              100435833,
+              101933417,
+              100774625,
+              97814834
             ]
           }
         }
@@ -630,18 +630,18 @@
             "o200k": 1245,
             "sha256": "0b05a07e0f5e05389ed39916a89165a09f403c892c696a564815fd219e63ed83",
             "ns": [
-              7144042,
-              7379750,
-              6348333,
-              7000250,
-              7228583,
-              7694500,
-              7097750,
-              7480375,
-              7284083,
-              6215917,
-              6928375,
-              6376375
+              7495833,
+              7748209,
+              7804416,
+              7735333,
+              8147709,
+              8385167,
+              7645333,
+              7869958,
+              8293709,
+              7425083,
+              7895959,
+              7121709
             ],
             "output_bytes": 2196663,
             "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
@@ -651,18 +651,18 @@
             "o200k": 2662,
             "sha256": "ab5c94d16b6e762587b7b48e92376569ae8f82c72afcb775781bf96f012015ee",
             "ns": [
-              12047875,
-              12231125,
-              12998583,
-              12207750,
-              12906375,
-              13708750,
-              14076000,
-              11486125,
-              12601417,
-              12092250,
-              12293541,
-              11642250
+              13291125,
+              13655209,
+              13295959,
+              13236125,
+              12873084,
+              13962625,
+              13289291,
+              12548709,
+              12974375,
+              14343125,
+              13548625,
+              12056000
             ],
             "output_bytes": 2196663,
             "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
@@ -672,18 +672,18 @@
             "o200k": 2013,
             "sha256": "e72b2ee5bd0479eb7ad271c86ec326e6ae939565730e811d5be929bbac221ec1",
             "ns": [
-              24848833,
-              25020542,
-              25191584,
-              25437583,
-              24411375,
-              26487125,
-              24556667,
-              24649416,
-              24050292,
-              24532375,
-              24008125,
-              23746500
+              27039333,
+              26564042,
+              26474333,
+              26287292,
+              26883084,
+              28165041,
+              26893750,
+              26583209,
+              27937875,
+              26255042,
+              27924750,
+              26230333
             ],
             "output_bytes": 2278583,
             "output_sha256": "3174c648e851dcacd0caf9d84f43d10ab4ca8769fa918a1daea8ebcef9b6d87a"
@@ -693,18 +693,18 @@
             "o200k": 1036,
             "sha256": "bb97e5e34a0d917522112c3c32e39d466f0b885896648a110f1831cce179d470",
             "ns": [
-              245723000,
-              252164916,
-              247368000,
-              247298292,
-              247999584,
-              250428917,
-              249241833,
-              243420375,
-              244132250,
-              245510375,
-              246699958,
-              243281791
+              260900000,
+              261239167,
+              260886750,
+              264685000,
+              259555334,
+              258176500,
+              260158916,
+              258684000,
+              261004042,
+              269315333,
+              271423458,
+              262350541
             ],
             "output_bytes": 2196663,
             "output_sha256": "74d863de1c4d657809dc24e2811a173e45a2f0c53be8aa0c2f8287cefaa34468"
@@ -715,7 +715,7 @@
   },
   "sources": {
     "reports": {
-      "qq": "struct Report: errors, total uint, times Vec<uint>\n\nReport.pct(p uint) uint: times[(times.len * p - 1) / 100]\n\nReport.print(route str) uses io alloc:\n times.sort()\n puts(f\"{route}\\t{times.len}\\t{errors}\\t{total}\\t{pct(50)}\\t{pct(95)}\\t{pct(99)}\")\n\nmain()!open|read|badint uses io alloc:\n input = fs.read_buf(arg(1))?\n reports = map.new<str, Report>()\n for line in str.lines(input.as_str()):\n  fields = str.split(line, \"\\t\")\n  r = reports.entry(fields.next() ?? \"\")\n  if str.parse_u64(fields.next() ?? \"\")? >= 500: r.errors++\n  r.total += str.parse_u64(fields.next() ?? \"\")?\n  r.times.push(str.parse_u64(fields.next() ?? \"\")?)\n\n rows = reports.into_entries()\n rows.sort_by_key(|a| a.0)\n for route, r in rows.into_iter(): r.print(route)\n",
+      "qq": "struct Report: errors, total uint, times Vec<uint>\n\nReport.pct(p uint) uint: times[(times.len * p - 1) / 100]\n\nReport.print(route str) uses io alloc:\n times.sort()\n puts(f\"{route}\\t{times.len}\\t{errors}\\t{total}\\t{pct(50)}\\t{pct(95)}\\t{pct(99)}\")\n\n!main() uses io alloc:\n input = fs.read_buf(arg(1))?\n reports = map.new<str, Report>()\n for line in str.lines(input.as_str()):\n  fields = str.split(line, \"\\t\")\n  r = reports.entry(fields.next() ?? \"\")\n  if fields.next_u64()? >= 500: r.errors++\n  r.total += fields.next_u64()?\n  r.times.push(fields.next_u64()?)\n\n rows = reports.into_entries()\n rows.sort_by_key(|a| a.0)\n for route, r in rows.into_iter(): r.print(route)\n",
       "Rust": "use std::{collections::HashMap, env, fs};\n\n#[derive(Default)]\nstruct Report {\n    errors: u64,\n    total: u64,\n    times: Vec<u64>,\n}\n\nfn main() {\n    let input = fs::read_to_string(env::args().nth(1).unwrap()).unwrap();\n    let mut reports = HashMap::<&str, Report>::new();\n    for line in input.lines() {\n        let mut fields = line.split('\\t');\n        let route = fields.next().unwrap();\n        let mut number = || fields.next().unwrap().parse::<u64>().unwrap();\n        let report = reports.entry(route).or_default();\n        if number() >= 500 {\n            report.errors += 1;\n        }\n        report.total += number();\n        report.times.push(number());\n    }\n\n    let mut rows: Vec<_> = reports.into_iter().collect();\n    rows.sort_unstable_by_key(|(route, _)| *route);\n    for (route, mut report) in rows {\n        report.times.sort_unstable();\n        let n = report.times.len();\n        let percentile = |p: usize| report.times[(n * p - 1) / 100];\n        println!(\n            \"{route}\\t{n}\\t{}\\t{}\\t{}\\t{}\\t{}\",\n            report.errors,\n            report.total,\n            percentile(50),\n            percentile(95),\n            percentile(99)\n        );\n    }\n}\n",
       "Go": "package main\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n\t\"maps\"\n\t\"os\"\n\t\"slices\"\n\t\"strconv\"\n)\n\ntype report struct {\n\terrors, total uint64\n\ttimes         []uint64\n}\n\nfunc number(field []byte) uint64 {\n\tn, err := strconv.ParseUint(string(field), 10, 64)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn n\n}\n\nfunc main() {\n\tinput, err := os.ReadFile(os.Args[1])\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treports := make(map[string]*report)\n\ttab := []byte{'\\t'}\n\tfor len(input) > 0 {\n\t\troute, rest, _ := bytes.Cut(input, tab)\n\t\tstatus, rest, _ := bytes.Cut(rest, tab)\n\t\tsize, rest, _ := bytes.Cut(rest, tab)\n\t\tlatency, rest, _ := bytes.Cut(rest, []byte{'\\n'})\n\t\tinput = rest\n\t\tr := reports[string(route)]\n\t\tif r == nil {\n\t\t\tr = &report{}\n\t\t\treports[string(route)] = r\n\t\t}\n\t\tif number(status) >= 500 {\n\t\t\tr.errors++\n\t\t}\n\t\tr.total += number(size)\n\t\tr.times = append(r.times, number(latency))\n\t}\n\n\tfor _, route := range slices.Sorted(maps.Keys(reports)) {\n\t\tr := reports[route]\n\t\tslices.Sort(r.times)\n\t\tn := len(r.times)\n\t\tpercentile := func(p int) uint64 { return r.times[(n*p-1)/100] }\n\t\tfmt.Printf(\"%s\\t%d\\t%d\\t%d\\t%d\\t%d\\t%d\\n\", route, n, r.errors, r.total, percentile(50), percentile(95), percentile(99))\n\t}\n}\n",
       "Python": "import sys\nfrom collections import defaultdict\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Report:\n    errors: int = 0\n    total: int = 0\n    times: list[int] = field(default_factory=list)\n\n\ndef main():\n    reports = defaultdict(Report)\n    with open(sys.argv[1], \"rb\") as data:\n        for line in data:\n            route, status, size, latency = line.split(b\"\\t\")\n            report = reports[route]\n            if int(status) >= 500:\n                report.errors += 1\n            report.total += int(size)\n            report.times.append(int(latency))\n\n    for route, report in sorted(reports.items()):\n        report.times.sort()\n        n = len(report.times)\n        ranks = [report.times[(n * p - 1) // 100] for p in (50, 95, 99)]\n        print(route.decode(\"ascii\"), n, report.errors, report.total, *ranks, sep=\"\\t\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
@@ -727,7 +727,7 @@
       "Python": "import sys\nfrom collections import Counter\n\nown = Counter()\nwith open(sys.argv[1], \"rb\") as profile:\n    for line in profile:\n        path, count = line.rsplit(b\" \", 1)\n        own[path] += int(count)\n\n# Expand each distinct stack once, regardless of how often it was sampled.\ntotal = own.copy()\nfor path, samples in own.items():\n    while (end := path.rfind(b\";\")) >= 0:\n        path = path[:end]\n        total[path] += samples\n\nsys.stdout.buffer.writelines(\n    b\"%s\\t%d\\t%d\\n\" % (path, total[path], own[path]) for path in sorted(total)\n)\n"
     },
     "terrain": {
-      "qq": "import std/mem\n\n// The pending costs lie between the current cost and current + 9.\ndistances(grid bytes,stride uint) Vec<word> uses alloc:\n cost=vec.filled<word>(grid.len,0xffff_ffff)\n buckets Vec<uint>[10]\n start=stride+1\n cost[start]=0\n grid[start]=0\n buckets[0].push(start)\n distance=0\n pending=1\n while pending>0:\n  slot=distance%10\n  while cell=buckets[slot].pop():\n   pending--\n   for next in [cell-1,cell+1,cell-stride,cell+stride]:\n    weight=grid[next]\n    if weight==0: continue\n    // Every way into this cell costs the same, so first discovery is final.\n    grid[next]=0\n    candidate=distance+weight\n    cost[next]=candidate as word\n    buckets[candidate%10].push(next)\n    pending++\n  distance++\n cost\n\nmain() int uses io alloc:\n file=fs.read_buf(arg(1)) !_: return 1\n data=file.as_str()\n width=bytes.read_u32_le(data,0)\n height=bytes.read_u32_le(data,4)\n if width==0||width>2048||height==0||height>2048||data.len!=8+width*height: return 1\n // A blocked border keeps row ends from connecting.\n stride=width+2\n grid=vec.zeros<byte>(stride*(height+2))\n for y..height:\n  src=8+y*width\n  dst=(y+1)*stride+1\n  _=bytes.copy_slice(grid[dst..dst+width],data[src..src+width])\n cost=distances(grid[..],stride)\n // Pack rows in place. Every destination starts before its source.\n for y..height: mem.copy_within(cost[..],y*width,(y+1)*stride+1,width)\n if io.write_all_fd(1,bytes.u32_le_view(cost[..width*height])): 0 else: 1\n",
+      "qq": "// The pending costs lie between the current cost and current + 9.\ndistances(grid bytes,stride uint) Vec<word> uses alloc:\n cost=vec.filled<word>(grid.len,0xffff_ffff)\n buckets Vec<uint>[10]\n start=stride+1\n cost[start]=0\n grid[start]=0\n buckets[0].push(start)\n distance=0\n pending=1\n while pending>0:\n  slot=distance%10\n  while cell=buckets[slot].pop():\n   pending--\n   for next in [cell-1,cell+1,cell-stride,cell+stride]:\n    weight=grid[next]\n    if weight==0: continue\n    // Every way into this cell costs the same, so first discovery is final.\n    grid[next]=0\n    candidate=distance+weight\n    cost[next]=candidate as word\n    buckets[candidate%10].push(next)\n    pending++\n  distance++\n cost\n\nmain() int uses io alloc:\n file=fs.read_buf(arg(1)) !_: return 1\n data=file.as_str()\n width=bytes.read_u32_le(data,0)\n height=bytes.read_u32_le(data,4)\n if !(1<=width<=2048&&1<=height<=2048)||data.len!=8+width*height: return 1\n // A blocked border keeps row ends from connecting.\n stride=width+2\n grid=vec.zeros<byte>(stride*(height+2))\n for y..height:\n  src=8+y*width\n  dst=(y+1)*stride+1\n  _=bytes.copy_slice(grid[dst..],data[src..src+width])\n cost=distances(grid[..],stride)\n // Pack rows in place. Every destination starts before its source.\n for y..height: mem.copy_within(cost[..],y*width,(y+1)*stride+1,width)\n if io.write_all_fd(1,bytes.u32_le_view(cost[..width*height])): 0 else: 1\n",
       "Rust": "use std::io::{self, Write};\nuse std::{env, fs};\n\n// The pending costs lie between the current cost and current + 9.\nfn distances(grid: &mut [u8], stride: usize) -> Vec<[u8; 4]> {\n    let mut cost = vec![u32::MAX.to_le_bytes(); grid.len()];\n    let mut buckets = [const { Vec::new() }; 10];\n    let start = stride + 1;\n    cost[start] = [0; 4];\n    grid[start] = 0;\n    buckets[0].push(start);\n    let mut distance = 0;\n    let mut pending = 1;\n    while pending > 0 {\n        let slot = distance % 10;\n        while let Some(cell) = buckets[slot].pop() {\n            pending -= 1;\n            for next in [cell - 1, cell + 1, cell - stride, cell + stride] {\n                let weight = grid[next];\n                if weight == 0 {\n                    continue;\n                }\n                // Every way into this cell costs the same, so first discovery is final.\n                grid[next] = 0;\n                let candidate = distance + usize::from(weight);\n                cost[next] = (candidate as u32).to_le_bytes();\n                buckets[candidate % 10].push(next);\n                pending += 1;\n            }\n        }\n        distance += 1;\n    }\n    cost\n}\n\nfn main() -> io::Result<()> {\n    let data = fs::read(env::args_os().nth(1).expect(\"expected a terrain file\"))?;\n    let width = u32::from_le_bytes(data[..4].try_into().unwrap()) as usize;\n    let height = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;\n    assert!((1..=2048).contains(&width) && (1..=2048).contains(&height));\n    assert_eq!(data.len(), 8 + width * height);\n\n    // A blocked border keeps row ends from connecting.\n    let stride = width + 2;\n    let mut grid = vec![0; stride * (height + 2)];\n    for (y, row) in data[8..].chunks_exact(width).enumerate() {\n        let dst = (y + 1) * stride + 1;\n        grid[dst..dst + width].copy_from_slice(row);\n    }\n    let mut cost = distances(&mut grid, stride);\n    // Pack rows in place. Every destination starts before its source.\n    for y in 0..height {\n        let row = (y + 1) * stride + 1;\n        cost.copy_within(row..row + width, y * width);\n    }\n    let output = cost[..width * height].as_flattened();\n    io::stdout().lock().write_all(output)\n}\n",
       "Go": "package main\n\nimport (\n\t\"bytes\"\n\t\"encoding/binary\"\n\t\"os\"\n)\n\n// The pending costs lie between the current cost and current + 9.\nfunc distances(grid []byte, stride int) []byte {\n\tcost := bytes.Repeat([]byte{0xff}, 4*len(grid))\n\tvar buckets [10][]int\n\tstart := stride + 1\n\tbinary.LittleEndian.PutUint32(cost[4*start:], 0)\n\tgrid[start] = 0\n\tbuckets[0] = append(buckets[0], start)\n\tpending := 1\n\tfor distance := 0; pending > 0; distance++ {\n\t\tslot := distance % 10\n\t\tfor len(buckets[slot]) > 0 {\n\t\t\tlast := len(buckets[slot]) - 1\n\t\t\tcell := buckets[slot][last]\n\t\t\tbuckets[slot] = buckets[slot][:last]\n\t\t\tpending--\n\t\t\tfor _, next := range [...]int{cell - 1, cell + 1, cell - stride, cell + stride} {\n\t\t\t\tweight := grid[next]\n\t\t\t\tif weight == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\t// Every way into this cell costs the same, so first discovery is final.\n\t\t\t\tgrid[next] = 0\n\t\t\t\tcandidate := distance + int(weight)\n\t\t\t\tbinary.LittleEndian.PutUint32(cost[4*next:], uint32(candidate))\n\t\t\t\tdst := candidate % 10\n\t\t\t\tbuckets[dst] = append(buckets[dst], next)\n\t\t\t\tpending++\n\t\t\t}\n\t\t}\n\t}\n\treturn cost\n}\n\nfunc main() {\n\tdata, err := os.ReadFile(os.Args[1])\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\twidth := int(binary.LittleEndian.Uint32(data))\n\theight := int(binary.LittleEndian.Uint32(data[4:]))\n\tif width < 1 || width > 2048 || height < 1 || height > 2048 || len(data) != 8+width*height {\n\t\tpanic(\"invalid terrain size\")\n\t}\n\n\t// A blocked border keeps row ends from connecting.\n\tstride := width + 2\n\tgrid := make([]byte, stride*(height+2))\n\tfor y := range height {\n\t\tsrc := 8 + y*width\n\t\tdst := (y+1)*stride + 1\n\t\tcopy(grid[dst:dst+width], data[src:src+width])\n\t}\n\tcost := distances(grid, stride)\n\t// Pack rows in place. Every destination starts before its source.\n\toutput := cost[:0]\n\tfor y := range height {\n\t\trow := (y+1)*stride + 1\n\t\toutput = append(output, cost[4*row:4*(row+width)]...)\n\t}\n\tif _, err := os.Stdout.Write(output); err != nil {\n\t\tpanic(err)\n\t}\n}\n",
       "Python": "import struct\nimport sys\nfrom array import array\n\n\ndef distances(grid, stride):\n    \"\"\"The pending costs lie between the current cost and current + 9.\"\"\"\n    cost = array(\"I\", [0xFFFFFFFF]) * len(grid)\n    buckets = [[] for _ in range(10)]\n    start = stride + 1\n    cost[start] = 0\n    grid[start] = 0\n    buckets[0].append(start)\n    distance = 0\n    pending = 1\n    while pending:\n        bucket = buckets[distance % 10]\n        while bucket:\n            cell = bucket.pop()\n            pending -= 1\n            for neighbor in (cell - 1, cell + 1, cell - stride, cell + stride):\n                weight = grid[neighbor]\n                if not weight:\n                    continue\n                # Every way into this cell costs the same, so first discovery is final.\n                grid[neighbor] = 0\n                candidate = distance + weight\n                cost[neighbor] = candidate\n                buckets[candidate % 10].append(neighbor)\n                pending += 1\n        distance += 1\n    return cost\n\n\ndef main():\n    with open(sys.argv[1], \"rb\") as terrain:\n        data = terrain.read()\n    width, height = struct.unpack_from(\"<II\", data)\n    if not (1 <= width <= 2048 and 1 <= height <= 2048 and len(data) == 8 + width * height):\n        raise ValueError(\"invalid terrain size\")\n\n    # A blocked border keeps row ends from connecting.\n    stride = width + 2\n    grid = bytearray(stride * (height + 2))\n    for y in range(height):\n        src = 8 + y * width\n        dst = (y + 1) * stride + 1\n        grid[dst:dst + width] = data[src:src + width]\n\n    cost = distances(grid, stride)\n    output = array(\"I\")\n    for y in range(height):\n        row = (y + 1) * stride + 1\n        output.extend(cost[row:row + width])\n    if sys.byteorder != \"little\":\n        output.byteswap()\n    sys.stdout.buffer.write(output)\n\n\nif __name__ == \"__main__\":\n    main()\n"
