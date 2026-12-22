@@ -1,28 +1,28 @@
 # qq whole-program benchmarks
 
-qq 0.8.10 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3) · macOS arm64
-[Compiler and standard library](https://github.com/qq-core/qq/tree/2d4739820d1b92cb51a83eab199cbf8336f30127)
+qq 0.8.11 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3) · macOS arm64
+[Compiler and standard library](https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a)
 
-Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. The order rotates. Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.
+Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. Each language runs once in every position in a block of four rounds. Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.
 Lines and o200k_base tokens cover the complete source file, including comments and tests. Library source, prompts, retries and tool output are excluded.
 
 job	language	lines	tokens	direct_set_ms	clang_set_ms
-reports	qq	41	366	44.24	43.43
-reports	Rust	40	296	65.65	64.94
-reports	Go	57	376	107.67	107.42
-reports	Python	32	221	481.10	482.60
-stacks	qq	41	335	16.21	14.68
-stacks	Rust	31	284	20.49	20.40
-stacks	Go	50	314	20.28	20.51
-stacks	Python	19	144	120.99	123.33
-terrain	qq	46	430	7.07	6.69
-terrain	Rust	59	590	7.72	7.43
-terrain	Go	75	594	8.47	7.64
-terrain	Python	61	479	104.03	100.78
-links	qq	111	1217	9.14	8.01
-links	Rust	320	2662	14.18	13.12
-links	Go	279	2013	28.80	26.69
-links	Python	135	1036	275.58	263.34
+reports	qq	21	223	54.33	49.04
+reports	Rust	40	296	58.92	59.46
+reports	Go	57	376	97.98	98.51
+reports	Python	32	221	432.88	432.83
+stacks	qq	21	193	16.20	14.19
+stacks	Rust	31	284	16.93	17.14
+stacks	Go	54	338	16.90	17.23
+stacks	Python	19	144	107.53	109.74
+terrain	qq	45	432	5.49	4.96
+terrain	Rust	58	607	6.13	5.93
+terrain	Go	72	596	7.25	6.61
+terrain	Python	61	479	96.26	93.98
+links	qq	112	1245	7.49	7.12
+links	Rust	320	2662	12.38	12.26
+links	Go	279	2013	24.82	24.60
+links	Python	135	1036	244.95	247.00
 
 reports — Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency.
 stacks — Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order.
@@ -30,27 +30,31 @@ terrain — Find the cheapest way from the top left to every reachable cell on a
 links — Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file.
 
 Only the qq backend changes between sets. Direct uses qq build -t aarch64 --release -O3. The Clang set uses -t native. The other commands are rustc --edition=2024 -O, go build and python3.
-The linked checkout includes the runner. From its root, run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.
+Use the measured checkout or unpack apps.zip and set QQ_BIN to the full path of the matching qq executable. From the root run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.
 For a project decision, pick a representative task. Use the same tests, count failed attempts and report any missing library or platform support.
 
 [Raw samples and source](https://qq-lang.com/results.json) · [Runner and programs](https://qq-lang.com/apps.zip) · [Agent guide](https://qq-lang.com/llms.txt) · [Cheatsheet](https://qq-lang.com/ai.txt)
 
 ## Seven smaller programs
 
-Direct ARM64 had the lower median on four of seven programs. C11 was quicker on integer mix, sort and hash map. Against both C and Rust, qq 0.8.10 led on six programs with direct ARM64 and four with C11. C finished 0.91 ms ahead of direct ARM64 on integer mix.
+Both qq backends had lower median times than C and Rust on all seven programs in this run. Direct ARM64 led on integer mix and sieve. C11 led on the other five. The gap on byte scan was 0.01 ms.
 
 | Median (ms) | qq ARM64 | qq C11 | C | Rust |
 | :--- | ---: | ---: | ---: | ---: |
-| Integer mix | 143.78 | 141.21 | 142.87 | 144.17 |
-| Fibonacci | 43.09 | 64.87 | 66.53 | 62.96 |
-| Sieve | 12.83 | 15.15 | 15.01 | 15.44 |
-| Sort | 13.18 | 12.76 | 98.76 | 24.80 |
-| Matrix multiply | 5.22 | 5.60 | 5.46 | 10.12 |
-| Hash map | 12.50 | 11.50 | 18.87 | 21.46 |
-| Byte scan | 20.09 | 32.50 | 32.65 | 35.63 |
+| Integer mix | 114.12 | 114.30 | 133.69 | 134.36 |
+| Fibonacci | 38.88 | 38.01 | 59.47 | 55.54 |
+| Sieve | 10.73 | 10.82 | 12.94 | 11.71 |
+| Sort | 12.53 | 11.56 | 90.90 | 23.51 |
+| Matrix multiply | 3.55 | 3.39 | 4.06 | 4.23 |
+| Hash map | 9.21 | 8.61 | 15.61 | 17.04 |
+| Byte scan | 18.12 | 18.11 | 28.71 | 28.89 |
 
-We ran these smaller programs separately on an Apple M5 Max with macOS 27.2.1. For each job we timed qq C11 (`-t native -O3 --release`), qq ARM64 (`-t aarch64 --release`), Apple Clang 21.0.0 (`-O3`) and Rust 1.100.1 (`-O`), in that order. Each median covers seven fresh processes after two warmups, including startup, input generation, computation, printing and exit.
+We ran this suite separately on an Apple M5 Max with macOS 27.2.1, qq 0.8.11, Apple Clang 21.0.0 and Rust 1.100.1.
 
-All four versions printed matching checksums. That check samples three sorted elements and sums the matrix. It can miss differences in individual values. Sort and hash map also compare different algorithms. For example, qq uses a radix hybrid, C uses quicksort and Rust uses `sort_unstable`.
+The runner builds qq ARM64 with `-t aarch64 --release`, qq C11 with `-t native -O3 --release`, C with `clang -O3` and Rust with `rustc -O`. After two warmups per program, it varies the order across seven measured rounds and reports the median. Each run starts a fresh process. Timing includes startup, input generation, computation, checksums, printing and exit. Builds and output comparisons happen outside the timer.
 
-To repeat the comparison, run `python3 -B bench/suite.py --qq bin/qq` from [this checkout](https://github.com/qq-core/qq/tree/2d4739820d1b92cb51a83eab199cbf8336f30127). The [runner](https://github.com/qq-core/qq/blob/2d4739820d1b92cb51a83eab199cbf8336f30127/bench/suite.py) includes the source for each program.
+The [timing code](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/measure.py) checks that each program’s output stays consistent and matches a fixed reference value. Sort verifies strict ascending order and weights every value by position. Matrix multiply uses a weighted sum of all cells. Matching checksums can still miss individual errors. Both checks changed since 0.8.10, so compare those timings within this run.
+
+Sort and hash map also measure algorithm choices. qq uses a radix hybrid and `U64Map`. C uses Hoare quicksort and a linear-probing table. Rust uses `sort_unstable` and `HashMap`.
+
+To repeat the comparison, run `python3 -B bench/suite.py --qq bin/qq` from [this checkout](https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a). The [runner](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/suite.py) includes the source for each program. It times direct ARM64 only on Apple Silicon macOS.

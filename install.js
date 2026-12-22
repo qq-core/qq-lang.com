@@ -4,7 +4,7 @@
   const buttons = [...setup.querySelectorAll('[data-os]')]
   const ci = document.getElementById('ci')
   const code = document.getElementById('commands')
-  const snippets = [...document.querySelectorAll('#starter,#update-commands')].map(el => [el, el.textContent])
+  const snippets = [...document.querySelectorAll('#starter,#update-commands code')].map(el => [el, el.firstChild.data])
   const agentLink = document.getElementById('agent-install')
   const guide = document.querySelector('nav [data-install]')
   const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
@@ -52,9 +52,9 @@
     const win = os === 'windows'
     const compiler = ci.checked && os ? (win ? '& "$HOME\\.qq\\bin\\qq.exe"' : '~/.qq/bin/qq') : 'qq'
     for (const [block, text] of snippets) {
-      const container = block.closest('.shell') || block
+      const container = block.closest('.shell,#update-commands')
       container.hidden = ci.checked && !os
-      block.textContent = text.replace(/^qq /gm, () => compiler+' ').replace(/^cd /m, win ? 'Set-Location ' : 'cd ')
+      block.firstChild.data = text.replace(/^qq /gm, () => compiler+' ').replace(/^cd /m, win ? 'Set-Location ' : 'cd ')
     }
     const note = document.getElementById('setup-note')
     if (!os) {

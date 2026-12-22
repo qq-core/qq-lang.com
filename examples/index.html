@@ -37,25 +37,31 @@
 </header>
 
 <main class="wrap docs">
-<details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.10</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/" aria-current="page">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside></details>
-<aside><div class="kicker">qq v0.8.10</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/" aria-current="page">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1 id="examples">Examples</h1>
+<details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.11</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/" aria-current="page">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside></details>
+<aside><div class="kicker">qq v0.8.11</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/" aria-current="page">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1 id="examples">Examples</h1>
 <p>Run these from the repository root with the <a href="contributing/#build-and-test">self-hosted compiler</a>. The first three projects include sample data.</p>
 <h2 id="where-did-the-time-go">Where did the time go?</h2>
-<p><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/latency/main.qq">Latency</a> reads one JSON request per line. The <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/latency/report.qq">report</a> keeps the last 4,096 matching requests in a ring and sorts them once at the end. Try switching <code>/search</code> to <code>/checkout</code>.</p>
+<p><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/latency/main.qq">Latency</a> reads one JSON request per line. The <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/latency/report.qq">report</a> keeps the last 4,096 matching requests in a ring and sorts them once at the end. Try switching <code>/search</code> to <code>/checkout</code>.</p>
 <pre tabindex="0"><code class="language-sh">qq run examples/latency/main.qq -- --demo /search
 qq test examples/latency/main.qq
 </code></pre>
-<p>For the smallest version, <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/multi/main.qq">pass a few numbers</a> to a <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/multi/math.qq">sibling module</a> and get p50 and p95 back.</p>
+<p>For the smallest version, <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/multi/main.qq">pass a few numbers</a> to a <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/multi/math.qq">sibling module</a> and get p50 and p95 back.</p>
 <h2 id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2><p><a href="flame/">Try the live flame graph</a></p>
-<p><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/flamegraph/profile.qq">The parser</a> combines stacks with a common prefix. <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/flamegraph/main.qq">The page</a> turns sample counts into widths. Paste your own folded stacks or change a count in the sample. Hover over a frame or focus it with Tab to see its total and self samples.</p>
+<p><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/flamegraph/profile.qq">The parser</a> combines stacks with a common prefix. <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/flamegraph/main.qq">The page</a> turns sample counts into widths. Paste your own folded stacks or change a count in the sample. Hover over a frame or focus it with Tab to see its total and self samples.</p>
 <pre tabindex="0"><code class="language-sh">qq test examples/flamegraph/profile.qq
 mkdir -p target
 qq build -t web -o target/graph examples/flamegraph/main.qq
 python3 -m http.server 8000 --bind 127.0.0.1 --directory target/graph
 </code></pre>
 <p>Open <a href="http://127.0.0.1:8000/">localhost:8000</a>. The graph runs in your tab.</p>
+<p>To call the <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/web_counter.qq">counter</a> from JavaScript, build it with <code>qq build -t web --export change --export on_reset -o target/counter examples/web_counter.qq</code> and serve <code>target/counter</code> as above. Run this in the page’s console. The <code>n</code> in <code>3n</code> passes a JavaScript BigInt for qq’s 64-bit <code>int</code>.</p>
+<pre tabindex="0"><code class="language-js">const {ready} = await import(&quot;./qq_web.js&quot;)
+const {instance} = await ready
+instance.exports.change(3n)
+instance.exports.on_reset()
+</code></pre>
 <h2 id="audit-a-site-offline">Audit a site offline</h2>
-<p><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/site_audit/main.qq">The CLI</a> takes a YAML policy, an XML sitemap and HTML pages. <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/site_audit/audit.qq">The auditor</a> checks the inputs and decodes DNS records. <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/site_audit/report.qq">The renderer</a> produces a summary, JSON, SVG or a standalone HTML report.</p>
+<p><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/site_audit/main.qq">The CLI</a> takes a YAML policy, an XML sitemap and HTML pages. <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/site_audit/audit.qq">The auditor</a> checks the inputs and decodes DNS records. <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/site_audit/report.qq">The renderer</a> produces a summary, JSON, SVG or a standalone HTML report.</p>
 <pre tabindex="0"><code class="language-sh">qq run examples/site_audit/main.qq -- --format json
 qq test examples/site_audit/main.qq examples/site_audit/audit.qq examples/site_audit/report.qq
 </code></pre>
@@ -69,48 +75,48 @@ qq test examples/site_audit/main.qq examples/site_audit/audit.qq examples/site_a
 </thead>
 <tbody><tr>
 <td>Compare two text files</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/diff.qq">Line diff</a> trims common ends and finds a shortest edit script. Run without arguments for a demo. With two paths, exit codes are 0 for equal, 1 for different and 2 for an error.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/diff.qq">Line diff</a> trims common ends and finds a shortest edit script. Run without arguments for a demo. With two paths, exit codes are 0 for equal, 1 for different and 2 for an error.</td>
 </tr>
 <tr>
 <td>Process a stream</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/frames.qq">Frames</a> handles split headers in a ring buffer. <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/logging.qq">Logging</a> recovers after bad JSON lines.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/frames.qq">Frames</a> handles split headers in a ring buffer. <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/logging.qq">Logging</a> recovers after bad JSON lines.</td>
 </tr>
 <tr>
 <td>Keep a running balance</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/ledger.qq">Ledger</a> posts double-entry transactions with decimal amounts. <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/kv_demo.qq">Key-value store</a> compacts and reopens a write-ahead log.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/ledger.qq">Ledger</a> posts double-entry transactions with decimal amounts. <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/kv_demo.qq">Key-value store</a> compacts and reopens a write-ahead log.</td>
 </tr>
 <tr>
 <td>Move work between threads</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/channels.qq">Channels</a> counts bytes and newlines in parallel and prints results in argument order.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/channels.qq">Channels</a> counts bytes and newlines in parallel and prints results in argument order.</td>
 </tr>
 <tr>
 <td>Work with network data</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/upload.qq">Upload</a> streams multipart fields into gzip. <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/tcp_echo.qq">TCP echo</a> has loopback and cooperative scheduling tests.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/upload.qq">Upload</a> streams multipart fields into gzip. <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/tcp_echo.qq">TCP echo</a> has loopback and cooperative scheduling tests.</td>
 </tr>
 <tr>
 <td>Use reflection</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/serde_demo.qq">Serialization</a> encodes one record as JSON and binary. <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/ui_demo.qq">Settings</a> builds controls from its fields.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/serde_demo.qq">Serialization</a> encodes one record as JSON and binary. <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/ui_demo.qq">Settings</a> builds controls from its fields.</td>
 </tr>
 <tr>
 <td>Draw a UI</td>
-<td>Try a <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/web_counter.qq">browser counter</a>, <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/web_ui.qq">WebGPU with Canvas2D fallback</a>, a <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/window_ui.qq">desktop window</a> or <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/metal_ui.qq">Metal on Apple Silicon</a>.</td>
+<td>Try a <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/web_counter.qq">browser counter</a>, <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/web_ui.qq">WebGPU with Canvas2D fallback</a>, a <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/window_ui.qq">desktop window</a> or <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/metal_ui.qq">Metal on Apple Silicon</a>.</td>
 </tr>
 <tr>
 <td>Check an invariant</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/contracts.qq">Sparkline</a> bounds the output width with a precondition, postcondition and loop invariant.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/contracts.qq">Sparkline</a> bounds the output width with a precondition, postcondition and loop invariant.</td>
 </tr>
 <tr>
 <td>Call qq from C</td>
-<td><a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/dylib_math.qq">Geometry</a> passes points by value. The <a href="contributing/#try-the-examples">build guide</a> includes the C caller.</td>
+<td><a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/dylib_math.qq">Geometry</a> passes points by value. The <a href="contributing/#try-the-examples">build guide</a> includes the C caller.</td>
 </tr>
 </tbody></table></div>
 <h2 id="build-for-a-different-machine">Build for a different machine</h2>
-<p>Compile <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/hello.qq">hello</a> for Linux on RISC-V, then <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/elf_header.qq">read its ELF header</a> on your machine.</p>
+<p>Compile <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/hello.qq">hello</a> for Linux on RISC-V, then <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/elf_header.qq">read its ELF header</a> on your machine.</p>
 <pre tabindex="0"><code class="language-sh">mkdir -p target
 qq build -t riscv64-linux -o target/hello-rv64 examples/hello.qq
 qq run examples/elf_header.qq -- target/hello-rv64
 </code></pre>
-<p>The freestanding kernels for <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/kernel_a64.qq">ARM64</a>, <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/kernel_rv32.qq">RV32</a> and <a href="https://github.com/qq-core/qq/blob/v0.8.10/examples/kernel_rv64.qq">RV64</a> write directly to a UART. Each file gives its build command. See <a href="reference/#compilers--targets">targets and limitations</a> and the <a href="https://github.com/qq-core/qq/blob/v0.8.10/.github/workflows/ci.yml">cross-platform CI jobs</a>.</p>
+<p>The freestanding kernels for <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/kernel_a64.qq">ARM64</a>, <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/kernel_rv32.qq">RV32</a> and <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/kernel_rv64.qq">RV64</a> write directly to a UART. Each file gives its build command. See <a href="reference/#compilers--targets">targets and limitations</a> and the <a href="https://github.com/qq-core/qq/blob/v0.8.11/.github/workflows/ci.yml">cross-platform CI jobs</a>.</p>
 </article>
 <aside class="contents"><div class="kicker">On this page</div><a href="examples/#where-did-the-time-go">Where did the time go?</a><a href="examples/#draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</a><a href="examples/#audit-a-site-offline">Audit a site offline</a><a href="examples/#pick-a-smaller-problem">Pick a smaller problem</a><a href="examples/#build-for-a-different-machine">Build for a different machine</a></aside>
 </main><footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">

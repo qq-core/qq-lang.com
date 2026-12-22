@@ -52,7 +52,7 @@
       <p>We ran four programs in qq, Rust, Go and Python on one Apple M5 Max. Each version gets the same input. We check every answer.</p>
       <p><a href="benchmarks/#reports">Request report</a> · <a href="benchmarks/#stacks">Stack profile</a> · <a href="benchmarks/#terrain">Terrain routing</a> · <a href="benchmarks/#links">HTML catalogue</a></p>
       <h2>How often did qq win?</h2>
-      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Against</th><th scope="col">Faster</th><th scope="col">Fewer lines</th><th scope="col">Both</th><th scope="col">Fewer tokens</th></tr></thead><tbody><tr><th scope="row">Rust</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>2 / 4</td></tr><tr><th scope="row">Go</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>3 / 4</td></tr><tr><th scope="row">Python</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>1 / 4</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Against</th><th scope="col">Faster</th><th scope="col">Fewer lines</th><th scope="col">Both</th><th scope="col">Fewer tokens</th></tr></thead><tbody><tr><th scope="row">Rust</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>2 / 4</td></tr><tr><th scope="row">Go</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>3 / 4</td></tr><tr><th scope="row">Python</th><td>4 / 4</td><td>2 / 4</td><td>2 / 4</td><td>1 / 4</td></tr></tbody></table></div></div>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Against</th><th scope="col">Faster</th><th scope="col">Fewer lines</th><th scope="col">Both</th><th scope="col">Fewer tokens</th></tr></thead><tbody><tr><th scope="row">Rust</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td></tr><tr><th scope="row">Go</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td></tr><tr><th scope="row">Python</th><td>4 / 4</td><td>3 / 4</td><td>3 / 4</td><td>1 / 4</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Against</th><th scope="col">Faster</th><th scope="col">Fewer lines</th><th scope="col">Both</th><th scope="col">Fewer tokens</th></tr></thead><tbody><tr><th scope="row">Rust</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td></tr><tr><th scope="row">Go</th><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td><td>4 / 4</td></tr><tr><th scope="row">Python</th><td>4 / 4</td><td>3 / 4</td><td>3 / 4</td><td>1 / 4</td></tr></tbody></table></div></div>
       <p class="fine">Each row covers four jobs. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
       <p><a href="benchmarks/#method">Run them yourself</a> · <a href="benchmarks/#size">Source counts</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
     </div>
@@ -67,51 +67,31 @@
   <p class="key">These four jobs include startup, file I/O and exit. Each dot is one run. The bar ends at the median.</p>
   <section class="workload" id="reports">
       <h2>Request report</h2><p>Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency.</p>
-      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>44.24</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.892%" height="6" y="7"/><circle cx="8.208%" cy="10" r="2.6"/><circle cx="6.719%" cy="10" r="2.6"/><circle cx="7.235%" cy="10" r="2.6"/><circle cx="6.898%" cy="10" r="2.6"/><circle cx="6.886%" cy="10" r="2.6"/><circle cx="6.839%" cy="10" r="2.6"/><circle cx="6.832%" cy="10" r="2.6"/><circle cx="6.598%" cy="10" r="2.6"/><circle cx="6.973%" cy="10" r="2.6"/><circle cx="6.647%" cy="10" r="2.6"/><circle cx="7.128%" cy="10" r="2.6"/><circle cx="6.968%" cy="10" r="2.6"/></svg></td><td>42.35–52.69</td><td>41</td><td>366</td></tr><tr><th scope="row">Rust</th><td><b>65.65</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="10.227%" height="6" y="7"/><circle cx="10.174%" cy="10" r="2.6"/><circle cx="11.062%" cy="10" r="2.6"/><circle cx="10.438%" cy="10" r="2.6"/><circle cx="10.327%" cy="10" r="2.6"/><circle cx="10.569%" cy="10" r="2.6"/><circle cx="10.439%" cy="10" r="2.6"/><circle cx="9.959%" cy="10" r="2.6"/><circle cx="10.103%" cy="10" r="2.6"/><circle cx="10.028%" cy="10" r="2.6"/><circle cx="10.172%" cy="10" r="2.6"/><circle cx="9.963%" cy="10" r="2.6"/><circle cx="10.279%" cy="10" r="2.6"/></svg></td><td>63.93–71.01</td><td>40</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>107.67</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.773%" height="6" y="7"/><circle cx="16.807%" cy="10" r="2.6"/><circle cx="21.042%" cy="10" r="2.6"/><circle cx="17.221%" cy="10" r="2.6"/><circle cx="16.739%" cy="10" r="2.6"/><circle cx="16.841%" cy="10" r="2.6"/><circle cx="16.666%" cy="10" r="2.6"/><circle cx="16.619%" cy="10" r="2.6"/><circle cx="16.815%" cy="10" r="2.6"/><circle cx="16.305%" cy="10" r="2.6"/><circle cx="16.556%" cy="10" r="2.6"/><circle cx="17.002%" cy="10" r="2.6"/><circle cx="16.729%" cy="10" r="2.6"/></svg></td><td>104.66–135.07</td><td>57</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>481.10</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="74.948%" height="6" y="7"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="80.834%" cy="10" r="2.6"/><circle cx="79.081%" cy="10" r="2.6"/><circle cx="72.961%" cy="10" r="2.6"/><circle cx="74.695%" cy="10" r="2.6"/><circle cx="75.729%" cy="10" r="2.6"/><circle cx="72.946%" cy="10" r="2.6"/><circle cx="76.556%" cy="10" r="2.6"/><circle cx="73.982%" cy="10" r="2.6"/><circle cx="74.973%" cy="10" r="2.6"/><circle cx="74.922%" cy="10" r="2.6"/><circle cx="73.331%" cy="10" r="2.6"/></svg></td><td>468.25–641.92</td><td>32</td><td>221</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>43.43</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="8.264%" height="6" y="7"/><circle cx="8.384%" cy="10" r="2.6"/><circle cx="8.261%" cy="10" r="2.6"/><circle cx="8.250%" cy="10" r="2.6"/><circle cx="8.246%" cy="10" r="2.6"/><circle cx="8.375%" cy="10" r="2.6"/><circle cx="8.689%" cy="10" r="2.6"/><circle cx="8.190%" cy="10" r="2.6"/><circle cx="8.219%" cy="10" r="2.6"/><circle cx="8.240%" cy="10" r="2.6"/><circle cx="8.560%" cy="10" r="2.6"/><circle cx="8.266%" cy="10" r="2.6"/><circle cx="8.786%" cy="10" r="2.6"/></svg></td><td>43.04–46.17</td><td>41</td><td>366</td></tr><tr><th scope="row">Rust</th><td><b>64.94</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.358%" height="6" y="7"/><circle cx="12.253%" cy="10" r="2.6"/><circle cx="12.428%" cy="10" r="2.6"/><circle cx="12.073%" cy="10" r="2.6"/><circle cx="12.226%" cy="10" r="2.6"/><circle cx="13.008%" cy="10" r="2.6"/><circle cx="12.534%" cy="10" r="2.6"/><circle cx="12.239%" cy="10" r="2.6"/><circle cx="12.148%" cy="10" r="2.6"/><circle cx="12.702%" cy="10" r="2.6"/><circle cx="12.632%" cy="10" r="2.6"/><circle cx="12.288%" cy="10" r="2.6"/><circle cx="13.293%" cy="10" r="2.6"/></svg></td><td>63.45–69.85</td><td>40</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>107.42</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="20.441%" height="6" y="7"/><circle cx="20.387%" cy="10" r="2.6"/><circle cx="20.494%" cy="10" r="2.6"/><circle cx="20.338%" cy="10" r="2.6"/><circle cx="20.508%" cy="10" r="2.6"/><circle cx="20.759%" cy="10" r="2.6"/><circle cx="20.817%" cy="10" r="2.6"/><circle cx="20.164%" cy="10" r="2.6"/><circle cx="20.179%" cy="10" r="2.6"/><circle cx="20.048%" cy="10" r="2.6"/><circle cx="20.333%" cy="10" r="2.6"/><circle cx="21.264%" cy="10" r="2.6"/><circle cx="21.179%" cy="10" r="2.6"/></svg></td><td>105.35–111.74</td><td>57</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>482.60</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="91.835%" height="6" y="7"/><circle cx="91.369%" cy="10" r="2.6"/><circle cx="95.363%" cy="10" r="2.6"/><circle cx="89.458%" cy="10" r="2.6"/><circle cx="98.053%" cy="10" r="2.6"/><circle cx="92.280%" cy="10" r="2.6"/><circle cx="93.932%" cy="10" r="2.6"/><circle cx="91.608%" cy="10" r="2.6"/><circle cx="90.183%" cy="10" r="2.6"/><circle cx="88.994%" cy="10" r="2.6"/><circle cx="90.247%" cy="10" r="2.6"/><circle cx="92.063%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/></svg></td><td>467.67–525.50</td><td>32</td><td>221</td></tr></tbody></table></div></div>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>54.33</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="11.830%" height="6" y="7"/><circle cx="11.469%" cy="10" r="2.6"/><circle cx="11.921%" cy="10" r="2.6"/><circle cx="11.729%" cy="10" r="2.6"/><circle cx="11.609%" cy="10" r="2.6"/><circle cx="11.456%" cy="10" r="2.6"/><circle cx="11.947%" cy="10" r="2.6"/><circle cx="11.904%" cy="10" r="2.6"/><circle cx="11.819%" cy="10" r="2.6"/><circle cx="11.961%" cy="10" r="2.6"/><circle cx="11.935%" cy="10" r="2.6"/><circle cx="11.841%" cy="10" r="2.6"/><circle cx="11.725%" cy="10" r="2.6"/></svg></td><td>52.61–54.93</td><td>21</td><td>223</td></tr><tr><th scope="row">Rust</th><td><b>58.92</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.831%" height="6" y="7"/><circle cx="12.771%" cy="10" r="2.6"/><circle cx="12.546%" cy="10" r="2.6"/><circle cx="13.109%" cy="10" r="2.6"/><circle cx="12.689%" cy="10" r="2.6"/><circle cx="12.658%" cy="10" r="2.6"/><circle cx="13.361%" cy="10" r="2.6"/><circle cx="13.552%" cy="10" r="2.6"/><circle cx="12.759%" cy="10" r="2.6"/><circle cx="12.854%" cy="10" r="2.6"/><circle cx="13.673%" cy="10" r="2.6"/><circle cx="13.064%" cy="10" r="2.6"/><circle cx="12.808%" cy="10" r="2.6"/></svg></td><td>57.62–62.79</td><td>40</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>97.98</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="21.337%" height="6" y="7"/><circle cx="20.771%" cy="10" r="2.6"/><circle cx="21.142%" cy="10" r="2.6"/><circle cx="20.923%" cy="10" r="2.6"/><circle cx="21.361%" cy="10" r="2.6"/><circle cx="21.016%" cy="10" r="2.6"/><circle cx="22.201%" cy="10" r="2.6"/><circle cx="21.894%" cy="10" r="2.6"/><circle cx="21.313%" cy="10" r="2.6"/><circle cx="22.215%" cy="10" r="2.6"/><circle cx="22.516%" cy="10" r="2.6"/><circle cx="22.279%" cy="10" r="2.6"/><circle cx="21.269%" cy="10" r="2.6"/></svg></td><td>95.39–103.40</td><td>57</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>432.88</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="94.265%" height="6" y="7"/><circle cx="94.187%" cy="10" r="2.6"/><circle cx="91.798%" cy="10" r="2.6"/><circle cx="93.473%" cy="10" r="2.6"/><circle cx="93.245%" cy="10" r="2.6"/><circle cx="93.442%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="98.643%" cy="10" r="2.6"/><circle cx="93.627%" cy="10" r="2.6"/><circle cx="94.342%" cy="10" r="2.6"/><circle cx="98.367%" cy="10" r="2.6"/><circle cx="99.029%" cy="10" r="2.6"/><circle cx="98.037%" cy="10" r="2.6"/></svg></td><td>421.55–459.22</td><td>32</td><td>221</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>49.04</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="10.970%" height="6" y="7"/><circle cx="10.899%" cy="10" r="2.6"/><circle cx="11.312%" cy="10" r="2.6"/><circle cx="10.992%" cy="10" r="2.6"/><circle cx="10.945%" cy="10" r="2.6"/><circle cx="10.919%" cy="10" r="2.6"/><circle cx="11.060%" cy="10" r="2.6"/><circle cx="10.831%" cy="10" r="2.6"/><circle cx="10.770%" cy="10" r="2.6"/><circle cx="10.949%" cy="10" r="2.6"/><circle cx="11.069%" cy="10" r="2.6"/><circle cx="11.053%" cy="10" r="2.6"/><circle cx="11.287%" cy="10" r="2.6"/></svg></td><td>48.14–50.56</td><td>21</td><td>223</td></tr><tr><th scope="row">Rust</th><td><b>59.46</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="13.301%" height="6" y="7"/><circle cx="13.024%" cy="10" r="2.6"/><circle cx="13.037%" cy="10" r="2.6"/><circle cx="13.324%" cy="10" r="2.6"/><circle cx="13.899%" cy="10" r="2.6"/><circle cx="13.278%" cy="10" r="2.6"/><circle cx="13.195%" cy="10" r="2.6"/><circle cx="13.626%" cy="10" r="2.6"/><circle cx="13.137%" cy="10" r="2.6"/><circle cx="13.520%" cy="10" r="2.6"/><circle cx="13.141%" cy="10" r="2.6"/><circle cx="13.622%" cy="10" r="2.6"/><circle cx="13.710%" cy="10" r="2.6"/></svg></td><td>58.22–62.13</td><td>40</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>98.51</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="22.039%" height="6" y="7"/><circle cx="21.505%" cy="10" r="2.6"/><circle cx="22.657%" cy="10" r="2.6"/><circle cx="22.238%" cy="10" r="2.6"/><circle cx="22.906%" cy="10" r="2.6"/><circle cx="21.818%" cy="10" r="2.6"/><circle cx="22.144%" cy="10" r="2.6"/><circle cx="21.463%" cy="10" r="2.6"/><circle cx="21.959%" cy="10" r="2.6"/><circle cx="21.863%" cy="10" r="2.6"/><circle cx="22.010%" cy="10" r="2.6"/><circle cx="22.068%" cy="10" r="2.6"/><circle cx="22.422%" cy="10" r="2.6"/></svg></td><td>95.94–102.39</td><td>57</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>432.83</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="96.832%" height="6" y="7"/><circle cx="96.169%" cy="10" r="2.6"/><circle cx="94.498%" cy="10" r="2.6"/><circle cx="97.027%" cy="10" r="2.6"/><circle cx="96.504%" cy="10" r="2.6"/><circle cx="97.436%" cy="10" r="2.6"/><circle cx="97.174%" cy="10" r="2.6"/><circle cx="98.298%" cy="10" r="2.6"/><circle cx="96.350%" cy="10" r="2.6"/><circle cx="97.157%" cy="10" r="2.6"/><circle cx="96.505%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="96.636%" cy="10" r="2.6"/></svg></td><td>422.40–446.99</td><td>32</td><td>221</td></tr></tbody></table></div></div>
       <div class="volume">32,644,772 bytes in · 6,851 bytes checked</div>
       <details class="program-source"><summary>Read the source</summary>
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="kw">struct</span> Report:
- route <span class="kw">str</span>
- errors,total <span class="kw">uint</span>
- times Vec&lt;<span class="kw">uint</span>&gt;
+      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="kw">struct</span> Report: errors, total <span class="kw">uint</span>, times Vec&lt;<span class="kw">uint</span>&gt;
 
-Report.<span class="fn">percentile</span>(p <span class="kw">uint</span>) <span class="kw">uint</span>: times[(times.len*p-<span class="num">1</span>)/<span class="num">100</span>]
+Report.<span class="fn">pct</span>(p <span class="kw">uint</span>) <span class="kw">uint</span>: times[(times.len * p - <span class="num">1</span>) / <span class="num">100</span>]
 
-<span class="fn">field</span>(text <span class="kw">str</span>,pos *<span class="kw">uint</span>,sep <span class="kw">byte</span>) <span class="kw">str</span>:
- start=*pos
- n=<span class="kw">str</span>.<span class="fn">index_of_byte</span>(text[start..],sep)??(text.len-start)
- *pos=start+n+<span class="num">1</span>
- text[start..start+n]
+Report.<span class="fn">print</span>(route <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
+ times.<span class="fn">sort</span>()
+ <span class="fn">puts</span>(<span class="str">f"{route}\t{times.len}\t{errors}\t{total}\t{pct(50)}\t{pct(95)}\t{pct(99)}"</span>)
 
-<span class="fn">summarize</span>(text <span class="kw">str</span>) <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
- ids=map.<span class="fn">str_new</span>()
- reports=vec.new&lt;Report&gt;()
- pos=<span class="num">0</span>
- <span class="kw">while</span> pos&lt;text.len:
-  route=<span class="fn">field</span>(text,&amp;pos,<span class="str">'\t'</span>)
-  status=<span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">field</span>(text,&amp;pos,<span class="str">'\t'</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
-  size=<span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">field</span>(text,&amp;pos,<span class="str">'\t'</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
-  latency=<span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">field</span>(text,&amp;pos,<span class="str">'\n'</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
-  i=ids.<span class="fn">get</span>(route)??reports.len
-  <span class="kw">if</span> i==reports.len:
-   ids.<span class="fn">set</span>(route,i)
-   reports.<span class="fn">push</span>(Report{=route})
-  r=&amp;reports[i]
-  <span class="kw">if</span> status&gt;=<span class="num">500</span>: r.errors++
-  r.total+=size
-  r.times.<span class="fn">push</span>(latency)
+<span class="fn">main</span>()!open|read|badint <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
+ input = fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?
+ reports = map.new&lt;<span class="kw">str</span>, Report&gt;()
+ <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):
+  fields = <span class="kw">str</span>.<span class="fn">split</span>(line, <span class="str">"\t"</span>)
+  r = reports.<span class="fn">entry</span>(fields.<span class="fn">next</span>() ?? <span class="str">""</span>)
+  <span class="kw">if</span> <span class="kw">str</span>.<span class="fn">parse_u64</span>(fields.<span class="fn">next</span>() ?? <span class="str">""</span>)? &gt;= <span class="num">500</span>: r.errors++
+  r.total += <span class="kw">str</span>.<span class="fn">parse_u64</span>(fields.<span class="fn">next</span>() ?? <span class="str">""</span>)?
+  r.times.<span class="fn">push</span>(<span class="kw">str</span>.<span class="fn">parse_u64</span>(fields.<span class="fn">next</span>() ?? <span class="str">""</span>)?)
 
- reports.<span class="fn">sort_by</span>(|a,b|<span class="kw">str</span>.<span class="fn">cmp</span>(a.route,b.route))
- <span class="kw">for</span> i..reports.len:
-  sort.<span class="fn">slice_u64</span>(reports[i].times.<span class="fn">as_slice</span>())
-  r=&amp;reports[i]
-  <span class="fn">puts</span>(<span class="str">f"{r.route}\t{r.times.len}\t{r.errors}\t{r.total}\t{r.percentile(50)}\t{r.percentile(95)}\t{r.percentile(99)}"</span>)
- <span class="num">0</span>
-
-<span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
- input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
- <span class="fn">summarize</span>(input.<span class="fn">as_str</span>())</code></pre></div>
+ rows = reports.<span class="fn">into_entries</span>()
+ rows.<span class="fn">sort_by_key</span>(|a| a.<span class="num">0</span>)
+ <span class="kw">for</span> route, r <span class="kw">in</span> rows.<span class="fn">into_iter</span>(): r.<span class="fn">print</span>(route)</code></pre></div>
       <div data-picker><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><pre tabindex="0"><code>use std::{collections::HashMap, env, fs};
 
 #[derive(Default)]
@@ -243,51 +223,31 @@ if __name__ == &quot;__main__&quot;:
   </details>
     </section><section class="workload" id="stacks">
       <h2>Stack profile</h2><p>Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order.</p>
-      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>16.21</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.118%" height="6" y="7"/><circle cx="12.580%" cy="10" r="2.6"/><circle cx="12.342%" cy="10" r="2.6"/><circle cx="13.393%" cy="10" r="2.6"/><circle cx="11.974%" cy="10" r="2.6"/><circle cx="12.027%" cy="10" r="2.6"/><circle cx="12.195%" cy="10" r="2.6"/><circle cx="12.040%" cy="10" r="2.6"/><circle cx="11.603%" cy="10" r="2.6"/><circle cx="12.427%" cy="10" r="2.6"/><circle cx="12.295%" cy="10" r="2.6"/><circle cx="11.522%" cy="10" r="2.6"/><circle cx="12.029%" cy="10" r="2.6"/></svg></td><td>15.41–17.92</td><td>41</td><td>335</td></tr><tr><th scope="row">Rust</th><td><b>20.49</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="15.320%" height="6" y="7"/><circle cx="17.014%" cy="10" r="2.6"/><circle cx="17.008%" cy="10" r="2.6"/><circle cx="15.776%" cy="10" r="2.6"/><circle cx="14.890%" cy="10" r="2.6"/><circle cx="15.456%" cy="10" r="2.6"/><circle cx="15.564%" cy="10" r="2.6"/><circle cx="15.183%" cy="10" r="2.6"/><circle cx="14.620%" cy="10" r="2.6"/><circle cx="14.612%" cy="10" r="2.6"/><circle cx="14.687%" cy="10" r="2.6"/><circle cx="15.695%" cy="10" r="2.6"/><circle cx="15.121%" cy="10" r="2.6"/></svg></td><td>19.55–22.76</td><td>31</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>20.28</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="15.164%" height="6" y="7"/><circle cx="17.505%" cy="10" r="2.6"/><circle cx="15.252%" cy="10" r="2.6"/><circle cx="15.784%" cy="10" r="2.6"/><circle cx="15.705%" cy="10" r="2.6"/><circle cx="15.438%" cy="10" r="2.6"/><circle cx="14.985%" cy="10" r="2.6"/><circle cx="15.075%" cy="10" r="2.6"/><circle cx="14.990%" cy="10" r="2.6"/><circle cx="15.038%" cy="10" r="2.6"/><circle cx="15.268%" cy="10" r="2.6"/><circle cx="14.927%" cy="10" r="2.6"/><circle cx="14.652%" cy="10" r="2.6"/></svg></td><td>19.60–23.42</td><td>50</td><td>314</td></tr><tr><th scope="row">Python</th><td><b>120.99</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="90.447%" height="6" y="7"/><circle cx="93.120%" cy="10" r="2.6"/><circle cx="92.608%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="90.611%" cy="10" r="2.6"/><circle cx="90.737%" cy="10" r="2.6"/><circle cx="90.283%" cy="10" r="2.6"/><circle cx="91.599%" cy="10" r="2.6"/><circle cx="88.786%" cy="10" r="2.6"/><circle cx="89.774%" cy="10" r="2.6"/><circle cx="89.605%" cy="10" r="2.6"/><circle cx="90.111%" cy="10" r="2.6"/><circle cx="90.153%" cy="10" r="2.6"/></svg></td><td>118.77–133.77</td><td>19</td><td>144</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>14.68</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="11.636%" height="6" y="7"/><circle cx="11.640%" cy="10" r="2.6"/><circle cx="11.705%" cy="10" r="2.6"/><circle cx="11.613%" cy="10" r="2.6"/><circle cx="11.611%" cy="10" r="2.6"/><circle cx="10.965%" cy="10" r="2.6"/><circle cx="11.862%" cy="10" r="2.6"/><circle cx="11.710%" cy="10" r="2.6"/><circle cx="11.636%" cy="10" r="2.6"/><circle cx="11.656%" cy="10" r="2.6"/><circle cx="11.637%" cy="10" r="2.6"/><circle cx="11.252%" cy="10" r="2.6"/><circle cx="11.613%" cy="10" r="2.6"/></svg></td><td>13.83–14.96</td><td>41</td><td>335</td></tr><tr><th scope="row">Rust</th><td><b>20.40</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.172%" height="6" y="7"/><circle cx="15.799%" cy="10" r="2.6"/><circle cx="16.118%" cy="10" r="2.6"/><circle cx="16.095%" cy="10" r="2.6"/><circle cx="15.999%" cy="10" r="2.6"/><circle cx="15.489%" cy="10" r="2.6"/><circle cx="16.368%" cy="10" r="2.6"/><circle cx="16.485%" cy="10" r="2.6"/><circle cx="16.050%" cy="10" r="2.6"/><circle cx="16.506%" cy="10" r="2.6"/><circle cx="16.363%" cy="10" r="2.6"/><circle cx="16.227%" cy="10" r="2.6"/><circle cx="16.402%" cy="10" r="2.6"/></svg></td><td>19.54–20.82</td><td>31</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>20.51</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.257%" height="6" y="7"/><circle cx="16.707%" cy="10" r="2.6"/><circle cx="16.343%" cy="10" r="2.6"/><circle cx="16.066%" cy="10" r="2.6"/><circle cx="15.817%" cy="10" r="2.6"/><circle cx="14.855%" cy="10" r="2.6"/><circle cx="16.647%" cy="10" r="2.6"/><circle cx="16.079%" cy="10" r="2.6"/><circle cx="16.800%" cy="10" r="2.6"/><circle cx="17.416%" cy="10" r="2.6"/><circle cx="16.170%" cy="10" r="2.6"/><circle cx="16.506%" cy="10" r="2.6"/><circle cx="16.155%" cy="10" r="2.6"/></svg></td><td>18.74–21.97</td><td>50</td><td>314</td></tr><tr><th scope="row">Python</th><td><b>123.33</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="97.779%" height="6" y="7"/><circle cx="95.819%" cy="10" r="2.6"/><circle cx="98.482%" cy="10" r="2.6"/><circle cx="98.341%" cy="10" r="2.6"/><circle cx="94.669%" cy="10" r="2.6"/><circle cx="90.500%" cy="10" r="2.6"/><circle cx="97.946%" cy="10" r="2.6"/><circle cx="96.693%" cy="10" r="2.6"/><circle cx="97.611%" cy="10" r="2.6"/><circle cx="99.046%" cy="10" r="2.6"/><circle cx="98.118%" cy="10" r="2.6"/><circle cx="97.540%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/></svg></td><td>114.15–126.14</td><td>19</td><td>144</td></tr></tbody></table></div></div>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>16.20</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="14.174%" height="6" y="7"/><circle cx="14.489%" cy="10" r="2.6"/><circle cx="14.319%" cy="10" r="2.6"/><circle cx="13.851%" cy="10" r="2.6"/><circle cx="14.107%" cy="10" r="2.6"/><circle cx="14.016%" cy="10" r="2.6"/><circle cx="13.611%" cy="10" r="2.6"/><circle cx="14.787%" cy="10" r="2.6"/><circle cx="14.410%" cy="10" r="2.6"/><circle cx="14.241%" cy="10" r="2.6"/><circle cx="13.842%" cy="10" r="2.6"/><circle cx="14.051%" cy="10" r="2.6"/><circle cx="14.576%" cy="10" r="2.6"/></svg></td><td>15.56–16.90</td><td>21</td><td>193</td></tr><tr><th scope="row">Rust</th><td><b>16.93</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="14.809%" height="6" y="7"/><circle cx="14.532%" cy="10" r="2.6"/><circle cx="14.900%" cy="10" r="2.6"/><circle cx="14.453%" cy="10" r="2.6"/><circle cx="14.718%" cy="10" r="2.6"/><circle cx="14.979%" cy="10" r="2.6"/><circle cx="14.707%" cy="10" r="2.6"/><circle cx="15.486%" cy="10" r="2.6"/><circle cx="14.651%" cy="10" r="2.6"/><circle cx="15.142%" cy="10" r="2.6"/><circle cx="15.112%" cy="10" r="2.6"/><circle cx="15.466%" cy="10" r="2.6"/><circle cx="14.611%" cy="10" r="2.6"/></svg></td><td>16.52–17.70</td><td>31</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>16.90</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="14.787%" height="6" y="7"/><circle cx="15.579%" cy="10" r="2.6"/><circle cx="14.701%" cy="10" r="2.6"/><circle cx="15.544%" cy="10" r="2.6"/><circle cx="14.505%" cy="10" r="2.6"/><circle cx="14.843%" cy="10" r="2.6"/><circle cx="14.699%" cy="10" r="2.6"/><circle cx="15.611%" cy="10" r="2.6"/><circle cx="15.093%" cy="10" r="2.6"/><circle cx="14.418%" cy="10" r="2.6"/><circle cx="15.290%" cy="10" r="2.6"/><circle cx="14.731%" cy="10" r="2.6"/><circle cx="14.663%" cy="10" r="2.6"/></svg></td><td>16.48–17.84</td><td>54</td><td>338</td></tr><tr><th scope="row">Python</th><td><b>107.53</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="94.066%" height="6" y="7"/><circle cx="96.457%" cy="10" r="2.6"/><circle cx="92.488%" cy="10" r="2.6"/><circle cx="93.004%" cy="10" r="2.6"/><circle cx="94.164%" cy="10" r="2.6"/><circle cx="92.119%" cy="10" r="2.6"/><circle cx="94.867%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="95.658%" cy="10" r="2.6"/><circle cx="93.968%" cy="10" r="2.6"/><circle cx="95.517%" cy="10" r="2.6"/><circle cx="93.471%" cy="10" r="2.6"/><circle cx="93.878%" cy="10" r="2.6"/></svg></td><td>105.30–114.31</td><td>19</td><td>144</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>14.19</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.224%" height="6" y="7"/><circle cx="13.613%" cy="10" r="2.6"/><circle cx="12.606%" cy="10" r="2.6"/><circle cx="12.172%" cy="10" r="2.6"/><circle cx="12.135%" cy="10" r="2.6"/><circle cx="12.556%" cy="10" r="2.6"/><circle cx="12.306%" cy="10" r="2.6"/><circle cx="12.126%" cy="10" r="2.6"/><circle cx="12.579%" cy="10" r="2.6"/><circle cx="12.275%" cy="10" r="2.6"/><circle cx="11.982%" cy="10" r="2.6"/><circle cx="12.166%" cy="10" r="2.6"/><circle cx="12.142%" cy="10" r="2.6"/></svg></td><td>13.91–15.81</td><td>21</td><td>193</td></tr><tr><th scope="row">Rust</th><td><b>17.14</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="14.761%" height="6" y="7"/><circle cx="16.453%" cy="10" r="2.6"/><circle cx="15.415%" cy="10" r="2.6"/><circle cx="14.795%" cy="10" r="2.6"/><circle cx="14.720%" cy="10" r="2.6"/><circle cx="14.754%" cy="10" r="2.6"/><circle cx="15.447%" cy="10" r="2.6"/><circle cx="15.155%" cy="10" r="2.6"/><circle cx="14.586%" cy="10" r="2.6"/><circle cx="14.537%" cy="10" r="2.6"/><circle cx="14.613%" cy="10" r="2.6"/><circle cx="14.768%" cy="10" r="2.6"/><circle cx="14.288%" cy="10" r="2.6"/></svg></td><td>16.59–19.10</td><td>31</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>17.23</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="14.841%" height="6" y="7"/><circle cx="16.481%" cy="10" r="2.6"/><circle cx="14.578%" cy="10" r="2.6"/><circle cx="15.229%" cy="10" r="2.6"/><circle cx="14.570%" cy="10" r="2.6"/><circle cx="14.542%" cy="10" r="2.6"/><circle cx="15.087%" cy="10" r="2.6"/><circle cx="15.214%" cy="10" r="2.6"/><circle cx="14.637%" cy="10" r="2.6"/><circle cx="15.044%" cy="10" r="2.6"/><circle cx="15.521%" cy="10" r="2.6"/><circle cx="14.451%" cy="10" r="2.6"/><circle cx="14.453%" cy="10" r="2.6"/></svg></td><td>16.78–19.14</td><td>54</td><td>338</td></tr><tr><th scope="row">Python</th><td><b>109.74</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="94.517%" height="6" y="7"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="96.424%" cy="10" r="2.6"/><circle cx="95.945%" cy="10" r="2.6"/><circle cx="93.518%" cy="10" r="2.6"/><circle cx="96.612%" cy="10" r="2.6"/><circle cx="92.746%" cy="10" r="2.6"/><circle cx="94.380%" cy="10" r="2.6"/><circle cx="92.725%" cy="10" r="2.6"/><circle cx="94.654%" cy="10" r="2.6"/><circle cx="92.334%" cy="10" r="2.6"/><circle cx="94.912%" cy="10" r="2.6"/><circle cx="93.962%" cy="10" r="2.6"/></svg></td><td>107.21–116.11</td><td>19</td><td>144</td></tr></tbody></table></div></div>
       <div class="volume">10,527,455 bytes in · 1,184,450 bytes checked</div>
       <details class="program-source"><summary>Read the source</summary>
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="kw">struct</span> Entry: path <span class="kw">str</span>,own,children <span class="kw">uint</span>
-<span class="kw">struct</span> Profile: ids map.StrMap,rows Vec&lt;Entry&gt;
-
-Profile.<span class="fn">index</span>(path <span class="kw">str</span>) <span class="kw">uint</span> <span class="kw">uses</span> <span class="kw">mem</span> <span class="kw">alloc</span>:
- <span class="kw">if</span> i=ids.<span class="fn">get</span>(path): <span class="kw">return</span> i
- i=rows.len
- ids.<span class="fn">set</span>(path,i)
- rows.<span class="fn">push</span>(Entry{=path})
- i
-
-<span class="fn">summarize</span>(text <span class="kw">str</span>) <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
- profile=Profile{ids=map.<span class="fn">str_new</span>()}
- <span class="kw">while</span> text.len&gt;<span class="num">0</span>:
-  end=<span class="kw">str</span>.<span class="fn">index_of_byte</span>(text,<span class="str">'\n'</span>)??text.len
-  path,raw=<span class="kw">str</span>.<span class="fn">rsplit_once</span>(text[..end],<span class="str">" "</span>) <span class="kw">else</span> <span class="kw">return</span> <span class="num">1</span>
-  n=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw) !_: <span class="kw">return</span> <span class="num">1</span>
-  i=profile.<span class="fn">index</span>(path)
-  profile.rows[i].own+=n
-  <span class="kw">if</span> end==text.len: <span class="kw">break</span>
-  text=text[end+<span class="num">1</span>..]
+      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="fn">main</span>()!open|read|badint <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
+ input = fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?
+ own = map.new&lt;<span class="kw">str</span>, <span class="kw">uint</span>&gt;()
+ <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):
+  path, raw = <span class="kw">str</span>.<span class="fn">rsplit_once</span>(line, <span class="str">" "</span>) <span class="kw">else</span> fail badint
+  *own.<span class="fn">entry</span>(path) += <span class="kw">str</span>.<span class="fn">parse_u64</span>(raw)?
 
  <span class="com">// Expand each distinct stack once, regardless of how often it was sampled.</span>
- leaves=profile.rows.len
- <span class="kw">for</span> i..leaves:
-  row=profile.rows[i]
-  path=row.path
-  <span class="kw">while</span> pos=<span class="kw">str</span>.<span class="fn">last_index_of_byte</span>(path,<span class="str">';'</span>):
-   path=path[..pos]
-   j=profile.<span class="fn">index</span>(path)
-   profile.rows[j].children+=row.own
+ total = own.<span class="fn">clone</span>()
+ <span class="kw">for</span> stack, samples <span class="kw">in</span> own.<span class="fn">iter</span>():
+  path = stack
+  <span class="kw">while</span> pos = <span class="kw">str</span>.<span class="fn">last_index_of_byte</span>(path, <span class="str">';'</span>):
+   path = path[..pos]
+   *total.<span class="fn">entry</span>(path) += samples
 
- profile.rows.<span class="fn">sort_by</span>(|a,b|<span class="kw">str</span>.<span class="fn">cmp</span>(a.path,b.path))
- out=Buf{}
- <span class="kw">for</span> row <span class="kw">in</span> profile.rows:
-  out.<span class="fn">push</span>(<span class="str">f"{row.path}\t{row.own+row.children}\t{row.own}\n"</span>)
- <span class="kw">io</span>.<span class="fn">print</span>(out.<span class="fn">as_str</span>())
- <span class="num">0</span>
-
-<span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">mem</span>:
- input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
- <span class="fn">summarize</span>(input.<span class="fn">as_str</span>())</code></pre></div>
+ rows = total.<span class="fn">into_entries</span>()
+ rows.<span class="fn">sort_by_key</span>(|a| a.<span class="num">0</span>)
+ out = Buf{}
+ <span class="kw">for</span> path, samples <span class="kw">in</span> rows.<span class="fn">into_iter</span>():
+  out.<span class="fn">push</span>(<span class="str">f"{path}\t{samples}\t{own.get(path) ?? 0}\n"</span>)
+ <span class="kw">io</span>.<span class="fn">print</span>(out.<span class="fn">as_str</span>())</code></pre></div>
       <div data-picker><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><pre tabindex="0"><code>use std::collections::HashMap;
 use std::io::{self, BufWriter, Write};
 use std::{env, fs};
@@ -336,12 +296,16 @@ func main() {
 	}
 	own := make(map[string]uint64)
 	for line := range strings.Lines(string(data)) {
-		path, raw, _ := strings.Cut(strings.TrimSuffix(line, &quot;\n&quot;), &quot; &quot;)
-		n, err := strconv.ParseUint(raw, 10, 64)
+		line = strings.TrimSuffix(line, &quot;\n&quot;)
+		i := strings.LastIndexByte(line, ' ')
+		if i &lt; 0 {
+			panic(&quot;missing sample count&quot;)
+		}
+		n, err := strconv.ParseUint(line[i+1:], 10, 64)
 		if err != nil {
 			panic(err)
 		}
-		own[path] += n
+		own[line[:i]] += n
 	}
 
 	// Expand each distinct stack once, regardless of how often it was sampled.
@@ -390,14 +354,15 @@ sys.stdout.buffer.writelines(
   </details>
     </section><section class="workload" id="terrain">
       <h2>Terrain routing</h2><p>Find the cheapest way from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost for every cell, including a marker for water and unreachable land.</p>
-      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>7.07</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.659%" height="6" y="7"/><circle cx="7.048%" cy="10" r="2.6"/><circle cx="6.771%" cy="10" r="2.6"/><circle cx="6.744%" cy="10" r="2.6"/><circle cx="6.129%" cy="10" r="2.6"/><circle cx="6.561%" cy="10" r="2.6"/><circle cx="6.673%" cy="10" r="2.6"/><circle cx="6.646%" cy="10" r="2.6"/><circle cx="7.107%" cy="10" r="2.6"/><circle cx="6.825%" cy="10" r="2.6"/><circle cx="6.520%" cy="10" r="2.6"/><circle cx="6.638%" cy="10" r="2.6"/><circle cx="5.774%" cy="10" r="2.6"/></svg></td><td>6.13–7.54</td><td>46</td><td>430</td></tr><tr><th scope="row">Rust</th><td><b>7.72</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.277%" height="6" y="7"/><circle cx="9.513%" cy="10" r="2.6"/><circle cx="7.337%" cy="10" r="2.6"/><circle cx="7.038%" cy="10" r="2.6"/><circle cx="7.084%" cy="10" r="2.6"/><circle cx="7.841%" cy="10" r="2.6"/><circle cx="7.276%" cy="10" r="2.6"/><circle cx="7.174%" cy="10" r="2.6"/><circle cx="7.106%" cy="10" r="2.6"/><circle cx="8.223%" cy="10" r="2.6"/><circle cx="6.886%" cy="10" r="2.6"/><circle cx="7.277%" cy="10" r="2.6"/><circle cx="7.567%" cy="10" r="2.6"/></svg></td><td>7.31–10.10</td><td>59</td><td>590</td></tr><tr><th scope="row">Go</th><td><b>8.47</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.977%" height="6" y="7"/><circle cx="10.247%" cy="10" r="2.6"/><circle cx="7.678%" cy="10" r="2.6"/><circle cx="7.694%" cy="10" r="2.6"/><circle cx="7.529%" cy="10" r="2.6"/><circle cx="7.996%" cy="10" r="2.6"/><circle cx="7.979%" cy="10" r="2.6"/><circle cx="7.975%" cy="10" r="2.6"/><circle cx="7.655%" cy="10" r="2.6"/><circle cx="9.083%" cy="10" r="2.6"/><circle cx="7.989%" cy="10" r="2.6"/><circle cx="8.255%" cy="10" r="2.6"/><circle cx="7.946%" cy="10" r="2.6"/></svg></td><td>7.99–10.87</td><td>75</td><td>594</td></tr><tr><th scope="row">Python</th><td><b>104.03</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="98.031%" height="6" y="7"/><circle cx="98.520%" cy="10" r="2.6"/><circle cx="97.641%" cy="10" r="2.6"/><circle cx="97.383%" cy="10" r="2.6"/><circle cx="98.446%" cy="10" r="2.6"/><circle cx="99.032%" cy="10" r="2.6"/><circle cx="95.912%" cy="10" r="2.6"/><circle cx="96.553%" cy="10" r="2.6"/><circle cx="97.270%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="98.421%" cy="10" r="2.6"/><circle cx="97.334%" cy="10" r="2.6"/><circle cx="98.630%" cy="10" r="2.6"/></svg></td><td>101.79–106.12</td><td>61</td><td>479</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>6.69</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.421%" height="6" y="7"/><circle cx="6.877%" cy="10" r="2.6"/><circle cx="6.126%" cy="10" r="2.6"/><circle cx="6.422%" cy="10" r="2.6"/><circle cx="5.894%" cy="10" r="2.6"/><circle cx="6.089%" cy="10" r="2.6"/><circle cx="6.993%" cy="10" r="2.6"/><circle cx="6.995%" cy="10" r="2.6"/><circle cx="6.602%" cy="10" r="2.6"/><circle cx="5.966%" cy="10" r="2.6"/><circle cx="6.559%" cy="10" r="2.6"/><circle cx="6.420%" cy="10" r="2.6"/><circle cx="6.100%" cy="10" r="2.6"/></svg></td><td>6.14–7.28</td><td>46</td><td>430</td></tr><tr><th scope="row">Rust</th><td><b>7.43</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.139%" height="6" y="7"/><circle cx="7.175%" cy="10" r="2.6"/><circle cx="6.271%" cy="10" r="2.6"/><circle cx="7.103%" cy="10" r="2.6"/><circle cx="6.771%" cy="10" r="2.6"/><circle cx="7.580%" cy="10" r="2.6"/><circle cx="8.202%" cy="10" r="2.6"/><circle cx="6.990%" cy="10" r="2.6"/><circle cx="7.070%" cy="10" r="2.6"/><circle cx="7.293%" cy="10" r="2.6"/><circle cx="7.369%" cy="10" r="2.6"/><circle cx="6.577%" cy="10" r="2.6"/><circle cx="7.197%" cy="10" r="2.6"/></svg></td><td>6.53–8.54</td><td>59</td><td>590</td></tr><tr><th scope="row">Go</th><td><b>7.64</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.340%" height="6" y="7"/><circle cx="8.008%" cy="10" r="2.6"/><circle cx="8.358%" cy="10" r="2.6"/><circle cx="7.690%" cy="10" r="2.6"/><circle cx="7.038%" cy="10" r="2.6"/><circle cx="8.008%" cy="10" r="2.6"/><circle cx="7.184%" cy="10" r="2.6"/><circle cx="7.895%" cy="10" r="2.6"/><circle cx="7.446%" cy="10" r="2.6"/><circle cx="7.234%" cy="10" r="2.6"/><circle cx="7.021%" cy="10" r="2.6"/><circle cx="7.158%" cy="10" r="2.6"/><circle cx="7.153%" cy="10" r="2.6"/></svg></td><td>7.31–8.70</td><td>75</td><td>594</td></tr><tr><th scope="row">Python</th><td><b>100.78</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="96.790%" height="6" y="7"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="97.864%" cy="10" r="2.6"/><circle cx="95.844%" cy="10" r="2.6"/><circle cx="96.023%" cy="10" r="2.6"/><circle cx="95.898%" cy="10" r="2.6"/><circle cx="96.116%" cy="10" r="2.6"/><circle cx="97.560%" cy="10" r="2.6"/><circle cx="95.051%" cy="10" r="2.6"/><circle cx="94.581%" cy="10" r="2.6"/><circle cx="97.465%" cy="10" r="2.6"/><circle cx="97.633%" cy="10" r="2.6"/><circle cx="98.562%" cy="10" r="2.6"/></svg></td><td>98.48–104.13</td><td>61</td><td>479</td></tr></tbody></table></div></div>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>5.49</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="5.108%" height="6" y="7"/><circle cx="5.143%" cy="10" r="2.6"/><circle cx="4.716%" cy="10" r="2.6"/><circle cx="4.708%" cy="10" r="2.6"/><circle cx="5.074%" cy="10" r="2.6"/><circle cx="5.997%" cy="10" r="2.6"/><circle cx="4.965%" cy="10" r="2.6"/><circle cx="4.997%" cy="10" r="2.6"/><circle cx="5.379%" cy="10" r="2.6"/><circle cx="5.052%" cy="10" r="2.6"/><circle cx="5.546%" cy="10" r="2.6"/><circle cx="5.700%" cy="10" r="2.6"/><circle cx="6.301%" cy="10" r="2.6"/></svg></td><td>5.06–6.77</td><td>45</td><td>432</td></tr><tr><th scope="row">Rust</th><td><b>6.13</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="5.713%" height="6" y="7"/><circle cx="5.345%" cy="10" r="2.6"/><circle cx="5.837%" cy="10" r="2.6"/><circle cx="5.212%" cy="10" r="2.6"/><circle cx="5.589%" cy="10" r="2.6"/><circle cx="6.323%" cy="10" r="2.6"/><circle cx="5.540%" cy="10" r="2.6"/><circle cx="6.033%" cy="10" r="2.6"/><circle cx="5.298%" cy="10" r="2.6"/><circle cx="5.422%" cy="10" r="2.6"/><circle cx="6.241%" cy="10" r="2.6"/><circle cx="6.705%" cy="10" r="2.6"/><circle cx="6.331%" cy="10" r="2.6"/></svg></td><td>5.60–7.20</td><td>58</td><td>607</td></tr><tr><th scope="row">Go</th><td><b>7.25</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.749%" height="6" y="7"/><circle cx="6.801%" cy="10" r="2.6"/><circle cx="6.198%" cy="10" r="2.6"/><circle cx="7.014%" cy="10" r="2.6"/><circle cx="6.772%" cy="10" r="2.6"/><circle cx="6.800%" cy="10" r="2.6"/><circle cx="6.053%" cy="10" r="2.6"/><circle cx="6.725%" cy="10" r="2.6"/><circle cx="5.846%" cy="10" r="2.6"/><circle cx="5.882%" cy="10" r="2.6"/><circle cx="6.881%" cy="10" r="2.6"/><circle cx="6.508%" cy="10" r="2.6"/><circle cx="7.192%" cy="10" r="2.6"/></svg></td><td>6.28–7.72</td><td>72</td><td>596</td></tr><tr><th scope="row">Python</th><td><b>96.26</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="89.633%" height="6" y="7"/><circle cx="85.833%" cy="10" r="2.6"/><circle cx="86.808%" cy="10" r="2.6"/><circle cx="88.697%" cy="10" r="2.6"/><circle cx="91.826%" cy="10" r="2.6"/><circle cx="89.036%" cy="10" r="2.6"/><circle cx="90.240%" cy="10" r="2.6"/><circle cx="90.485%" cy="10" r="2.6"/><circle cx="88.351%" cy="10" r="2.6"/><circle cx="88.323%" cy="10" r="2.6"/><circle cx="90.229%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="94.760%" cy="10" r="2.6"/></svg></td><td>92.18–107.39</td><td>61</td><td>479</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>4.96</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="5.208%" height="6" y="7"/><circle cx="5.795%" cy="10" r="2.6"/><circle cx="5.225%" cy="10" r="2.6"/><circle cx="5.152%" cy="10" r="2.6"/><circle cx="5.118%" cy="10" r="2.6"/><circle cx="5.643%" cy="10" r="2.6"/><circle cx="5.190%" cy="10" r="2.6"/><circle cx="5.002%" cy="10" r="2.6"/><circle cx="5.666%" cy="10" r="2.6"/><circle cx="5.837%" cy="10" r="2.6"/><circle cx="4.913%" cy="10" r="2.6"/><circle cx="4.915%" cy="10" r="2.6"/><circle cx="5.251%" cy="10" r="2.6"/></svg></td><td>4.68–5.56</td><td>45</td><td>432</td></tr><tr><th scope="row">Rust</th><td><b>5.93</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.229%" height="6" y="7"/><circle cx="5.960%" cy="10" r="2.6"/><circle cx="6.789%" cy="10" r="2.6"/><circle cx="6.257%" cy="10" r="2.6"/><circle cx="6.066%" cy="10" r="2.6"/><circle cx="6.948%" cy="10" r="2.6"/><circle cx="6.035%" cy="10" r="2.6"/><circle cx="6.518%" cy="10" r="2.6"/><circle cx="6.222%" cy="10" r="2.6"/><circle cx="5.924%" cy="10" r="2.6"/><circle cx="5.893%" cy="10" r="2.6"/><circle cx="6.750%" cy="10" r="2.6"/><circle cx="6.235%" cy="10" r="2.6"/></svg></td><td>5.62–6.62</td><td>58</td><td>607</td></tr><tr><th scope="row">Go</th><td><b>6.61</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.942%" height="6" y="7"/><circle cx="7.768%" cy="10" r="2.6"/><circle cx="6.987%" cy="10" r="2.6"/><circle cx="7.394%" cy="10" r="2.6"/><circle cx="6.445%" cy="10" r="2.6"/><circle cx="6.944%" cy="10" r="2.6"/><circle cx="6.684%" cy="10" r="2.6"/><circle cx="7.276%" cy="10" r="2.6"/><circle cx="6.561%" cy="10" r="2.6"/><circle cx="6.939%" cy="10" r="2.6"/><circle cx="7.583%" cy="10" r="2.6"/><circle cx="6.545%" cy="10" r="2.6"/><circle cx="6.698%" cy="10" r="2.6"/></svg></td><td>6.14–7.40</td><td>72</td><td>596</td></tr><tr><th scope="row">Python</th><td><b>93.98</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="98.626%" height="6" y="7"/><circle cx="97.322%" cy="10" r="2.6"/><circle cx="98.018%" cy="10" r="2.6"/><circle cx="98.553%" cy="10" r="2.6"/><circle cx="98.447%" cy="10" r="2.6"/><circle cx="98.554%" cy="10" r="2.6"/><circle cx="98.248%" cy="10" r="2.6"/><circle cx="98.925%" cy="10" r="2.6"/><circle cx="99.358%" cy="10" r="2.6"/><circle cx="98.698%" cy="10" r="2.6"/><circle cx="99.834%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="98.699%" cy="10" r="2.6"/></svg></td><td>92.73–95.28</td><td>61</td><td>479</td></tr></tbody></table></div></div>
       <div class="volume">393,224 bytes in · 1,572,864 bytes checked</div>
       <details class="program-source"><summary>Read the source</summary>
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="com">// The pending costs lie between the current cost and current + 9.</span>
+      <div><div class="code-name">qq</div><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">mem</span>
+
+<span class="com">// The pending costs lie between the current cost and current + 9.</span>
 <span class="fn">distances</span>(grid bytes,stride <span class="kw">uint</span>) Vec&lt;word&gt; <span class="kw">uses</span> <span class="kw">alloc</span>:
- cost=vec.new&lt;word&gt;()
- cost.<span class="fn">grow_fill</span>(grid.len,0xffff_ffff)
+ cost=vec.filled&lt;word&gt;(grid.len,0xffff_ffff)
  buckets Vec&lt;<span class="kw">uint</span>&gt;[<span class="num">10</span>]
  start=stride+<span class="num">1</span>
  cost[start]=<span class="num">0</span>
@@ -435,20 +400,18 @@ sys.stdout.buffer.writelines(
   dst=(y+<span class="num">1</span>)*stride+<span class="num">1</span>
   _=bytes.<span class="fn">copy_slice</span>(grid[dst..dst+width],data[src..src+width])
  cost=<span class="fn">distances</span>(grid[..],stride)
- output=bytes.<span class="fn">writer_with_cap</span>(width*height*<span class="num">4</span>)
- <span class="kw">for</span> y..height:
-  row=(y+<span class="num">1</span>)*stride+<span class="num">1</span>
-  <span class="kw">for</span> value <span class="kw">in</span> cost[row..row+width]: output.<span class="fn">u32_le</span>(value)
- <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,output.<span class="fn">as_str</span>()): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span></code></pre></div>
+ <span class="com">// Pack rows in place. Every destination starts before its source.</span>
+ <span class="kw">for</span> y..height: <span class="kw">mem</span>.<span class="fn">copy_within</span>(cost[..],y*width,(y+<span class="num">1</span>)*stride+<span class="num">1</span>,width)
+ <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,bytes.<span class="fn">u32_le_view</span>(cost[..width*height])): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span></code></pre></div>
       <div data-picker><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><pre tabindex="0"><code>use std::io::{self, Write};
 use std::{env, fs};
 
 // The pending costs lie between the current cost and current + 9.
-fn distances(grid: &amp;mut [u8], stride: usize) -&gt; Vec&lt;u32&gt; {
-    let mut cost = vec![u32::MAX; grid.len()];
+fn distances(grid: &amp;mut [u8], stride: usize) -&gt; Vec&lt;[u8; 4]&gt; {
+    let mut cost = vec![u32::MAX.to_le_bytes(); grid.len()];
     let mut buckets = [const { Vec::new() }; 10];
     let start = stride + 1;
-    cost[start] = 0;
+    cost[start] = [0; 4];
     grid[start] = 0;
     buckets[0].push(start);
     let mut distance = 0;
@@ -465,7 +428,7 @@ fn distances(grid: &amp;mut [u8], stride: usize) -&gt; Vec&lt;u32&gt; {
                 // Every way into this cell costs the same, so first discovery is final.
                 grid[next] = 0;
                 let candidate = distance + usize::from(weight);
-                cost[next] = candidate as u32;
+                cost[next] = (candidate as u32).to_le_bytes();
                 buckets[candidate % 10].push(next);
                 pending += 1;
             }
@@ -489,31 +452,28 @@ fn main() -&gt; io::Result&lt;()&gt; {
         let dst = (y + 1) * stride + 1;
         grid[dst..dst + width].copy_from_slice(row);
     }
-    let cost = distances(&amp;mut grid, stride);
-    let mut output = Vec::with_capacity(width * height * 4);
+    let mut cost = distances(&amp;mut grid, stride);
+    // Pack rows in place. Every destination starts before its source.
     for y in 0..height {
         let row = (y + 1) * stride + 1;
-        for value in &amp;cost[row..row + width] {
-            output.extend_from_slice(&amp;value.to_le_bytes());
-        }
+        cost.copy_within(row..row + width, y * width);
     }
-    io::stdout().lock().write_all(&amp;output)
+    let output = cost[..width * height].as_flattened();
+    io::stdout().lock().write_all(output)
 }</code></pre></div><div data-panel="Go" hidden><pre tabindex="0"><code>package main
 
 import (
+	&quot;bytes&quot;
 	&quot;encoding/binary&quot;
 	&quot;os&quot;
 )
 
 // The pending costs lie between the current cost and current + 9.
-func distances(grid []byte, stride int) []uint32 {
-	cost := make([]uint32, len(grid))
-	for i := range cost {
-		cost[i] = 0xffffffff
-	}
+func distances(grid []byte, stride int) []byte {
+	cost := bytes.Repeat([]byte{0xff}, 4*len(grid))
 	var buckets [10][]int
 	start := stride + 1
-	cost[start] = 0
+	binary.LittleEndian.PutUint32(cost[4*start:], 0)
 	grid[start] = 0
 	buckets[0] = append(buckets[0], start)
 	pending := 1
@@ -532,7 +492,7 @@ func distances(grid []byte, stride int) []uint32 {
 				// Every way into this cell costs the same, so first discovery is final.
 				grid[next] = 0
 				candidate := distance + int(weight)
-				cost[next] = uint32(candidate)
+				binary.LittleEndian.PutUint32(cost[4*next:], uint32(candidate))
 				dst := candidate % 10
 				buckets[dst] = append(buckets[dst], next)
 				pending++
@@ -562,12 +522,11 @@ func main() {
 		copy(grid[dst:dst+width], data[src:src+width])
 	}
 	cost := distances(grid, stride)
-	output := make([]byte, 0, width*height*4)
+	// Pack rows in place. Every destination starts before its source.
+	output := cost[:0]
 	for y := range height {
 		row := (y+1)*stride + 1
-		for _, value := range cost[row : row+width] {
-			output = binary.LittleEndian.AppendUint32(output, value)
-		}
+		output = append(output, cost[4*row:4*(row+width)]...)
 	}
 	if _, err := os.Stdout.Write(output); err != nil {
 		panic(err)
@@ -637,7 +596,7 @@ if __name__ == &quot;__main__&quot;:
   </details>
     </section><section class="workload" id="links">
       <h2>HTML catalogue</h2><p>Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file.</p>
-      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>9.14</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="3.175%" height="6" y="7"/><circle cx="3.256%" cy="10" r="2.6"/><circle cx="3.181%" cy="10" r="2.6"/><circle cx="3.377%" cy="10" r="2.6"/><circle cx="4.530%" cy="10" r="2.6"/><circle cx="3.169%" cy="10" r="2.6"/><circle cx="3.132%" cy="10" r="2.6"/><circle cx="3.053%" cy="10" r="2.6"/><circle cx="3.184%" cy="10" r="2.6"/><circle cx="3.085%" cy="10" r="2.6"/><circle cx="3.075%" cy="10" r="2.6"/><circle cx="3.095%" cy="10" r="2.6"/><circle cx="3.318%" cy="10" r="2.6"/></svg></td><td>8.79–13.04</td><td>111</td><td>1217</td></tr><tr><th scope="row">Rust</th><td><b>14.18</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="4.928%" height="6" y="7"/><circle cx="4.921%" cy="10" r="2.6"/><circle cx="4.998%" cy="10" r="2.6"/><circle cx="6.079%" cy="10" r="2.6"/><circle cx="5.112%" cy="10" r="2.6"/><circle cx="5.185%" cy="10" r="2.6"/><circle cx="4.822%" cy="10" r="2.6"/><circle cx="5.137%" cy="10" r="2.6"/><circle cx="4.598%" cy="10" r="2.6"/><circle cx="4.900%" cy="10" r="2.6"/><circle cx="4.936%" cy="10" r="2.6"/><circle cx="4.919%" cy="10" r="2.6"/><circle cx="4.668%" cy="10" r="2.6"/></svg></td><td>13.23–17.50</td><td>320</td><td>2662</td></tr><tr><th scope="row">Go</th><td><b>28.80</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="10.005%" height="6" y="7"/><circle cx="10.032%" cy="10" r="2.6"/><circle cx="9.978%" cy="10" r="2.6"/><circle cx="10.649%" cy="10" r="2.6"/><circle cx="10.710%" cy="10" r="2.6"/><circle cx="9.682%" cy="10" r="2.6"/><circle cx="10.437%" cy="10" r="2.6"/><circle cx="9.871%" cy="10" r="2.6"/><circle cx="10.239%" cy="10" r="2.6"/><circle cx="10.039%" cy="10" r="2.6"/><circle cx="9.671%" cy="10" r="2.6"/><circle cx="9.644%" cy="10" r="2.6"/><circle cx="9.712%" cy="10" r="2.6"/></svg></td><td>27.76–30.82</td><td>279</td><td>2013</td></tr><tr><th scope="row">Python</th><td><b>275.58</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="95.752%" height="6" y="7"/><circle cx="96.453%" cy="10" r="2.6"/><circle cx="95.807%" cy="10" r="2.6"/><circle cx="96.610%" cy="10" r="2.6"/><circle cx="95.338%" cy="10" r="2.6"/><circle cx="95.609%" cy="10" r="2.6"/><circle cx="96.218%" cy="10" r="2.6"/><circle cx="96.767%" cy="10" r="2.6"/><circle cx="94.795%" cy="10" r="2.6"/><circle cx="95.697%" cy="10" r="2.6"/><circle cx="94.607%" cy="10" r="2.6"/><circle cx="94.484%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/></svg></td><td>271.94–287.81</td><td>135</td><td>1036</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>8.01</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="2.936%" height="6" y="7"/><circle cx="2.973%" cy="10" r="2.6"/><circle cx="2.896%" cy="10" r="2.6"/><circle cx="2.951%" cy="10" r="2.6"/><circle cx="2.884%" cy="10" r="2.6"/><circle cx="2.909%" cy="10" r="2.6"/><circle cx="2.879%" cy="10" r="2.6"/><circle cx="3.020%" cy="10" r="2.6"/><circle cx="2.910%" cy="10" r="2.6"/><circle cx="3.078%" cy="10" r="2.6"/><circle cx="2.999%" cy="10" r="2.6"/><circle cx="3.171%" cy="10" r="2.6"/><circle cx="2.920%" cy="10" r="2.6"/></svg></td><td>7.86–8.65</td><td>111</td><td>1217</td></tr><tr><th scope="row">Rust</th><td><b>13.12</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="4.809%" height="6" y="7"/><circle cx="5.069%" cy="10" r="2.6"/><circle cx="4.918%" cy="10" r="2.6"/><circle cx="4.781%" cy="10" r="2.6"/><circle cx="4.823%" cy="10" r="2.6"/><circle cx="4.686%" cy="10" r="2.6"/><circle cx="4.675%" cy="10" r="2.6"/><circle cx="4.758%" cy="10" r="2.6"/><circle cx="4.815%" cy="10" r="2.6"/><circle cx="4.804%" cy="10" r="2.6"/><circle cx="5.033%" cy="10" r="2.6"/><circle cx="5.229%" cy="10" r="2.6"/><circle cx="4.795%" cy="10" r="2.6"/></svg></td><td>12.76–14.27</td><td>320</td><td>2662</td></tr><tr><th scope="row">Go</th><td><b>26.69</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.781%" height="6" y="7"/><circle cx="9.991%" cy="10" r="2.6"/><circle cx="9.720%" cy="10" r="2.6"/><circle cx="9.897%" cy="10" r="2.6"/><circle cx="9.663%" cy="10" r="2.6"/><circle cx="9.698%" cy="10" r="2.6"/><circle cx="9.662%" cy="10" r="2.6"/><circle cx="9.843%" cy="10" r="2.6"/><circle cx="9.565%" cy="10" r="2.6"/><circle cx="9.654%" cy="10" r="2.6"/><circle cx="10.158%" cy="10" r="2.6"/><circle cx="9.983%" cy="10" r="2.6"/><circle cx="10.112%" cy="10" r="2.6"/></svg></td><td>26.10–27.72</td><td>279</td><td>2013</td></tr><tr><th scope="row">Python</th><td><b>263.34</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="96.502%" height="6" y="7"/><circle cx="98.176%" cy="10" r="2.6"/><circle cx="96.852%" cy="10" r="2.6"/><circle cx="95.401%" cy="10" r="2.6"/><circle cx="95.699%" cy="10" r="2.6"/><circle cx="94.361%" cy="10" r="2.6"/><circle cx="96.686%" cy="10" r="2.6"/><circle cx="95.753%" cy="10" r="2.6"/><circle cx="95.425%" cy="10" r="2.6"/><circle cx="96.318%" cy="10" r="2.6"/><circle cx="99.360%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="98.522%" cy="10" r="2.6"/></svg></td><td>257.50–272.88</td><td>135</td><td>1036</td></tr></tbody></table></div></div>
+      <div data-panel="aarch64" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>7.49</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="2.995%" height="6" y="7"/><circle cx="3.095%" cy="10" r="2.6"/><circle cx="3.000%" cy="10" r="2.6"/><circle cx="2.629%" cy="10" r="2.6"/><circle cx="2.972%" cy="10" r="2.6"/><circle cx="2.991%" cy="10" r="2.6"/><circle cx="2.784%" cy="10" r="2.6"/><circle cx="3.054%" cy="10" r="2.6"/><circle cx="3.097%" cy="10" r="2.6"/><circle cx="3.027%" cy="10" r="2.6"/><circle cx="2.712%" cy="10" r="2.6"/><circle cx="3.004%" cy="10" r="2.6"/><circle cx="2.875%" cy="10" r="2.6"/></svg></td><td>6.58–7.75</td><td>112</td><td>1245</td></tr><tr><th scope="row">Rust</th><td><b>12.38</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="4.951%" height="6" y="7"/><circle cx="4.676%" cy="10" r="2.6"/><circle cx="5.089%" cy="10" r="2.6"/><circle cx="4.941%" cy="10" r="2.6"/><circle cx="5.024%" cy="10" r="2.6"/><circle cx="5.053%" cy="10" r="2.6"/><circle cx="4.839%" cy="10" r="2.6"/><circle cx="4.960%" cy="10" r="2.6"/><circle cx="4.804%" cy="10" r="2.6"/><circle cx="4.904%" cy="10" r="2.6"/><circle cx="5.120%" cy="10" r="2.6"/><circle cx="4.915%" cy="10" r="2.6"/><circle cx="4.967%" cy="10" r="2.6"/></svg></td><td>11.70–12.81</td><td>320</td><td>2662</td></tr><tr><th scope="row">Go</th><td><b>24.82</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.922%" height="6" y="7"/><circle cx="10.074%" cy="10" r="2.6"/><circle cx="9.811%" cy="10" r="2.6"/><circle cx="10.564%" cy="10" r="2.6"/><circle cx="9.941%" cy="10" r="2.6"/><circle cx="9.822%" cy="10" r="2.6"/><circle cx="9.897%" cy="10" r="2.6"/><circle cx="10.391%" cy="10" r="2.6"/><circle cx="9.832%" cy="10" r="2.6"/><circle cx="9.903%" cy="10" r="2.6"/><circle cx="10.037%" cy="10" r="2.6"/><circle cx="10.030%" cy="10" r="2.6"/><circle cx="9.852%" cy="10" r="2.6"/></svg></td><td>24.54–26.43</td><td>279</td><td>2013</td></tr><tr><th scope="row">Python</th><td><b>244.95</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="97.921%" height="6" y="7"/><circle cx="97.447%" cy="10" r="2.6"/><circle cx="96.718%" cy="10" r="2.6"/><circle cx="99.532%" cy="10" r="2.6"/><circle cx="99.561%" cy="10" r="2.6"/><circle cx="97.656%" cy="10" r="2.6"/><circle cx="98.847%" cy="10" r="2.6"/><circle cx="97.487%" cy="10" r="2.6"/><circle cx="98.186%" cy="10" r="2.6"/><circle cx="98.669%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="97.240%" cy="10" r="2.6"/><circle cx="97.591%" cy="10" r="2.6"/></svg></td><td>241.94–250.15</td><td>135</td><td>1036</td></tr></tbody></table></div></div><div data-panel="native" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Lines</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>7.12</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="2.824%" height="6" y="7"/><circle cx="2.833%" cy="10" r="2.6"/><circle cx="2.927%" cy="10" r="2.6"/><circle cx="2.518%" cy="10" r="2.6"/><circle cx="2.776%" cy="10" r="2.6"/><circle cx="2.867%" cy="10" r="2.6"/><circle cx="3.051%" cy="10" r="2.6"/><circle cx="2.815%" cy="10" r="2.6"/><circle cx="2.966%" cy="10" r="2.6"/><circle cx="2.889%" cy="10" r="2.6"/><circle cx="2.465%" cy="10" r="2.6"/><circle cx="2.748%" cy="10" r="2.6"/><circle cx="2.529%" cy="10" r="2.6"/></svg></td><td>6.22–7.69</td><td>112</td><td>1245</td></tr><tr><th scope="row">Rust</th><td><b>12.26</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="4.863%" height="6" y="7"/><circle cx="4.778%" cy="10" r="2.6"/><circle cx="4.850%" cy="10" r="2.6"/><circle cx="5.155%" cy="10" r="2.6"/><circle cx="4.841%" cy="10" r="2.6"/><circle cx="5.118%" cy="10" r="2.6"/><circle cx="5.436%" cy="10" r="2.6"/><circle cx="5.582%" cy="10" r="2.6"/><circle cx="4.555%" cy="10" r="2.6"/><circle cx="4.997%" cy="10" r="2.6"/><circle cx="4.795%" cy="10" r="2.6"/><circle cx="4.875%" cy="10" r="2.6"/><circle cx="4.617%" cy="10" r="2.6"/></svg></td><td>11.49–14.08</td><td>320</td><td>2662</td></tr><tr><th scope="row">Go</th><td><b>24.60</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.757%" height="6" y="7"/><circle cx="9.854%" cy="10" r="2.6"/><circle cx="9.922%" cy="10" r="2.6"/><circle cx="9.990%" cy="10" r="2.6"/><circle cx="10.088%" cy="10" r="2.6"/><circle cx="9.681%" cy="10" r="2.6"/><circle cx="10.504%" cy="10" r="2.6"/><circle cx="9.738%" cy="10" r="2.6"/><circle cx="9.775%" cy="10" r="2.6"/><circle cx="9.538%" cy="10" r="2.6"/><circle cx="9.729%" cy="10" r="2.6"/><circle cx="9.521%" cy="10" r="2.6"/><circle cx="9.417%" cy="10" r="2.6"/></svg></td><td>23.75–26.49</td><td>279</td><td>2013</td></tr><tr><th scope="row">Python</th><td><b>247.00</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="97.951%" height="6" y="7"/><circle cx="97.445%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="98.098%" cy="10" r="2.6"/><circle cx="98.070%" cy="10" r="2.6"/><circle cx="98.348%" cy="10" r="2.6"/><circle cx="99.312%" cy="10" r="2.6"/><circle cx="98.841%" cy="10" r="2.6"/><circle cx="96.532%" cy="10" r="2.6"/><circle cx="96.815%" cy="10" r="2.6"/><circle cx="97.361%" cy="10" r="2.6"/><circle cx="97.833%" cy="10" r="2.6"/><circle cx="96.477%" cy="10" r="2.6"/></svg></td><td>243.28–252.16</td><td>135</td><td>1036</td></tr></tbody></table></div></div>
       <div class="volume">2,285,736 bytes in · 24,576 records checked</div>
       <details class="program-source"><summary>Read the source</summary>
     <div class="side-by-side">
@@ -708,9 +667,10 @@ if __name__ == &quot;__main__&quot;:
 <span class="fn">serve</span>(use s Server) <span class="kw">bool</span> <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> net:
  <span class="kw">for</span> i..count:
   conn=listener.<span class="fn">accept</span>() !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"accept"</span>)
-  req=http.<span class="fn">read_req</span>(&amp;conn,<span class="num">0</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"read"</span>)
+  <span class="com">// Bound each peer's complete request and response so one stalled client cannot stop this sequential loop.</span>
+  req=http.<span class="fn">read_req_timeout</span>(&amp;conn,<span class="num">0</span>,<span class="num">5000</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"read"</span>)
   <span class="kw">if</span> req.method!=<span class="str">"GET"</span>||req.path!=<span class="str">"/"</span>: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"request"</span>)
-  http.<span class="fn">write_resp</span>(&amp;conn,<span class="num">200</span>,<span class="str">"text/html"</span>,page.<span class="fn">as_str</span>()) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"write"</span>)
+  http.<span class="fn">write_resp_timeout</span>(&amp;conn,<span class="num">200</span>,<span class="str">"text/html"</span>,page.<span class="fn">as_str</span>(),<span class="num">5000</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"write"</span>)
  <span class="kw">true</span>
 
 <span class="fn">_run</span>(page Buf,loopback,timed <span class="kw">bool</span>,count):
@@ -1489,12 +1449,14 @@ if __name__ == &quot;__main__&quot;:
     </section>
   <section id="size">
     <h2>What counts as source?</h2>
-    <p>Rust takes fewer lines and tokens than qq for the request report and stack profile. qq takes fewer for terrain and HTML. The biggest gap is in HTML, where qq ships a parser and the Rust example uses no external crates.</p>
-    <p>We count the whole file, including tests, comments and blank lines. We leave out library code and use <code>o200k_base</code> for tokens. Prompts, retries and tool output cost tokens too. See <a href="https://github.com/qq-core/qq/tree/2d4739820d1b92cb51a83eab199cbf8336f30127/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
+    <p>Start with the <a href="benchmarks/#reports">request report</a>. All four programs group requests by route, sort the latencies and pick the same three percentiles. That takes 21 lines in qq, 40 in Rust, 57 in Go and 32 in Python.</p>
+    <p>The <a href="benchmarks/#links">HTML example</a> also shows what comes with each language. qq and Python ship a parser. The Go and Rust programs scan the tags themselves.</p>
+    <p>Across all four programs, the source adds up to 2,093 tokens in qq, 3,849 in Rust, 3,323 in Go and 1,880 in Python.</p>
+    <p>We count the whole file, including tests, comments and blank lines. We leave out library code and use <code>o200k_base</code> for tokens. Prompts, retries and tool output cost tokens too. See <a href="https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
   </section>
   <details id="kernels">
     <summary>Which qq backend is faster?</summary>
-    <p>Direct ARM64 had the lower median on four of seven programs. C11 was quicker on integer mix, sort and hash map. Against both C and Rust, qq 0.8.10 led on six programs with direct ARM64 and four with C11. C finished 0.91 ms ahead of direct ARM64 on integer mix.</p>
+    <p>Both qq backends had lower median times than C and Rust on all seven programs in this run. Direct ARM64 led on integer mix and sieve. C11 led on the other five. The gap on byte scan was 0.01 ms.</p>
 <table>
 <thead>
 <tr>
@@ -1507,69 +1469,72 @@ if __name__ == &quot;__main__&quot;:
 </thead>
 <tbody><tr>
 <td align="left">Integer mix</td>
-<td align="right">143.78</td>
-<td align="right">141.21</td>
-<td align="right">142.87</td>
-<td align="right">144.17</td>
+<td align="right">114.12</td>
+<td align="right">114.30</td>
+<td align="right">133.69</td>
+<td align="right">134.36</td>
 </tr>
 <tr>
 <td align="left">Fibonacci</td>
-<td align="right">43.09</td>
-<td align="right">64.87</td>
-<td align="right">66.53</td>
-<td align="right">62.96</td>
+<td align="right">38.88</td>
+<td align="right">38.01</td>
+<td align="right">59.47</td>
+<td align="right">55.54</td>
 </tr>
 <tr>
 <td align="left">Sieve</td>
-<td align="right">12.83</td>
-<td align="right">15.15</td>
-<td align="right">15.01</td>
-<td align="right">15.44</td>
+<td align="right">10.73</td>
+<td align="right">10.82</td>
+<td align="right">12.94</td>
+<td align="right">11.71</td>
 </tr>
 <tr>
 <td align="left">Sort</td>
-<td align="right">13.18</td>
-<td align="right">12.76</td>
-<td align="right">98.76</td>
-<td align="right">24.80</td>
+<td align="right">12.53</td>
+<td align="right">11.56</td>
+<td align="right">90.90</td>
+<td align="right">23.51</td>
 </tr>
 <tr>
 <td align="left">Matrix multiply</td>
-<td align="right">5.22</td>
-<td align="right">5.60</td>
-<td align="right">5.46</td>
-<td align="right">10.12</td>
+<td align="right">3.55</td>
+<td align="right">3.39</td>
+<td align="right">4.06</td>
+<td align="right">4.23</td>
 </tr>
 <tr>
 <td align="left">Hash map</td>
-<td align="right">12.50</td>
-<td align="right">11.50</td>
-<td align="right">18.87</td>
-<td align="right">21.46</td>
+<td align="right">9.21</td>
+<td align="right">8.61</td>
+<td align="right">15.61</td>
+<td align="right">17.04</td>
 </tr>
 <tr>
 <td align="left">Byte scan</td>
-<td align="right">20.09</td>
-<td align="right">32.50</td>
-<td align="right">32.65</td>
-<td align="right">35.63</td>
+<td align="right">18.12</td>
+<td align="right">18.11</td>
+<td align="right">28.71</td>
+<td align="right">28.89</td>
 </tr>
 </tbody></table>
-<p>We ran these smaller programs separately on an Apple M5 Max with macOS 27.2.1. For each job we timed qq C11 (<code>-t native -O3 --release</code>), qq ARM64 (<code>-t aarch64 --release</code>), Apple Clang 21.0.0 (<code>-O3</code>) and Rust 1.100.1 (<code>-O</code>), in that order. Each median covers seven fresh processes after two warmups, including startup, input generation, computation, printing and exit.</p>
-<p>All four versions printed matching checksums. That check samples three sorted elements and sums the matrix. It can miss differences in individual values. Sort and hash map also compare different algorithms. For example, qq uses a radix hybrid, C uses quicksort and Rust uses <code>sort_unstable</code>.</p>
-<p>To repeat the comparison, run <code>python3 -B bench/suite.py --qq bin/qq</code> from <a href="https://github.com/qq-core/qq/tree/2d4739820d1b92cb51a83eab199cbf8336f30127">this checkout</a>. The <a href="https://github.com/qq-core/qq/blob/2d4739820d1b92cb51a83eab199cbf8336f30127/bench/suite.py">runner</a> includes the source for each program.</p>
+<p>We ran this suite separately on an Apple M5 Max with macOS 27.2.1, qq 0.8.11, Apple Clang 21.0.0 and Rust 1.100.1.</p>
+<p>The runner builds qq ARM64 with <code>-t aarch64 --release</code>, qq C11 with <code>-t native -O3 --release</code>, C with <code>clang -O3</code> and Rust with <code>rustc -O</code>. After two warmups per program, it varies the order across seven measured rounds and reports the median. Each run starts a fresh process. Timing includes startup, input generation, computation, checksums, printing and exit. Builds and output comparisons happen outside the timer.</p>
+<p>The <a href="https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/measure.py">timing code</a> checks that each program’s output stays consistent and matches a fixed reference value. Sort verifies strict ascending order and weights every value by position. Matrix multiply uses a weighted sum of all cells. Matching checksums can still miss individual errors. Both checks changed since 0.8.10, so compare those timings within this run.</p>
+<p>Sort and hash map also measure algorithm choices. qq uses a radix hybrid and <code>U64Map</code>. C uses Hoare quicksort and a linear-probing table. Rust uses <code>sort_unstable</code> and <code>HashMap</code>.</p>
+<p>To repeat the comparison, run <code>python3 -B bench/suite.py --qq bin/qq</code> from <a href="https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a">this checkout</a>. The <a href="https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/suite.py">runner</a> includes the source for each program. It times direct ARM64 only on Apple Silicon macOS.</p>
 
   </details>
   <section id="method">
     <h2>Run them yourself</h2>
     <p>The first tab uses qq’s direct ARM64 backend on macOS. The second compiles the same files through C11 and Clang. We rerun Rust, Go and Python for each set.</p>
-    <p>Start with a fresh copy of <a href="https://github.com/qq-core/qq/tree/2d4739820d1b92cb51a83eab199cbf8336f30127">qq 0.8.10</a> and <a href="contributing/#build-and-test">build the compiler</a>. The <a href="https://github.com/qq-core/qq/tree/2d4739820d1b92cb51a83eab199cbf8336f30127/bench/apps">runner and programs</a> are in the checkout. Run both commands from the repository root on Apple Silicon macOS. On other hosts, use the second command.</p>
+    <p>Already have <a href="install/">qq 0.8.11</a>? Unpack the <a href="apps.zip" download>source ZIP</a> and set <code>QQ_BIN</code> to your compiler’s full path. With the default macOS or Linux install, run <code>export QQ_BIN="$HOME/.qq/bin/qq"</code>.</p>
+    <p>You can also <a href="contributing/#build-and-test">build the compiler</a> in the <a href="https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a">measured checkout</a>. Both copies include the <a href="https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/apps">runner and programs</a>. From the top folder, run these commands on Apple Silicon macOS. Elsewhere, use the second one.</p>
     <pre tabindex="0"><code>python3 -B bench/apps/run.py --json
 python3 -B bench/apps/run.py --target native --json</code></pre>
-    <p class="fine">qq 0.8.10 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3)</p>
-    <p>For token counts, install <code>js-tiktoken</code> in the repository root or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="apps.zip" download>source ZIP</a> and <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
+    <p class="fine">qq 0.8.11 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3)</p>
+    <p>For token counts, install <code>js-tiktoken</code> in the same folder or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
     <p>Give your agent <a href="benchmarks.txt">benchmarks.txt</a> for the numbers and <a href="llms.txt">llms.txt</a> to try qq on your project.</p>
-    <p>For the four jobs above, we build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. Python uses the interpreter running the benchmark. After one warmup per program, we time 12 fresh processes each, rotating which language goes first. We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
+    <p>For the four jobs above, we build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. Python uses the interpreter running the benchmark. After one warmup per program, we time 12 fresh processes per language. Each language runs once in every position in a block of four rounds. We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
     <p>The inputs are synthetic. For the map, each step costs 1 to 9. You can move up, down, left or right over land. All four programs group pending cells by cost. A separate implementation uses a priority queue to check every distance. The map traces one of the cheapest routes using those distances.</p>
     <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
     <p>The <a href="links/#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>

@@ -42,7 +42,7 @@ const el = id => document.getElementById(id)
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
 let name, current, running, runtime, style = 1, revision = 0
-const agents = 'Read https://qq-lang.com/llms.txt and the linked ai.txt. Pick one small, representative task from this project. Try it in qq in a separate directory. Use the same acceptance tests as the original. Report what worked, where you got stuck, how long it took and what you actually measured. Would you use qq here?'
+const agents = 'Read https://qq-lang.com/llms.txt. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?'
 el('agent').onclick = () => copy(agents,'Agent prompt copied')
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 function load(src) {
@@ -55,20 +55,24 @@ function load(src) {
   })
 }
 async function assets(name) {
+  const compiler = name === 'compiler'
+  let bytes, workerURL
   if (location.protocol === 'file:') {
-    const key = name === 'compiler' ? 'localCompiler' : 'localReader'
+    const key = compiler ? 'localCompiler' : 'localReader'
     if (!window[key]) await load('local-'+name+'.js')
-    const {worker,bytes} = window[key]
-    const workerURL = URL.createObjectURL(new Blob([worker],{type:'text/javascript'}))
-    return {workerURL,bytes:decodeBytes(bytes)}
+    const local = window[key]
+    bytes = decodeBytes(local.bytes)
+    workerURL = URL.createObjectURL(new Blob([local.worker],{type:'text/javascript'}))
+  } else {
+    const response = await fetch(name+'.wasm')
+    if (!response.ok) throw new Error('Could not load '+name)
+    workerURL = compiler ? 'worker.js' : 'read-worker.js'
+    if (compiler && WebAssembly.compileStreaming && response.headers.get('content-type') === 'application/wasm') {
+      return {workerURL, wasm:await WebAssembly.compileStreaming(response)}
+    }
+    bytes = await response.arrayBuffer()
   }
-  const response = await fetch(name+'.wasm')
-  if (!response.ok) throw new Error('Could not load '+name)
-  return {bytes:await response.arrayBuffer(), workerURL:name === 'compiler' ? 'worker.js' : 'read-worker.js'}
-}
-async function compiler() {
-  const {bytes,workerURL} = await assets('compiler')
-  return {wasm:await WebAssembly.compile(bytes),workerURL}
+  return compiler ? {workerURL, wasm:await WebAssembly.compile(bytes)} : {workerURL, bytes}
 }
 
 function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
@@ -110,7 +114,7 @@ async function run() {
     status('Compiling locally…')
     el('run').classList.add('busy')
     el('run').querySelector('span').textContent='Stop'
-    runtime ??= compiler().catch(err=>{runtime=null;throw err})
+    runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
     const {wasm,workerURL} = await runtime
     if(signal.aborted)return
     const result=await runQQ(wasm,current.source,{arg:current.input??undefined, signal,workerURL})
@@ -120,7 +124,7 @@ async function run() {
     status(result.ok?'Ran in this browser':'Check the output')
     current.log={value:log,error:!result.ok}
   } catch (e) {
-    if(!signal.aborted){show('Could not load the qq compiler. Reload this page and try again.',true);status('Unavailable')}
+    if(!signal.aborted){show('Could not load the qq compiler. Press Run to retry.',true);status('Unavailable')}
   } finally { if(running===task)idle() }
 }
 el('run').onclick=run
@@ -190,28 +194,28 @@ function preview(immediate=false) {
 // The reader returns one 1-based source row per output row.
 const moved = new WeakMap()
 function align(from) {
-  if(from===source)el('syntax').style.transform = 'translate('+ -source.scrollLeft +'px,'+ -source.scrollTop +'px)'
-  if(!lines.length || moved.get(from) === from.scrollTop)return
-  const to = from===source ? reading : source
-  if(to.scrollHeight===to.clientHeight)return
+  const forward = from === source, top = from.scrollTop
+  if (forward) el('syntax').style.transform = 'translate('+ -source.scrollLeft +'px,'+ -top +'px)'
+  if (!lines.length || moved.get(from) === top) return
+  const to = forward ? reading : source, rows = reading.children
+  if (!rows.length || to.scrollHeight === to.clientHeight) return
   const height = parseFloat(getComputedStyle(from).lineHeight)
-  const end = from.scrollTop > 0 && from.scrollHeight-from.clientHeight-from.scrollTop < 1
-  // A reading row can wrap on a phone. Use its rendered height in both directions.
-  const rows = reading.children
-  if (!rows.length) return
-  const y = i => rows[i].offsetTop - rows[0].offsetTop
-  if (end) to.scrollTop = to.scrollHeight
-  else if (from === source) {
-    const row = lines.findIndex(n => n > Math.floor(source.scrollTop/height))
-    to.scrollTop = row < 0 || row >= rows.length ? to.scrollHeight : y(row) + source.scrollTop%height
+  const origin = rows[0].offsetTop
+  const y = i => rows[i].offsetTop - origin
+  if (top > 0 && from.scrollHeight - from.clientHeight - top < 1) to.scrollTop = to.scrollHeight
+  else if (forward) {
+    // A hoisted Python callback can precede an argument from an earlier line.
+    const line = Math.floor(top / height), row = lines.findIndex(n => n > line)
+    to.scrollTop = row < 0 || row >= rows.length ? to.scrollHeight : y(row) + top % height
   } else {
+    // Reading rows may wrap, so look up the last row at or above this pixel.
     let lo = 0, hi = rows.length
-    while (hi-lo > 1) {
-      const mid = (lo+hi) >> 1
-      if (y(mid) <= from.scrollTop) lo = mid
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1
+      if (y(mid) <= top) lo = mid
       else hi = mid
     }
-    to.scrollTop = ((lines[lo]||1)-1)*height + Math.min(height,from.scrollTop-y(lo))
+    to.scrollTop = ((lines[lo] || 1) - 1) * height + Math.min(height, top - y(lo))
   }
   moved.set(to,to.scrollTop)
   moved.delete(from)
