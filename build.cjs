@@ -112,7 +112,7 @@ function runtime(compiler, reader) {
   // Offline previews cannot fetch file URLs. Load the fallback only on first use.
   save('local-compiler.js', `window.localCompiler={bytes:"${compiler.toString('base64')}",worker:${JSON.stringify(worker)}}\n`)
   const adapter = read('editors/vscode/reading/reader.js',view)
-  const script = `const module={exports:{}}\nconst Buffer={byteLength:s=>new TextEncoder().encode(s).length}\n${adapter}\n${read('src/read-worker.js')}`
+  const script = `const module={exports:{}}\n${adapter}\n${read('src/read-worker.js')}`
   save('read-worker.js',script)
   save('reader.wasm',reader)
   save('local-reader.js', `window.localReader={bytes:"${reader.toString('base64')}",worker:${JSON.stringify(script)}}\n`)
@@ -131,7 +131,7 @@ async function main() {
   const {compiler, reader, flame} = build(root, qq, view)
   save('flame.html',flame)
   runtime(compiler,reader)
-  const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader)
+  const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
   const mod = await WebAssembly.compile(compiler)
   const programs = {}
   const buttons = []

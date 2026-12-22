@@ -26,7 +26,7 @@ _compile(src str) int:
  if f.par_n!=0: ast.err_code(sm.ctx,"E111",f.file,f.line,f.col,"main() takes no parameters")
  elif f.ret!=tys.T_VOID&&!sm.is_int(f.ret): ast.err_code(sm.ctx,"E116",f.file,f.line,f.col,"main() must return void or an integer")
  if ctx.errs!=0: return 1
- drop_plan.materialize_views(&sm)
+ drop_emit.materialize_views(&sm)
  exports=vec.new<str>()
  use output=wasm_gen.emit_wasm_ex(&sm,sm.main_fn,false,false,false,true,exports[..])
  if !output.ok {io.eprintln(output.err);return 1}
