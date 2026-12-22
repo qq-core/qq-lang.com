@@ -115,14 +115,15 @@ function deadShift() {
   const names = [...gameFiles, 'player.html', 'build.mjs', 'test.mjs', 'README.md']
   const project = Object.fromEntries(names.map(name => [name,read('dead-shift/'+name)]))
   project.LICENSE = read('LICENSE')
-  const pane = template('dead-shift.html', {
-    ...icons, gameRepo, zombie:read('brand/zombie.svg'), moonPixel:read('brand/moon.svg'), shells:read('brand/shells.svg')
+  const art = file => read('brand/dead-shift/'+file+'.svg')
+  const pane = template('dead-shift/panel.html', {
+    ...icons, gameRepo, zombie:art('zombie'), moonPixel:art('moon'), shells:art('shells')
   })
-  const markup = '<link rel="stylesheet" href="site.css"><style>'+read('src/dead-shift.css')+'</style>'+pane
+  const markup = '<link rel="stylesheet" href="site.css"><style>'+read('src/dead-shift/panel.css')+'</style>'+pane
   // Load the source, editor and player together on the first visit to Dead Shift.
-  const script = ['game-editor','download','game-player'].map(file => read('src/'+file+'.js')).join('\n')
+  const script = ['editor','download','player'].map(file => read('src/dead-shift/'+file+'.js')).join('\n')
   save('dead-shift.js', `(function(host,markup,project){\n${script}\n})(el('shift'),${JSON.stringify(markup)},${JSON.stringify(project)})\n`)
-  save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/court.jpg')))
+  save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/dead-shift/court.jpg')))
 }
 
 function runtime(compiler, reader) {

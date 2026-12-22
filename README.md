@@ -29,6 +29,12 @@ To check the generated site, supply a local Playwright package and a Chromium ex
 node play/demos.cjs /path/to/playwright /path/to/chromium
 ```
 
+## Dead Shift
+
+[Play Dead Shift](https://qq-lang.com/?example=dead-shift) or [build it offline](dead-shift/README.md). The editor and the ZIP use the same [game files](dead-shift/). The download adds the project license and includes your local edits.
+
+The [playground panel](src/dead-shift/) handles editing, rebuilding and downloads. The [compiler and worker](play/) also run the six short examples. The [artwork](brand/dead-shift/) includes the three pixel icons and the frame on Cocoa’s monitor.
+
 ## Refresh measured results
 
 The website builds from a fixed snapshot. A change to the compiler checkout does not silently relabel older timings. To replace that snapshot, follow `bench/apps/README.md` in the compiler repository. From that repository on Apple Silicon, record both backends on the same clean revision with Node.js and `js-tiktoken` available. Keep other heavy jobs off the machine during measurement.

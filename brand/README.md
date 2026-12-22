@@ -20,7 +20,7 @@ Use [the two q’s](qq.svg) on their own at small sizes. They share an arrow. Ke
 
 Use one pose at a time. Give Cocoa something to do. Keep the paws, face and any object in view. The fur is `#895742`, the outline is `#1C2224` and the sign stays mint in both themes. The [circuit traces](tracks.svg) sit behind the computer.
 
-Cocoa’s monitor shows a [frame from Dead Shift](court.jpg) while the [game](../dead-shift/) is open. The three pixel icons mark changes you can make to the game. Use the [zombie](zombie.svg), [moon](moon.svg) and [shells](shells.svg) at small sizes with crisp edges.
+Cocoa’s monitor shows a [frame from Dead Shift](dead-shift/court.jpg) while the [game](../dead-shift/) is open. The three pixel icons mark changes you can make to the game. Use the [zombie](dead-shift/zombie.svg), [moon](dead-shift/moon.svg) and [shells](dead-shift/shells.svg) at small sizes with crisp edges.
 
 ## Type and colour
 
