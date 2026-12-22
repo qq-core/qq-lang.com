@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {boundMemory} from './worker.mjs'
 
 const here = name => new URL(name, import.meta.url)
-export const modules = ['bytes', 'encoding', 'html', 'map', 'map_iter', 'mem', 'sort', 'str', 'str_float', 'vec']
+export const modules = ['bytes', 'encoding', 'html', 'iter', 'map', 'map_iter', 'mem', 'sort', 'str', 'str_float', 'vec']
 
 export function build(repo, qq, view = repo) {
   // All compiler inputs, including the generated SDK module, stay in a temporary tree.
