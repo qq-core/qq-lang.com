@@ -88,6 +88,7 @@ async function run() {
   } finally { if(running===task)idle() }
 }
 el('run').onclick=run
+el('run').dataset.shortcut=/Mac|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl ↵'
 
 const options = document.querySelectorAll('[data-example]')
 const styles = document.querySelectorAll('[data-style]')
@@ -102,10 +103,12 @@ function unavailable(id) {
   el('mixed').hidden = true
   reading.textContent = 'Reading paused. Edit the source to try again.'
   lines = []
+  matchLine(0)
 }
 function draw(view) {
   moved.delete(source)
   moved.delete(reading)
+  matchLine(0)
   lines = view.lines
   reading.innerHTML = highlight(view.text).split('\n').map(line => {
     const indent = line.match(/^\s*/)[0].replaceAll('\t','    ').length
@@ -114,6 +117,7 @@ function draw(view) {
   el('mixed').hidden = !view.mixed
   reading.scrollLeft = 0
   align(source)
+  caret()
 }
 async function project(id) {
   try {
@@ -146,16 +150,58 @@ function preview(immediate=false) {
   const p = programs[name]
   if(current.source === p.source)draw(p.views[style-1])
   else {
+    lines = []
+    matchLine(0)
     if (immediate) reading.textContent = 'Reading…'
     debounce = setTimeout(()=>project(id),immediate ? 0 : 70)
   }
+}
+
+// Keep every output row mapped to the same qq line, even when a style expands it.
+const syntax = el('syntax')
+let matched = 0
+function matchLine(row) {
+  if (row === matched) return
+  matched = row
+  for (const span of reading.querySelectorAll('.peer')) span.classList.remove('peer')
+  const rows = reading.children
+  const hits = []
+  for (let i=lines.indexOf(row); row>0 && i>=0 && i<rows.length; i=lines.indexOf(row,i+1)) {
+    rows[i].classList.add('peer')
+    hits.push(i+1)
+  }
+  syntax.classList.toggle('following',!!hits.length)
+  if (hits.length) syntax.style.setProperty('--row',row-1)
+  const status = el('matched')
+  status.textContent = ''
+  if (!hits.length || !el('mixed').hidden) return
+  const last = hits.at(-1)
+  const range = last>hits[0] && last-hits[0]+1===hits.length ? hits[0]+'–'+last : hits.join(', ')
+  status.textContent = 'qq '+row+' → '+languages[style]+' '+range
+}
+function caret() {
+  const pos = source.selectionDirection === 'backward' ? source.selectionStart : source.selectionEnd
+  matchLine(document.activeElement===source ? source.value.slice(0,pos).split('\n').length : 0)
+}
+source.onfocus = source.onblur = source.onselectionchange = caret
+source.onpointerleave = reading.onpointerleave = caret
+source.onpointermove = event => {
+  if (event.pointerType!=='mouse' || !lines.length) return
+  const css = getComputedStyle(source)
+  const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop - parseFloat(css.paddingTop)
+  matchLine(1+Math.floor(y/parseFloat(css.lineHeight)))
+}
+reading.onpointerover = event => {
+  if (event.pointerType!=='mouse') return
+  const row = event.target.closest('#reading>span')
+  matchLine(row ? lines[Array.prototype.indexOf.call(reading.children,row)] || 0 : 0)
 }
 
 // The reader returns one 1-based source row per output row.
 const moved = new WeakMap()
 function align(from) {
   const forward = from === source, top = from.scrollTop
-  if (forward) el('syntax').style.transform = 'translate('+ -source.scrollLeft +'px,'+ -top +'px)'
+  if (forward) syntax.style.transform = 'translate('+ -source.scrollLeft +'px,'+ -top +'px)'
   if (!lines.length || moved.get(from) === top) return
   const to = forward ? reading : source, rows = reading.children
   if (!rows.length || to.scrollHeight === to.clientHeight) return
@@ -183,7 +229,7 @@ function align(from) {
 source.onscroll = () => align(source)
 reading.onscroll = () => align(reading)
 function paint(immediate = false) {
-  el('syntax').innerHTML = highlight(current.source)+'\n'
+  syntax.innerHTML = highlight(current.source)+'\n'
   preview(immediate)
 }
 function edit() {
@@ -218,7 +264,7 @@ function choose(n,reset=false) {
   el('inputLabel').textContent=p.label
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
-  el('syntax').style.transform=''
+  syntax.style.transform=''
   if(current.log)show(current.log.value,current.log.error)
   else show('Run to see the result.')
   status('Runs in your browser')

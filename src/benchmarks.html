@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#086353">
+<meta name="theme-color" content="#fff">
 <title>Benchmarks · qq</title>
 <link rel="icon" href="qq.svg" type="image/svg+xml">
 <script src="site.js"></script>
@@ -13,7 +13,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <!--header-->
-<main class="wrap measures" id="main" data-picker>
+<main class="wrap measures" id="main" data-picker="backend">
   <div class="measure-title"><h1>Benchmarks</h1><!--backend--></div>
   <div class="bench-top">
     <div>
@@ -60,7 +60,7 @@ python3 -B bench/apps/run.py --target native --json</code></pre>
     <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
     <p>The <a href="links.html#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>
   </section>
-  <!--flexgrep-->
+  <section id="flexgrep"><!--flexgrep--></section>
 </main>
 <!--footer-->
 <script src="terrain.js"></script>

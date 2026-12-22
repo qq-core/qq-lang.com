@@ -16,12 +16,12 @@ const origin = 'https://qq-lang.com/'
 const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'utf8')
 const out = path.join(__dirname, 'out')
 const site = path.join(__dirname, 'public')
-const mark = read('.github/qq.svg', root)
+const mark = read('brand/qq.svg')
 const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base64')
 
 const urls = []
 const descriptions = {
-  index: 'qq is a general-purpose programming language for coding agents. Edit and run qq in your browser. Read the same code in a Python, JavaScript or Go style.',
+  index: 'qq is a general-purpose language for coding agents. Less time from edit to tested code, with fewer tokens along the way. Try it in your browser.',
   play: 'Edit and run qq examples in your browser. Read the same program in a Python, JavaScript or Go style as you type.',
   docs: 'Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.',
   packages: 'Create a qq library, use it from an app, share it through Git and check the lockfile offline.',
@@ -62,8 +62,10 @@ function save(file, contents) {
 <meta property="og:type" content="website">
 <meta property="og:url" content="${origin}${route}">
 <meta property="og:title" content="${title}">
-<meta property="og:image" content="${origin}share.png">
-<meta property="og:image:alt" content="Cocoa the quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta property="og:image" content="${origin}share.png?v=workbench">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka presses Enter at a mint computer.">
 <meta name="twitter:card" content="summary_large_image">`)
     if (slug !== 'index') {
       fs.mkdirSync(path.join(site, slug), {recursive:true})
@@ -96,8 +98,8 @@ const sourceLinks = {
   raw:'https://raw.githubusercontent.com/'+repository+'/'+revision
 }
 const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')
-const header = template('nav.html',{...icons,repo,logo})
-const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>`
+const header = template('nav.html',{...icons,repo,logo,version})
+const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">Brand</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>`
 
 const examples = {
   links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
@@ -124,12 +126,14 @@ function runtime(compiler, reader) {
 
 async function main() {
   for (const dir of [out,site]) fs.mkdirSync(dir,{recursive:true})
-  for(const file of ['site.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
-  fs.copyFileSync(path.join(__dirname,'assets/share.png'), path.join(site,'share.png'))
+  for(const file of ['site.css','home.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
+  fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
-  for(const file of ['wave.svg','quokka.svg']) save(file,read('assets/'+file))
-  save('mono.woff2', fs.readFileSync(path.join(__dirname, 'assets/ibmplexmono.woff2')))
-  save('OFL.txt',read('assets/ibmplexmono-OFL.txt'))
+  for(const file of ['wave.svg','quokka.svg','terminal.svg','tracks.svg']) save(file,read('brand/'+file))
+  save('sans.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexsans.woff2')))
+  save('sans-OFL.txt',read('brand/ibmplexsans-OFL.txt'))
+  save('mono.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexmono.woff2')))
+  save('OFL.txt',read('brand/ibmplexmono-OFL.txt'))
   save('LICENSE.txt',read('LICENSE'))
 
   const {compiler, reader, flame, orbit, ui} = build(root, qq, view)

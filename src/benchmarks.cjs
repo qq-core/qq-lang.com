@@ -1,5 +1,8 @@
 const fs = require('node:fs')
+const {parse} = require('marked')
 const path = require('node:path')
+const {arrow} = require('./icons.cjs')
+const {ms,scores,comparison} = require('./overview.js')
 const highlight = require('./highlight.js')
 const {compiler_revision:revision,direct,native,sources,width,height} = require('../data/results.json')
 
@@ -16,26 +19,27 @@ const link = key => `<a href="benchmarks.html#${key}">${jobs[key][0]}</a>`
 const count = n => n.toLocaleString('en-US')
 const table = (head, rows) => `<div class="scroll-table"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 const row = (name,cells) => `<tr><th scope="row">${name}</th>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`
-const ms = t => (t/1e6).toFixed(2)
 function median({ns}) {
   const sorted = ns.toSorted((a,b)=>a-b)
   return (sorted[5]+sorted[6])/2
 }
 
+const backends = {aarch64:'Direct ARM64', native:'C11 + Clang'}
+const measurements = Object.fromEntries([direct,native].map(report=>[report.target,keys.map(key=>{
+  const task = {name:jobs[key][0].toLowerCase()}
+  for (const lang of languages) {
+    const p = report.tasks[key].programs[lang]
+    task[lang] = {time:median(p), lines:p.lines, o200k:p.o200k, min:Math.min(...p.ns), max:Math.max(...p.ns)}
+  }
+  return task
+})]))
+
 function results(report) {
-  const scores = languages.slice(1).map(lang => {
-    let faster=0, shorter=0, both=0, tokens=0
-    for (const {programs} of Object.values(report.tasks)) {
-      const a=programs.qq, b=programs[lang]
-      const fast=median(a)<median(b), short=a.lines<b.lines
-      faster+=fast
-      shorter+=short
-      both+=fast && short
-      tokens+=a.o200k<b.o200k
-    }
-    return row(lang,[faster,shorter,both,tokens].map(n=>n+' / '+keys.length))
+  const rows = languages.slice(1).map(lang => {
+    const wins=scores(measurements[report.target],lang)
+    return row(lang,[wins.time,wins.lines,wins.both,wins.o200k].map(n=>n+' / '+keys.length))
   })
-  return table(['Against','Faster','Fewer lines','Both','Fewer tokens'],scores)
+  return table(['Against','Faster','Fewer lines','Both','Fewer tokens'],rows)
 }
 
 function forAgents(versions,checkout,origin) {
@@ -68,32 +72,39 @@ function controls(name,options) {
     `<button data-show="${key}" aria-pressed="${!i}">${label}</button>`).join('')
   return `<div class="styles" role="group" aria-label="${name}">${buttons}</div>`
 }
-function overview(){
-  const metrics = {time:'Time (ms)',lines:'Lines',o200k:'Tokens'}
-  const html = 'The HTML example uses qq’s standard library. Rust scans tags without crates.'
-  const notes = {
-    time: 'Direct ARM64 on Apple Silicon. Median of 12 runs including startup and file I/O.',
-    lines: 'Whole files, including blanks and comments. '+html,
-    o200k: 'Whole files with o200k_base. Prompts and retries excluded. '+html
-  }
-  const tables = Object.keys(metrics).map(key=>{
-    const rows = keys.map(job=>{
-      const {programs}=direct.tasks[job]
-      const values=languages.map(lang=>key==='time'?median(programs[lang]):programs[lang][key])
-      return row(link(job),values.map(n=>{
-        const text=key==='time'?ms(n):count(n)
-        return n===Math.min(...values)?`<strong>${text}</strong>`:text
-      }))
-    })
-    return `<div data-panel="${key}" ${key==='time'?'':'hidden'}>${table(['Program',...languages],rows)}
-      <p class="fine">${direct.versions.qq}. ${notes[key]} <a href="benchmarks.html">Compare all ${keys.length*languages.length} programs</a></p></div>`
-  }).join('')
-  return `<section class="wrap overview" id="benchmarks">
-  <div class="compare" data-picker>
-    <div class="measure-title"><h2>Benchmarks</h2>${controls('Compare programs by',metrics)}</div>
-    ${tables}
-  </div>
-  <a class="map-link" href="benchmarks.html#map">${canvas(false)}Explore the terrain map →</a>
+function overview() {
+  const metrics = {time:'Less time', lines:'Fewer lines', o200k:'Fewer tokens'}
+  const {rows,note,wins} = comparison(measurements.aarch64,'Rust','time')
+  const options = Object.entries(backends).map(([id,label])=>`<option value="${id}">${label}</option>`)
+  const others = languages.slice(1).map(lang=>`<button data-other="${lang}" aria-pressed="${lang==='Rust'}">${lang}</button>`)
+  const counts = Object.entries(metrics).map(([id,label])=>`<button data-metric="${id}" aria-pressed="${id==='time'}"><span><b>${wins[id]}</b> / ${keys.length}</span><span>${label}</span></button>`)
+  return `<section class="wrap overview" id="benchmarks" aria-labelledby="measures">
+    <div class="measure-title">
+      <h2 id="measures">Benchmarks</h2>
+      <label><span>qq backend</span> <select id="backend">${options.join('')}</select></label>
+    </div>
+    <div class="rivals">qq <span>vs.</span>
+      <div role="group" aria-label="Compare qq with">${others.join('')}</div>
+    </div>
+    <div class="comparison">
+      <div class="totals" role="group" aria-label="Choose a measure">${counts.join('')}</div>
+      ${table(['Program','qq ms','Rust ms','Difference'],keys.map((job,i)=>row(link(job),rows[i])))}
+    </div>
+    <div id="score" role="status"></div>
+    <div class="notes">
+      <p>${direct.versions.qq} · Apple M5 Max · <span id="measure-note">${note}</span> Each pair starts at zero and has its own scale. For HTML, qq and Python use parsers. Rust and Go scan tags.</p>
+      <a href="benchmarks.html">All results and source ${arrow}</a>
+    </div>
+    <div class="field-note">
+      <a class="map-link" href="benchmarks.html#map">${canvas(false)}<span>Explore the route ${arrow}</span></a>
+      <div>
+        <h3>How do you check ${count(width*height)} answers?</h3>
+        <p>Give four programs the same map. Find the cheapest route to every reachable cell. Compare the four output files byte for byte.</p>
+        <a href="benchmarks.html?versus=Rust#terrain">See the four implementations ${arrow}</a>
+      </div>
+    </div>
+    <script type="application/json" id="measurements">${JSON.stringify(measurements)}</script>
+    <script src="overview.js" defer></script>
   </section>`
 }
 
@@ -119,7 +130,7 @@ function source(name,html) {
   return `<details class="program-source"><summary>Read the source</summary>
     <div class="side-by-side">
       <div><div class="code-name">qq</div><pre tabindex="0"><code>${highlight(sources[name].qq.trimEnd())}</code></pre></div>
-      <div data-picker>${controls('Compare qq with',{Rust:'Rust',Go:'Go',Python:'Python'})}${blocks.join('')}</div>
+      <div data-picker="versus">${controls('Compare qq with',{Rust:'Rust',Go:'Go',Python:'Python'})}${blocks.join('')}</div>
     </div>
   </details>`
 }
@@ -128,6 +139,7 @@ function benchmarks({save,read,html,template,header,footer,repo,origin,sourceRev
   for (const file of ['apps.zip','results.json']) save(file,fs.readFileSync(path.join(__dirname,'../data',file)))
   const bytes=fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
+  save('overview.js',read('src/overview.js'))
   save('benchmarks.css',read('src/benchmarks.css'))
   const readings = fn => [direct,native].map((report,i)=>
     `<div data-panel="${report.target}" ${i?'hidden':''}>${fn(report)}</div>`).join('')
@@ -143,25 +155,27 @@ function benchmarks({save,read,html,template,header,footer,repo,origin,sourceRev
   }).join('')
   const versions = Object.entries(native.versions).map(([lang,v])=>html(lang==='Python'?'Python '+v:v)).join(' · ')
   const checkout = repo+'/tree/'+revision
-  const flexgrepSource = repo+'/tree/'+sourceRevision+'/examples/flexgrep'
-  const flexgrep = `<section id="flexgrep">
-    <h2>Command-line search with flexgrep</h2>
-    <p><code>flexgrep</code> is a recursive text search tool written in qq. The benchmark checks counts, regex records and matching paths against ripgrep 16.0.0 on 262,144 text lines and one binary file.</p>
-    <p>On Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K, qq 0.8.11 built with clang 18.1.3 using <code>qq build -t native --release</code>. After one warm-up, 51 interleaved warm-cache runs measured 4.458 ms for flexgrep and 4.020 ms for ripgrep. The times include process startup and exclude compilation. This is a separate command-line measurement from the Apple Silicon comparison above.</p>
-    <p><a href="${flexgrepSource}/README.md">Source, benchmark and run instructions</a></p>
-  </section>`
+  const flexgrepSource = repo+'/blob/'+sourceRevision+'/examples/flexgrep/README.md'
+  const cliReport = `## Command-line search with flexgrep
+
+flexgrep is a recursive text search tool written in qq. We checked literal counts, regex matches and file paths against ripgrep 16.0.0 on 262,144 lines of text and one binary file.
+
+For literal counts, median time was 4.458 ms for flexgrep and 4.020 ms for ripgrep. We ran 51 interleaved warm-cache trials after one warmup, including startup and excluding compilation.
+
+This is a separate run on Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K. We built flexgrep with qq 0.8.11, Clang 18.1.3 and \`qq build -t native --release\`.
+
+[Source, benchmark and run instructions](${flexgrepSource})`
   const counts = (unit,read) => new Intl.ListFormat('en-GB').format(languages.map((lang,i)=>
     count(read(lang)) + (i ? ' in ' : ' '+unit+' in ') + lang))
   const reportLines = counts('lines',lang=>direct.tasks.reports.programs[lang].lines)
   const sourceTokens = counts('tokens',lang=>keys.reduce((sum,key)=>sum+direct.tasks[key].programs[lang].o200k,0))
   const kernels = read('data/kernels.md')
-  const cliReport = `## Flexgrep command-line search\n\nA recursive qq text search tool. Counts, regex records and matching paths were checked against ripgrep 16.0.0 on 262,144 text lines and one binary file. On Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K, qq 0.8.11 and clang 18.1.3, 51 interleaved warm-cache runs after one warm-up measured 4.458 ms for flexgrep and 4.020 ms for ripgrep. Timings include process startup and exclude compilation. This result uses a different machine and workload from the four-language benchmarks above.\n\n[Source and benchmark instructions](${flexgrepSource}/README.md)`
   save('benchmarks.txt',forAgents(versions,checkout,origin)+'\n'+cliReport+'\n\n## Seven smaller programs\n\n'+kernels)
-  const backend = controls('qq compiler backend',{aarch64:'Direct ARM64',native:'C11 + Clang'})
+  const backend = controls('qq compiler backend',backends)
   save('benchmarks.html',template('benchmarks.html',{
-    kernels:require('marked').parse(kernels),
+    kernels:parse(kernels),flexgrep:parse(cliReport),
     header,footer,backend,sections,versions,checkout,order,reportLines,sourceTokens,compiler:direct.versions.qq,links:keys.map(link).join(' · '),
-    scores:readings(results),map:canvas(true),flexgrep
+    scores:readings(results),map:canvas(true)
   }))
   return overview()
 }

@@ -10,13 +10,14 @@ function render(pages, {header,footer,version,html,save,icons,vsix,checksums}){
     let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
     if(slug==='editor') clean=clean.replace('</h1>', `$&<p>${vsix} · ${checksums}</p>`)
     if(slug==='examples') {
+      const build='To build it locally, use the compiler and standard library <a href="contributing.html#build-and-test">built from source</a>.'
       clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
-      clean=clean.replace('id="move-96-bodies-under-gravity">Move 96 bodies under gravity</h2>', '$&<p><a href="orbit.html">Try Orbit lab</a></p>')
-      clean=clean.replace('id="edit-controls-generated-from-types">Edit controls generated from types</h2>', '$&<p><a href="ui.html">Try the reflected UI</a></p>')
+      clean=clean.replace('id="move-96-bodies-under-gravity">Move 96 bodies under gravity</h2>', `$&<p><a href="orbit.html">Try Orbit lab</a>. ${build}</p>`)
+      clean=clean.replace('id="edit-controls-generated-from-types">Edit controls generated from types</h2>', `$&<p><a href="ui.html">Try the reflected UI</a>. ${build}</p>`)
     }
     save(slug+'.html',`<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafbf6">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>${html(name)}${/\bqq\b/.test(name)?'':' · qq'}</title>
 <link rel="icon" href="qq.svg" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>${header}

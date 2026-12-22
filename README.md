@@ -2,6 +2,8 @@
 
 The playground compiles [qq](https://github.com/qq-core/qq) in your browser. The three reading styles use the same parser and printer as the VS Code extension. Documentation, examples and standard library signatures come from a local qq checkout.
 
+[Brand guide and SVG masters](brand/) · [Compiler and standard library](https://github.com/qq-core/qq)
+
 ## Build
 
 Use Git, Node.js 22.13 or later, a qq checkout that includes `selfhost/src/view.qq` and `editors/vscode/reading/reader.js`, and its matching self-hosted compiler. Run these commands from this directory.
@@ -21,7 +23,7 @@ Open `out/index.html` directly for an offline preview. To check clean URLs over 
 
 The flame graph, Orbit lab and reflected UI are built from the repository examples. Orbit lab and the UI use `--release`. Each demo embeds its Wasm and runtime in one HTML page, including the offline copies under `out/`.
 
-To check the generated demos, supply a local Playwright package and a Chromium executable. These headless functional checks use SwiftShader and cover Canvas2D, WebGPU device recovery, narrow viewports and online and offline routes.
+To check the generated site, supply a local Playwright package and a Chromium executable. The headless checks cover playground line matching, benchmark links, Canvas2D, WebGPU device recovery, narrow viewports and online and offline routes.
 
 ```sh
 node play/demos.cjs /path/to/playwright /path/to/chromium
@@ -40,6 +42,4 @@ Then run `python3 -B collect.py ../qq ../arm.json ../native.json "$(git -C ../qq
 
 The separate [seven-program comparison](data/kernels.md) records one versioned run of `python3 -B bench/suite.py --qq bin/qq`. Keep the version, source links and counts with its medians when updating that table.
 
-The link preview uses [share.svg](assets/share.svg). Export it at 1200 × 630 as `assets/share.png` when the artwork changes.
-
-The site and compiler use the Apache License 2.0. The bundled IBM Plex Mono font has its own [SIL Open Font License](assets/ibmplexmono-OFL.txt).
+The site and compiler use the Apache License 2.0. IBM Plex [Sans](brand/ibmplexsans-OFL.txt) and [Mono](brand/ibmplexmono-OFL.txt) use the SIL Open Font License.
