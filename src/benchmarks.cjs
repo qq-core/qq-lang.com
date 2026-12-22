@@ -124,7 +124,7 @@ function source(name,html) {
   </details>`
 }
 
-function benchmarks({save,read,html,template,header,footer,repo,origin}) {
+function benchmarks({save,read,html,template,header,footer,repo,origin,sourceRevision}) {
   for (const file of ['apps.zip','results.json']) save(file,fs.readFileSync(path.join(__dirname,'../data',file)))
   const bytes=fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
@@ -143,17 +143,25 @@ function benchmarks({save,read,html,template,header,footer,repo,origin}) {
   }).join('')
   const versions = Object.entries(native.versions).map(([lang,v])=>html(lang==='Python'?'Python '+v:v)).join(' · ')
   const checkout = repo+'/tree/'+revision
+  const flexgrepSource = repo+'/tree/'+sourceRevision+'/examples/flexgrep'
+  const flexgrep = `<section id="flexgrep">
+    <h2>Command-line search with flexgrep</h2>
+    <p><code>flexgrep</code> is a recursive text search tool written in qq. The benchmark checks counts, regex records and matching paths against ripgrep 16.0.0 on 262,144 text lines and one binary file.</p>
+    <p>On Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K, qq 0.8.11 built with clang 18.1.3 using <code>qq build -t native --release</code>. After one warm-up, 51 interleaved warm-cache runs measured 4.458 ms for flexgrep and 4.020 ms for ripgrep. The times include process startup and exclude compilation. This is a separate command-line measurement from the Apple Silicon comparison above.</p>
+    <p><a href="${flexgrepSource}/README.md">Source, benchmark and run instructions</a></p>
+  </section>`
   const counts = (unit,read) => new Intl.ListFormat('en-GB').format(languages.map((lang,i)=>
     count(read(lang)) + (i ? ' in ' : ' '+unit+' in ') + lang))
   const reportLines = counts('lines',lang=>direct.tasks.reports.programs[lang].lines)
   const sourceTokens = counts('tokens',lang=>keys.reduce((sum,key)=>sum+direct.tasks[key].programs[lang].o200k,0))
   const kernels = read('data/kernels.md')
-  save('benchmarks.txt',forAgents(versions,checkout,origin)+'\n## Seven smaller programs\n\n'+kernels)
+  const cliReport = `## Flexgrep command-line search\n\nA recursive qq text search tool. Counts, regex records and matching paths were checked against ripgrep 16.0.0 on 262,144 text lines and one binary file. On Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K, qq 0.8.11 and clang 18.1.3, 51 interleaved warm-cache runs after one warm-up measured 4.458 ms for flexgrep and 4.020 ms for ripgrep. Timings include process startup and exclude compilation. This result uses a different machine and workload from the four-language benchmarks above.\n\n[Source and benchmark instructions](${flexgrepSource}/README.md)`
+  save('benchmarks.txt',forAgents(versions,checkout,origin)+'\n'+cliReport+'\n\n## Seven smaller programs\n\n'+kernels)
   const backend = controls('qq compiler backend',{aarch64:'Direct ARM64',native:'C11 + Clang'})
   save('benchmarks.html',template('benchmarks.html',{
     kernels:require('marked').parse(kernels),
     header,footer,backend,sections,versions,checkout,order,reportLines,sourceTokens,compiler:direct.versions.qq,links:keys.map(link).join(' · '),
-    scores:readings(results),map:canvas(true)
+    scores:readings(results),map:canvas(true),flexgrep
   }))
   return overview()
 }

@@ -35,7 +35,7 @@ const descriptions = {
   reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
   stability: 'Check which qq features and compiler interfaces are stable, evolving or experimental before choosing a toolchain.',
   contributing: 'Build and test the qq compiler and standard library from source, starting with the Rust bootstrap compiler.',
-  benchmarks: 'Compare the runtime, line counts and source tokens of four complete programs in qq, Rust, Go and Python. Download all the measurements and run them yourself.',
+  benchmarks: 'Compare four complete programs in qq, Rust, Go and Python. A separate flexgrep result measures command-line search on Linux. Download the measurements and run them yourself.',
   links: 'Compare HTML parsing, loopback HTTP, command-line startup and peak memory in qq, Rust, Go and Python.',
   flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.'
 }
@@ -152,7 +152,7 @@ async function main() {
   }
   save('programs.js','const programs='+JSON.stringify(programs)+'\n')
   const p = programs.links
-  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo,origin})
+  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo,origin,sourceRevision:revision})
   for (const file of ['install.sh','install.ps1']) save(file,read('scripts/'+file,root))
   const assets = repo+'/releases/download/'+version
   const vsix = `<a href="${assets}/qq-${version}.vsix">Download qq-${version}.vsix</a>`
