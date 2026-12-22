@@ -2,13 +2,15 @@
 <html lang="en">
 <head><base href="./">
 <link rel="canonical" href="https://qq-lang.com/">
-<meta name="description" content="qq is a general-purpose programming language for coding agents. Edit and run qq in your browser. Read the same code in a Python, JavaScript or Go style.">
-<meta property="og:description" content="qq is a general-purpose programming language for coding agents. Edit and run qq in your browser. Read the same code in a Python, JavaScript or Go style.">
+<meta name="description" content="qq is a general-purpose language for coding agents. Less time from edit to tested code, with fewer tokens along the way. Try it in your browser.">
+<meta property="og:description" content="qq is a general-purpose language for coding agents. Less time from edit to tested code, with fewer tokens along the way. Try it in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/">
 <meta property="og:title" content="The qq Programming Language">
-<meta property="og:image" content="https://qq-lang.com/share.png">
-<meta property="og:image:alt" content="Cocoa the quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta property="og:image" content="https://qq-lang.com/share.png?v=workbench">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka presses Enter at a mint computer.">
 <meta name="twitter:card" content="summary_large_image">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +19,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
 <script src="site.js"></script>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +32,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
+    <a class="release" href="stability/#surface-classification-matrix" title="What’s stable" aria-label="qq v0.8.11 · What’s stable">v0.8.11</a>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a data-install href="install/">Install</a>
@@ -40,7 +44,7 @@
       <a href="agents/">For agents</a>
       <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </nav>
-    <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path fill="currentColor" d="M10 2a8 8 0 0 1 0 16Z"/></svg></button>
+    <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.8 7.8 0 0 0 10 10Z"/></svg></button>
   </div>
 </header>
 
@@ -48,16 +52,14 @@
 <section class="intro">
   <div class="wrap welcome">
     <div class="summary">
-      <h1>A general-purpose language for coding agents.</h1>
-      <p>The goal is to get to tested code in less time, with fewer tokens.</p>
-      <p class="range">Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph in a browser</a> or boot a <a href="https://github.com/qq-core/qq/blob/68bba72d33441e5c458111fc4edb3cf1474084be/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
+      <h1>A general-purpose language <em>for <span>coding agents.</span></em></h1>
+      <p>Less time from edit to tested code, with fewer tokens along the way.</p>
+      <div class="actions">
+        <a class="button primary" href="#start">Get started <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <button class="button" id="agent"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button>
+      </div>
     </div>
-    <div class="actions">
-      <a class="button primary" href="#start">Get started</a>
-      <button class="button" id="agent"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button>
-      <a class="version" href="stability/#surface-classification-matrix">qq v0.8.11 · What’s stable</a>
-    </div>
-    <img class="friend" src="quokka.svg" width="260" height="286" alt="Cocoa the quokka holding the qq logo">
+    <img class="friend" src="terminal.svg" width="480" height="300" alt="Cocoa the quokka pressing Enter at a mint computer running qq">
   </div>
 </section>
 <section class="wrap play" id="play" aria-label="qq playground">
@@ -90,7 +92,7 @@
     </div>
     <div class="terminal">
       <label id="stdin"><strong id="inputLabel">HTML</strong><textarea id="input" rows="1" spellcheck="false" autocapitalize="off" maxlength="16384" aria-labelledby="inputLabel">&lt;a href=&quot;/docs&quot;&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</textarea></label>
-      <button id="run" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><svg class="fill" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run</span></button>
+      <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><svg class="fill" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run</span></button>
       <div class="result"><strong>Output</strong><pre tabindex="0" id="out" aria-live="polite">Read the docs -&gt; /docs</pre></div>
     </div>
     <div class="reading">
@@ -119,35 +121,57 @@
   </div>
   <div class="below">
     <p><span id="status" role="status">Runs in your browser.</span> <a href="#how">How it works</a></p>
+    <span id="matched"></span>
     <p id="mixed" hidden>Some lines use the original qq syntax.</p>
   </div>
 </section>
-<section class="wrap overview" id="benchmarks">
-  <div class="compare" data-picker>
-    <div class="measure-title"><h2>Benchmarks</h2><div class="styles" role="group" aria-label="Compare programs by"><button data-show="time" aria-pressed="true">Time (ms)</button><button data-show="lines" aria-pressed="false">Lines</button><button data-show="o200k" aria-pressed="false">Tokens</button></div></div>
-    <div data-panel="time" ><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Python</th></tr></thead><tbody><tr><th scope="row"><a href="benchmarks/#reports">Request report</a></th><td><strong>54.33</strong></td><td>58.92</td><td>97.98</td><td>432.88</td></tr><tr><th scope="row"><a href="benchmarks/#stacks">Stack profile</a></th><td><strong>16.20</strong></td><td>16.93</td><td>16.90</td><td>107.53</td></tr><tr><th scope="row"><a href="benchmarks/#terrain">Terrain routing</a></th><td><strong>5.49</strong></td><td>6.13</td><td>7.25</td><td>96.26</td></tr><tr><th scope="row"><a href="benchmarks/#links">HTML catalogue</a></th><td><strong>7.49</strong></td><td>12.38</td><td>24.82</td><td>244.95</td></tr></tbody></table></div>
-      <p class="fine">qq 0.8.11. Direct ARM64 on Apple Silicon. Median of 12 runs including startup and file I/O. <a href="benchmarks/">Compare all 16 programs</a></p></div><div data-panel="lines" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Python</th></tr></thead><tbody><tr><th scope="row"><a href="benchmarks/#reports">Request report</a></th><td><strong>21</strong></td><td>40</td><td>57</td><td>32</td></tr><tr><th scope="row"><a href="benchmarks/#stacks">Stack profile</a></th><td>21</td><td>31</td><td>54</td><td><strong>19</strong></td></tr><tr><th scope="row"><a href="benchmarks/#terrain">Terrain routing</a></th><td><strong>45</strong></td><td>58</td><td>72</td><td>61</td></tr><tr><th scope="row"><a href="benchmarks/#links">HTML catalogue</a></th><td><strong>112</strong></td><td>320</td><td>279</td><td>135</td></tr></tbody></table></div>
-      <p class="fine">qq 0.8.11. Whole files, including blanks and comments. The HTML example uses qq’s standard library. Rust scans tags without crates. <a href="benchmarks/">Compare all 16 programs</a></p></div><div data-panel="o200k" hidden><div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Python</th></tr></thead><tbody><tr><th scope="row"><a href="benchmarks/#reports">Request report</a></th><td>223</td><td>296</td><td>376</td><td><strong>221</strong></td></tr><tr><th scope="row"><a href="benchmarks/#stacks">Stack profile</a></th><td>193</td><td>284</td><td>338</td><td><strong>144</strong></td></tr><tr><th scope="row"><a href="benchmarks/#terrain">Terrain routing</a></th><td><strong>432</strong></td><td>607</td><td>596</td><td>479</td></tr><tr><th scope="row"><a href="benchmarks/#links">HTML catalogue</a></th><td>1,245</td><td>2,662</td><td>2,013</td><td><strong>1,036</strong></td></tr></tbody></table></div>
-      <p class="fine">qq 0.8.11. Whole files with o200k_base. Prompts and retries excluded. The HTML example uses qq’s standard library. Rust scans tags without crates. <a href="benchmarks/">Compare all 16 programs</a></p></div>
-  </div>
-  <a class="map-link" href="benchmarks/#map"><canvas id="terrain-map" width="768" height="512" aria-hidden="true" hidden></canvas>Explore the terrain map →</a>
+<section class="wrap overview" id="benchmarks" aria-labelledby="measures">
+    <div class="measure-title">
+      <h2 id="measures">Benchmarks</h2>
+      <label><span>qq backend</span> <select id="backend"><option value="aarch64">Direct ARM64</option><option value="native">C11 + Clang</option></select></label>
+    </div>
+    <div class="rivals">qq <span>vs.</span>
+      <div role="group" aria-label="Compare qq with"><button data-other="Rust" aria-pressed="true">Rust</button><button data-other="Go" aria-pressed="false">Go</button><button data-other="Python" aria-pressed="false">Python</button></div>
+    </div>
+    <div class="comparison">
+      <div class="totals" role="group" aria-label="Choose a measure"><button data-metric="time" aria-pressed="true"><span><b>4</b> / 4</span><span>Less time</span></button><button data-metric="lines" aria-pressed="false"><span><b>4</b> / 4</span><span>Fewer lines</span></button><button data-metric="o200k" aria-pressed="false"><span><b>4</b> / 4</span><span>Fewer tokens</span></button></div>
+      <div class="scroll-table"><table><thead><tr><th scope="col">Program</th><th scope="col">qq ms</th><th scope="col">Rust ms</th><th scope="col">Difference</th></tr></thead><tbody><tr><th scope="row"><a href="benchmarks/#reports">Request report</a></th><td><div class="duet"><b>54.33</b><div class="pair" aria-hidden="true"><i style="width:92.20106474696921%"></i><i style="width:100%"></i></div></div></td><td>58.92</td><td><strong class="under">7.8% less</strong></td></tr><tr><th scope="row"><a href="benchmarks/#stacks">Stack profile</a></th><td><div class="duet"><b>16.20</b><div class="pair" aria-hidden="true"><i style="width:95.70952831024604%"></i><i style="width:100%"></i></div></div></td><td>16.93</td><td><strong class="under">4.3% less</strong></td></tr><tr><th scope="row"><a href="benchmarks/#terrain">Terrain routing</a></th><td><div class="duet"><b>5.49</b><div class="pair" aria-hidden="true"><i style="width:89.41898125509373%"></i><i style="width:100%"></i></div></div></td><td>6.14</td><td><strong class="under">11% less</strong></td></tr><tr><th scope="row"><a href="benchmarks/#links">HTML catalogue</a></th><td><div class="duet"><b>7.49</b><div class="pair" aria-hidden="true"><i style="width:60.50067388127271%"></i><i style="width:100.00000000000001%"></i></div></div></td><td>12.38</td><td><strong class="under">39% less</strong></td></tr></tbody></table></div>
+    </div>
+    <div id="score" role="status"></div>
+    <div class="notes">
+      <p>qq 0.8.11 · Apple M5 Max · <span id="measure-note">Median of 12 fresh processes after warmup, including startup and file I/O. Timing ranges overlap for stack profile and terrain routing.</span> Each pair starts at zero and has its own scale. For HTML, qq and Python use parsers. Rust and Go scan tags.</p>
+      <a href="benchmarks/">All results and source <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    </div>
+    <div class="field-note">
+      <a class="map-link" href="benchmarks/#map"><canvas id="terrain-map" width="768" height="512" aria-hidden="true" hidden></canvas><span>Explore the route <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></a>
+      <div>
+        <h3>How do you check 393,216 answers?</h3>
+        <p>Give four programs the same map. Find the cheapest route to every reachable cell. Compare the four output files byte for byte.</p>
+        <a href="benchmarks/?versus=Rust#terrain">See the four implementations <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div>
+    <script type="application/json" id="measurements">{"aarch64":[{"name":"request report","qq":{"time":54326000.5,"lines":21,"o200k":223,"min":52605625,"max":54925625},"Rust":{"time":58921229,"lines":40,"o200k":296,"min":57615500,"max":62787500},"Go":{"time":97983979,"lines":57,"o200k":376,"min":95385500,"max":103395625},"Python":{"time":432879333.5,"lines":32,"o200k":221,"min":421553500,"max":459216250}},{"name":"stack profile","qq":{"time":16202187.5,"lines":21,"o200k":193,"min":15558750,"max":16902666},"Rust":{"time":16928500,"lines":31,"o200k":284,"min":16521584,"max":17702583},"Go":{"time":16902750,"lines":54,"o200k":338,"min":16481750,"max":17844917},"Python":{"time":107526708.5,"lines":19,"o200k":144,"min":105301125,"max":114309792}},{"name":"terrain routing","qq":{"time":5485854.5,"lines":45,"o200k":432,"min":5055584,"max":6767125},"Rust":{"time":6135000,"lines":58,"o200k":607,"min":5597166,"max":7200459},"Go":{"time":7247667,"lines":72,"o200k":596,"min":6278000,"max":7723500},"Python":{"time":96257771,"lines":61,"o200k":479,"min":92176958,"max":107391500}},{"name":"html catalogue","qq":{"time":7492542,"lines":112,"o200k":1245,"min":6576708,"max":7747416},"Rust":{"time":12384229,"lines":320,"o200k":2662,"min":11697250,"max":12807625},"Go":{"time":24819999.5,"lines":279,"o200k":2013,"min":24540792,"max":26425542},"Python":{"time":244945208.5,"lines":135,"o200k":1036,"min":241935792,"max":250146042}}],"native":[{"name":"request report","qq":{"time":49035771,"lines":21,"o200k":223,"min":48139625,"max":50562542},"Rust":{"time":59456166,"lines":40,"o200k":296,"min":58218083,"max":62127625},"Go":{"time":98511854,"lines":57,"o200k":376,"min":95937208,"max":102388541},"Python":{"time":432827208,"lines":32,"o200k":221,"min":422395500,"max":446990042}},{"name":"stack profile","qq":{"time":14193208.5,"lines":21,"o200k":193,"min":13912750,"max":15806416},"Rust":{"time":17138875,"lines":31,"o200k":284,"min":16589959,"max":19104041},"Go":{"time":17231562,"lines":54,"o200k":338,"min":16779167,"max":19136625},"Python":{"time":109744292,"lines":19,"o200k":144,"min":107210458,"max":116111125}},{"name":"terrain routing","qq":{"time":4962292,"lines":45,"o200k":432,"min":4681750,"max":5562208},"Rust":{"time":5935000,"lines":58,"o200k":607,"min":5615084,"max":6620166},"Go":{"time":6614333.5,"lines":72,"o200k":596,"min":6141500,"max":7401458},"Python":{"time":93975374.5,"lines":61,"o200k":479,"min":92733334,"max":95284792}},{"name":"html catalogue","qq":{"time":7120896,"lines":112,"o200k":1245,"min":6215917,"max":7694500},"Rust":{"time":12262333,"lines":320,"o200k":2662,"min":11486125,"max":14076000},"Go":{"time":24603041.5,"lines":279,"o200k":2013,"min":23746500,"max":26487125},"Python":{"time":246999125,"lines":135,"o200k":1036,"min":243281791,"max":252164916}}]}</script>
+    <script src="overview.js" defer></script>
   </section>
 <div class="details">
   <section class="wrap columns" id="how">
     <div>
+      <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5h14v14H5zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></svg>
       <h2>Write it in qq</h2>
-      <p>The compiler checks ownership, borrows and effects. There’s no garbage collector or lifetime syntax. The compiler itself is <a href="https://github.com/qq-core/qq/tree/68bba72d33441e5c458111fc4edb3cf1474084be/selfhost/src">written in qq</a>.</p>
-      <p><a href="learn/">Read a program</a> · <a href="library/">Standard library</a></p>
+      <p>The compiler checks ownership, borrows and effects. There’s no garbage collector or lifetime syntax. The <a href="https://github.com/qq-core/qq/tree/68bba72d33441e5c458111fc4edb3cf1474084be/selfhost/src">compiler itself</a> is written in qq.</p>
+      <a href="learn/">Read a program <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
     <div>
-      <h2>Read it your way</h2>
-      <p>Put a Python, JavaScript or Go view next to your qq file in VS Code. It follows you as you scroll or switch files.</p>
-      <p><a href="editor/">Use qq in VS Code</a></p>
+      <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>
+      <h2>What can it build?</h2>
+      <p>Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph</a> in your browser or boot a <a href="https://github.com/qq-core/qq/blob/68bba72d33441e5c458111fc4edb3cf1474084be/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
+      <a href="examples/">See the examples <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
     <div>
+      <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm2 5 3 3-3 3m6 0h5"/></svg>
       <h2>Give it to your agent</h2>
-      <p>Ask it to port one tool from your project. Run the same tests in both languages. <a href="https://github.com/qq-core/qq/blob/68bba72d33441e5c458111fc4edb3cf1474084be/bench/agent_cost/friction.md">Repeated mistakes</a> help us decide what to fix.</p>
-      <p><a href="agents/">Try the agent guide</a> · <a href="llms.txt">llms.txt</a></p>
+      <p>Pick one tool from your project. Ask your agent to port it to qq. Run the same tests and see where it gets stuck.</p>
+      <a href="agents/">Try the agent guide <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
   </section>
 </div>
@@ -207,7 +231,7 @@ qq run -t interp -- hello</pre>
     M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
-</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>
+</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">Brand</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>
 <dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
 

@@ -18,7 +18,7 @@ function decodeBytes(s) {
     if (!button) return
     button.setAttribute('aria-checked', dark)
     button.title = dark ? 'Switch to light mode' : 'Switch to dark mode'
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bar').trim()
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--paper').trim()
   }
   refresh()
   system.addEventListener('change', refresh)
@@ -34,6 +34,9 @@ function decodeBytes(s) {
     }
     const menu = document.getElementById('menu')
     const links = document.getElementById('navbar')
+    for (const link of links.querySelectorAll('a')) {
+      if (new URL(link.href).pathname === location.pathname) link.setAttribute('aria-current','page')
+    }
     function toggle(open) {
       links.classList.toggle('open', open)
       menu.setAttribute('aria-expanded', open)
@@ -48,6 +51,7 @@ function decodeBytes(s) {
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && links.classList.contains('open')) { toggle(false); menu.focus() }
     })
+    const query=new URLSearchParams(location.search)
     for (const picker of document.querySelectorAll('[data-picker]')) {
       const owned = attr => [...picker.querySelectorAll('['+attr+']')].filter(el=>el.closest('[data-picker]')===picker)
       const buttons=owned('data-show'), panels=owned('data-panel')
@@ -55,6 +59,17 @@ function decodeBytes(s) {
         for (const other of buttons) other.setAttribute('aria-pressed',other===button)
         for (const panel of panels) panel.hidden=panel.dataset.panel!==button.dataset.show
       }
+      const initial=query.get(picker.dataset.picker)
+      if (initial) buttons.find(b=>b.dataset.show===initial)?.click()
+    }
+    if (query.has('backend') || query.has('versus')) {
+      // A fragment link under <base> would otherwise reload the default comparison.
+      for (const link of document.querySelectorAll('.measures a[href*="#"]')) {
+        if (link.pathname===location.pathname) link.search=location.search
+      }
+      const target=document.getElementById(location.hash.slice(1))
+      const source=target?.querySelector(':scope > .program-source')
+      if (source && query.has('versus')) source.open=true
     }
     refresh()
   })
