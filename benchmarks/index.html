@@ -2,8 +2,8 @@
 <html lang="en">
 <head><base href="../">
 <link rel="canonical" href="https://qq-lang.com/benchmarks/">
-<meta name="description" content="Compare the runtime, line counts and source tokens of four complete programs in qq, Rust, Go and Python. Download all the measurements and run them yourself.">
-<meta property="og:description" content="Compare the runtime, line counts and source tokens of four complete programs in qq, Rust, Go and Python. Download all the measurements and run them yourself.">
+<meta name="description" content="Compare four complete programs in qq, Rust, Go and Python. A separate flexgrep result measures command-line search on Linux. Download the measurements and run them yourself.">
+<meta property="og:description" content="Compare four complete programs in qq, Rust, Go and Python. A separate flexgrep result measures command-line search on Linux. Download the measurements and run them yourself.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/benchmarks/">
 <meta property="og:title" content="Benchmarks · qq">
@@ -1538,6 +1538,12 @@ python3 -B bench/apps/run.py --target native --json</code></pre>
     <p>The inputs are synthetic. For the map, each step costs 1 to 9. You can move up, down, left or right over land. All four programs group pending cells by cost. A separate implementation uses a priority queue to check every distance. The map traces one of the cheapest routes using those distances.</p>
     <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
     <p>The <a href="links/#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>
+  </section>
+  <section id="flexgrep">
+    <h2>Command-line search with flexgrep</h2>
+    <p><code>flexgrep</code> is a recursive text search tool written in qq. The benchmark checks counts, regex records and matching paths against ripgrep 16.0.0 on 262,144 text lines and one binary file.</p>
+    <p>On Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K, qq 0.8.11 built with clang 18.1.3 using <code>qq build -t native --release</code>. After one warm-up, 51 interleaved warm-cache runs measured 4.458 ms for flexgrep and 4.020 ms for ripgrep. The times include process startup and exclude compilation. This is a separate command-line measurement from the Apple Silicon comparison above.</p>
+    <p><a href="https://github.com/qq-core/qq/tree/68bba72d33441e5c458111fc4edb3cf1474084be/examples/flexgrep/README.md">Source, benchmark and run instructions</a></p>
   </section>
 </main>
 <footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">

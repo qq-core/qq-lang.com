@@ -96,7 +96,7 @@
 </ul>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <ul>
-<li><code>qq help COMMAND</code> writes to stderr. <code>qq std --json</code> lists modules. <code>qq std bytes</code> lists signatures. <code>qq doc --no-deps std/bytes</code> adds notes. Search with <code>qq find &quot;borrowed substring&quot; --json</code>. Inspect views with <code>qq ownership Reader.take --json std/bytes</code>.</li>
+<li><code>qq help COMMAND</code> writes to stdout on success. Usage errors go to stderr. <code>qq std --json</code> lists modules. <code>qq std bytes</code> lists signatures. <code>qq doc --no-deps std/bytes</code> adds notes. Search with <code>qq find &quot;borrowed substring&quot; --json</code>. Inspect views with <code>qq ownership Reader.take --json std/bytes</code>.</li>
 <li><code>qq s --json FILE</code> lists declarations even on type errors. <code>--pub</code> hides <code>_</code> and <code>pkg</code> names. <code>qq x NAME -b 512 FILE</code> caps context at 512 bytes. Use <code>qq refs NAME FILE</code>, <code>qq m FILE</code> and <code>qq impact NAME --tests FILE</code>.</li>
 <li><code>qq c --json FILE</code> exits 0 clean, 1 errors, 2 usage. <code>--warn-leaks</code> adds leak checks. <code>qq explain E130 --json</code> works offline. <code>--fix --dry-run</code> previews edits even at exit 1. <code>--fix --atomic</code> rechecks before writing.</li>
 <li><code>qq t FILE</code> runs inline tests. List each root or omit files for the manifest entry. <code>-k TEXT</code> filters names. <code>--affected NAME</code> takes one root and supports <code>-k</code>. <code>qq d FILE</code> compares backends. <code>qq t -t interp --interleave=16 FILE</code> explores thread schedules.</li>

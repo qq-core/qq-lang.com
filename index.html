@@ -50,7 +50,7 @@
     <div class="summary">
       <h1>A general-purpose language for coding agents.</h1>
       <p>The goal is to get to tested code in less time, with fewer tokens.</p>
-      <p class="range">Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph in a browser</a> or boot a <a href="https://github.com/qq-core/qq/blob/v0.8.11/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
+      <p class="range">Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph in a browser</a> or boot a <a href="https://github.com/qq-core/qq/blob/68bba72d33441e5c458111fc4edb3cf1474084be/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
     </div>
     <div class="actions">
       <a class="button primary" href="#start">Get started</a>
@@ -136,7 +136,7 @@
   <section class="wrap columns" id="how">
     <div>
       <h2>Write it in qq</h2>
-      <p>The compiler checks ownership, borrows and effects. There’s no garbage collector or lifetime syntax. The compiler itself is <a href="https://github.com/qq-core/qq/tree/v0.8.11/selfhost/src">written in qq</a>.</p>
+      <p>The compiler checks ownership, borrows and effects. There’s no garbage collector or lifetime syntax. The compiler itself is <a href="https://github.com/qq-core/qq/tree/68bba72d33441e5c458111fc4edb3cf1474084be/selfhost/src">written in qq</a>.</p>
       <p><a href="learn/">Read a program</a> · <a href="library/">Standard library</a></p>
     </div>
     <div>
@@ -146,7 +146,7 @@
     </div>
     <div>
       <h2>Give it to your agent</h2>
-      <p>Ask it to port one tool from your project. Run the same tests in both languages. <a href="https://github.com/qq-core/qq/blob/v0.8.11/bench/agent_cost/friction.md">Repeated mistakes</a> help us decide what to fix.</p>
+      <p>Ask it to port one tool from your project. Run the same tests in both languages. <a href="https://github.com/qq-core/qq/blob/68bba72d33441e5c458111fc4edb3cf1474084be/bench/agent_cost/friction.md">Repeated mistakes</a> help us decide what to fix.</p>
       <p><a href="agents/">Try the agent guide</a> · <a href="llms.txt">llms.txt</a></p>
     </div>
   </section>
@@ -197,7 +197,7 @@ qq run -t interp -- hello</pre>
 <section class="wrap limits">
   <details><summary>What runs in this playground?</summary>
     <p>The self-hosted qq compiler runs as WebAssembly in your browser. It compiles a single file and runs it in a worker. Your code stays on this device. You can pass input with <code>arg(1)</code> and print to standard output or standard error.</p>
-    <p>You can import <code>bytes</code>, <code>encoding</code>, <code>html</code>, <code>map</code>, <code>map_iter</code>, <code>mem</code>, <code>sort</code>, <code>str</code>, <code>str_float</code>, <code>vec</code>. The playground has no filesystem or network access. Each run has a three-second time limit. Source, input and combined output are limited to 16 KiB each.</p>
+    <p>You can import <code>bytes</code>, <code>encoding</code>, <code>html</code>, <code>iter</code>, <code>map</code>, <code>map_iter</code>, <code>mem</code>, <code>sort</code>, <code>str</code>, <code>str_float</code>, <code>vec</code>. The playground has no filesystem or network access. Each run has a three-second time limit. Source, input and combined output are limited to 16 KiB each.</p>
   </details>
 </section>
 </main>

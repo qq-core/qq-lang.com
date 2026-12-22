@@ -1,8 +1,8 @@
 const module={exports:{}}
-const Buffer={byteLength:s=>new TextEncoder().encode(s).length}
 // Run the compiler’s parser locally. No source text leaves the editor.
-async function makeReader(bytes) {
+async function makeReader(bytes, { linesOnly = false } = {}) {
   const module = await WebAssembly.compile(bytes)
+  const maxBytes = 128 * 1024
   const encode = new TextEncoder(), decode = new TextDecoder('utf-8', { fatal: true })
   let app, ptr, size, result
   const env = {
@@ -14,8 +14,10 @@ async function makeReader(bytes) {
   }
   return function project(src, style) {
     if (![1, 2, 3].includes(style)) throw new Error('Unknown reading style.')
-    if (src.length > 131072 || Buffer.byteLength(src) > 131072) return paused('This file exceeds 128 KiB.')
-    const input = encode.encode(style + src)
+    // The first byte is a style digit. Bit 2 skips navigation metadata.
+    const mode = linesOnly ? style | 4 : style
+    const input = src.length <= maxBytes && encode.encode(mode + src)
+    if (!input || input.length > maxBytes + 1) return paused('This file exceeds 128 KiB.')
     if (!app) {
       app = new WebAssembly.Instance(module, { env }).exports
       app.__qq_init?.()
@@ -28,11 +30,11 @@ async function makeReader(bytes) {
       memory[ptr + size] = 0
       result = ''
       const status = app.main()
-      app.qq_free(ptr)
+      app.qq_free?.(ptr)
       if (status || !result) return paused('Finish the qq expression to resume.')
       const view = JSON.parse(result)
       view.mixed = /^(?:#|\/\/) qq \| /m.test(view.text)
-      mapSites(src, view)
+      if (!linesOnly) mapSites(src, view)
       return view
     } catch (error) {
       app = undefined
@@ -89,7 +91,7 @@ module.exports = { makeReader, starts, bound }
 let reader
 self.onmessage = async ({data:{id,source,style,bytes}}) => {
   try {
-    reader ??= module.exports.makeReader(bytes)
+    reader ??= module.exports.makeReader(bytes, {linesOnly:true})
     const project = await reader
     const {text, lines, mixed, paused} = project(source,style)
     self.postMessage({id,text:text.trimEnd(),lines,mixed,paused})

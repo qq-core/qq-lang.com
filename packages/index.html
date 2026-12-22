@@ -44,6 +44,8 @@
 <p>Start in an empty directory. The first command creates a library with <code>src/lib.qq</code>. The second creates an app with <code>src/main.qq</code>.</p>
 <pre tabindex="0">qq init --lib units
 qq init demo</pre>
+<p>For scripts, add <code>--json</code> to get one object with the new directory and whether it is a library.</p>
+<pre tabindex="0">qq init demo --json</pre>
 <p>Replace <code>units/src/lib.qq</code> with a function that converts kibibytes to bytes and a test for it.</p>
 <pre tabindex="0"><code><span class="fn">kib</span>(n <span class="kw">uint</span>) <span class="kw">uint</span>: n*<span class="num">1024</span>
 
