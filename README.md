@@ -13,11 +13,19 @@ npm run build -- ../qq ../qq/bin/qq
 
 The build checks the compiler version against `ai.txt` and `llms.txt`, runs all six examples and verifies all three reading styles. It works in a temporary directory and leaves the compiler checkout alone. Documentation and library links use the checkout’s commit. Release and installer links use the version reported by `qq --version`. An optional third argument selects a separate checkout for the reading tools.
 
-Use the [v0.8.11 checkout](https://github.com/qq-core/qq/tree/v0.8.11) and its compiler for this version of the site. The [0.8.10 build instructions](https://github.com/qq-core/qq-lang.com/blob/96cf52feb52e817c1c15508cae41371522268ae1/README.md#build) cover the earlier split between the compiler and reader.
+The browser demos require `web.surface` in that checkout’s `std/web.qq` and its `particle_field.qq` and `web_ui.qq` examples. Use the matching compiler revision. The live site’s source links identify its checkout.
 
 The homepage and install guide share the command templates. Both installers come from the compiler checkout under `scripts/`. Before publishing, check that the corresponding GitHub release contains the four SDK archives, the VS Code extension and `SHA256SUMS.txt`. The download links use the version reported by `qq --version`.
 
 Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
+
+The flame graph, Orbit lab and reflected UI are built from the repository examples. Orbit lab and the UI use `--release`. Each demo embeds its Wasm and runtime in one HTML page, including the offline copies under `out/`.
+
+To check the generated demos, supply a local Playwright package and a Chromium executable. These headless functional checks use SwiftShader and cover Canvas2D, WebGPU device recovery, narrow viewports and online and offline routes.
+
+```sh
+node play/demos.cjs /path/to/playwright /path/to/chromium
+```
 
 ## Refresh measured results
 

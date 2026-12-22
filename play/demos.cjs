@@ -1,0 +1,139 @@
+// Check generated online and offline demos with headless Chromium.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const http = require('node:http')
+const path = require('node:path')
+const {pathToFileURL} = require('node:url')
+const {chromium} = require(process.argv[2] || 'playwright')
+const root = path.resolve(__dirname, '..')
+const server = http.createServer((req, res) => {
+  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+  const directory = pathname.startsWith('/offline/') ? 'out' : 'public'
+  const name = directory === 'out' ? pathname.slice(9) : pathname.endsWith('/') ? pathname + 'index.html' : pathname
+  const file = path.resolve(root, directory, '.' + (name.startsWith('/') ? name : '/' + name))
+  if (!file.startsWith(path.join(root, directory) + path.sep) || !fs.existsSync(file)) { res.writeHead(404).end(); return }
+  const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'application/octet-stream'
+  res.setHeader('Content-Type', type)
+  res.end(fs.readFileSync(file))
+})
+
+async function run(browser, name, gpu, offline, origin) {
+  const page = await browser.newPage({viewport:{width:1024,height:1080}})
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.addInitScript(({gpu}) => {
+    window.siteDevices = []
+    window.siteCopies = 0
+    if (gpu) {
+      const request = GPUAdapter.prototype.requestDevice
+      GPUAdapter.prototype.requestDevice = async function(...a) { const d = await request.apply(this,a); siteDevices.push(d); return d }
+    } else Object.defineProperty(navigator,'gpu',{value:undefined})
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function(...a) { siteCopies++; return drawImage.apply(this,a) }
+  }, {gpu})
+  const url = offline === 'file' ? pathToFileURL(path.join(root,'out',name+'.html')).href
+    : origin + (offline ? '/offline/'+name+'.html' : '/'+name+'/')
+  await page.goto(url)
+  const id = name === 'orbit' ? '#particle-field' : '#ui'
+  const status = name === 'orbit' ? '#orbit-status' : '#status'
+  await page.waitForFunction(selector => {
+    const e = document.querySelector(selector)
+    return e && (e.dataset.backend || e.textContent.includes('WEB_UI_OK'))
+  }, status)
+  const mode = () => page.locator(status).evaluate(e => e.dataset.backend || (/webgpu/.test(e.textContent) ? 'webgpu' : 'canvas2d'))
+  assert.equal(await mode(), gpu ? 'webgpu' : 'canvas2d')
+  await page.locator(id).evaluate(e => { window.original = e; window.savedChildren = [...e.querySelectorAll('*')] })
+  assert.equal(await page.locator(id+' canvas').count(),2)
+  assert.equal(await page.locator('title').textContent(), name === 'orbit' ? 'Orbit lab · qq' : 'Reflected UI · qq')
+  const links = await page.locator('body > div a').evaluateAll(els => els.map(e => ({text:e.textContent,href:e.href})))
+  assert.equal(links.length,2)
+  assert(links[1].href.endsWith('examples'+(offline?'.html':'/')+'#'+(name==='orbit'?'move-96-bodies-under-gravity':'edit-controls-generated-from-types')),JSON.stringify(links))
+  if (name === 'orbit') {
+    await page.locator('#pause').click()
+    const before = await page.locator(status).getAttribute('data-ticks')
+    await page.locator('#step').click()
+    assert.equal(Number(await page.locator(status).getAttribute('data-ticks')),Number(before)+1)
+    await page.locator('#preset').click()
+    assert.equal(Number(await page.locator(status).getAttribute('data-preset')),1)
+  }
+  const gesture = async () => {
+    const box = await page.locator(id).boundingBox()
+    await page.mouse.click(box.x+24,box.y+113)
+  }
+  if (name === 'ui') {
+    const before = await page.locator(status).textContent()
+    await gesture()
+    assert.notEqual(await page.locator(status).textContent(),before)
+  }
+  if (gpu) {
+    await page.evaluate(async () => { window.oldDevice = siteDevices.at(-1); oldDevice.destroy(); await oldDevice.lost })
+    if (name === 'orbit') await page.locator('#step').click()
+    else {
+      // A single callback renders fallback and starts asynchronous reacquisition.
+      await page.locator(id).evaluate(e => e.dispatchEvent(new PointerEvent('pointermove',{pointerId:1,isPrimary:true,clientX:e.getBoundingClientRect().x+20,clientY:e.getBoundingClientRect().y+20})))
+    }
+    assert.equal(await mode(),'canvas2d')
+    await page.waitForFunction(() => siteDevices.length > 1)
+    // Pipeline preparation follows requestDevice completion.
+    await page.waitForFunction(selector => {
+      const e = document.querySelector(selector)
+      e.dispatchEvent(new PointerEvent('pointermove',{pointerId:1,isPrimary:true,clientX:e.getBoundingClientRect().x+20,clientY:e.getBoundingClientRect().y+20}))
+      if (selector === '#particle-field') document.getElementById('step').click()
+      const s = document.getElementById(selector === '#ui' ? 'status' : 'orbit-status')
+      return s.dataset.backend === 'webgpu' || /webgpu/.test(s.textContent)
+    }, id)
+    assert.equal(await mode(),'webgpu')
+  }
+  assert(await page.locator(id).evaluate(e => e === original && savedChildren.every((c,i) => c === [...e.querySelectorAll('*')][i])))
+  assert.equal(await page.evaluate(() => siteCopies),0)
+  assert.deepEqual(errors,[])
+  console.log(`SITE_DEMO_OK demo=${name} gpu=${gpu} offline=${offline || false} copies=0`)
+  await page.close()
+}
+
+async function narrow(browser, name, width, gpu, origin) {
+  const page = await browser.newPage({viewport:{width,height:960}})
+  const errors = []
+  page.on('pageerror',e => errors.push(e.message))
+  if (!gpu) await page.addInitScript(() => Object.defineProperty(navigator,'gpu',{value:undefined}))
+  await page.goto(origin+'/'+name+'/')
+  const id = name === 'orbit' ? '#particle-field' : '#ui'
+  await page.waitForFunction(id => document.querySelector(id+' canvas[style*="visible"]'), id)
+  const layout = await page.locator(id).evaluate(e => {
+    const b = e.getBoundingClientRect(), child = [...e.querySelectorAll('canvas')].find(c => c.style.visibility === 'visible').getBoundingClientRect()
+    return {overflow:document.documentElement.scrollWidth > innerWidth,width:b.width,height:b.height,childWidth:child.width,childHeight:child.height}
+  })
+  assert.equal(layout.overflow,false,JSON.stringify({name,width,layout}))
+  assert(layout.width <= width)
+  assert(Math.abs(layout.width-layout.childWidth)<.1 && Math.abs(layout.height-layout.childHeight)<.1,JSON.stringify(layout))
+  if (name === 'orbit') {
+    assert(Math.abs(layout.height/layout.width-520/840)<.001,JSON.stringify(layout))
+    for (const button of await page.locator('#orbit-toolbar button').all()) {
+      const box = await button.boundingBox()
+      assert(box.x >= 0 && box.x+box.width <= width+.1,JSON.stringify(box))
+    }
+  }
+  assert.deepEqual(errors,[])
+  console.log(`SITE_NARROW_OK demo=${name} gpu=${gpu} viewport=${width}`)
+  await page.close()
+}
+
+async function main() {
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
+  const origin = `http://127.0.0.1:${server.address().port}`
+  const browser = await chromium.launch({headless:true,...(process.argv[3]?{executablePath:process.argv[3]}:{}),args:[
+    '--no-sandbox','--enable-unsafe-webgpu','--use-angle=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan'
+  ]})
+  try {
+    console.log('Browser '+browser.version())
+    for (const name of ['orbit','ui']) for (const gpu of [false,true]) for (const offline of [false,'http','file']) await run(browser,name,gpu,offline,origin)
+    for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
+    const page = await browser.newPage()
+    await page.goto(origin+'/examples/')
+    assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
+    assert.equal(await page.locator('article a[href="ui/"]').count(),1)
+    const map = fs.readFileSync(path.join(root,'public/sitemap.xml'),'utf8')
+    for (const name of ['orbit','ui']) assert(map.includes('https://qq-lang.com/'+name+'/'))
+  } finally { await browser.close() }
+}
+main().catch(error => {console.error(error);process.exitCode=1}).finally(() => server.close())

@@ -37,7 +37,9 @@ const descriptions = {
   contributing: 'Build and test the qq compiler and standard library from source, starting with the Rust bootstrap compiler.',
   benchmarks: 'Compare four complete programs in qq, Rust, Go and Python. A separate flexgrep result measures command-line search on Linux. Download the measurements and run them yourself.',
   links: 'Compare HTML parsing, loopback HTTP, command-line startup and peak memory in qq, Rust, Go and Python.',
-  flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.'
+  flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.',
+  orbit: 'Move 96 bodies under gravity in a qq WebAssembly app. Try three presets, drag to attract bodies and watch the energy drift.',
+  ui: 'Edit nested settings with controls generated from qq types. This WebAssembly app renders with WebGPU or Canvas2D.'
 }
 
 // Serve /docs/ and /play/ under either a custom domain or a GitHub Pages project.
@@ -130,8 +132,10 @@ async function main() {
   save('OFL.txt',read('assets/ibmplexmono-OFL.txt'))
   save('LICENSE.txt',read('LICENSE'))
 
-  const {compiler, reader, flame} = build(root, qq, view)
+  const {compiler, reader, flame, orbit, ui} = build(root, qq, view)
   save('flame.html',flame)
+  save('orbit.html',orbit)
+  save('ui.html',ui)
   runtime(compiler,reader)
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
   const mod = await WebAssembly.compile(compiler)

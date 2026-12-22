@@ -24,8 +24,8 @@ export function build(repo, qq, view = repo) {
     writeFileSync(join(src, 'play_std_sources.qq'),
       'source(name str) str:\n match name:\n' + rows.join('\n') + '\n  _: ""\n')
 
-    function compile(root, file, source = 'selfhost/src/' + file + '.qq') {
-      execFileSync(qq, ['build', '-t', 'web', source, '-o', join(stage, file)], {
+    function compile(root, file, source = 'selfhost/src/' + file + '.qq', release = false) {
+      execFileSync(qq, ['build', '-t', 'web', ...(release ? ['--release'] : []), source, '-o', join(stage, file)], {
         cwd: root, stdio: 'inherit',
         env: {...process.env, QQ_STD: join(root,'std'), TMPDIR: stage, TEMP: stage, TMP: stage}
       })
@@ -33,15 +33,21 @@ export function build(repo, qq, view = repo) {
       if (!WebAssembly.validate(wasm)) throw Error('Invalid ' + file + ' Wasm')
       return Buffer.from(wasm)
     }
-    const graph = compile(repo,'graph','examples/flamegraph/main.qq')
-    const asset = name => readFileSync(join(stage,'graph',name),'utf8')
-    const runtime = asset('qq_web.js').replace('./app.wasm','data:application/wasm;base64,'+graph.toString('base64'))
-    const flame = asset('index.html')
-      .replace('<title>main</title>', '<title>Flame graph · qq</title><link rel="icon" href="qq.svg" type="image/svg+xml">')
-      .replace('<body>','<body><div style="max-width:990px;margin:20px auto 0;padding:0 24px"><a style="color:inherit" href="index.html">← qq</a> &nbsp; <a style="color:inherit" href="examples.html#draw-a-flame-graph-in-the-browser">Source and build instructions</a></div>')
-      .replace('<script type="module" src="./qq_web.js">', () => '<script type="module">'+runtime)
-    if (!flame.includes('data:application/wasm')) throw Error('Cannot inline the generated WebAssembly module.')
-    return {compiler:compile(stage,'play'), reader:compile(view,'view'), flame}
+    function demo(file, source, title, link, release = false) {
+      const wasm = compile(repo, file, source, release)
+      const asset = name => readFileSync(join(stage, file, name), 'utf8')
+      const runtime = asset('qq_web.js').replace('./app.wasm', 'data:application/wasm;base64,' + wasm.toString('base64'))
+      const page = asset('index.html')
+        .replace(/<title>[^<]*<\/title>/, '<title>' + title + ' · qq</title><link rel="icon" href="qq.svg" type="image/svg+xml">')
+        .replace('<body>', '<body><div style="max-width:990px;margin:20px auto 0;padding:0 24px"><a style="color:inherit" href="index.html">← qq</a> &nbsp; <a style="color:inherit" href="' + link + '">Source and build instructions</a></div>')
+        .replace('<script type="module" src="./qq_web.js">', () => '<script type="module">' + runtime)
+      if (!page.includes('data:application/wasm')) throw Error('Cannot inline the generated WebAssembly module.')
+      return page
+    }
+    const flame = demo('graph', 'examples/flamegraph/main.qq', 'Flame graph', 'examples.html#draw-a-flame-graph-in-the-browser')
+    const orbit = demo('orbit', 'examples/particle_field.qq', 'Orbit lab', 'examples.html#move-96-bodies-under-gravity', true)
+    const ui = demo('ui', 'examples/web_ui.qq', 'Reflected UI', 'examples.html#edit-controls-generated-from-types', true)
+    return {compiler:compile(stage,'play'), reader:compile(view,'view'), flame, orbit, ui}
   } finally {
     rmSync(stage, {recursive: true, force: true})
   }

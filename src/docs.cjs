@@ -9,7 +9,11 @@ function render(pages, {header,footer,version,html,save,icons,vsix,checksums}){
     const aside=`<aside><div class="kicker">qq ${version}</div>${docs}${raw?`<a class="file-link" href="${raw}">${raw} ${icons.external}</a>`:''}</aside>`
     let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
     if(slug==='editor') clean=clean.replace('</h1>', `$&<p>${vsix} · ${checksums}</p>`)
-    if(slug==='examples') clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
+    if(slug==='examples') {
+      clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
+      clean=clean.replace('id="move-96-bodies-under-gravity">Move 96 bodies under gravity</h2>', '$&<p><a href="orbit.html">Try Orbit lab</a></p>')
+      clean=clean.replace('id="edit-controls-generated-from-types">Edit controls generated from types</h2>', '$&<p><a href="ui.html">Try the reflected UI</a></p>')
+    }
     save(slug+'.html',`<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafbf6">
