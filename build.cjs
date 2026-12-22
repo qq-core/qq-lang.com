@@ -81,6 +81,8 @@ const number = execFileSync(qq,['--version'], {
   encoding:'utf8', env:{...process.env,QQ_STD:path.join(root,'std')}
 }).trim().match(/^qq (\d+\.\d+\.\d+)$/)[1]
 const version = 'v'+number
+const revision = fs.existsSync(path.join(root,'.git'))
+  ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
 const guide = read('llms.txt',root)
 assert.equal(guide.split('\n',1)[0], '# qq '+version)
 for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
@@ -88,8 +90,8 @@ for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
 }
 assert.equal(read('ai.txt',root).split('\n',1)[0], '# qq '+version+' cheatsheet')
 const sourceLinks = {
-  blob:repo+'/blob/'+version, tree:repo+'/tree/'+version,
-  raw:'https://raw.githubusercontent.com/'+repository+'/'+version
+  blob:repo+'/blob/'+revision, tree:repo+'/tree/'+revision,
+  raw:'https://raw.githubusercontent.com/'+repository+'/'+revision
 }
 const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')
 const header = template('nav.html',{...icons,repo,logo})
@@ -191,8 +193,6 @@ async function main() {
     pages.push({slug,title,body:slug === 'install' ? body+clipboard : body,toc})
   }
   // Source line numbers belong to the checkout that supplied the signatures.
-  const revision = fs.existsSync(path.join(root,'.git'))
-    ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
   require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons,vsix,checksums})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')

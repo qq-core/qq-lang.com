@@ -11,7 +11,7 @@ npm ci --ignore-scripts
 npm run build -- ../qq ../qq/bin/qq
 ```
 
-The build checks the compiler version against `ai.txt` and `llms.txt`, runs all six examples and verifies all three reading styles. It works in a temporary directory and leaves the compiler checkout alone. Library source links use the checkout’s commit. An optional third argument selects a separate checkout for the reading tools.
+The build checks the compiler version against `ai.txt` and `llms.txt`, runs all six examples and verifies all three reading styles. It works in a temporary directory and leaves the compiler checkout alone. Documentation and library links use the checkout’s commit. Release and installer links use the version reported by `qq --version`. An optional third argument selects a separate checkout for the reading tools.
 
 Use the [v0.8.11 checkout](https://github.com/qq-core/qq/tree/v0.8.11) and its compiler for this version of the site. The [0.8.10 build instructions](https://github.com/qq-core/qq-lang.com/blob/96cf52feb52e817c1c15508cae41371522268ae1/README.md#build) cover the earlier split between the compiler and reader.
 
