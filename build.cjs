@@ -61,7 +61,7 @@ function save(file, contents) {
 <meta property="og:url" content="${origin}${route}">
 <meta property="og:title" content="${title}">
 <meta property="og:image" content="${origin}share.png">
-<meta property="og:image:alt" content="A quokka holding the qq logo. A general-purpose language for coding agents.">
+<meta property="og:image:alt" content="Cocoa the quokka holding the qq logo. A general-purpose language for coding agents.">
 <meta name="twitter:card" content="summary_large_image">`)
     if (slug !== 'index') {
       fs.mkdirSync(path.join(site, slug), {recursive:true})
@@ -95,7 +95,7 @@ const sourceLinks = {
 }
 const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')
 const header = template('nav.html',{...icons,repo,logo})
-const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="A waving quokka"></div></footer>`
+const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>`
 
 const examples = {
   links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
