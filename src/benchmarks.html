@@ -37,7 +37,8 @@
   <section id="size">
     <h2>What counts as source?</h2>
     <p>Start with the <a href="#reports">request report</a>. All four programs group requests by route, sort the latencies and pick the same three percentiles. That takes <!--reportLines-->.</p>
-    <p>The <a href="#links">HTML example</a> also shows what comes with each language. qq and Python ship a parser. The Go and Rust programs scan the tags themselves.</p>
+    <p>In the request and stack reports, qq uses unkeyed wyhash and radix-hybrid integer sorting. Rust uses its default SipHash <code>HashMap</code> and comparison sorting.</p>
+    <p>The <a href="#links">HTML example</a> also shows what comes with each language. qq uses <code>std/html</code> and Python uses <code>html.parser</code>. The Go and Rust programs scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. This job accounts for 79% of the token gap between qq and Rust in the four-job set.</p>
     <p>Across all four programs, the source adds up to <!--sourceTokens-->.</p>
     <p>We count the whole file, including tests, comments and blank lines. We leave out library code and use <code>o200k_base</code> for tokens. Prompts, retries and tool output cost tokens too. See <a href="<!--checkout-->/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
   </section>

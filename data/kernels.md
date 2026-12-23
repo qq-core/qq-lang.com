@@ -16,6 +16,6 @@ The runner builds qq ARM64 with `-t aarch64 --release`, qq C11 with `-t native -
 
 The [timing code](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/measure.py) checks that each program’s output stays consistent and matches a fixed reference value. Sort verifies strict ascending order and weights every value by position. Matrix multiply uses a weighted sum of all cells. Matching checksums can still miss individual errors. Both checks changed since 0.8.10, so compare those timings within this run.
 
-Sort and hash map also measure algorithm choices. qq uses a radix hybrid and `U64Map`. C uses Hoare quicksort and a linear-probing table. Rust uses `sort_unstable` and `HashMap`.
+Four qq kernels (`sieve`, `quicksort`, `matmul` and `byte_scan`) use `uses mem` with raw `alloc` buffers. Their Rust versions use safe `Vec` indexing. Sort and hash map also measure algorithm choices. qq uses a radix hybrid and an unkeyed `U64Map`. C uses Hoare quicksort and a linear-probing table. Rust uses `sort_unstable` and its default SipHash `HashMap`.
 
 To repeat the comparison, run `python3 -B bench/suite.py --qq bin/qq` from [this checkout](https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a). The [runner](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/suite.py) includes the source for each program. It times direct ARM64 only on Apple Silicon macOS.
