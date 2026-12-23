@@ -24,10 +24,10 @@ links	Rust	320	2662	13.50	13.29
 links	Go	279	2013	27.28	26.73
 links	Python	135	1036	259.90	260.95
 
-reports — Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency.
-stacks — Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order.
+reports — Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency. qq uses unkeyed wyhash and radix-hybrid integer sorting. Rust uses its default SipHash HashMap and comparison sort.
+stacks — Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order. qq uses unkeyed wyhash and radix-hybrid integer sorting. Rust uses its default SipHash HashMap and comparison sort.
 terrain — Find the cheapest way from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost for every cell, including a marker for water and unreachable land.
-links — Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file.
+links — Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file. The HTML job accounts for 79% of the token gap between qq and Rust across the four jobs.
 
 Only the qq backend changes between sets. Direct uses qq build -t aarch64 --release -O3. The Clang set uses -t native. The other commands are rustc --edition=2024 -O, go build and python3.
 Use the measured checkout or unpack apps.zip and set QQ_BIN to the full path of the matching qq executable. From the root run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.
@@ -43,7 +43,7 @@ For literal counts, median time was 4.458 ms for flexgrep and 4.020 ms for ripgr
 
 This is a separate run on Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K. We built flexgrep with qq 0.8.11, Clang 18.1.3 and `qq build -t native --release`.
 
-[Source, benchmark and run instructions](https://github.com/qq-core/qq/blob/b206edc177dae8a1f38282938146e86aa7b2c264/examples/flexgrep/README.md)
+[Source, benchmark and run instructions](https://github.com/qq-core/qq/blob/df0672280ff2786a59334b0403d443ab3e1936d9/examples/flexgrep/README.md)
 
 ## Seven smaller programs
 
@@ -65,6 +65,6 @@ The runner builds qq ARM64 with `-t aarch64 --release`, qq C11 with `-t native -
 
 The [timing code](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/measure.py) checks that each program’s output stays consistent and matches a fixed reference value. Sort verifies strict ascending order and weights every value by position. Matrix multiply uses a weighted sum of all cells. Matching checksums can still miss individual errors. Both checks changed since 0.8.10, so compare those timings within this run.
 
-Sort and hash map also measure algorithm choices. qq uses a radix hybrid and `U64Map`. C uses Hoare quicksort and a linear-probing table. Rust uses `sort_unstable` and `HashMap`.
+Four qq kernels (`sieve`, `quicksort`, `matmul` and `byte_scan`) use `uses mem` with raw `alloc` buffers. Their Rust versions use safe `Vec` indexing. Sort and hash map also measure algorithm choices. qq uses a radix hybrid and an unkeyed `U64Map`. C uses Hoare quicksort and a linear-probing table. Rust uses `sort_unstable` and its default SipHash `HashMap`.
 
 To repeat the comparison, run `python3 -B bench/suite.py --qq bin/qq` from [this checkout](https://github.com/qq-core/qq/tree/60efab2b90363a11a77fe1d2c230f46f28ddfc3a). The [runner](https://github.com/qq-core/qq/blob/60efab2b90363a11a77fe1d2c230f46f28ddfc3a/bench/suite.py) includes the source for each program. It times direct ARM64 only on Apple Silicon macOS.
