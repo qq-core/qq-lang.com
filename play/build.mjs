@@ -19,8 +19,12 @@ export function build(repo, qq, view = repo) {
     cpSync(join(repo, 'selfhost', 'src'), src, {recursive: true})
     cpSync(join(repo, 'std'), std, {recursive: true})
     for (const file of ['play.qq', 'play_std.qq']) copyFileSync(here(file), join(src, file))
-    // Include the private helpers that the playground modules import.
-    const rows = [...modules, 'map_hash', 'sort_radix', 'str_hex', 'gfx', 'math'].map(name => {
+    // Resolve private helpers with the same compiler that builds the playground.
+    const roots = [...modules, 'gfx', 'math'].map(name => 'std/' + name + '.qq')
+    const {mods} = JSON.parse(execFileSync(qq, ['map', '--summary', '--no-edges', '--json', ...roots], {
+      cwd: stage, env: {...process.env, QQ_STD: std}, encoding: 'utf8'
+    }))
+    const rows = mods.map(({m: name}) => {
       const source = readFileSync(join(std, name + '.qq'), 'utf8')
       return '  "' + name + '": ' + JSON.stringify(source)
     })
