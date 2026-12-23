@@ -121,7 +121,13 @@ async function narrow(browser, name, width, gpu, origin) {
 // Check what reaches the game when the frame gets touch events without pointer events.
 async function touchDrag(page,frame) {
   const game=await frame.contentFrame()
+  // Start can arrive before the parent sees the scrolled-in frame.
+  const pause=pauseDemo=>frame.evaluate((f,pauseDemo)=>f.contentWindow.postMessage({pauseDemo},'*'),pauseDemo)
+  await frame.scrollIntoViewIfNeeded()
+  await game.evaluate(()=>new Promise(requestAnimationFrame))
+  await pause(true)
   await game.locator('#action').tap()
+  await pause(false)
   await game.evaluate(()=>{
     for (const type of ['pointerdown','pointermove','pointerup','pointercancel']) {
       addEventListener(type,e=>e.stopImmediatePropagation(),true)

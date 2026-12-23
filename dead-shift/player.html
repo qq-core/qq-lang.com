@@ -1199,14 +1199,17 @@ function launch(code){
  send({code},[code.buffer??code])
 }
 function size(){
- if(!innerWidth||!innerHeight||action.disabled)return
- const k=Math.min(devicePixelRatio||1,1080/innerHeight,1920/innerWidth,Math.sqrt(pixels/(innerWidth*innerHeight)))
- const w=screen.width=Math.max(1,Math.round(innerWidth*k))
- const h=screen.height=Math.max(1,Math.round(innerHeight*k))
- const u=Math.max(244/innerWidth,Math.min(348/innerHeight,702/innerWidth))
- overlay.width=Math.round(innerWidth*u)
- overlay.height=Math.round(innerHeight*u)
- input[8]=innerWidth/innerHeight
+ if(action.disabled)return
+ // A hidden embed still needs a complete framebuffer for its first draw.
+ let width=innerWidth,height=innerHeight
+ if(!width||!height){width=320;height=180}
+ const k=Math.min(devicePixelRatio||1,1080/height,1920/width,Math.sqrt(pixels/(width*height)))
+ const w=screen.width=Math.max(1,Math.round(width*k))
+ const h=screen.height=Math.max(1,Math.round(height*k))
+ const u=Math.max(244/width,Math.min(348/height,702/width))
+ overlay.width=Math.round(width*u)
+ overlay.height=Math.round(height*u)
+ input[8]=width/height
  aspect=h/w
  const rw=reflection.w=Math.ceil(w*.45),rh=reflection.h=Math.ceil(h*.45)
  g.activeTexture(g.TEXTURE2)
@@ -1244,7 +1247,7 @@ addEventListener('message',e=>{
  if(e.source!==parent||typeof e.data?.pauseDemo!=='boolean')return
  resting=e.data.pauseDemo
  if(resting)stop()
- else if(state==='title')schedule()
+ else if(state==='title'||state==='playing')schedule()
 })
 function schedule(){
  if(!resting&&!scheduled){scheduled=true;requestAnimationFrame(frame)}
