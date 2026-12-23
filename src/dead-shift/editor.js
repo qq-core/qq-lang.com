@@ -1,7 +1,6 @@
 const root=host.attachShadow({mode:'open'})
 root.innerHTML=markup
 const $=id=>root.getElementById(id)
-const files = Object.keys(project).filter(n=>n.endsWith('.qq'))
 const sheets = new Map()
 const source = name => sheets.get(name).input.value
 const snapshot = () => files.map(source)
@@ -28,15 +27,16 @@ function paint(sheet) {
   const outline=$('outline')
   outline.length=0
   outline.add(new Option('Jump to…',''))
-  if (!input.readOnly) {
+  if (sheet.name.endsWith('.qq')) {
+    const symbol=sheet.name==='shaders.qq'?/^const (\w+)=r"/:/^(?:(?:struct|enum|const)\s+)?([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)?)\s*([:(=])/
     for (const [i,line] of lines.entries()){
-      const match=/^(?:(?:struct|enum|const)\s+)?([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)?)\s*([:(=])/.exec(line)
+      const match=symbol.exec(line)
       if(match)outline.add(new Option(match[1]+(match[2]==='('?'()':'')+' · '+(i+1),i))
     }
   }
-  outline.disabled=input.readOnly
-  $('section').textContent=input.readOnly?'Browser player · Read only':'Jump to…'
-  outline.parentElement.classList.toggle('read',input.readOnly)
+  outline.disabled=input.readOnly&&outline.length===1
+  $('section').textContent=outline.disabled?'Read only · Edit locally':input.readOnly?'Read only · Jump to…':'Jump to…'
+  outline.parentElement.classList.toggle('read',outline.disabled)
   position(sheet)
 }
 function show(name, line, bad=false) {
@@ -88,7 +88,7 @@ function changed(sheet) {
   paint(sheet)
   refresh()
 }
-for(const name of [...files,'player.html']) {
+for(const name of Object.keys(project).filter(name=>name.endsWith('.qq')||name==='player.html')) {
   const tab=document.createElement('button'), panel=document.createElement('div')
   const i=sheets.size
   tab.setAttribute('role','tab')
@@ -147,6 +147,8 @@ host.collapseSource=()=>{
   $('stretch').click()
   return true
 }
+const stacked=matchMedia('(max-width:870px)')
+stacked.addEventListener('change',host.collapseSource)
 function constant(name,key) {
   return new RegExp('^(const '+key+'[ \\t]*=[ \\t]*)([^\\n]+?)\\s*(?://.*)?$','m').exec(source(name))
 }
@@ -166,10 +168,10 @@ for (const [id,name,key,original,next] of mods) $(id).onclick=()=>{
   input.setRangeText(m[2]===next?original:next,start,start+m[2].length,'end')
   show(name,i)
   build()
-  if(matchMedia('(max-width:870px)').matches)$('player').scrollIntoView({block:'nearest'})
+  if(stacked.matches)$('player').scrollIntoView({block:'nearest'})
 }
 $('reset').onclick=()=>{
-  if(!confirm('Restore the four original qq files? This will replace your edits.'))return
+  if(!confirm('Restore the original game files? This will replace your edits.'))return
   for (const {name,input} of sheets.values()) {
     input.value=project[name]
     input.scrollTop=input.scrollLeft=0

@@ -2,7 +2,7 @@ import arena.*
 import art.*
 import sound as sfx
 import std/gfx: FONT_5X7
-import std/math: ceil,sqrt
+import std/math: abs,ceil,sqrt
 
 const DELAY=0.53
 const EYE=1.51

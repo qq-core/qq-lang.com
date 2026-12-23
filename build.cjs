@@ -4,6 +4,7 @@ const path = require('node:path')
 const assert = require('node:assert/strict')
 const icons = require('./src/icons.cjs')
 const {build, modules, gameFiles} = require('./play/build.mjs')
+const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 
@@ -112,10 +113,11 @@ const examples = {
   hello: ['Hello, world', '', null, 'hello from qq']
 }
 
-function deadShift() {
-  const names = [...gameFiles, 'player.html', 'build.mjs', 'test.mjs', 'README.md']
+async function deadShift() {
+  const names = [...gameFiles, 'renderer.qq', 'shaders.qq', 'player.html', 'renderer.mjs', 'build.mjs', 'test.mjs', 'README.md']
   const project = Object.fromEntries(names.map(name => [name,read('dead-shift/'+name)]))
   project.LICENSE = read('LICENSE')
+  const {bindings,wasm} = await renderer(qq, {...process.env, QQ_STD:path.join(root,'std')})
   const art = file => read('brand/dead-shift/'+file+'.svg')
   const pane = template('dead-shift/panel.html', {
     ...icons, gameRepo, zombie:art('zombie'), moonPixel:art('moon'), shells:art('shells')
@@ -123,7 +125,8 @@ function deadShift() {
   const markup = '<link rel="stylesheet" href="site.css"><style>'+read('src/dead-shift/panel.css')+'</style>'+pane
   // Load the source, editor and player together on the first visit to Dead Shift.
   const script = ['editor','download','player'].map(file => read('src/dead-shift/'+file+'.js')).join('\n')
-  save('dead-shift.js', `(function(host,markup,project){\n${script}\n})(el('shift'),${JSON.stringify(markup)},${JSON.stringify(project)})\n`)
+  const args = [markup, project, gameFiles, bindings].map(arg=>JSON.stringify(arg)).join(',')
+  save('dead-shift.js', `(function(host,markup,project,files,bindings,gpu){\n${playerHTML}\n${script}\n})(el('shift'),${args},decodeBytes('${wasm.toString('base64')}'))\n`)
   save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/dead-shift/court.jpg')))
 }
 
@@ -158,7 +161,7 @@ async function main() {
   save('orbit.html',orbit)
   save('ui.html',ui)
   runtime(compiler,reader)
-  deadShift()
+  await deadShift()
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
   const mod = await WebAssembly.compile(compiler)
   const programs = {}

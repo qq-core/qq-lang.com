@@ -1,0 +1,309 @@
+/// WebGL2 renderer for Dead Shift. The game and renderer keep separate Wasm memories.
+import std/web
+import std/webgl
+import std/webgl_const as gl
+import std/math: sin,cos
+import shaders
+
+// The host uploads the current bounded game batch immediately, before art.Part is reused.
+extern upload_parts(usage word) uses io
+
+const SHADOW=1536
+const INDICES=84
+struct Mesh:
+ vao webgl.VertexArray
+ buffer webgl.Buffer
+ count,pass i32
+struct Target:
+ texture webgl.Texture
+ fb webgl.Framebuffer
+ depth webgl.Renderbuffer
+struct Uniforms:
+ lens,eye,turn,fx,pass,viewport,mirror,dawn,electric,reflections webgl.Uniform
+
+mut gpu webgl.Context
+mut loc Uniforms
+mut indices webgl.Buffer
+mut scene webgl.Texture
+mut shadow Target
+mut reflection Target
+mut latest webgl.Sync
+mut previous webgl.Sync
+// Slot zero holds the fortress. Each dynamic submission gets a separate buffer for both world passes.
+mut meshes Mesh[65]
+mut used=0
+mut width i32
+mut height i32
+mut rw i32
+mut rh i32
+mut reflect bool
+mut aspect f64
+mut weapon f64
+
+attach(p webgl.Program,kind word,body str) uses io state alloc:
+ g=gpu
+ s=g.create_shader(kind)
+ defer: g.delete_shader(s)
+ use source=f"{shaders.HEADER}{body}"
+ g.shader_source(s,source)
+ g.compile_shader(s)
+ if g.get_shader_parameter(s,gl.COMPILE_STATUS)==0:
+  use log=g.get_shader_info_log(s)
+  web.log(log)
+  return
+ g.attach_shader(p,s)
+
+edges() uses io state:
+ for axis in [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]:
+  gpu.tex_parameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE as i32)
+
+target(p webgl.Program,unit i32,name str,depth bool) Target uses io state:
+ g=gpu
+ t=Target{texture=g.create_texture() fb=g.create_framebuffer()}
+ g.active_texture(gl.TEXTURE0+unit as word)
+ g.uniform1i(g.get_uniform_location(p,name),unit)
+ g.bind_texture(gl.TEXTURE_2D,t.texture)
+ edges()
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
+ g.bind_framebuffer(gl.FRAMEBUFFER,t.fb)
+ if depth:
+  g.tex_storage_2d(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SHADOW,SHADOW)
+  g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE as i32)
+  g.framebuffer_texture_2d(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t.texture,0)
+  disabled=[gl.NONE]
+  g.draw_buffers(disabled[..])
+  g.read_buffer(gl.NONE)
+  if g.check_framebuffer_status(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE: web.log("Cannot create the shadow map.")
+ else:
+  t.depth=g.create_renderbuffer()
+  g.framebuffer_texture_2d(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.texture,0)
+  g.bind_renderbuffer(gl.RENDERBUFFER,t.depth)
+  g.framebuffer_renderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,t.depth)
+ g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+ g.bind_texture(gl.TEXTURE_2D,webgl.Texture{})
+ t
+
+// Sixteen shared vertices form an eight-sided prism with two end caps.
+prism() uses io state:
+ index byte[INDICES]
+ n=0
+ for i..8:
+  j=(i+1)&7
+  for v in [i,i+8,j+8,i,j+8,j] {index[n]=v as byte;n++}
+  if i>0&&i<7:
+   for v in [0,i,j,8,j+8,i+8] {index[n]=v as byte;n++}
+ indices=gpu.create_buffer()
+ gpu.bind_buffer(gl.ELEMENT_ARRAY_BUFFER,indices)
+ gpu.buffer_data(gl.ELEMENT_ARRAY_BUFFER,index[..],gl.STATIC_DRAW)
+
+textures(p webgl.Program) uses io state:
+ g=gpu
+ noise byte[16384]
+ seed word=51
+ for i..noise.len:
+  seed=seed*1664525+1013904223
+  noise[i]=(seed>>24) as byte
+ g.active_texture(gl.TEXTURE0)
+ g.bind_texture(gl.TEXTURE_2D,g.create_texture())
+ g.tex_image_2d(gl.TEXTURE_2D,0,gl.R8,128,128,0,gl.RED,gl.UNSIGNED_BYTE,noise[..])
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
+ reflection=target(p,2,"water",false)
+ shadow=target(p,3,"shade",true)
+ g.active_texture(gl.TEXTURE1)
+ g.uniform1i(g.get_uniform_location(p,"scene"),1)
+ scene=g.create_texture()
+ g.bind_texture(gl.TEXTURE_2D,scene)
+ edges()
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,4)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST as i32)
+ g.bind_texture(gl.TEXTURE_2D,webgl.Texture{})
+
+// The host calls main again after context restoration. All previous handles are stale.
+main() uses io alloc state:
+ g=webgl.open_with(web.by_id("screen"),webgl.Options{alpha=true depth=true premultiplied_alpha=true})
+ if !g.valid():
+  web.log("Dead Shift requires WebGL 2. Check that hardware acceleration is enabled.")
+  return
+ gpu=g
+ p=g.create_program()
+ attach(p,gl.VERTEX_SHADER,shaders.VERTEX)
+ attach(p,gl.FRAGMENT_SHADER,shaders.FRAGMENT)
+ g.link_program(p)
+ if g.get_program_parameter(p,gl.LINK_STATUS)==0:
+  use log=g.get_program_info_log(p)
+  web.log(log)
+  return
+ g.use_program(p)
+ loc.lens=g.get_uniform_location(p,"lens")
+ loc.eye=g.get_uniform_location(p,"eye")
+ loc.turn=g.get_uniform_location(p,"turn")
+ loc.fx=g.get_uniform_location(p,"fx")
+ loc.pass=g.get_uniform_location(p,"pass")
+ loc.viewport=g.get_uniform_location(p,"viewport")
+ loc.mirror=g.get_uniform_location(p,"mirror")
+ loc.dawn=g.get_uniform_location(p,"dawn")
+ loc.electric=g.get_uniform_location(p,"electric")
+ loc.reflections=g.get_uniform_location(p,"reflections")
+ textures(p)
+ prism()
+ g.enable(gl.CULL_FACE)
+ g.front_face(gl.CW)
+ g.enable(gl.DEPTH_TEST)
+ g.enable(gl.BLEND)
+ g.blend_func(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+ for i..meshes.len: meshes[i]=Mesh{}
+ latest=webgl.Sync{}
+ previous=webgl.Sync{}
+ used=0
+ width=0
+ if g.get_error()!=gl.NO_ERROR: web.log("Cannot initialise the scene.")
+
+storage(tex webgl.Texture,w,h i32) uses io state:
+ empty byte[1]
+ gpu.bind_texture(gl.TEXTURE_2D,tex)
+ gpu.tex_image_2d(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,empty[..0])
+
+resize(w,h i32,high bool) uses io state:
+ if w==width&&h==height&&high==reflect: return
+ g=gpu
+ if !g.resize(w as word,h as word):
+  if !g.is_context_lost(): web.log("Cannot resize the scene.")
+  return
+ width=w;height=h;reflect=high
+ aspect=(h as f64)/(w as f64)
+ rw=(w*45+99)/100;rh=(h*45+99)/100
+ g.active_texture(gl.TEXTURE2)
+ storage(reflection.texture,rw,rh)
+ g.bind_renderbuffer(gl.RENDERBUFFER,reflection.depth)
+ g.renderbuffer_storage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,rw,rh)
+ g.bind_framebuffer(gl.FRAMEBUFFER,reflection.fb)
+ if g.check_framebuffer_status(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE: web.log("Cannot create the reflection target.")
+ g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+ g.active_texture(gl.TEXTURE1)
+ storage(scene,w,h)
+ g.bind_texture(gl.TEXTURE_2D,webgl.Texture{})
+ g.uniform1i(loc.reflections,high as i32)
+ g.viewport(0,0,w,h)
+ g.uniform2f(loc.viewport,w as f32,h as f32)
+
+mesh() Mesh uses io state:
+ g=gpu
+ m=Mesh{vao=g.create_vertex_array() buffer=g.create_buffer()}
+ g.bind_vertex_array(m.vao)
+ g.bind_buffer(gl.ELEMENT_ARRAY_BUFFER,indices)
+ g.bind_buffer(gl.ARRAY_BUFFER,m.buffer)
+ // art.Part is four vec4 attributes per instance.
+ for j..4:
+  k=j as word
+  g.enable_vertex_attrib_array(k)
+  g.vertex_attrib_pointer(k,4,gl.FLOAT,false,64,k*16)
+  g.vertex_attrib_divisor(k,1)
+ m
+
+draw(m Mesh,pass i32) uses io state:
+ gpu.bind_vertex_array(m.vao)
+ gpu.uniform1i(loc.pass,pass)
+ gpu.draw_elements_instanced(gl.TRIANGLES,INDICES,gl.UNSIGNED_BYTE,0,m.count)
+
+// Bake fixed masonry into the sun's depth buffer once per context.
+bake(m Mesh) uses io state:
+ g=gpu
+ g.active_texture(gl.TEXTURE3)
+ g.bind_texture(gl.TEXTURE_2D,webgl.Texture{})
+ g.bind_framebuffer(gl.FRAMEBUFFER,shadow.fb)
+ g.viewport(0,0,SHADOW,SHADOW)
+ g.disable(gl.CULL_FACE)
+ g.enable(gl.POLYGON_OFFSET_FILL)
+ g.polygon_offset(1.8,3)
+ g.clear(gl.DEPTH_BUFFER_BIT)
+ draw(m,4)
+ g.disable(gl.POLYGON_OFFSET_FILL)
+ g.enable(gl.CULL_FACE)
+ g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+ g.bind_texture(gl.TEXTURE_2D,shadow.texture)
+ g.active_texture(gl.TEXTURE1)
+
+submit(pass,count i32) uses io state mem:
+ if pass!=0:
+  if used+1>=meshes.len:
+   web.log("Too many draw lists in one frame.")
+   return
+  used++
+ i=if pass==0: 0 else: used
+ m=meshes[i]
+ if !m.vao.valid(): m=mesh()
+ gpu.bind_buffer(gl.ARRAY_BUFFER,m.buffer)
+ upload_parts(if pass==0: gl.STATIC_DRAW else: gl.STREAM_DRAW)
+ m.count=count
+ m.pass=pass
+ meshes[i]=m
+ if pass==0: bake(m)
+
+view(x,y,z,yaw,pitch,lens,time,kick,hurt,gate,dawn,scale f64) uses io state:
+ g=gpu
+ weapon=lens
+ fov=lens*scale
+ g.uniform3f(loc.eye,x as f32,y as f32,z as f32)
+ g.uniform4f(loc.fx,time as f32,kick as f32,hurt as f32,gate as f32)
+ g.uniform1f(loc.dawn,dawn as f32)
+ g.uniform2f(loc.lens,(fov*aspect) as f32,fov as f32)
+ g.uniform4f(loc.turn,cos(yaw) as f32,sin(yaw) as f32,sin(pitch) as f32,cos(pitch) as f32)
+
+world(mirror bool,w,h i32) uses io state:
+ g=gpu
+ g.viewport(0,0,w,h)
+ g.uniform1i(loc.mirror,mirror as i32)
+ g.clear(gl.DEPTH_BUFFER_BIT)
+ if mirror: g.front_face(gl.CCW)
+ draw(meshes[0],0)
+ for i..used:
+  m=meshes[i+1]
+  if m.pass==1:
+   draw(m,1)
+   if !mirror: draw(m,3)
+ if mirror: g.front_face(gl.CW)
+ g.bind_vertex_array(webgl.VertexArray{})
+ g.depth_func(gl.LEQUAL)
+ g.uniform1i(loc.pass,-1)
+ g.draw_arrays(gl.TRIANGLES,0,3)
+ g.depth_func(gl.LESS)
+
+present(electric bool) uses io state:
+ g=gpu
+ g.uniform1i(loc.electric,electric as i32)
+ if reflect:
+  g.active_texture(gl.TEXTURE2)
+  g.bind_texture(gl.TEXTURE_2D,webgl.Texture{})
+  g.bind_framebuffer(gl.FRAMEBUFFER,reflection.fb)
+  world(true,rw,rh)
+  g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+  g.bind_texture(gl.TEXTURE_2D,reflection.texture)
+  g.active_texture(gl.TEXTURE1)
+ world(false,width,height)
+ for i..used:
+  m=meshes[i+1]
+  if m.pass==2:
+   g.uniform2f(loc.lens,(weapon*aspect) as f32,weapon as f32)
+   g.clear(gl.DEPTH_BUFFER_BIT)
+   draw(m,2)
+ used=0
+ g.bind_texture(gl.TEXTURE_2D,scene)
+ g.copy_tex_sub_image_2d(gl.TEXTURE_2D,0,0,0,0,0,width,height)
+ g.generate_mipmap(gl.TEXTURE_2D)
+ g.bind_vertex_array(webgl.VertexArray{})
+ g.depth_func(gl.ALWAYS)
+ g.uniform1i(loc.pass,-2)
+ g.draw_arrays(gl.TRIANGLES,0,3)
+ g.depth_func(gl.LESS)
+
+// Keep at most two frames in flight. Only poll the older fence, without blocking.
+busy(submitted bool) bool uses io state:
+ if submitted:
+  previous=latest
+  latest=gpu.fence_sync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  gpu.flush()
+ if !previous.valid(): return false
+ if gpu.client_wait_sync(previous,0,0)==gl.TIMEOUT_EXPIRED: return true
+ gpu.delete_sync(previous)
+ previous=webgl.Sync{}
+ false

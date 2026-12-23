@@ -21,6 +21,11 @@ function visibility(){
 }
 host.visibility=visibility
 document.addEventListener('visibilitychange',visibility)
+// Rotation can put the stick and trigger below the fold. Leave the editor alone.
+matchMedia('(orientation:landscape)').addEventListener('change',()=>{
+  if(player&&root.activeElement===player&&seen&&!host.hidden)
+    player.scrollIntoView({block:'center',behavior:'instant'})
+})
 if(window.IntersectionObserver){
   new IntersectionObserver(([entry])=>{
     seen=entry.isIntersecting
@@ -72,7 +77,7 @@ window.addEventListener('message',e=>{
   if(e.data.game==='waiting'&&pending.code){
     const code=pending.code
     pending.code=null
-    e.source.postMessage({code},'*',[code.buffer])
+    e.source.postMessage({code,gpu},'*',[code.buffer])
     return
   }
   if(e.data.game==='error'){showError(e.data.error);return}
@@ -89,6 +94,7 @@ window.addEventListener('message',e=>{
   finish()
 })
 
+const frameSource=playerHTML(project['player.html'],bindings)
 async function build(){
   task?.abort()
   pending?.remove()
@@ -118,7 +124,7 @@ async function build(){
     pending.allowFullscreen=true
     pending.tabIndex=-1
     pending.code=bytes
-    pending.srcdoc=project['player.html']
+    pending.srcdoc=frameSource
     markStatus('','Starting game…')
     visibility()
   }catch(e){

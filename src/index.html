@@ -123,7 +123,7 @@
   <details><summary>What runs in this playground?</summary>
     <p>The self-hosted qq compiler runs as WebAssembly in your browser. Your code stays on this device. Programs run in a worker with no filesystem or network access.</p>
     <p>The short examples take input via <code>arg(1)</code> and print to standard output or standard error. You can import <!--modules-->. Each run has three seconds. Source, input and combined output are limited to 16 KiB each.</p>
-    <p><a href="<!--gameRepo-->">Dead Shift</a> compiles four qq files together, up to 64 KiB in total. The browser player handles WebGL 2, controls and sound. Download the project to keep your edits.</p>
+    <p><a href="<!--gameRepo-->">Dead Shift</a> rebuilds four game files in your browser, up to 64 KiB in total. Its qq renderer uses <code>std/webgl</code>. Download the project to keep your edits or change the renderer and shaders.</p>
   </details>
 </section>
 </main>
@@ -132,5 +132,5 @@
 <script src="install.js" defer></script>
 <script src="highlight.js"></script>
 <script src="programs.js"></script>
-<script src="playground.js?v=7"></script>
+<script src="playground.js?v=8"></script>
 </body></html>

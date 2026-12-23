@@ -1,5 +1,5 @@
 import art.*
-import std/math: sqrt
+import std/math: abs,sqrt
 
 const POST=5.5
 const PILLAR=1.46
@@ -10,7 +10,6 @@ const WALL=14.05
 const CENTER=34
 const EDGE=CENTER-0.5
 const SHRINE=17.8
-abs(x f64) f64: if x<0: -x else: x
 sign(x f64) f64: if x<0: -1.0 else: 1.0
 clip(x,r f64) f64 {x min=r;x max=-r;x}
 radius(x,z f64) f64 {x=abs(x);x max=abs(z);x}

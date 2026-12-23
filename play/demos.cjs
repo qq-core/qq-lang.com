@@ -188,11 +188,21 @@ async function main() {
     await page.waitForFunction(()=>document.getElementById('reading').textContent.includes('Cocoa'))
     await page.click('#run')
     await page.waitForFunction(()=>document.getElementById('out').textContent==='Cocoa')
-    await page.setViewportSize({width:390,height:844})
+    await page.setViewportSize({width:932,height:430})
     await page.tap('#open-game')
     const game = page.locator('qq-game')
     const ready = game.locator('#status[data-state=ready]'), rebuild = game.locator('#rebuild')
     await ready.waitFor()
+    // The renderer is browsable, but only the game goes to the in-browser compiler.
+    await game.getByRole('tab',{name:'renderer.qq'}).click()
+    assert(!await game.locator('.sheet:visible textarea').isEditable())
+    const present = game.locator('#outline option').filter({hasText:'present()'})
+    await game.locator('#outline').selectOption({label:await present.textContent()})
+    assert.match(await game.locator('.sheet:visible .hit').innerText(),/^present\(/)
+    // Rotation into the stacked layout must release the source-only pause.
+    await game.locator('#stretch').tap()
+    await page.setViewportSize({width:390,height:844})
+    await game.locator('#stretch[aria-pressed=false]').waitFor({state:'attached'})
     // Editing below the canvas can leave the entire player above the viewport.
     await rebuild.evaluate(button=>button.scrollIntoView({block:'start'}))
     await rebuild.tap()

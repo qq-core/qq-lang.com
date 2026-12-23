@@ -228,609 +228,39 @@ kbd,.mouse{display:inline-flex;justify-content:center;align-items:center;backgro
 <div id="note" role="status"></div>
 <div id="err" role="alert" hidden></div>
 <script type="module">
-const screen=document.querySelector('#screen')
-const g=screen.getContext('webgl2',{antialias:false})
-const lightSpace=`
-uniform bool mirror;
-uniform float dawn;
-const vec3 sun=vec3(.019,.423,.906);
-float ground(float z){return 1.2+clamp((abs(z)-26.)*.4,-1.2,1.2);}
-vec3 lightUV(vec3 q){return vec3(.5+(q.xz-q.y*sun.xz/sun.y)/74.,.96-q.y*.035);}
-`
-const vertex=`#version 300 es
-precision highp float;
-precision highp int;
-${lightSpace}
-layout(location=0) in vec4 a;
-layout(location=1) in vec4 b;
-layout(location=2) in vec4 radii;
-layout(location=3) in vec4 axis;
-uniform vec3 eye;
-uniform vec4 turn;
-uniform vec4 fx;
-uniform vec2 lens;
-uniform int pass;
-out vec3 p,local;
-out vec2 texel;
-flat out vec3 tint;
-flat out float flash;
-flat out int mat;
-void main(){
- int i=gl_VertexID;
- if(pass<0){
-  vec2 v=vec2(i&2,(i<<1)&2)*2.-1.;
-  gl_Position=vec4(v,1,1);
-  vec2 r=v/lens;
-  float z=turn.w-r.y*turn.z;
-  p=vec3(turn.x*r.x+turn.y*z,turn.z+turn.w*r.y,turn.x*z-turn.y*r.x);
-  if(mirror)p.y=-p.y;
-  mat=-1;
-  return;
- }
- float e=axis.z;
- vec2 ring[8]=vec2[8](vec2(1,e),vec2(e,1),vec2(-e,1),vec2(-1,e),vec2(-1,-e),vec2(-e,-1),vec2(e,-1),vec2(1,-e));
- float h=float(i>>3);
- vec3 bottom=a.xyz,top=b.xyz;
- mat=int(a.w);
- flash=axis.w;
- if((pass==4&&(mat>=6||mat==2))||(mirror&&(mat==2||mat==8||mat==9))){
-  gl_Position=vec4(2,2,2,1);
-  return;
- }
- if(mat==14){
-  // A camera-relative volume of drifting cinders, wrapped at the far edges.
-  float u=axis.w+fx.x*(.45+.15*cos(axis.w));
-  vec3 drift=vec3(u*1.15+.33*sin(u*3.),u*1.34,.45*sin(u));
-  vec3 span=vec3(22.,10.,22.);
-  bottom=mod(a.xyz+drift-eye+span*.5,span)-span*.5+eye;
-  top=bottom+vec3(.016,b.y-a.y,.008);
-  flash=0.;
- }else if(mat==12||mat==13){
-  bottom.y-=fx.w*4.8;top.y-=fx.w*4.8;
-  mat=mat==13?6:3;
- }else if(pass==0&&(mat==7||mat==11)){
-  float phase=9.*fx.x+axis.w;
-  if(mat==7){
-   float k=radii.x/.29;
-   top+=k*vec3(.13*sin(phase)*axis.x,.1*cos(phase),-.13*sin(phase)*axis.y);
-  }else{
-   float u=2.7*fx.x+axis.w;
-   vec2 drift=mat2(axis.x,-axis.y,axis.y,axis.x)*vec2(.17*cos(u),.2*cos(2.*u));
-   vec3 rise=vec3(drift.x,(.5+.5*sin(u))*(a.y>2.5?1.1125:.8625),drift.y);
-   bottom+=rise;top+=rise;
-  }
-  flash=0.;
- }
- vec3 y=normalize(top-bottom);
- vec3 x=mat==20?vec3(turn.x,0,-turn.y):vec3(axis.x,0,-axis.y);
- if(abs(dot(x,y))>.999) x=vec3(0,1,0);
- x=normalize(x-y*dot(x,y));
- vec2 u=ring[i&7];
- vec2 size=mix(radii.xy,radii.zw,h)*u;
- p=mix(bottom,top,h)+x*size.x+cross(x,y)*size.y;
- if(mat==5)p.xz+=axis.yx*(1.-h)*(.078*sin(2.4*fx.x+a.x+a.z)-.035);
- if(pass==4){
-  gl_Position=vec4(lightUV(p)*2.-1.,1.);
-  return;
- }
- if(mat==15){
-  // Orbit the belfry. Each wing tip travels farther than its joint.
-  float j=axis.w,t=fx.x*(.43+.012*j)+j*1.81;
-  float c=cos(t),s=sin(t);
-  p.y+=sin(fx.x*11.+j)*abs(p.x)*.63;
-  p.xz=mat2(s,c,-c,s)*p.xz;
-  p+=vec3(4.3+s*6.2,16.4+sin(j*3.8)+.61*s,26.+c*4.5);
-  mat=6;
-  flash=0.;
- }
- local=vec3(u.x,h*2.-1.,u.y);
- texel=vec2(size.x+size.y*.37,h*length(top-bottom)+size.y*.83);
- int k=int(b.w);
- tint=vec3(k>>16,(k>>8)&255,k&255)/255.;
- vec3 v=p;
- if(pass!=2){
-  if(pass==3){
-   float level=ground(p.z);
-   p.xz-=max(0.,p.y-level)*sun.xz/sun.y;
-   p.y=ground(p.z)+.006;
-   v=p;
-  }
-  if(mirror)v.y=ground(eye.z)*2.-v.y;
-  v-=eye;
-  v.xz=mat2(turn.x,turn.y,-turn.y,turn.x)*v.xz;
-  v.yz=mat2(turn.w,turn.z,-turn.z,turn.w)*v.yz;
- }
- gl_Position=vec4(v.xy*lens,1.00045*v.z-.047,v.z);
-}`
-const fragment=`#version 300 es
-precision highp float;
-precision highp int;
-uniform vec3 eye;
-uniform vec4 fx;
-${lightSpace}
-uniform sampler2D grain,scene,water;
-uniform bool electric,reflections;
-uniform highp sampler2DShadow shade;
-uniform int pass;
-uniform vec2 viewport;
-in vec3 p,local;
-in vec2 texel;
-flat in vec3 tint;
-flat in float flash;
-flat in int mat;
-out vec4 color;
-float noiseAt(vec2 p){return texture(grain,p/128.).r;}
-vec3 sky(vec3 d){
- // Three wind speeds break up the edge of the eclipse even when the camera holds still.
- float t=fx.x;
- vec2 uv=vec2(d.x,-d.z)*10./(.36+max(0.,d.y))+vec2(0.,15.25);
- vec2 wind=vec2(t*.052,0.);
- vec2 w=uv+wind;
- float cloud=.47*noiseAt(w)+.27*noiseAt(w*2.15+wind)+.15*noiseAt(w*5.6)
-            +.071*noiseAt(w*14.-wind)+.039*noiseAt(w*26.);
- vec3 delta=d-sun;
- float r=length(delta),a=atan(delta.y,delta.x);
- float halo=1./(1.+22.*r*r);
- float flare=noiseAt(vec2(a*15.,t*.35))-.5;
- float rays=.54*noiseAt(vec2(a*30.,r*7.-t*.63))+.46*noiseAt(vec2(a*83.,.84*r-t*.4));
- vec3 fire=vec3(1.,.39,.083);
- float brim=smoothstep(.04,.73,d.y);
- vec3 c=mix(vec3(.63,.248,.181),vec3(.026,.06,.158),brim);
- c+=halo*vec3(1.25,.32,.034);
- float clear=1.-smoothstep(.354,.617,cloud+d.y*.072);
- vec3 shade=mix(vec3(.25,.149,.18),vec3(.024,.043,.098),brim);
- shade+=vec3(.023,.093,.16)*(1.-halo)*smoothstep(.39,.52,cloud);
- shade+=halo*fire*max(0.,.63-3.1*abs(cloud-.40));
- c=mix(shade,c,clear);
- vec2 stars=uv*18.;
- c+=smoothstep(.974,1.,noiseAt(floor(stars)+.5))*(1.-smoothstep(.02,.21,length(fract(stars)-.5)))*brim*clear;
- float corona=exp(-abs(r-.105)*(29.+9.*flare));
- float beam=pow(max(.0,1.-abs(r-.107)*2.97),5.)*rays;
- c+=vec3(1.9,.85,.19)*(corona*(.87+flare)+beam);
- if(r<.129){
-  float ring=smoothstep(.096,.105,r+.003*flare);
-  vec3 eclipse=vec3(.033,.019,.052)+vec3(.29,.048,.011)*pow(r/.106,6.);
-  c=mix(mix(eclipse,vec3(1.14,1.04,.78),ring),c,max(smoothstep(.108,.129,r),smoothstep(.612,.87,cloud)));
- }
- vec3 morning=mix(vec3(1.,.76,.46),vec3(.18,.52,.82),brim);
- morning+=cloud*.32+pow(halo,9.)*vec3(.79,.49,.12);
- return mix(c,morning,dawn);
-}
-float glow(vec3 n,vec3 v){
- float r=dot(v,v)+.23;
- return (.095+max(0.,dot(n,v)*inversesqrt(r)))/r;
-}
-vec4 surface(){
- if(pass==3){
-  if(mat==8||mat==9||mat==6||mat==19)discard;
-  return vec4(.045,.019,.058,.42);
- }
- vec3 n=normalize(cross(dFdy(p),dFdx(p)));
- if(mirror){
-  if(p.y<ground(eye.z))discard;
-  n=-n;
- }
- vec2 uv=abs(n.y)>.65?p.xz:vec2(abs(n.z)>abs(n.x)?p.x:p.z,p.y);
- vec2 t=floor(pass==2?texel*513.:pass>0||mat==7?texel*126.:uv*46.)+.5;
- float dust=noiseAt(t)-.5;
- float stain=noiseAt(t*.086)-.5;
- float pore=noiseAt(t*.31)-.5;
- vec3 c=tint;
- float wet=0.,tile=0.;
- if(mat==20){
-  float h=.5+.5*local.y;
-  vec2 q=vec2(local.x*2.5,h*7.-fx.x*4.5+flash);
-  float gust=noiseAt(q*.73)-.5;
-  float wick=.69-.59*h-abs(local.x+.6*h*gust);
-  float flame=wick+gust*.75+.46*(noiseAt(q*2.7)-.5)+.25*(noiseAt(q*5.2)-.5);
-  float core=smoothstep(.11,.52,flame);
-  float alpha=smoothstep(.04,.26,flame)*(1.-smoothstep(.52,.99,h));
-  if(alpha<.02)discard;
-  vec3 edge=max(abs(p.x),abs(p.z))<7.3?vec3(.065,.37,1.):vec3(1.,.161,.016);
-  return vec4(mix(edge,vec3(1.,.976,.781),core),alpha);
- }
- if(mat==19)return vec4(.19,.83,1.,.28);
- if(mat==16){
-  vec2 q=local.xz;
-  float r=length(q),a=atan(q.y,q.x);
-  if(r>.93)discard;
-  float arc=mod(a+.392699,.785398)-.392699;
-  vec2 petal=vec2(cos(arc),sin(arc))*r;
-  float l=length((petal-vec2(.483,0.))*vec2(1.1,2.));
-  vec2 flute=vec2(cos(.392699-abs(arc)),sin(.392699-abs(arc)))*r;
-  float o=length(flute-vec2(.67,0.));
-  vec3 band=vec3(1.,.64,.193);
-  vec3 glass=mix(c*.34,c*1.38,1.-smoothstep(.16,.32,l));
-  if(o<.15||l<.132||r<.216)glass=band;
-  if(r<.143)glass=vec3(.153,.073,.067);
-  if(r<.083)glass=vec3(1.,1.,.84);
-  if(r>.811)glass=mix(band,c,step(.5,fract(a*7.64)));
-  float lead=min(abs(l-.29),min(abs(o-.16),min(abs(r-.825),abs(r-.198))));
-  if(lead<.022||abs(arc)<.016||abs(r-.49)<.008||abs(r-.893)<.012)glass=vec3(.124,.095,.102);
-  return vec4(glass*(.94+.22*stain+.104*dust),1.);
- }
- if(mat==17){
-  // Diamond panes and lead joints on the gallery windows.
-  vec2 q=local.xy;
-  float x=abs(q.x),y=abs(q.y);
-  vec2 diamond=abs(fract(vec2(q.x+uv.y*2.7,q.x-uv.y*2.7))-.5);
-  c*=.87+.22*stain+.14*pore;
-  if(min(diamond.x,diamond.y)<.048)c*=.36;
-  if(x>.73||y>.957)c=vec3(.93,.53,.184);
-  if(x>.88||y>.98)c*=.24;
-  return vec4(c,1.);
- }
- if(mat==18){
-  vec2 q=local.xz;
-  float r=length(q);
-  vec3 lens=mix(vec3(.019,.072,.129),vec3(.079,.244,.339),smoothstep(-.44,1.,q.y-.61*q.x));
-  lens+=vec3(.29,.35,.44)*pow(max(.0,1.-abs(.81*q.x+.58*q.y+.61)),7.);
-  lens+=vec3(.28,.126,.052)*pow(max(.0,r),11.);
-  lens*=1.-.73*smoothstep(.76,1.08,r);
-  if(max(abs(q.x),abs(q.y))<.4&&min(abs(q.x),abs(q.y))<.009)lens*=.48;
-  return vec4(lens,1.);
- }
- if(mat==8) return vec4(c,.86*(1.-smoothstep(.14,1.1,length(local.xz))));
- if(mat==9 && length(local.xz)+dust*.29+stain*.49> .81) discard;
- if(mat==7){
-  float heat=.45+.51*local.y+.54*dust;
-  bool blue=pass==0&&max(abs(p.x),abs(p.z))<7.1;
-  vec3 tail=blue?vec3(.075,.6,1.):vec3(1.,.19,.01);
-  return vec4(mix(vec3(1.,1.,.84),tail,heat),1.-.61*smoothstep(.44,1.,heat));
- }
- if(mat==14){
-  float d=length(p-eye);
-  if(d<.7||d>10.)discard;
-  return vec4(1.,.46+.32*local.y,.088,1.);
- }
- if(mat==6||mat==11){
-  if(pass==0&&mat==11&&max(abs(p.x),abs(p.z))<7.4)c=vec3(.56,.91,1.);
-  if(pass==0&&mat==6){
-   float light=.81+.25*noiseAt(t*.22)+.055*sin(fx.x*8.+p.x);
-   c*=light*(1.-.37*dawn);
-   if(max(abs(p.x),abs(p.z))>32.)c*=.88+.13*sin(18.*p.y+3.*sin(dot(uv,vec2(7.,5.))));
-  }
-  return vec4(c,1.);
- }
- if(mat==1||mat==2){
-  vec2 grid=(t+.51*stain+.35*dust)/(mat==1?vec2(41,19):vec2(57,35));
-  grid.x+=.5*mod(floor(grid.y),2.);
-  vec2 block=fract(grid);
-  tile=noiseAt(floor(grid)*7.+.5)-.5;
-  float gap=min(min(block.x,1.-block.x)*1.9,min(block.y,1.-block.y));
-  c*=.96+tile*.32+dust*.14+stain*.36+pore*.24;
-  vec2 slope=smoothstep(vec2(.897),vec2(.964),block)-1.+smoothstep(vec2(.036),vec2(.103),block);
-  float grout=smoothstep(.015,.06,gap);
-  c*=.37+.63*grout;
-  if(abs(n.y)>.65)n.xz+=slope*.23;
-  else n+=vec3(slope.x*abs(n.z),slope.y,slope.x*abs(n.x))*.29;
-  n=normalize(n+vec3(stain,pore,dust)*.125);
-  c+=vec3(.078,.015,-.036)*(stain+tile);
-  if(mat==2){
-   // Inlaid compass at the centre of the courtyard.
-   float radius=length(p.xz);
-   if(radius<4.17){
-    float angle=atan(p.z,p.x);
-    float n=cos(8.*angle),tooth=cos(64.*angle);
-    float spoke=abs(radius-(2.41+.83*n));
-    bool brass=abs(radius-4.05)<.031||abs(radius-3.68)<.044||abs(radius-.99)<.046;
-    if(radius>3.68&&radius<4.05)c*=.47;
-    if(tooth>.62&&radius>3.74&&radius<3.98)brass=true;
-    if(spoke<.052||abs(radius-1.34-.33*n)<.041)brass=true;
-    if(brass)c=vec3(.87,.558,.24)*(.84+.18*stain+.24*dust);
-   }
-   // Broken puddles in the low stones, with a rough dry border.
-   float pool=noiseAt(p.xz*.30)+stain*.18+.061*dust+.094*tile;
-   wet=(.085+.91*smoothstep(.445,.59,pool))*grout*max(.0,n.y);
-   c*=.86-.38*wet;
-   n.xz+=vec2(stain,dust)*.18+vec2(tile,-tile)*.11;
-   n=normalize(n);
-  }
- }else if(mat==5){
-  vec2 q=vec2(abs(local.x),local.y);
-  if(q.y<-.76+.24*noiseAt(vec2(floor(q.x*24.),.5))-.17*(1.-q.x)) discard;
-  if(abs(q.x-.86)<.03||q.y>.91)c=vec3(.68,.4,.15);
-  bool skull=length(vec2(q.x,q.y*2.7-.65))<.55||q.x<.31&&q.y>-.08&&q.y<.22;
-  if(length(vec2(q.x-.225,q.y*2.9-.57))<.16||q.x<.078&&q.y<.13) skull=false;
-  if(skull||abs(q.x+q.y*1.37+.21)<.09&&q.y<-.13&&q.y>-.57||q.x<.049&&q.y<0.) c=vec3(.92,.77,.48);
-  c*=.93+.14*cos(q.x*16.)+stain*.57+dust*.28;
- }else{
-  c*=.932+.15*dust+.32*stain+.14*pore;
-  if(mat==3){
-   float worn=smoothstep(.88,.98,max(abs(local.x),abs(local.z)));
-   float scratch=smoothstep(.73,.97,noiseAt(t*vec2(.85,.05)))+smoothstep(.81,1.,noiseAt(t*vec2(.11,.9)));
-   c+=(.12*scratch+.04*worn)*(.62+stain);
-   n=normalize(n+vec3(stain,pore,dust)*.056);
-  }
-  if(mat==4){
-   float rot=pore+.5+stain*.54+dust*.23;
-   n=normalize(n+vec3(stain,pore,dust)*.137);
-   if(rot<.28)c*=vec3(.69,.39,.35);
-   if(pass==1&&rot<.12)c=vec3(.42,.041,.035);
-  }
- }
- vec3 dir=pass==2?p:p-eye;
- float dist=length(dir);
- vec3 v=dir/dist;
- float rim=pow(1.-clamp(dot(n,-v),0.,1.),3.);
- vec3 reflection=reflect(v,n);
- vec3 shine=vec3(0.);
- vec3 pop=electric?vec3(.17,.72,1.):vec3(1.,.53,.19);
- vec3 light=vec3(.184,.251,.386)+n.y*vec3(.107,.164,.249);
- vec3 key=mix(vec3(1.,.437,.153),vec3(1.04,.88,.63),dawn);
- if(pass==2){
-  light+=vec3(.144,.127,.095)+vec3(.38,.46,.58)*max(0.,dot(n,vec3(-.68,.37,-.6)));
-  light+=vec3(.90,.356,.094)*(rim*.55+max(0.,dot(n,vec3(.72,.39,.1))))+pop*fx.y*.78;
- }else{
-  vec3 a=abs(p);
-  vec3 pos=lightUV(p)-vec3(0.,0.,.0017);
-  float direct=texture(shade,pos);
-  light+=key*(max(0.,dot(n,sun))+.48*rim)*(.15+.85*direct);
-  light+=vec3(.52,.45,.36)*dawn;
-  vec3 nearPost=vec3(sign(p.x)*5.5,2.48,sign(p.z)*5.5)-p;
-  vec3 axis=vec3(1.,0.,0.);
-  if(p.x*p.z<0.)axis=axis.zyx;
-  float flame=glow(n,nearPost+axis*1.24)+glow(n,nearPost-axis*1.24);
-  float radius=max(a.x,a.z),side=min(a.x,a.z);
-  vec3 wall=vec3(side<6.06?3.62:8.5,2.94,10.74);
-  wall=(a.z>a.x?wall:wall.zyx)*vec3(sign(p.x),1.,sign(p.z))-p;
-  float heat=glow(n,wall);
-  float gate=max(0.,1.-length(vec3(side*.45,p.y*.57,radius-11.85))*.39);
-  float outer=smoothstep(11.8,15.2,radius);
-  vec3 tintGlass=a.z>a.x?(p.z>0.?vec3(.19,.55,1.):vec3(1.,.53,.16)):(p.x>0.?vec3(1.,.24,.09):vec3(.12,.82,.68));
-  float azure=max(0.,1.-length(vec3(mod(side+3.7,7.4)-3.7,p.y-ground(p.z)-2.,radius-33.37))*.15);
-  float arch=max(0.,1.-length(vec3(side-11.,p.y-4.,radius-22.))*.137);
-  vec3 entry=vec3(side<6.16?3.65:8.68,2.59,14.43);
-  entry=(a.z>a.x?entry:entry.zyx)*vec3(sign(p.x),1.,sign(p.z))-p;
-  light+=vec3(.063,.14,.254)*outer+tintGlass*(azure*azure*1.13+arch*arch*1.17+glow(n,entry)*1.84);
-  float flicker=2.82+.16*sin(fx.x*9.+p.z)+.13*sin(fx.x*12.43+p.x*1.4);
-  light+=vec3(1.,.322,.061)*(heat*flicker+gate*(1.94-1.65*fx.w));
-  light+=vec3(.156,.47,1.)*flame*flicker*.72;
-  if(pass==1){
-   light+=vec3(.417,.397,.34)*max(0.,dot(n,-v));
-   light+=vec3(1.,.28,.056)*(rim*.91+max(0.,n.x)*.69);
-   light+=vec3(.11,.39,.54)*(rim*.81+max(0.,-n.x)*.41);
-  }
-  if(mat==2){
-   float stone=max(abs(radius-12.75)-.79,2.24*fx.w-side);
-   float block=max(abs(side-11.)-3.04,abs(radius-22.)-1.08);
-   float ao=min(length(a.xz-5.5)-1.05,min(min(stone,block),34.-radius));
-   light*=.26+.74*smoothstep(-.42,1.63,ao);
-   light*=.91-.18*noiseAt(p.xz*.81);
-   vec2 coord=gl_FragCoord.xy/viewport;
-   vec2 ripple=vec2(stain+.28*dust,tile+.32*stain+.24*dust)*vec2(.011,.033);
-   float planar=1.-smoothstep(.10,.53,abs(p.y-ground(eye.z)));
-   float sheen=.17+.23*rim+.075*stain;
-   vec3 reflected=reflections?texture(water,coord+ripple).rgb*planar:light*.45;
-   shine=wet*(reflected*sheen+.088*light+fx.y*pop*.49);
-  }else if(pass==0)light*=.397+.603*smoothstep(.0,1.74,p.y-ground(p.z));
-  light+=pop*fx.y*12.*glow(n,-dir);
- }
- c=c*light+shine;
- if(mat==3||pass==2){
-  float hot=pow(max(0.,dot(reflection,normalize(vec3(.8,.58,.1)))),24.);
-  float steel=pow(max(0.,dot(reflection,normalize(vec3(-.52,1.,.18)))),13.);
-  c+=(vec3(.97,.38,.093)*hot+vec3(.31,.47,.68)*steel)*(.63+.39*dust);
-  if(mat==3)c+=vec3(.138,.176,.239)*rim;
- }
- c=max(vec3(0.),c*1.111-.031);
- c+=flash*pop*.83;
- if(pass!=2){
-  float fog=1.-exp(-dist*dist*.00098);
-  float back=max(.0,dot(v,sun));
-  vec3 mist=mix(vec3(.143,.156,.238),vec3(.859,.692,.526),dawn)+key*.183*pow(back,8.);
-  float drift=noiseAt(p.xz*.56+vec2(.16*fx.x,.0));
-  float low=max(0.,1.-(p.y-ground(p.z))*.51)*smoothstep(3.,17.,dist);
-  c=mix(c,mist,min(.91,fog+drift*low*.41));
-  if(!mirror&&reflections&&back>.72&&dist>4.){
-   // Dust in the light shafts. Integrate the same baked shadow along the eye ray.
-   float shaft=0.;
-   for(int i=0;i<4;i++){
-    vec3 point=eye+dir*((float(i)+.5+.84*dust)*.25);
-    shaft+=texture(shade,lightUV(point));
-   }
-   c+=.053*shaft*key*smoothstep(.72,1.,back)*smoothstep(4.,21.,dist);
-  }
- }
- return vec4(c,1.);
-}
-void main(){
- if(pass==4){color=vec4(1);return;}
- if(pass!=-2){
-  color=mat<0?vec4(sky(normalize(p)),1.):surface();
-  return;
- }
- vec2 uv=gl_FragCoord.xy/viewport;
- vec3 c=texelFetch(scene,ivec2(gl_FragCoord.xy),0).rgb;
- vec3 close=textureLod(scene,uv,2.).rgb;
- vec3 wide=textureLod(scene,uv,4.).rgb;
- vec3 glow=close*close*close*.31+wide*wide*.36;
- float edge=dot(uv-.5,uv-.5);
- c=(c*.952+glow)*(1.055-.97*edge);
- c+=vec3(.013,.009,.022)*(1.-smoothstep(.0,.39,c.g));
- c+=vec3(.97,.032,.001)*fx.z*(.07+edge*1.7);
- color=vec4(c,1.);
-}`
-// One indexed prism, with four per-instance vec4 attributes from art.Part.
-const loc={}
-let meshes,fixed,reflection,shadows,scene,aspect,weaponLens
-let pixels=1920*1080,slow=0
-const batches=[]
-const shadowSize=1536
-function target(unit,name,program,depth){
- const tex=g.createTexture(),fb=g.createFramebuffer()
- g.activeTexture(g.TEXTURE0+unit)
- g.uniform1i(g.getUniformLocation(program,name),unit)
- g.bindTexture(g.TEXTURE_2D,tex)
- for(const axis of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,axis,g.CLAMP_TO_EDGE)
- g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)
- g.bindFramebuffer(g.FRAMEBUFFER,fb)
- const rb=depth?null:g.createRenderbuffer()
- if(depth){
-  g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,shadowSize,shadowSize)
-  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE)
-  g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,tex,0)
-  g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)
- }else{
-  g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tex,0)
-  g.bindRenderbuffer(g.RENDERBUFFER,rb)
-  g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,rb)
- }
- g.bindFramebuffer(g.FRAMEBUFFER,null)
- g.bindTexture(g.TEXTURE_2D,null)
- return {tex,fb,rb}
-}
-function initGraphics(){
- if(!g)throw Error('Dead Shift requires WebGL 2. Check that hardware acceleration is enabled.')
- const program=g.createProgram()
- for(const [type,source] of [[g.VERTEX_SHADER,vertex],[g.FRAGMENT_SHADER,fragment]]){
-  const shader=g.createShader(type)
-  g.shaderSource(shader,source)
-  g.compileShader(shader)
-  g.attachShader(program,shader)
-  g.deleteShader(shader)
- }
- g.linkProgram(program)
- if(!g.getProgramParameter(program,g.LINK_STATUS)){
-  const log=g.getAttachedShaders(program).map(s=>g.getShaderInfoLog(s)).join('')
-  throw Error(log||g.getProgramInfoLog(program))
- }
- g.useProgram(program)
- for(const name of ['lens','eye','turn','fx','pass','viewport','mirror','dawn','electric','reflections'])loc[name]=g.getUniformLocation(program,name)
+/* QQ_RENDERER */
+let screen=document.querySelector('#screen')
+let pixels=1920*1080,slow=0,area=pixels
 
- let seed=51
- g.activeTexture(g.TEXTURE0)
- g.bindTexture(g.TEXTURE_2D,g.createTexture())
- const noise=Uint8Array.from({length:16384},()=> (seed=Math.imul(seed,1664525)+1013904223|0)>>>24)
- g.texImage2D(g.TEXTURE_2D,0,g.R8,128,128,0,g.RED,g.UNSIGNED_BYTE,noise)
- g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)
-
- reflection=target(2,'water',program,false)
- shadows=target(3,'shade',program,true)
- g.activeTexture(g.TEXTURE1)
- g.uniform1i(g.getUniformLocation(program,'scene'),1)
- scene=g.createTexture()
- g.bindTexture(g.TEXTURE_2D,scene)
- for(const axis of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,axis,g.CLAMP_TO_EDGE)
- g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAX_LEVEL,4)
- g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_NEAREST)
- g.bindTexture(g.TEXTURE_2D,null)
- const index=[]
- for(let i=0;i<8;i++){
-  const j=(i+1)&7
-  index.push(i,i+8,j+8,i,j+8,j)
-  if(i>0&&i<7)index.push(0,i,j,8,j+8,i+8)
- }
- const triangles=g.createBuffer()
- g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,triangles)
- g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint8Array(index),g.STATIC_DRAW)
- meshes=Array.from({length:3},()=>{
-  const vao=g.createVertexArray(),buffer=g.createBuffer()
-  g.bindVertexArray(vao)
-  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,triangles)
-  g.bindBuffer(g.ARRAY_BUFFER,buffer)
-  for(let i=0;i<4;i++){
-   g.enableVertexAttribArray(i)
-   g.vertexAttribPointer(i,4,g.FLOAT,false,64,i*16)
-   g.vertexAttribDivisor(i,1)
-  }
-  return {vao,buffer,indices:index.length}
+// This factory runs beside the game or on the page. Only the fixed renderer
+// receives browser bindings. The editable module has a separate instance and ABI.
+function openRenderer(canvas,module,notify){
+ let parts,gl
+ const state={out(message){throw Error(message||'The scene shader failed to compile.')}}
+ const imports=createWebImports(worker_doc(canvas),state)
+ imports.env.upload_parts=usage=>gl.bufferData(gl.ARRAY_BUFFER,parts,usage)
+ const r=new WebAssembly.Instance(module,imports).exports
+ state.exports=r
+ state.mem=r.memory
+ r.__qq_init?.()
+ r.main()
+ gl=canvas.getContext('webgl2')
+ // qq clears stale handles on loss and refreshes the backing store before restore.
+ canvas.addEventListener('webglcontextlost',()=>notify({lost:true}))
+ canvas.addEventListener('webglcontextrestored',()=>{
+  try{r.main();notify({restored:true})}
+  catch(e){notify({error:e.message||'Cannot restore the scene.'})}
  })
- g.enable(g.CULL_FACE)
- g.frontFace(g.CW)
- g.enable(g.DEPTH_TEST)
- g.enable(g.BLEND)
- g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
-}
-function draw(pass,count,parts){
- const mesh=meshes[pass===4?0:pass]
- g.bindVertexArray(mesh.vao)
- if(parts&&mesh.upload!==parts){
-  g.bindBuffer(g.ARRAY_BUFFER,mesh.buffer)
-  g.bufferData(g.ARRAY_BUFFER,parts,pass===4?g.STATIC_DRAW:g.STREAM_DRAW)
-  if(pass===1)mesh.upload=parts
- }
- g.uniform1i(loc.pass,pass)
- g.drawElementsInstanced(g.TRIANGLES,mesh.indices,g.UNSIGNED_BYTE,0,count)
-}
-function submit(pass,parts,n){
- if(pass){batches.push({pass,parts,n});return}
- fixed=n
- // All masonry is fixed. Bake the sun's depth buffer once, including on context restore.
- g.activeTexture(g.TEXTURE3)
- g.bindTexture(g.TEXTURE_2D,null)
- g.bindFramebuffer(g.FRAMEBUFFER,shadows.fb)
- g.viewport(0,0,shadowSize,shadowSize)
- g.disable(g.CULL_FACE)
- g.enable(g.POLYGON_OFFSET_FILL)
- g.polygonOffset(1.8,3)
- g.clear(g.DEPTH_BUFFER_BIT)
- draw(4,n,parts)
- g.disable(g.POLYGON_OFFSET_FILL)
- g.enable(g.CULL_FACE)
- g.bindFramebuffer(g.FRAMEBUFFER,null)
- g.bindTexture(g.TEXTURE_2D,shadows.tex)
- g.activeTexture(g.TEXTURE1)
-}
-function view(x,y,z,yaw,pitch,lens,time,kick,hurt,gate,dawn,scale){
- const fov=lens*scale
- weaponLens=lens
- sensitivity=1/scale
- g.uniform3f(loc.eye,x,y,z)
- g.uniform4f(loc.fx,time,kick,hurt,gate)
- g.uniform1f(loc.dawn,dawn)
- g.uniform2f(loc.lens,fov*aspect,fov)
- g.uniform4f(loc.turn,Math.cos(yaw),Math.sin(yaw),Math.sin(pitch),Math.cos(pitch))
-}
-function world(mirror,w,h){
- g.viewport(0,0,w,h)
- g.uniform1i(loc.mirror,mirror)
- g.clear(g.DEPTH_BUFFER_BIT)
- if(mirror)g.frontFace(g.CCW)
- draw(0,fixed)
- for(const batch of batches){
-  if(batch.pass!==1)continue
-  draw(1,batch.n,batch.parts)
-  if(!mirror){
-   g.uniform1i(loc.pass,3)
-   g.drawElementsInstanced(g.TRIANGLES,meshes[1].indices,g.UNSIGNED_BYTE,0,batch.n)
+ return {
+  view:r.view,present:r.present,resize:r.resize,busy:r.busy,
+  submit(pass,bytes,n){
+   // The game reuses this range for its next batch. Upload synchronously.
+   parts=bytes
+   try{r.submit(pass,n)}finally{parts=null}
   }
  }
- if(mirror)g.frontFace(g.CW)
- g.bindVertexArray(null)
- g.depthFunc(g.LEQUAL)
- g.uniform1i(loc.pass,-1)
- g.drawArrays(g.TRIANGLES,0,3)
- g.depthFunc(g.LESS)
 }
-function present(){
- g.uniform1i(loc.electric,slots[slot]===4)
- if(pixels>520000){
-  g.activeTexture(g.TEXTURE2)
-  g.bindTexture(g.TEXTURE_2D,null)
-  g.bindFramebuffer(g.FRAMEBUFFER,reflection.fb)
-  world(true,reflection.w,reflection.h)
-  g.bindFramebuffer(g.FRAMEBUFFER,null)
-  g.bindTexture(g.TEXTURE_2D,reflection.tex)
-  g.activeTexture(g.TEXTURE1)
- }
- world(false,screen.width,screen.height)
- for(const batch of batches){
-  if(batch.pass!==2)continue
-  g.uniform2f(loc.lens,weaponLens*aspect,weaponLens)
-  g.clear(g.DEPTH_BUFFER_BIT)
-  draw(2,batch.n,batch.parts)
- }
- batches.length=0
- g.bindTexture(g.TEXTURE_2D,scene)
- g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,screen.width,screen.height)
- g.generateMipmap(g.TEXTURE_2D)
- g.bindVertexArray(null)
- g.depthFunc(g.ALWAYS)
- g.uniform1i(loc.pass,-2)
- g.drawArrays(g.TRIANGLES,0,3)
- g.depthFunc(g.LESS)
-}
+
 const $=id=>document.getElementById(id)
 const menu=$('menu'),action=$('action'),touch=$('touch')
 const overlay=$('overlay'),ui=overlay.getContext('2d')
@@ -954,6 +384,7 @@ function armory(){
  shop.showModal()
 }
 function resume(id=0){
+ if(action.disabled)return
  buy=id
  shop.close()
  play()
@@ -1099,13 +530,16 @@ function hud(...values){
  const n=guns[gun].capacity,width=103/n
  for(let i=0;i<n;i++)box(l+Math.floor(i*width),base+21,Math.floor((i+1)*width)-Math.floor(i*width)-1,4,i<shells?gun===4?ice:gold:'#493b37')
 }
-// Keep edited qq code in a worker. Transfer only the draw lists and audio it produces.
+// Keep editable Wasm in this worker, with bounded imports and per-frame output.
 function runGame(){
- let game,keys,input,tick,rebuild
+ let game,keys,input,tick,rebuild,renderer,electric=false,paused=false
  const {sin,cos,atan2}=Math
- let calls,transfer
+ let calls,transfer,count
+ function reserve(){
+  if(++count>64)throw Error('Too many player calls in one frame.')
+ }
  function emit(...call){
-  if(calls.length>=64)throw Error('Too many player calls in one frame.')
+  reserve()
   calls.push(call)
  }
  function take(Type,p,n){
@@ -1113,16 +547,29 @@ function runGame(){
   transfer.push(copy.buffer)
   return copy
  }
+ function poll(){
+  if(!paused&&renderer.busy(0))setTimeout(poll,1)
+  else self.postMessage({calls:[]})
+ }
  const env=Object.assign(Object.create(null),{
   sin,cos,atan2,
   trap(n){throw Error('qq trap '+n)},
-  view:emit.bind(null,'view'),
-  hud:emit.bind(null,'hud'),
+  view(...args){
+   emit('view',...args)
+   if(!paused)renderer?.view(...args)
+  },
+  hud(...args){
+   electric=args[16+args[15]]===4
+   emit('hud',...args)
+  },
   stock:emit.bind(null,'stock'),
   sound:emit.bind(null,'sound'),
   submit(pass,p,n){
-   if(pass<0||pass>2||n<1||n>2048)throw Error('Invalid draw list.')
-   emit('submit',pass,take(Uint8Array,p,n*64),n)
+   if(!Number.isInteger(pass)||pass<0||pass>2||!Number.isInteger(n)||n<1||n>2048)throw Error('Invalid draw list.')
+   if(renderer){
+    reserve()
+    if(!paused)renderer.submit(pass,new Uint8Array(game.memory.buffer,p,n*64),n)
+   }else emit('submit',pass,take(Uint8Array,p,n*64),n)
   },
   samples(id,p,n,rate){
    if(id<0||id>31||n<1||n>32768)throw Error('Invalid sound clip.')
@@ -1137,8 +584,18 @@ function runGame(){
   }
  })
  self.onmessage=({data})=>{
-  calls=[];transfer=[]
   try{
+   if(data.canvas){
+    // A queued frame may arrive after WebGL invalidates all object handles.
+    renderer=openRenderer(data.canvas,data.module,d=>{
+     paused=!!d.lost
+     self.postMessage(d)
+    })
+    self.postMessage({active:true})
+    return
+   }
+   if(data.resize){if(!paused)renderer.resize(...data.resize);return}
+   calls=[];transfer=[];count=0
    if(data.code){
     const mod=new WebAssembly.Module(data.code)
     for(const {name,module,kind} of WebAssembly.Module.imports(mod)){
@@ -1152,14 +609,22 @@ function runGame(){
     if(input?.buffer!==game.memory.buffer)input=new Float32Array(game.memory.buffer,keys,data.length)
     input.set(data)
     tick()
-    emit('present')
+    if(!paused)renderer?.present(electric)
+    emit('present',electric)
    }
-   self.postMessage({calls},transfer)
-  }catch(error){self.postMessage({error:error.message})}
+   // Deliver the HUD immediately, even when the GPU needs more time.
+   const busy=renderer&&!paused&&data[1]&&renderer.busy(1)
+   self.postMessage({calls,rebuilt:data.rebuild,busy},transfer)
+   if(busy)setTimeout(poll,1)
+  }catch(error){
+   if(data.canvas)self.postMessage({active:false})
+   else self.postMessage({error:error.message||'Cannot draw the scene.'})
+  }
  }
 }
 
-let worker,timer,waiting=false,redraw=false
+let worker,renderer,timer,waiting=false,redraw=false,ready=false
+let lost=false,rebuildPending=false,firstFrame=true
 const input=new Float32Array(14)
 function send(data,transfer){
  waiting=true
@@ -1170,33 +635,117 @@ function attach(glyphs){
  font=Array.from(glyphs,Number)
  logo()
  for(const c of document.querySelectorAll('[data-type]'))label(c,c.textContent,undefined,c.id?2:3)
+ if(!lost&&!rebuildPending)startDrawing()
+}
+function startDrawing(){
+ firstFrame=true
  action.disabled=false
+ $('note').textContent=''
  size()
  // An offscreen iframe can suspend animation frames before the first draw.
- send(input)
- schedule()
+ if(state==='title'){send(input);schedule()}
 }
-function launch(code){
- const url=URL.createObjectURL(new Blob(['('+runGame.toString()+')()'],{type:'text/javascript'}))
- worker=new Worker(url)
- worker.addEventListener('message',()=>URL.revokeObjectURL(url),{once:true})
- worker.onerror=e=>fail(Error(e.message||'The game worker stopped.'))
- const draw={submit,view,attach,hud,stock,sound,samples,present}
- let ready=false
- worker.onmessage=({data})=>{
-  clearTimeout(timer)
-  waiting=false
-  if(data.error){fail(Error(data.error));return}
-  try{
-   for(const [name,...args] of data.calls)draw[name](...args)
-   if(redraw&&!waiting)still()
-   if(!ready&&data.calls.at(-1)?.[0]==='present'){
-    ready=true
-    if(parent!==window)parent.postMessage({game:'ready'},'*')
-   }
-  }catch(e){fail(e)}
+function view(...args){
+ sensitivity=1/args[11]
+ renderer?.view(...args)
+}
+const draw={view,attach,hud,stock,sound,samples,
+ submit:(...args)=>renderer.submit(...args),
+ present(electric){
+  if(renderer)renderer.present(electric)
+  if(firstFrame){
+   firstFrame=false
+   if(renderer)signalReady()
+   else syncCanvas()
+  }
  }
- send({code},[code.buffer??code])
+}
+function signalReady(){
+ if(ready||lost||rebuildPending||action.disabled)return
+ ready=true
+ if(parent!==window)parent.postMessage({game:'ready'},'*')
+}
+// Reattach after the worker's first paint. WebKit can otherwise keep the old
+// blank layer until a resize. A hidden embed can suspend animation frames.
+function syncCanvas(){
+ const timeout=setTimeout(signalReady,180)
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  clearTimeout(timeout)
+  if(document.pointerLockElement!==screen)overlay.before(screen)
+  signalReady()
+ }))
+}
+function receive(data){
+ try{
+  if(data.error)throw Error(data.error)
+  if(data.lost){
+   lost=true
+   rebuildPending=false
+   stop()
+   action.disabled=true
+   $('note').textContent='Waiting for graphics to recover…'
+   return
+  }
+  if(data.restored){
+   lost=false
+   rebuildPending=true
+  }else{
+   if(!data.busy){clearTimeout(timer);waiting=false}
+   for(const [name,...args] of data.calls){
+    if((lost||rebuildPending)&&(name==='submit'||name==='present'||name==='view'))continue
+    draw[name](...args)
+   }
+   if(lost)return
+   if(data.rebuilt&&!rebuildPending)startDrawing()
+  }
+  if(rebuildPending&&!waiting){
+   rebuildPending=false
+   send({rebuild:true})
+  }else if(redraw&&!waiting)still()
+ }catch(e){fail(e)}
+}
+
+// Initialise a separate canvas before replacing the visible one. Transfer is
+// irreversible, and a browser can expose OffscreenCanvas without worker WebGL2.
+function tryCanvas(candidate,module){
+ return new Promise(resolve=>{
+  const timeout=setTimeout(()=>resolve(false),4000)
+  const finish=ok=>{clearTimeout(timeout);resolve(ok)}
+  worker.onmessage=e=>finish(e.data.active===true)
+  worker.onerror=e=>{e.preventDefault();finish(false)}
+  try{
+   const canvas=candidate.transferControlToOffscreen()
+   worker.postMessage({canvas,module},[canvas])
+  }catch{finish(false)}
+ })
+}
+async function launch({code,gpu}){
+ const module=await WebAssembly.compile(gpu)
+ const source=[createWebImports,worker_doc,openRenderer,runGame,'runGame()'].join('\n')
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+ try{
+  if(screen.transferControlToOffscreen){
+   const candidate=screen.cloneNode()
+   worker=new Worker(url)
+   if(await tryCanvas(candidate,module)){
+    screen.replaceWith(candidate)
+    screen=candidate
+   }else{
+    worker.terminate()
+    worker=null
+   }
+  }
+  if(!worker){
+   renderer=openRenderer(screen,module,receive)
+   worker=new Worker(url)
+  }
+  worker.addEventListener('message',()=>URL.revokeObjectURL(url),{once:true})
+  worker.onerror=e=>fail(Error(e.message||'The game worker stopped.'))
+  worker.onmessage=e=>receive(e.data)
+  screen.oncontextmenu=touch.oncontextmenu=e=>e.preventDefault()
+  addEventListener('resize',size)
+  send({code},[code.buffer])
+ }catch(e){URL.revokeObjectURL(url);throw e}
 }
 function size(){
  if(action.disabled)return
@@ -1204,29 +753,19 @@ function size(){
  let width=innerWidth,height=innerHeight
  if(!width||!height){width=320;height=180}
  const k=Math.min(devicePixelRatio||1,1080/height,1920/width,Math.sqrt(pixels/(width*height)))
- const w=screen.width=Math.max(1,Math.round(width*k))
- const h=screen.height=Math.max(1,Math.round(height*k))
+ const w=Math.max(1,Math.round(width*k)),h=Math.max(1,Math.round(height*k))
+ area=w*h
  const u=Math.max(244/width,Math.min(348/height,702/width))
  overlay.width=Math.round(width*u)
  overlay.height=Math.round(height*u)
  input[8]=width/height
- aspect=h/w
- const rw=reflection.w=Math.ceil(w*.45),rh=reflection.h=Math.ceil(h*.45)
- g.activeTexture(g.TEXTURE2)
- g.bindTexture(g.TEXTURE_2D,reflection.tex)
- g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,rw,rh,0,g.RGBA,g.UNSIGNED_BYTE,null)
- g.bindRenderbuffer(g.RENDERBUFFER,reflection.rb)
- g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT16,rw,rh)
- g.activeTexture(g.TEXTURE1)
- g.bindTexture(g.TEXTURE_2D,scene)
- g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null)
- g.bindTexture(g.TEXTURE_2D,null)
- g.uniform1i(loc.reflections,pixels>520000)
- g.viewport(0,0,w,h)
- g.uniform2f(loc.viewport,w,h)
+ const resize=[w,h,pixels>520000]
+ if(renderer)renderer.resize(...resize)
+ else worker.postMessage({resize})
  painted.length=0
  still()
 }
+
 function still(){
  redraw=false
  if(state==='playing'||state==='title'||action.disabled)return
@@ -1256,16 +795,17 @@ function frame(ms){
  scheduled=false
  if(action.disabled||state!=='playing'&&state!=='title')return
  if(!waiting&&(state==='playing'||ms-last>=33)){
-  const dt=Math.max(0,Math.min(.08,(ms-last)/1000))
-  // Keep the simulation and HUD at full precision on slower graphics hardware.
+  const elapsed=Math.max(0,ms-last)
+  // A worker can deliver frames in bursts. Count time over budget, capped per stall.
   if(state==='playing'&&pixels>128000){
-   slow=dt>.038?slow+1:Math.max(0,slow-2)
-   if(slow>=9){
+   slow=Math.max(0,slow+Math.min(elapsed,120)-38)
+   if(slow>=220){
     slow=0
-    pixels=Math.max(128000,screen.width*screen.height*.56)
+    pixels=Math.max(128000,area*.56)
     size()
    }
   }
+  const dt=Math.min(.08,elapsed/1000)
   input[0]=dt
   input[1]=state==='title'?0:reset?1:2
   input[2]=axis('KeyW','KeyS')+tz
@@ -1307,6 +847,7 @@ function play(){
  touch.hidden=!touchInput
  if(touch.hidden)lock()
  wakeAudio()
+ slow=0
  last=performance.now()
 }
 function stop(next='paused'){
@@ -1408,7 +949,6 @@ addEventListener('mouseup',e=>{
  if(e.button===0)shoot=false
  if(e.button===2&&touch.hidden)aim=false
 })
-screen.oncontextmenu=touch.oncontextmenu=e=>e.preventDefault()
 let wheelAt=0
 addEventListener('wheel',e=>{
  if(state!=='playing'||!captured||!e.deltaY||e.ctrlKey)return
@@ -1550,44 +1090,23 @@ function fail(e){
  if(parent!==window)parent.postMessage({game:'error',error:e.message},'*')
  else console.error(e)
 }
-screen.addEventListener('webglcontextlost',e=>{
- e.preventDefault()
- stop()
- action.disabled=true
- $('note').textContent='Waiting for graphics to recover…'
-})
-screen.addEventListener('webglcontextrestored',()=>{
- try{
-  initGraphics()
-  send({rebuild:true})
-  action.disabled=false
-  $('note').textContent=''
-  size()
-  if(state==='title')schedule()
- }catch(e){fail(e)}
-})
 
 try{
- let code=screen.wasm
- delete screen.wasm
+ let program=screen.program
+ delete screen.program
  if(location.href==='about:srcdoc'){
-  code=await new Promise(resolve=>{
+  program=await new Promise(resolve=>{
    function receive(e){
-    if(e.source!==parent||!(e.data?.code instanceof Uint8Array))return
+    if(e.source!==parent||!(e.data?.code instanceof Uint8Array)||!(e.data.gpu instanceof Uint8Array))return
     removeEventListener('message',receive)
-    resolve(e.data.code)
+    resolve(e.data)
    }
    addEventListener('message',receive)
    parent.postMessage({game:'waiting'},'*')
   })
- }else if(!code){
-  const response=await fetch('game.wasm')
-  if(!response.ok)throw Error('Cannot load game.wasm ('+response.status+')')
-  code=await response.arrayBuffer()
  }
- initGraphics()
- addEventListener('resize',size)
- launch(code)
+ if(!program)throw Error('Run node build.mjs and open index.html to play.')
+ await launch(program)
 }catch(e){fail(e)}
 </script>
 </html>
