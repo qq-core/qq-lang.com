@@ -18,7 +18,7 @@ Use [the two q’s](qq.svg) on their own at small sizes. They share an arrow. Ke
 | --- | --- | --- | --- | --- |
 | <img src="terminal.svg" width="200" alt="Pressing Enter"> | <img src="quokka.svg" width="112" alt="Holding the qq sign"> | <img src="book.svg" width="120" alt="Reading a handbook"> | <img src="explorer.svg" width="143" alt="Carrying a pennant"> | <img src="wave.svg" width="120" alt="Waving hello"> |
 
-Use one pose at a time. Give Cocoa something to do. Keep the paws, face and any object in view. The fur is `#895742`, the outline is `#1C2224` and the sign stays mint in both themes. The [circuit traces](tracks.svg) sit behind the computer.
+Use one pose at a time. Give Cocoa something to do. Keep the paws, face and any object in view. The fur is `#895742`, the outline is `#1C2224` and the sign stays mint in both themes. The [circuit traces](tracks.svg) sit behind the computer. On the homepage, [Cocoa with the pennant](explorer.svg) stands on the [summit](summit.svg).
 
 Cocoa’s monitor shows a [frame from Dead Shift](dead-shift/court.jpg) while the [game](../dead-shift/) is open. The three pixel icons mark changes you can make to the game. Use the [zombie](dead-shift/zombie.svg), [moon](dead-shift/moon.svg) and [shells](dead-shift/shells.svg) at small sizes with crisp edges.
 

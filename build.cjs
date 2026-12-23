@@ -145,7 +145,7 @@ async function main() {
   for(const file of ['site.css','home.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
-  for(const file of ['wave.svg','quokka.svg','terminal.svg','tracks.svg']) save(file,read('brand/'+file))
+  for(const file of ['wave.svg','quokka.svg','terminal.svg','tracks.svg','summit.svg','explorer.svg']) save(file,read('brand/'+file))
   save('sans.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexsans.woff2')))
   save('sans-OFL.txt',read('brand/ibmplexsans-OFL.txt'))
   save('mono.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexmono.woff2')))

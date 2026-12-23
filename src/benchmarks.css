@@ -10,7 +10,7 @@
 .bench-top table{margin:0}
 .bench-top .fine,.volume,.key,#method .fine{font-size:14px;color:var(--soft)}
 #map{margin:15px 0 0;scroll-margin-top:22px}
-#terrain-map[tabindex]{cursor:crosshair}
+#terrain-map{display:block;width:100%;height:auto;border-radius:var(--round);cursor:crosshair}
 #terrain-map:focus-visible{outline:3px solid var(--fill);outline-offset:4px}
 figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:14px}
 #route{font-family:var(--mono);font-size:13px}

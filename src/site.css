@@ -74,7 +74,6 @@ th,td{text-align:right;white-space:nowrap;border-bottom:var(--rule1);padding:7px
 th:first-child{text-align:left}
 thead th{background:var(--tint);font-weight:600}
 .measure-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
-#terrain-map{display:block;width:100%;height:auto;border-radius:var(--round)}
 .setup{margin-block:14px}
 .setup-options,.setup-bar{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
 .setup .styles{min-height:42px;font-size:15px;gap:18px}

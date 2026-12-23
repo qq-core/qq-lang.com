@@ -2,11 +2,10 @@ const fs = require('node:fs')
 const {parse} = require('marked')
 const path = require('node:path')
 const {arrow} = require('./icons.cjs')
-const {ms,scores,comparison} = require('./overview.js')
+const {languages,ms,count,total,row,comparison,measurementRows} = require('./overview.js')
 const highlight = require('./highlight.js')
 const {compiler_revision:revision,direct,native,sources,width,height} = require('../data/results.json')
 
-const languages = ['qq','Rust','Go','Python']
 const jobs = {
   reports: ['Request report', 'Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency.'],
   stacks: ['Stack profile', 'Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order.'],
@@ -16,9 +15,7 @@ const jobs = {
 const keys = Object.keys(jobs)
 const order = 'Each language runs once in every position in a block of four rounds.'
 const link = key => `<a href="benchmarks.html#${key}">${jobs[key][0]}</a>`
-const count = n => n.toLocaleString('en-US')
-const table = (head, rows) => `<div class="scroll-table"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
-const row = (name,cells) => `<tr><th scope="row">${name}</th>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`
+const table = (head, rows, label) => `<div class="scroll-table"><table${label ? ` aria-label="${label}"` : ''}><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 function median({ns}) {
   const sorted = ns.toSorted((a,b)=>a-b)
   return (sorted[5]+sorted[6])/2
@@ -26,13 +23,25 @@ function median({ns}) {
 
 const backends = {aarch64:'Direct ARM64', native:'C11 + Clang'}
 const measurements = Object.fromEntries([direct,native].map(report=>[report.target,keys.map(key=>{
-  const task = {name:jobs[key][0].toLowerCase()}
+  const task = {id:key,name:jobs[key][0]}
   for (const lang of languages) {
     const p = report.tasks[key].programs[lang]
     task[lang] = {time:median(p), lines:p.lines, o200k:p.o200k, min:Math.min(...p.ns), max:Math.max(...p.ns)}
   }
   return task
 })]))
+
+function scores(tasks, other) {
+  const wins = {time:0, lines:0, both:0, o200k:0}
+  for (const task of tasks) {
+    const a=task.qq, b=task[other]
+    wins.time += a.time < b.time
+    wins.lines += a.lines < b.lines
+    wins.both += a.time < b.time && a.lines < b.lines
+    wins.o200k += a.o200k < b.o200k
+  }
+  return wins
+}
 
 function results(report) {
   const rows = languages.slice(1).map(lang => {
@@ -67,50 +76,46 @@ function forAgents(versions,checkout,origin) {
   return lines.join('\n')
 }
 
-function controls(name,options) {
+function controls(name,options,style='styles') {
   const buttons = Object.entries(options).map(([key,label],i)=>
     `<button data-show="${key}" aria-pressed="${!i}">${label}</button>`).join('')
-  return `<div class="styles" role="group" aria-label="${name}">${buttons}</div>`
+  return `<div class="${style}" role="group" aria-label="${name}">${buttons}</div>`
 }
 function overview() {
-  const metrics = {time:'Less time', lines:'Fewer lines', o200k:'Fewer tokens'}
-  const {rows,note,wins} = comparison(measurements.aarch64,'Rust','time')
-  const options = Object.entries(backends).map(([id,label])=>`<option value="${id}">${label}</option>`)
-  const others = languages.slice(1).map(lang=>`<button data-other="${lang}" aria-pressed="${lang==='Rust'}">${lang}</button>`)
-  const counts = Object.entries(metrics).map(([id,label])=>`<button data-metric="${id}" aria-pressed="${id==='time'}"><span><b>${wins[id]}</b> / ${keys.length}</span><span>${label}</span></button>`)
+  const programs = {all:'All four',reports:'Requests',stacks:'Stacks',terrain:'Terrain',links:'HTML'}
+  const metrics = {o200k:'Source tokens',time:'Runtime',lines:'Lines'}
+  const tasks = measurements.aarch64
+  const {figures,note,label} = comparison(tasks)
+  const options = Object.entries(backends).map(([id,name])=>`<option value="${id}">${name}</option>`)
+  const url = 'benchmarks.html?backend=aarch64'
   return `<section class="wrap overview" id="benchmarks" aria-labelledby="measures">
-    <div class="measure-title">
-      <h2 id="measures">Benchmarks</h2>
-      <label><span>qq backend</span> <select id="backend">${options.join('')}</select></label>
+    <div class="choose">
+      <h2 id="measures">How fast is qq?</h2>
+      ${controls('Choose a program',programs,'samples')}
     </div>
-    <div class="rivals">qq <span>vs.</span>
-      <div role="group" aria-label="Compare qq with">${others.join('')}</div>
-    </div>
-    <div class="comparison">
-      <div class="totals" role="group" aria-label="Choose a measure">${counts.join('')}</div>
-      ${table(['Program','qq ms','Rust ms','Difference'],keys.map((job,i)=>row(link(job),rows[i])))}
-    </div>
-    <div id="score" role="status"></div>
-    <div class="notes">
-      <p>${direct.versions.qq} · Apple M5 Max · <span id="measure-note">${note}</span> Each pair starts at zero and has its own scale. For HTML, qq and Python use parsers. Rust and Go scan tags.</p>
-      <a href="benchmarks.html">All results and source ${arrow}</a>
-    </div>
-    <div class="field-note">
-      <a class="map-link" href="benchmarks.html#map">${canvas(false)}<span>Explore the route ${arrow}</span></a>
-      <div>
-        <h3>How do you check ${count(width*height)} answers?</h3>
-        <p>Give four programs the same map. Find the cheapest route to every reachable cell. Compare the four output files byte for byte.</p>
-        <a href="benchmarks.html?versus=Rust#terrain">See the four implementations ${arrow}</a>
+    <div class="summit">
+      <div class="speeds" role="status" aria-atomic="true">${figures}</div>
+      <div class="peak" aria-hidden="true">
+        <img src="summit.svg" width="510" height="270" loading="lazy" alt="">
+        <img src="explorer.svg" width="424" height="356" loading="lazy" alt="">
       </div>
     </div>
+    <a id="all-results" href="${url}">All results ${arrow}</a>
+    <details>
+      <summary><span id="measure-label">${label}</span><span> · M5 Max · <span id="target">ARM64</span></span></summary>
+      <div class="measure-title">
+        ${controls('Measurements',metrics)}
+        <label>qq backend <select id="backend">${options.join('')}</select></label>
+      </div>
+      ${table(['Program',...languages],measurementRows(tasks,'o200k',url),'Program measurements')}
+      <p>${direct.versions.qq} · Apple M5 Max · macOS. Median of 12 runs after one warmup, including startup and file I/O. <span id="measure-note">${note}</span> Source tokens count the whole file with <code>o200k_base</code>, excluding libraries, prompts, retries and tool output.</p>
+      <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a>
+    </details>
     <script type="application/json" id="measurements">${JSON.stringify(measurements)}</script>
-    <script src="overview.js" defer></script>
+    <script src="overview.js?v=3" defer></script>
   </section>`
 }
 
-function canvas(interactive) {
-  return `<canvas id="terrain-map" width="${width}" height="${height}" ${interactive?'tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination."':'aria-hidden="true"'} hidden></canvas>`
-}
 function times({programs}) {
   const end = Math.max(...Object.values(programs).flatMap(p=>p.ns))
   const rows = languages.map(lang=>{
@@ -168,14 +173,14 @@ This is a separate run on Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K. We
   const counts = (unit,read) => new Intl.ListFormat('en-GB').format(languages.map((lang,i)=>
     count(read(lang)) + (i ? ' in ' : ' '+unit+' in ') + lang))
   const reportLines = counts('lines',lang=>direct.tasks.reports.programs[lang].lines)
-  const sourceTokens = counts('tokens',lang=>keys.reduce((sum,key)=>sum+direct.tasks[key].programs[lang].o200k,0))
+  const sourceTokens = counts('tokens',lang=>total(measurements.aarch64,lang,'o200k'))
   const kernels = read('data/kernels.md')
   save('benchmarks.txt',forAgents(versions,checkout,origin)+'\n'+cliReport+'\n\n## Seven smaller programs\n\n'+kernels)
   const backend = controls('qq compiler backend',backends)
   save('benchmarks.html',template('benchmarks.html',{
     kernels:parse(kernels),flexgrep:parse(cliReport),
     header,footer,backend,sections,versions,checkout,order,reportLines,sourceTokens,compiler:direct.versions.qq,links:keys.map(link).join(' · '),
-    scores:readings(results),map:canvas(true)
+    scores:readings(results),width,height
   }))
   return overview()
 }

@@ -8,7 +8,7 @@
 <link rel="icon" href="qq.svg" type="image/svg+xml">
 <script src="site.js"></script>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="benchmarks.css">
+<link rel="stylesheet" href="benchmarks.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -25,7 +25,7 @@
       <p><a href="#method">Run them yourself</a> · <a href="#size">Source counts</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
     </div>
     <figure id="map">
-      <!--map-->
+      <canvas id="terrain-map" width="<!--width-->" height="<!--height-->" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
       <figcaption>
         <output id="route">The terrain benchmark covers 393,216 cells.</output>
         <span id="route-help" hidden>Pick a destination or use the arrow keys.</span>
