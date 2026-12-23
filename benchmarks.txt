@@ -1,9 +1,9 @@
 # qq whole-program benchmarks
 
-qq 0.8.12 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3) · macOS arm64
+qq 0.8.12 · rustc 1.100.1 · go1.27.4 · Python 3.9.6 · Apple clang version 21.0.0 (clang-2100.5.3.3) · Apple M5 Max · macOS arm64
 [Compiler and standard library](https://github.com/qq-core/qq/tree/a8b741b0b064ba8818cc440688b1a66718c56b59)
 
-Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. Each language runs once in every position in a block of four rounds. Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.
+Each backend has its own run. Each number is a median over 12 fresh processes after one warmup. Each language runs once in each position per block of four rounds. Counting the switch from warmup to the first run, each language follows every other language four times. Times include startup, file I/O and exit. All inputs are synthetic. Check ranges in the raw data before drawing conclusions from close results.
 Lines and o200k_base tokens cover the complete source file, including comments and tests. Library source, prompts, retries and tool output are excluded.
 
 job	language	lines	tokens	direct_set_ms	clang_set_ms
@@ -25,11 +25,11 @@ links	Go	279	2013	27.28	26.73
 links	Python	135	1036	259.90	260.95
 
 reports — Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency. qq uses unkeyed wyhash and radix-hybrid integer sorting. Rust uses its default SipHash HashMap and comparison sort.
-stacks — Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order. qq uses unkeyed wyhash and radix-hybrid integer sorting. Rust uses its default SipHash HashMap and comparison sort.
+stacks — Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order. qq uses unkeyed wyhash and Rust uses its default SipHash HashMap. Both sort by path.
 terrain — Find the cheapest way from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost for every cell, including a marker for water and unreachable land.
-links — Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file. The HTML job accounts for 79% of the token gap between qq and Rust across the four jobs.
+links — Extract 8,192 links and 16,384 form controls from a package index. Decode the entities, ignore commented-out links and write JSON. qq uses std/html and Python uses html.parser. Go and Rust scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. All four files include HTTP support. This run only reads a file. We report HTML separately because the files include different amounts of parser and HTTP code.
 
-Only the qq backend changes between sets. Direct uses qq build -t aarch64 --release -O3. The Clang set uses -t native. The other commands are rustc --edition=2024 -O, go build and python3.
+We rerun all four languages for each backend. Direct uses qq build -t aarch64 --release -O3. The Clang set uses qq build -t native --release -O3. The other commands are rustc --edition=2024 -O, go build and python3.
 Use the measured checkout or unpack apps.zip and set QQ_BIN to the full path of the matching qq executable. From the root run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.
 For a project decision, pick a representative task. Use the same tests, count failed attempts and report any missing library or platform support.
 
@@ -41,9 +41,9 @@ flexgrep is a recursive text search tool written in qq. We checked literal count
 
 For literal counts, median time was 4.458 ms for flexgrep and 4.020 ms for ripgrep. We ran 51 interleaved warm-cache trials after one warmup, including startup and excluding compilation.
 
-This is a separate run on Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K. We built flexgrep with qq 0.8.11, Clang 18.1.3 and `qq build -t native --release`.
+We ran this separately on Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K. We built flexgrep with qq 0.8.11, Clang 18.1.3 and `qq build -t native --release`.
 
-[Source, benchmark and run instructions](https://github.com/qq-core/qq/blob/df0672280ff2786a59334b0403d443ab3e1936d9/examples/flexgrep/README.md)
+[Current source and notes on this run](https://github.com/qq-core/qq/blob/dd387c23b397321ba163527976b6712de705d0a7/examples/flexgrep/README.md)
 
 ## Seven smaller programs
 
