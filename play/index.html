@@ -236,7 +236,7 @@ qq run -t interp -- hello</pre>
   <details><summary>What runs in this playground?</summary>
     <p>The self-hosted qq compiler runs as WebAssembly in your browser. Your code stays on this device. Programs run in a worker with no filesystem or network access.</p>
     <p>The short examples take input via <code>arg(1)</code> and print to standard output or standard error. You can import <code>bytes</code>, <code>encoding</code>, <code>html</code>, <code>iter</code>, <code>map</code>, <code>map_iter</code>, <code>mem</code>, <code>owned_map</code>, <code>sort</code>, <code>str</code>, <code>str_float</code>, <code>vec</code>. Each run has three seconds. Source, input and combined output are limited to 16 KiB each.</p>
-    <p><a href="https://github.com/qq-core/qq-lang.com/tree/main/dead-shift">Dead Shift</a> compiles four qq files together, up to 64 KiB in total. The browser player handles WebGL 2, controls and sound. Download the project to keep your edits.</p>
+    <p><a href="https://github.com/qq-core/qq-lang.com/tree/main/dead-shift">Dead Shift</a> rebuilds four game files in your browser, up to 64 KiB in total. Its qq renderer uses <code>std/webgl</code>. Download the project to keep your edits or change the renderer and shaders.</p>
   </details>
 </section>
 </main>
@@ -253,5 +253,5 @@ qq run -t interp -- hello</pre>
 <script src="install.js" defer></script>
 <script src="highlight.js"></script>
 <script src="programs.js"></script>
-<script src="playground.js?v=7"></script>
+<script src="playground.js?v=8"></script>
 </body></html>
