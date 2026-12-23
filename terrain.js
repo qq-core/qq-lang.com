@@ -48,14 +48,11 @@ async function drawMap() {
       ctx.strokeStyle='#12342d'
       ctx.stroke()
     }
-    if(output){
-      const message=!i ? moves.toLocaleString('en-US')+' steps · cost '+cost.toLocaleString('en-US') : grid[dest]>>3 ? 'No route to this island' : 'Water'
-      output.textContent='('+x+', '+y+') · '+message
-    }
+    const message=!i ? moves.toLocaleString('en-US')+' steps · cost '+cost.toLocaleString('en-US') : grid[dest]>>3 ? 'No route to this island' : 'Water'
+    output.textContent='('+x+', '+y+') · '+message
   }
   route()
   canvas.hidden=false
-  if(!output)return
   document.getElementById('route-help').hidden=false
   function pick(a,b){
     x=Math.max(0,Math.min(width-1,Math.floor(a)))

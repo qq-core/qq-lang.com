@@ -442,15 +442,3 @@ document.addEventListener('keydown',e=>{
   }
 })
 restore()
-
-// Reserve the map's space, but skip the data and canvas work in the full-screen playground.
-if (window.DecompressionStream && window.IntersectionObserver) {
-  const canvas = el('terrain-map')
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return
-    observer.disconnect()
-    load('terrain.js').catch(() => { canvas.hidden = true })
-  }, {rootMargin:'200px'})
-  canvas.hidden = false
-  observer.observe(canvas)
-}
