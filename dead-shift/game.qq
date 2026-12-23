@@ -2,7 +2,7 @@ import arena.*
 import art.*
 import sound as sfx
 import std/gfx: FONT_5X7
-import std/math: ceil, sqrt
+import std/math: ceil,sqrt
 
 const DELAY=0.53
 const EYE=1.51
@@ -35,23 +35,23 @@ _title():
  yaw=0.014*sin(t*0.3)
  if keys.aspect<=0.75:
   view(0,0.97,-4,yaw,0.063,1.12,t,0,0,0,0,1)
-  zombie(-0.06,-2.57,0.995,-0.1,0.14*sin(t*1.45)-0.35,arm,0,0,0)
+  zombie(-0.06,-2.57,0.995,-0.1,0.14*sin(t*1.45)-0.35,arm,0,0,.walker)
  else:
   view(0,1.17,-4,yaw,0.125,1.57,t,0,0,0,0,1)
   x=clip((keys.aspect as f64)*0.41,0.698)
-  zombie(x,-2.62,0.89,0.456,0.17*sin(t*1.45)-0.38,arm,0,0,0)
-  zombie(-0.23,0.1,0.99,-0.12,2.3+0.25*sin(t),0,0,0,1)
-  zombie(3.91,0.52,0.85,0.527,0.25+0.3*cos(t*1.6),0.26,0,0,2)
-  zombie(1.3,3.5,0.97,0.24,1+0.3*cos(t),0.15,0,0,0)
+  zombie(x,-2.62,0.89,0.456,0.17*sin(t*1.45)-0.38,arm,0,0,.walker)
+  zombie(-0.23,0.1,0.99,-0.12,2.3+0.25*sin(t),0,0,0,.runner)
+  zombie(3.91,0.52,0.85,0.527,0.25+0.3*cos(t*1.6),0.26,0,0,.guard)
+  zombie(1.3,3.5,0.97,0.24,1+0.3*cos(t),0.15,0,0,.walker)
  batch(1)
 
 struct Gun: capacity,cost,shot word,delay,reload f64
-mut guns Gun[5]=[
- Gun{},                     // Empty slot
- Gun{6,0,0,DELAY,1.36},     // Trench
+mut guns=[
+ Gun{}, // Empty slot
+ Gun{6,0,0,DELAY,1.36}, // Trench
  Gun{30,500,13,0.098,1.48}, // Rook
- Gun{5,900,16,0.84,1.7},    // Pike
- Gun{8,1800,17,0.55,1.52}   // Arc
+ Gun{5,900,16,0.84,1.7}, // Pike
+ Gun{8,1800,17,0.55,1.52} // Arc
 ]
 const TONIC=300
 extern stock(gun,n,price word) uses io
@@ -107,43 +107,42 @@ _burst(x,y,z,s,c f64,col,n uint):
  for _..n:
   v=1+rng.next()*3
   i=cursor%drops.len
-  dropEnd max= i+1
+  dropEnd max=i+1
   drops[i]=Drop{x,y,z,(rng.next()-0.5)*5+s*v,rng.next()*4,(rng.next()-0.5)*5+c*v,0.27+0.52*rng.next(),0.024+0.044*rng.next(),col}
   cursor++
 
-Player._add(i uint,sx,sz f64,kind uint,rise f64=0):
+Player._add(i uint,sx,sz f64,kind Breed,rise f64=0):
  speed=1.36+rng.next()*0.36+clip((wave as f64)*0.15,1.64)
- if kind==1: speed*=1.55
- if kind==2: speed*=0.84
- hp=if kind==3: tough elif kind==2: 5 else: 2
+ if kind==.runner: speed*=1.55
+ if kind==.guard: speed*=0.84
+ hp=if kind==.warden: tough elif kind==.guard: 5 else: 2
  horde[i]=Zombie{x=sx z=sz c=1 =kind =hp step=rng.next()*6 =speed =rise}
  waiting--
 
 Player._spawn():
  for i..horde.len if !horde[i].active():
   n=waiting
-  kind=breed(wave,n,n==_size(wave))
-  sx,sz=entrance(x,z,yaw,lane,rng.next(),gate==1,kind==3,horde[..])
+  kind=breed(wave,n)
+  boss=kind==.warden
+  sx,sz=entrance(x,z,yaw,lane,rng.next(),gate==1,boss,horde[..])
   lane++
-  self._add(i,sx,sz,kind,if kind==3: 1.24 else: 0.64)
+  self._add(i,sx,sz,kind,if boss: 1.24 else: 0.64)
   base=1.24-clip((wave as f64)*0.088,0.87)
   next=base*(if n%4==0: 1.9 elif wave%5==4: 0.52 else: 0.72+0.42*rng.next())
-  sound(if kind==3: 18 else: 6,clip(((sx-x)*cos(yaw)-(sz-z)*sin(yaw))*0.13,1))
+  sound(if boss: 18 else: 6,clip(((sx-x)*cos(yaw)-(sz-z)*sin(yaw))*0.13,1))
   return
-
-_size(wave uint) uint: 3+wave*4
 
 Player._wave():
  wave++
  sound(23,0)
  healed=false
  storm=0.44
- left=_size(wave)
+ left=wave_size(wave)
  waiting=left
  if wave==1:
-  self._add(0,0,2,0)
-  self._add(1,-3.2,4.8,0)
-  self._add(2,3.37,3.8,0)
+  self._add(0,0,2,.walker)
+  self._add(1,-3.2,4.8,.walker)
+  self._add(2,3.37,3.8,.walker)
   next=2.12
  else:
   tough=22+wave*3
@@ -170,14 +169,14 @@ Player._move(heading f64):
   sound(10,0)
  elif grounded:
   // Friction applies only if the player stays on the ground.
-  speed=sqrt(vx*vx+vz*vz)
+  speed=sqrt(length2(vx,vz))
   if speed>0:
    keep=_decay(speed,TICK*4*(if speed<2.5: 2.5 else: speed))/speed
    vx*=keep;vz*=keep
 
  side=keys.strafe as f64;ahead=keys.forward as f64
  if side!=0||ahead!=0:
-  magnitude=sqrt(side*side+ahead*ahead)
+  magnitude=sqrt(length2(side,ahead))
   s=sin(heading);c=cos(heading)
   dx=(side*c+ahead*s)/magnitude;dz=(ahead*c-side*s)/magnitude
   wish=RUN*clip(magnitude,1)
@@ -188,7 +187,7 @@ Player._move(heading f64):
    push=clip(wish*TICK*10,add)
    vx+=dx*push;vz+=dz*push
 
- speed2=vx*vx+vz*vz
+ speed2=length2(vx,vz)
  if speed2>MAX_SPEED*MAX_SPEED:
   k=MAX_SPEED/sqrt(speed2)
   vx*=k;vz*=k
@@ -198,7 +197,7 @@ Player._move(heading f64):
  nx=u-tx;nz=v-tz
  dot=vx*nx+vz*nz
  if dot<0:
-  k=dot/(nx*nx+nz*nz)
+  k=dot/length2(nx,nz)
   vx-=nx*k;vz-=nz*k
  x=u;z=v
  if jump||!grounded:
@@ -208,7 +207,7 @@ Player._move(heading f64):
    y=0;vy=0
    if keys.jump==0&&buffer==0: sound(12,0)
 
- stride=if y==0: clip(sqrt(vx*vx+vz*vz)/RUN,1) else: 0.0
+ stride=if y==0: clip(sqrt(length2(vx,vz))/RUN,1) else: 0.0
  bob+=(stride-bob)*TICK*13
  old=pace
  pace+=TICK*bob*10.4
@@ -222,21 +221,22 @@ Player._hit(i,damage uint,head bool):
  e=&horde[i]
  impact=height(e.z)+(if head: 1.57 else: 1.02)*zombie_scale(e.kind)-e.low*0.94
  _burst(e.x+e.s*0.24,impact,e.z+e.c*0.24,-e.s,-e.c,BLOOD,if head: 18 else: 8)
- e.stun=if e.kind==3: 0.0 else: 0.093
+ boss=e.kind==.warden
+ e.stun=if boss: 0.0 else: 0.093
  if damage<e.hp:
   e.hp-=damage
-  hit max= 1
+  hit max=1
   return
  e.hp=0;e.fall=3;e.decap=head
- if e.kind==3: ring=0
+ if boss: ring=0
  if head {_burst(e.x,impact,e.z,0,0,BONE,5);heads++}
  hit=if head: 3 else: 2
- cash+=if e.kind==3: 500 elif head: 150 else: 100
+ cash+=if boss: 500 elif head: 150 else: 100
  kills++;left--
  if left==0:
   rest=5;ready=true
   if bag[slot]._partial(): refill=true
-  health+=20;health min= 100
+  health+=20;health min=100
   sound(8,0)
 
 // Conduct to the nearest unvisited target the arc can reach around cover.
@@ -296,8 +296,8 @@ Player._shoot(gun uint):
    r=length(dx,dz)
    if trace(x,z,dx/r,dz/r,gate==1)<r-0.18: continue
   head=impact>(1.45-e.low*1.05)*size&&side<0.2*size+radius*0.55
-  core=e.kind==3&&abs(impact-1.21*size)<0.16*size&&side<0.16*size+radius*0.33
-  if gun==TRENCH&&impact<0.62*size&&!e.crawl&&e.kind!=3:
+  core=e.kind==.warden&&abs(impact-1.21*size)<0.16*size&&side<0.16*size+radius*0.33
+  if gun==TRENCH&&impact<0.62*size&&!e.crawl&&e.kind!=.warden:
    e.crawl=true;e.stun=0.36;e.attack=0;e.hp=1
    cash+=25;hit=5
    _burst(e.x,height(e.z)+0.34,e.z,s,c,BLOOD,13)
@@ -317,9 +317,10 @@ Player._shoot(gun uint):
 
 Player._weapon():
  gun=bag[slot].gun as uint
+ spec=&guns[gun]
  if ready&&abs(abs(x)-SHRINE)<1.6&&abs(abs(z)-SHRINE)<1.6:
   ready=false;power=6;refill=false;load=0
-  bag[slot].ammo=guns[gun].capacity
+  bag[slot].ammo=spec.capacity
   _burst(x,0.25,z,0,0,FIRE,27)
   sound(11,0)
  if rest==0: power=_decay(power)
@@ -336,10 +337,10 @@ Player._weapon():
  if draw>0: return
  if load>0:
   load=_decay(load)
-  if load==0: bag[slot].ammo=guns[gun].capacity
+  if load==0: bag[slot].ammo=spec.capacity
  elif cycle==0:
   if bag[slot].ammo==0||refill:
-   refill=false;load=guns[gun].reload
+   refill=false;load=spec.reload
    sound(if gun==TRENCH: 2 else: 20,0)
   elif keys.fire>0||trigger>0: self._shoot(gun)
 
@@ -349,7 +350,7 @@ Player._damage(damage word,angle f64):
  hurt=0.46;bearing=angle
  sound(if health==0: 9 else: 5,0)
 
-Player._marked() bool: length(x-cx,z-cz)<2.42
+Player._marked() bool: length(x-cx,z-cz)<BLAST_RADIUS
 
 // The Warden marks the ground once. A hop at impact or a step out breaks the curse.
 Player._curse(angry bool):
@@ -359,7 +360,7 @@ Player._curse(angry bool):
   ring=1.84
   storm=if angry: 3.14 else: 4.46
   sound(21,0)
- if ring-TICK<=0.44<ring:
+ if ring-TICK<=BLAST_AT<ring:
   if self._marked()&&y<0.52: self._damage(27,0)
   _burst(cx,height(cz)+0.17,cz,0,0,FIRE,36)
   sound(22,0)
@@ -372,11 +373,11 @@ Player._step(heading f64):
   warn,strike=advance(horde[..],i,x,z,y,TICK,gate==1)
   e=&horde[i]
   if warn: sound(7,clip(e.s*cos(yaw)-e.c*sin(yaw),1))
-  if e.kind==3&&e.hp>0&&e.rise<=0:
+  if e.kind==.warden&&e.hp>0&&e.rise<=0:
    dx=e.x-x;dz=e.z-z;r=length(dx,dz)
    if ring>0||trace(x,z,dx/r,dz/r,true)>r-0.08: self._curse(e.hp*2<tough)
   if strike:
-   damage word=if e.kind==3: 36 elif e.crawl: 12 elif e.kind==2: 25 else: 17
+   damage word=if e.kind==.warden: 36 elif e.crawl: 12 elif e.kind==.guard: 25 else: 17
    self._damage(damage,atan2(e.s,e.c)-yaw)
   if health==0: return
  if rest>0:
@@ -389,9 +390,8 @@ Player._step(heading f64):
   if waiting>0:
    next=_decay(next)
    if next==0: self._spawn()
- for i..dropEnd:
+ for i..dropEnd if drops[i].life>0:
   p=&drops[i]
-  if p.life<=0: continue
   p.life-=TICK;p.dy-=12*TICK
   p.x+=TICK*p.dx;p.y+=TICK*p.dy;p.z+=TICK*p.dz
  while dropEnd>0&&drops[dropEnd-1].life<=0: dropEnd--
@@ -407,17 +407,16 @@ Player._render():
  t=bank
  eyeX,eyeZ=position(x,z,x+vx*t,z+vz*t,gate==1)
  lift=y+vy*t
- lift max= 0
+ lift max=0
  recoil=if gun==ROOK: 0.015 else: 0.039
  eyeY=height(eyeZ)+EYE+lift+0.022*bob*sin(pace*2)
  view(eyeX,eyeY,eyeZ,yaw,pitch+recoil*kick,lens,time,if gun==ROOK: kick*0.36 else: kick,pain,gate,dawn,scale)
  lens*=scale
  near=10000.0;dir=0.0;visible=false;boss=0
  s=sin(yaw);c=cos(yaw);sway=0.12*sin(6*time)
- for i..horde.len:
+ for i..horde.len if horde[i].active():
   e=&horde[i]
-  if !e.active(): continue
-  if e.kind==3: boss=e.hp
+  if e.kind==.warden: boss=e.hp
   dx=e.x-x;dz=e.z-z
   side=dx*c-dz*s
   depth=dx*s+dz*c
@@ -428,7 +427,7 @@ Player._render():
     if depth>=edge&&trace(x,z,dx/d,dz/d,gate==1)>=d-0.18: visible=true
     elif d<near {near=d;dir=sign(side)}
   if depth+2.45<edge*0.69: continue
-  reach=_decay(0.32,abs(e.attack-0.91))/0.32
+  reach=_decay(0.32,abs(e.attack-STRIKE_AT))/0.32
   fall=0.0;base=height(e.z)
   if e.hp==0:
    fall=clip((3-e.fall)*2.48,1)
@@ -455,7 +454,7 @@ Player._render():
  speed=(length(vx,vz)*UNITS+0.5) as word
  if speed<=218&&keys.jump==0: speed=0
  won=wave==5&&0<rest<=VICTORY
- warning=if ring>0.44&&self._marked(): ((ring-0.44)*100) as word else: 0
+ warning=if ring>BLAST_AT&&self._marked(): ((ring-BLAST_AT)*100) as word else: 0
  hud(health,bag[slot].ammo,kills,wave as word,left as word,load>0,
   if mark>0: hit else: 0,won,ceil(rest) as word,pain,bearing,dir,speed,ceil(power) as word,
   cash,slot as word,bag[0].gun,bag[1].gun,bag[2].gun,boss as word,tough as word,

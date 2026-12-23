@@ -191,7 +191,7 @@ kbd,.mouse{display:inline-flex;justify-content:center;align-items:center;backgro
    <svg viewBox="0 0 16 15"><path d="M1 1h5l5 6.5L6 14H1l5-6.5zm7 0h4l5 6.5-5 6.5H8l5-6.5z"/></svg>
    <canvas id="actionText" data-type>START GAME</canvas>
   </button>
-  <div id="trick">Run, hold Space, then release W.<br>Turn left with A and right with D to gain speed.</div>
+  <div id="trick"></div>
  </div>
  <footer>
   <span class="tip"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</span>
@@ -1149,7 +1149,7 @@ function runGame(){
     if(!tick)throw Error('main() must attach the game to the player.')
    }else if(data.rebuild)rebuild()
    else{
-    if(input?.buffer!==game.memory.buffer)input=new Float32Array(game.memory.buffer,keys,14)
+    if(input?.buffer!==game.memory.buffer)input=new Float32Array(game.memory.buffer,keys,data.length)
     input.set(data)
     tick()
     emit('present')

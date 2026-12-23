@@ -1,5 +1,5 @@
 /// Mix one-shot sounds once at startup. The browser only schedules and pans them.
-import art: sin, Random
+import art: sin,Random
 extern samples(id word,data const *f32,n,rate word) uses io
 const HZ=22050
 mut _pcm f32[32768]
@@ -9,7 +9,7 @@ mut _noise=Random{4721}
 _layer(delay,length,hz,end,noise,volume f64,filter f64=1,growl bool=false):
  start=(delay*HZ) as uint
  n=(length*HZ) as uint
- _used max= start+n
+ _used max=start+n
  inv=1.0/(n as f64)
  phase=0.0;rumble=0.0
  for i..n:

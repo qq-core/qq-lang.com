@@ -126,12 +126,20 @@ async function touchDrag(page,frame) {
     for (const type of ['pointerdown','pointermove','pointerup','pointercancel']) {
       addEventListener(type,e=>e.stopImmediatePropagation(),true)
     }
-    const post=Worker.prototype.postMessage
-    Worker.prototype.postMessage=function(input,...args){
-      if (input instanceof Float32Array) window.controls={strafe:input[3],fire:input[6]}
-      return post.call(this,input,...args)
-    }
   })
+  // Only the sandboxed game has an opaque origin on the HTTP page.
+  const player=page.workers().findLast(w=>w.url().startsWith('blob:null/'))
+  const controls=(strafe,fire)=>player.evaluate(([x,f])=>new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error(`Missing strafe=${x} fire=${f}`)),3000)
+    function check({data}){
+      const direction=data[3]<-.9 ? -1 : data[3]
+      if(direction!==x||data[6]!==f)return
+      clearTimeout(timer)
+      removeEventListener('message',check)
+      resolve()
+    }
+    addEventListener('message',check)
+  }),[strafe,fire])
   const stick=game.locator('#stick'), atRest=await stick.boundingBox()
   const area=await game.locator('#screen').boundingBox()
   const fire=await game.locator('#shoot').boundingBox()
@@ -144,11 +152,11 @@ async function touchDrag(page,frame) {
   assert(Math.abs(start.x+start.width/2-thumb.x)<1)
   await send('touchStart',[thumb,trigger])
   await send('touchMove',[{...thumb,x:area.x-5},trigger])
-  await game.waitForFunction(()=>window.controls?.strafe < -.9 && controls.fire===1)
+  await controls(-1,1)
   await send('touchEnd',[trigger])
-  await game.waitForFunction(()=>controls.strafe < -.9 && !controls.fire)
+  await controls(-1,0)
   await send('touchCancel',[])
-  await game.waitForFunction(()=>!controls.strafe&&!controls.fire)
+  await controls(0,0)
   assert.deepEqual(await stick.boundingBox(),atRest)
   await cdp.detach()
   await game.locator('#hold').tap()

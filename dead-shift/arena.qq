@@ -7,13 +7,15 @@ const GATE=1.96
 const YARD=11.0
 const INNER=YARD+0.02
 const WALL=14.05
-const EDGE=33.5
+const CENTER=34
+const EDGE=CENTER-0.5
 const SHRINE=17.8
 abs(x f64) f64: if x<0: -x else: x
 sign(x f64) f64: if x<0: -1.0 else: 1.0
-clip(x,r f64) f64 { x min= r; x max= -r; x }
-radius(x,z f64) f64: if abs(x)>abs(z): abs(x) else: abs(z)
-length(x,z f64) f64: sqrt(x*x+z*z+0.000001)
+clip(x,r f64) f64 {x min=r;x max=-r;x}
+radius(x,z f64) f64 {x=abs(x);x max=abs(z);x}
+length2(x,z f64) f64: x*x+z*z
+length(x,z f64) f64: sqrt(length2(x,z)+0.000001)
 height(z f64) f64: 1.2+clip((abs(z)-26)*0.4,1.2)
 
 // Inner walls, eight ruined galleries and four bell towers. Mirror one quadrant.
@@ -32,7 +34,7 @@ position(oldX,oldZ,x,z f64,opened bool) (f64,f64):
   elif !solid(x,oldZ): z=oldZ
   else {x=oldX;z=oldZ}
  a=x-sign(x)*POST;b=z-sign(z)*POST
- d=a*a+b*b
+ d=length2(a,b)
  if 0<d<PILLAR*PILLAR:
   k=PILLAR/sqrt(d)-1
   x+=a*k;z+=b*k
@@ -43,7 +45,7 @@ _slab(x,z,ix,iz,u,v,w,h,limit f64) f64:
  a=(u-x)*ix;b=(v-z)*iz
  dx=w*abs(ix);dz=h*abs(iz)
  lo=a-dx;hi=a+dx
- lo max= b-dz;hi min= b+dz
+ lo max=b-dz;hi min=b+dz
  if 0<=lo<=hi&&lo<limit: lo else: limit
 
 trace(x,z,s,c f64,opened bool,wide bool=false) f64:
@@ -51,7 +53,7 @@ trace(x,z,s,c f64,opened bool,wide bool=false) f64:
  ix=1.0/(if abs(s)<0.0000001: 0.0000001 else: s)
  iz=1.0/(if abs(c)<0.0000001: 0.0000001 else: c)
  t=(edge-sign(ix)*x)*abs(ix)
- t min= (edge-sign(iz)*z)*abs(iz)
+ t min=(edge-sign(iz)*z)*abs(iz)
  x0=if wide: (GATE+WALL)/2 else: 7.9
  z0=if wide: (INNER+WALL)/2 else: 12.65
  w=if wide: (WALL-GATE)/2 else: 5.6
@@ -64,7 +66,7 @@ trace(x,z,s,c f64,opened bool,wide bool=false) f64:
    dz=b*POST-z
    along=s*dx+c*dz;side=dx*c-dz*s
    if along>0&&along<t+r&&abs(side)<r:
-    t min= along-sqrt(r*r-side*side)
+    t min=along-sqrt(r*r-side*side)
    if !opened: continue
    // Mirror the ray. Ignore walls in quadrants it cannot reach.
    v=b*z;dv=b*iz
@@ -77,14 +79,14 @@ trace(x,z,s,c f64,opened bool,wide bool=false) f64:
  t
 
 // One reverse flood per player cell for the entire horde. Zero is unseen, one is a wall.
-const WIDTH=69
+const WIDTH=CENTER*2+1
 const CELLS=WIDTH*WIDTH
 mut _walls half[CELLS]
 mut _via half[CELLS]
 mut _queue half[CELLS]
 mut _goal=0
 
-_node(i uint) (f64,f64): ((i%WIDTH) as f64-34,(i/WIDTH) as f64-34)
+_node(i uint) (f64,f64): ((i%WIDTH) as f64-CENTER,(i/WIDTH) as f64-CENTER)
 _blocked(x,z f64) bool: solid(x,z)||length(abs(x)-POST,abs(z)-POST)<PILLAR
 
 _grid():
@@ -93,8 +95,9 @@ _grid():
   _walls[i]=(radius(x,z)>EDGE||_blocked(x,z)) as half
  _goal=0
 
+_index(x f64) uint: (clip(x,CENTER-1)+CENTER+0.5) as uint
 _cell(x,z f64) uint:
- i=(clip(x,33)+34.5) as uint+WIDTH*((clip(z,33)+34.5) as uint)
+ i=_index(x)+WIDTH*_index(z)
  if _walls[i]==0: return i
  best=i;d=9.0
  for k..9:
@@ -178,7 +181,7 @@ _wall():
    spike(a,5.34,12,1.76,0.7,IRON)
    box(a,0.42,11.9,1.38,0.84,1.48,TRIM,1)
    box(a,2.08,11.13,0.21,0.82,0.6,IRON,3)
-   span(a,2.22,10.9,0.14,0.14,a,2.55,10.9,0.32,0.32,IRON,3)
+   rod(a,2.22,10.9,0.14,a,2.55,10.9,0.32,IRON,3)
   for i..3:
    a=side*(4.92+1.08*(i as f64))
    box(a,2.49,12,0.72,2.65,0.33,0x32293a,3)
@@ -189,7 +192,7 @@ _wall():
 _post():
  box(0,0.09,0,2.86,0.2,2.86,0x33262a,3,0.64)
  box(0,0.28,0,2.36,0.48,2.36,TRIM,1,0.57)
- span(0,0.45,0,1.06,1.06,0,0.93,0,0.81,0.81,TRIM,1,0.75)
+ rod(0,0.45,0,1.06,0,0.93,0,0.81,TRIM,1,0.75)
  box(0,2.97,0,1.52,4.3,1.52,STONE,1,0.78)
  for y in [0.94,4.25,5.0]:
   box(0,y,0,1.87,0.28,1.87,TRIM,1,0.77)
@@ -201,11 +204,11 @@ _post():
   box(0,4.68,s*0.83,1.24,0.14,0.25,BRASS,3)
   box(0,3.24,s*0.98,1.04,2.82,0.057,0xb61921,5)
   box(s*0.87,2,0,0.44,0.18,0.18,IRON,3)
-  span(s,1.91,0,0.11,0.11,s,2.17,0,0.23,0.23,IRON,3)
+  rod(s,1.91,0,0.11,s,2.17,0,0.23,IRON,3)
 
 // A rose window, lit from the crypt. Raised north and south naves overlook the yard.
 _rose(y,z,r f64,col uint):
- span(0,y,z,r*1.09,r*1.09,0,y,z+0.2,r,r,col,16,0.63)
+ rod(0,y,z,r*1.09,0,y,z+0.2,r,col,16,0.63)
  for i..16:
   a=(i as f64)*0.392699
   s=sin(a);c=cos(a)
@@ -311,18 +314,20 @@ fort() uses io mem state:
 
 struct Zombie:
  x,z,c,s,step,speed,stun,attack,fall,rise,low f64
- hp,kind uint
+ hp uint,kind Breed
  decap,crawl bool
 
 Zombie.active() bool: hp>0||fall>0
 buried(rise,size f64) f64: if rise>0: clip(rise*3.1,1)*1.8*size else: 0.0
 
-breed(wave,n uint,first bool) uint:
- if wave==1: return 0
- if wave%5==0&&first: return 3
- if wave%5==4&&n%4!=0: return 1
- if wave>=3&&(n%5==0||(wave%5==3&&n%3==1)): return 2
- if n%3==0: 1 else: 0
+wave_size(wave uint) uint: 3+wave*4
+
+breed(wave,n uint) Breed:
+ if wave==1: return .walker
+ if wave%5==0&&n==wave_size(wave): return .warden
+ if wave%5==4&&n%4!=0: return .runner
+ if wave>=3&&(n%5==0||(wave%5==3&&n%3==1)): return .guard
+ if n%3==0: .runner else: .walker
 
 // Sample around the player. Prefer cover, alternate flanks and keep a safe arrival radius.
 const COVER=0.75
@@ -346,6 +351,7 @@ entrance(x,z,yaw f64,lane uint,rng f64,open,boss bool,mob const []Zombie) (f64,f
  if best==1000: return (-sign(x)*8,-sign(z)*8)
  (u,v)
 
+const STRIKE_AT=0.91
 // Attack wind-up and recovery share a clock. A stagger interrupts the strike.
 advance(mob []Zombie,i uint,px,pz,y,dt f64,open bool) (bool,bool) uses mem state:
  with &mob[i]
@@ -359,29 +365,29 @@ advance(mob []Zombie,i uint,px,pz,y,dt f64,open bool) (bool,bool) uses mem state
  if crawl: low=clip(low+dt*3.9,1)
  dx=px-x;dz=pz-z
  d=length(dx,dz)
- reach=if crawl: 1.17 elif kind==3: 2.2 else: 1.49
+ reach=if crawl: 1.17 elif kind==.warden: 2.2 else: 1.49
  close=d<reach+0.16&&trace(x,z,dx/d,dz/d,open)>=d-0.05
  warn=close&&attack<=0&&stun<=0
- if warn: attack=if kind==3: 1.48 else: 1.24
- strike=attack-dt<=0.91<attack&&close&&stun<=0
+ if warn: attack=if kind==.warden: 1.48 else: 1.24
+ strike=attack-dt<=STRIKE_AT<attack&&close&&stun<=0
  attack-=dt
- attack max= 0
+ attack max=0
  if (!close||d>0.89)&&!_clear(x,z,px,pz,d):
   tx,tz=_target(x,z,px,pz)
   dx=tx-x;dz=tz-z;d=length(dx,dz)
  c=(0.0-dz)/d;s=(0.0-dx)/d
  u=x;v=z
  if d>0.001&&stun<=0:
-  k=if close&&d<0.85: (d-0.85)*8 elif crawl: speed*0.47 elif attack>0.91: speed*0.45 else: speed
+  k=if close&&d<0.85: (d-0.85)*8 elif crawl: speed*0.47 elif attack>STRIKE_AT: speed*0.45 else: speed
   if k*dt>d: k=d/dt
   u-=s*k*dt;v-=c*k*dt
  for j..mob.len if j!=i&&mob[j].hp>0:
   a=u-mob[j].x;b=v-mob[j].z
-  if a*a+b*b<0.61:
+  if length2(a,b)<0.61:
    r=length(a,b)
    u+=a*dt*(0.78-r)*11/r
    v+=b*dt*(0.78-r)*11/r
  u,v=position(x,z,u,v,open)
  step+=length(x-u,z-v)*(if crawl: 8.3 else: 4.6)
  x=u;z=v
- (warn,strike&&y<(if crawl: 0.4 elif kind>=2: 1.6 else: 0.9))
+ (warn,strike&&y<(if crawl: 0.4 elif kind in .guard,.warden: 1.6 else: 0.9))
