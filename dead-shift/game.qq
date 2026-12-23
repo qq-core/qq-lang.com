@@ -18,7 +18,7 @@ const MAX_SPEED=480.0/UNITS
 struct Input: dt,mode,forward,strafe,dx,dy,fire,reload,aspect,jump,equip,buy,aim,skip f32
 extern attach(keys *Input,tick fn(),font const *uint,rebuild fn()) uses io
 extern view(x,y,z,yaw,pitch,lens,time,kick,hurt,gate,dawn f64) uses io
-extern hud(health,shells,kills,wave,left,loading,hit word,mark,rest,hurt,bearing,cue f64,speed word,power f64,cash,slot,a,b,c,warden,tough,heads word,zoom f64,med,warning word) uses io
+extern hud(health,shells,kills,wave,left,loading,hit word,mark,rest,hurt,bearing,cue f64,speed word,power f64,cash,slot,a,b,c,warden,tough,heads word,zoom f64,med,warning word,scoped bool) uses io
 extern atan2(y,x f64) f64
 extern sound(id word,pan f64) uses io
 
@@ -394,7 +394,6 @@ _render():
  lag=RATE[gun]-hero.cycle
  decay=if gun==2: 0.089 else: 0.118
  kick=if hero.cycle==0: 0.0 else: _decay(decay,lag)/decay
- pump=_decay(0.168,abs(hero.cycle-0.238))/0.168
  hurt=hero.hurt/0.46
  lens=if keys.aspect<1.0: 1.03 else: 1.52
  lens*=1+hero.zoom*(if gun==3: 1.34 else: 0.26)
@@ -437,12 +436,15 @@ _render():
    a=arcs[i]
    bolt(a.x,a.y,a.z,a.u,a.v,a.w,time)
  batch(1)
- load=sin(hero.load*3.14/LOAD[gun])
- weapon(gun,time,hero.pace,hero.bob,kick,pump,load,hero.cycle,hero.draw,hero.zoom)
+ scoped=gun==3&&hero.zoom>0.74
+ if !scoped:
+  pump=_decay(0.168,abs(hero.cycle-0.238))/0.168
+  load=sin(hero.load*3.14/LOAD[gun])
+  weapon(gun,time,hero.pace,hero.bob,kick,pump,load,hero.cycle,hero.draw,hero.zoom)
  if visible&&near>5: dir=0
  if near<3.5: dir*=2
  speed=(length(hero.vx,hero.vz)*UNITS+0.5) as word
- hud(hero.health as word,bag[hero.slot].ammo as word,hero.kills as word,hero.wave as word,hero.left as word,if hero.load>0: 1 else: 0,hero.hit as word,hero.mark,hero.rest,hurt,hero.bearing,dir,speed,hero.power,hero.cash as word,hero.slot as word,bag[0].gun as word,bag[1].gun as word,bag[2].gun as word,boss as word,hero.tough as word,hero.heads as word,hero.zoom,if hero.healed: 0 else: TONIC as word,if hero.ring>0.44&&_marked(): ((hero.ring-0.44)*100) as word else: 0)
+ hud(hero.health as word,bag[hero.slot].ammo as word,hero.kills as word,hero.wave as word,hero.left as word,if hero.load>0: 1 else: 0,hero.hit as word,hero.mark,hero.rest,hurt,hero.bearing,dir,speed,hero.power,hero.cash as word,hero.slot as word,bag[0].gun as word,bag[1].gun as word,bag[2].gun as word,boss as word,hero.tough as word,hero.heads as word,hero.zoom,if hero.healed: 0 else: TONIC as word,if hero.ring>0.44&&_marked(): ((hero.ring-0.44)*100) as word else: 0,scoped)
 
 _frame():
  dt=keys.dt as f64

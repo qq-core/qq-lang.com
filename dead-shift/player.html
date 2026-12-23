@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:dark;--pad:clamp(14px,3.5vmin,48px);--ivory:#fff1ca}
-body{margin:0;background:#100e12;color:var(--ivory);overflow:hidden;user-select:none;touch-action:none;font:700 clamp(12px,1.85vmin,22px) monospace}
+body{margin:0;background:#100e12;color:var(--ivory);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font:700 clamp(12px,1.85vmin,22px) monospace}
 canvas{image-rendering:pixelated}
 #screen,#overlay,#menu,#touch{position:fixed;inset:0;width:100%;height:100%;display:block}
 #overlay{pointer-events:none}
@@ -49,8 +49,9 @@ kbd,.mouse{display:inline-flex;justify-content:center;align-items:center;backgro
 .stopped #logo,.stopped #subtitle{display:none}
 .stopped #result{display:block;width:100%;filter:drop-shadow(0 6px #41110f)}
 #score{display:block;margin:8% auto;width:88%}
-#touch{pointer-events:none}
-#touch button{position:absolute;pointer-events:auto}
+#touch{pointer-events:none;--hit:clamp(36px,19vmin,44px)}
+#touch button{position:absolute;pointer-events:auto;min-width:var(--hit);min-height:var(--hit)}
+#screen,#touch button{touch-action:none}
 #hold{top:var(--pad);left:50%;transform:translateX(-50%)}
 #shoot,#stick,#hop{position:absolute;border-radius:50%;border:2px solid #ffecca70;width:19vmin;height:19vmin;background:#251a1677;bottom:22%;right:7%}
 #shoot svg{width:54%}
@@ -133,14 +134,13 @@ kbd,.mouse{display:inline-flex;justify-content:center;align-items:center;backgro
 #slotInfo{margin:0;max-width:55%;color:#e3d2bf}
 #kit{white-space:nowrap}
 #swap,#scope,#store{
- border:1px solid #fbd29384;background:#0b090cba;padding:.56em .73em;min-height:36px;min-width:43px;
+ border:1px solid #fbd29384;background:#0b090cba;padding:.56em .73em;
  text-transform:uppercase;color:var(--ivory);border-radius:5px
 }
 #store{left:7%;bottom:49%}
 #swap{right:calc(7% + 21vmin);bottom:20%}
-#scope{right:calc(7% + 21vmin);bottom:max(36%,calc(20% + 43px))}
+#scope{right:calc(7% + 21vmin);bottom:max(36%,calc(20% + var(--hit) + 6px))}
 #scope[aria-pressed=true]{color:#ffc06c;border-color:currentColor}
-#hold{min-width:36px;min-height:36px}
 @media(max-width:680px),(max-height:460px){
  #armory{font-size:clamp(10px,1.94vw,12px);--gap:9px}
  #rack button{padding:.62em .79em}
@@ -156,8 +156,8 @@ kbd,.mouse{display:inline-flex;justify-content:center;align-items:center;backgro
  #kit{white-space:normal;padding:.5em}
  #scope{right:8%;bottom:max(35%,calc(22% + 22vmin))}
  #swap{right:29%;bottom:22%}
- #hop{bottom:max(44%,calc(22% + 22vmin + 43px))}
- #store{bottom:36%}
+ #hop{bottom:max(44%,calc(22% + 22vmin + var(--hit) + 6px))}
+ #store{bottom:max(36%,calc(22% + 19vmin + 6px))}
 }
 @media(max-height:330px){
  #armory{--gap:6px;font-size:10px}
@@ -746,8 +746,8 @@ function draw(pass,count,parts){
  g.bindVertexArray(mesh.vao)
  if(parts&&mesh.upload!==parts){
   g.bindBuffer(g.ARRAY_BUFFER,mesh.buffer)
-  g.bufferData(g.ARRAY_BUFFER,parts,pass?g.STREAM_DRAW:g.STATIC_DRAW)
-  mesh.upload=parts
+  g.bufferData(g.ARRAY_BUFFER,parts,pass===4?g.STATIC_DRAW:g.STREAM_DRAW)
+  if(pass===1)mesh.upload=parts
  }
  g.uniform1i(loc.pass,pass)
  g.drawElementsInstanced(g.TRIANGLES,mesh.indices,g.UNSIGNED_BYTE,0,count)
@@ -812,7 +812,7 @@ function present(){
  }
  world(false,screen.width,screen.height)
  for(const batch of batches){
-  if(batch.pass!==2||slots[slot]===3&&zoom>.74)continue
+  if(batch.pass!==2)continue
   g.uniform2f(loc.lens,weaponLens*aspect,weaponLens)
   g.clear(g.DEPTH_BUFFER_BIT)
   draw(2,batch.n,batch.parts)
@@ -952,7 +952,7 @@ function nextGun(step=1){
 }
 let state='title',reset=false,kills=0,wave=1,cleared=false
 const cream='#fff1cd',orange='#ff9036',red='#ff4326',black='#100b10',gold='#ffcf6c',ice='#80edff',panel='#0b090de0'
-function hud(health,shells,total,round,left,loading,hit,mark,rest,hurt,bearing,cue,speed,power,points,index,a,b,c,boss,tough,headshots,sight,price,warning){
+function hud(health,shells,total,round,left,loading,hit,mark,rest,hurt,bearing,cue,speed,power,points,index,a,b,c,boss,tough,headshots,sight,price,warning,scoped){
  if(state!=='playing')return
  kills=total;wave=round;cash=points;slot=index;heads=headshots;zoom=sight;hp=health;med=price
  slots[0]=a;slots[1]=b;slots[2]=c
@@ -963,10 +963,10 @@ function hud(health,shells,total,round,left,loading,hit,mark,rest,hurt,bearing,c
   stop('won')
   return
  }
- paint(health,shells,total,round,left,loading,mark>0?hit:0,Math.ceil(rest),hurt,bearing,cue,speed>218||input[9]?speed:0,Math.ceil(power),points,index,a,b,c,boss,tough,sight,warning)
+ paint(health,shells,total,round,left,loading,mark>0?hit:0,Math.ceil(rest),hurt,bearing,cue,speed>218||input[9]?speed:0,Math.ceil(power),points,index,a,b,c,boss,tough,sight,warning,scoped)
 }
 const painted=[]
-function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,speed,power,points,index,a,b,c,boss,tough,sight,warning){
+function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,speed,power,points,index,a,b,c,boss,tough,sight,warning,scoped){
  let dirty=false
  for(let i=0;i<arguments.length;i++){
   if(painted[i]===arguments[i])continue
@@ -974,7 +974,7 @@ function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,
   dirty=true
  }
  if(!dirty)return
- const w=overlay.width,h=overlay.height,x=w>>1,y=h>>1,m=12,gun=slots[index],scoped=gun===3&&sight>.74
+ const w=overlay.width,h=overlay.height,x=w>>1,y=h>>1,m=12,gun=slots[index]
  ui.clearRect(0,0,w,h)
  function box(x,y,w,h,c){
   ui.fillStyle=c
@@ -1091,7 +1091,7 @@ function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,
 }
 // Keep edited qq code in a worker. Transfer only the draw lists and audio it produces.
 function runGame(){
- let game,keys,tick,rebuild
+ let game,keys,input,tick,rebuild
  const {sin,cos,sqrt,atan2}=Math
  let calls,transfer
  function emit(name,...args){
@@ -1139,7 +1139,8 @@ function runGame(){
     if(!tick)throw Error('main() must attach the game to the player.')
    }else if(data.rebuild)rebuild()
    else{
-    new Float32Array(game.memory.buffer,keys,14).set(data)
+    if(input?.buffer!==game.memory.buffer)input=new Float32Array(game.memory.buffer,keys,14)
+    input.set(data)
     tick()
     emit('present')
    }
@@ -1150,9 +1151,9 @@ function runGame(){
 
 let worker,timer,waiting=false,redraw=false
 const input=new Float32Array(14)
-function send(data){
+function send(data,transfer){
  waiting=true
- worker.postMessage(data)
+ worker.postMessage(data,transfer)
  timer=setTimeout(()=>fail(Error('The game stopped responding. Check for a loop.')),3000)
 }
 function attach(glyphs){
@@ -1161,6 +1162,8 @@ function attach(glyphs){
  for(const c of document.querySelectorAll('[data-type]'))label(c,c.textContent,undefined,c.id?2:3)
  action.disabled=false
  size()
+ // An offscreen iframe can suspend animation frames before the first draw.
+ send(input)
  schedule()
 }
 function launch(code){
@@ -1183,7 +1186,7 @@ function launch(code){
    }
   }catch(e){fail(e)}
  }
- send({code})
+ send({code},[code.buffer??code])
 }
 function size(){
  if(!innerWidth||!innerHeight||action.disabled)return
@@ -1304,9 +1307,9 @@ function stop(next='paused'){
  shoot=reload=tap=jumpTap=aim=skip=false
  $('scope').setAttribute('aria-pressed','false')
  equip=buy=0
- moving=aiming=firing=hopping=null
- dx=dy=tx=tz=0
- $('stick').firstChild.style.transform=''
+ aiming=firing=hopping=null
+ dx=dy=0
+ resetStick()
  $('note').textContent=''
  touch.hidden=true
  painted.length=0
@@ -1393,7 +1396,7 @@ addEventListener('mouseup',e=>{
  if(e.button===0)shoot=false
  if(e.button===2&&touch.hidden)aim=false
 })
-screen.oncontextmenu=e=>e.preventDefault()
+screen.oncontextmenu=touch.oncontextmenu=e=>e.preventDefault()
 let wheelAt=0
 addEventListener('wheel',e=>{
  if(state!=='playing'||!captured||!e.deltaY||e.ctrlKey)return
@@ -1407,24 +1410,45 @@ $('scope').onclick=()=>{
  aim=!aim
  $('scope').setAttribute('aria-pressed',aim)
 }
+const stick=$('stick')
+function resetStick(){
+ moving=null
+ tx=tz=0
+ stick.style.transform=stick.firstChild.style.transform=''
+}
 function joystick(e){
- const stick=$('stick'),b=stick.getBoundingClientRect(),r=b.width/2
- tx=(e.clientX-b.x-r)/r
- tz=(b.y+r-e.clientY)/r
- const n=Math.max(1,Math.hypot(tx,tz))
- tx/=n;tz/=n
- stick.firstChild.style.transform='translate('+tx*r*.72+'px,'+-tz*r*.72+'px)'
+ if(!moving){
+  const b=stick.getBoundingClientRect(),r=b.width/2
+  const x=b.left+r,y=b.top+r
+  // A drag outside the stick starts at rest under the thumb.
+  if(Math.hypot(e.clientX-x,e.clientY-y)>r){
+   moving={id:e.pointerId,x:e.clientX,y:e.clientY,r}
+   stick.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`
+  }else moving={id:e.pointerId,x,y,r}
+ }
+ const {x,y,r}=moving
+ const u=e.clientX-x,v=y-e.clientY,n=Math.max(r,Math.hypot(u,v))
+ tx=u/n
+ tz=v/n
+ stick.firstChild.style.transform=`translate(${tx*r*.72}px,${-tz*r*.72}px)`
 }
 addEventListener('pointerdown',e=>{
- if(state!=='playing'||e.pointerType!=='touch'||e.target.closest('#hold,#store,#scope,#swap'))return
- if(e.target.closest('#shoot')){firing=e.pointerId;tap=true}
- else if(e.target.closest('#hop')){hopping=e.pointerId;jumpTap=true}
- else if(e.clientX<innerWidth*.4){moving=e.pointerId;joystick(e)}
- else if(e.clientY>innerHeight*.84&&e.clientX>innerWidth*.72)reload=true
- else aiming=e
+ if(state!=='playing'||e.pointerType!=='touch')return
+ const button=e.target.closest('button'),id=e.pointerId
+ if(button?.id==='shoot'&&firing==null){firing=id;tap=true}
+ else if(button?.id==='hop'&&hopping==null){hopping=id;jumpTap=true}
+ else if(button)return
+ else if(e.clientX<innerWidth/2){
+  if(moving)return
+  joystick(e)
+ }else if(e.clientY>innerHeight*.84&&e.clientX>innerWidth*.72)reload=true
+ else if(!aiming)aiming=e
+ else return
+ e.preventDefault()
+ e.target.setPointerCapture(id)
 })
 addEventListener('pointermove',e=>{
- if(moving===e.pointerId)joystick(e)
+ if(moving?.id===e.pointerId)joystick(e)
  if(aiming?.pointerId===e.pointerId){
   dx+=(e.clientX-aiming.clientX)*.006
   dy-=(e.clientY-aiming.clientY)*.005
@@ -1432,13 +1456,12 @@ addEventListener('pointermove',e=>{
  }
 })
 function release(e){
- if(moving===e.pointerId){moving=null;tx=tz=0;$('stick').firstChild.style.transform=''}
+ if(moving?.id===e.pointerId)resetStick()
  if(aiming?.pointerId===e.pointerId)aiming=null
  if(firing===e.pointerId)firing=null
  if(hopping===e.pointerId)hopping=null
 }
-addEventListener('pointerup',release)
-addEventListener('pointercancel',release)
+for(const type of ['pointerup','pointercancel','lostpointercapture'])addEventListener(type,release)
 const clips=[]
 let audio,mix,muted=false
 $('audio').hidden=!window.AudioContext||!window.AudioBuffer

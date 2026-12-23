@@ -118,6 +118,26 @@ async function narrow(browser, name, width, gpu, origin) {
   await page.close()
 }
 
+// A thumb can start outside the stick, leave the frame and be cancelled by the OS.
+async function touchDrag(page,frame) {
+  const game=await frame.contentFrame()
+  await game.locator('#action').tap()
+  const stick=game.locator('#stick'), atRest=await stick.boundingBox()
+  const area=await game.locator('#screen').boundingBox()
+  const cdp=await page.context().newCDPSession(page)
+  const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+  const thumb={x:area.x+area.width*.44,y:area.y+area.height*.65}
+  await send('touchStart',[thumb])
+  const start=await stick.boundingBox()
+  assert(Math.abs(start.x+start.width/2-thumb.x)<1)
+  await send('touchMove',[{x:area.x-5,y:thumb.y}])
+  assert((await game.locator('#stick i').boundingBox()).x<start.x)
+  await send('touchCancel',[])
+  assert.deepEqual(await stick.boundingBox(),atRest)
+  await cdp.detach()
+  await game.locator('#hold').tap()
+}
+
 async function main() {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
   const origin = `http://127.0.0.1:${server.address().port}`
@@ -128,7 +148,7 @@ async function main() {
     console.log('Browser '+browser.version())
     for (const name of ['orbit','ui']) for (const gpu of [false,true]) for (const offline of [false,'http','file']) await run(browser,name,gpu,offline,origin)
     for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
-    const page = await browser.newPage()
+    const page = await browser.newPage({hasTouch:true})
     await page.goto(origin+'/')
     await page.locator('#source').focus()
     await page.keyboard.press('Control+Home')
@@ -138,15 +158,22 @@ async function main() {
     await page.waitForFunction(()=>document.getElementById('reading').textContent.includes('Cocoa'))
     await page.click('#run')
     await page.waitForFunction(()=>document.getElementById('out').textContent==='Cocoa')
-    // A broken edit must leave the last playable build and the short example intact.
-    await page.click('#open-game')
+    await page.setViewportSize({width:390,height:844})
+    await page.tap('#open-game')
     const game = page.locator('qq-game')
-    await game.locator('#status[data-state=ready]').waitFor()
+    const ready = game.locator('#status[data-state=ready]'), rebuild = game.locator('#rebuild')
+    await ready.waitFor()
+    // Editing below the canvas can leave the entire player above the viewport.
+    await rebuild.evaluate(button=>button.scrollIntoView({block:'start'}))
+    await rebuild.tap()
+    await ready.waitFor()
     const frame = await game.locator('iframe').elementHandle()
+    await touchDrag(page,frame)
+    // A broken edit must leave the last playable build and the short example intact.
     await game.getByRole('tab',{name:'sound.qq'}).click()
     const sound = game.locator('.sheet:visible textarea')
     await sound.fill(await sound.inputValue()+'\nextra() int: missing_value\n')
-    await game.locator('#rebuild').click()
+    await rebuild.click()
     await game.locator('#locate').click()
     assert.match(await game.locator('#diagnostic').textContent(),/sound\.qq:.*missing_value/s)
     assert(await frame.evaluate(f => f.isConnected))

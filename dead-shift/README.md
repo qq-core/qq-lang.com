@@ -8,7 +8,7 @@ Survive five waves in a crumbling fortress. The gates open after the first wave.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Move and look | WASD and mouse, or arrows to look | Left stick and drag on the right |
+| Move and look | WASD and mouse, or arrows to look | Drag on the left to move and on the right to look |
 | Fire | Left mouse or Ctrl | Hold the crosshair |
 | Aim | Hold right mouse or Shift | Tap Aim |
 | Reload | R | Tap the ammo counter |
