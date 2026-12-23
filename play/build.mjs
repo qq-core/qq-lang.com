@@ -19,8 +19,8 @@ export function build(repo, qq, view = repo) {
     cpSync(join(repo, 'selfhost', 'src'), src, {recursive: true})
     cpSync(join(repo, 'std'), std, {recursive: true})
     for (const file of ['play.qq', 'play_std.qq']) copyFileSync(here(file), join(src, file))
-    // map_hash and sort_radix are internal pkg helpers imported by map/map_iter and sort.
-    const rows = [...modules, 'map_hash', 'sort_radix', 'gfx', 'math'].map(name => {
+    // Include the private helpers that the playground modules import.
+    const rows = [...modules, 'map_hash', 'sort_radix', 'str_hex', 'gfx', 'math'].map(name => {
       const source = readFileSync(join(std, name + '.qq'), 'utf8')
       return '  "' + name + '": ' + JSON.stringify(source)
     })

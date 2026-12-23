@@ -1,0 +1,13 @@
+import std/owned_map
+
+main() uses io alloc:
+ counts=owned_map.new<uint>()
+ key=Buf{}
+ for word in str.split_by(arg(1),' '):
+  if word.len==0: continue
+  key.clear()
+  for c in word:
+   key.push_byte(if 'A'<=c<='Z': c+32 else: c)
+  *counts.get_or_put(key,0)+=1
+ for name,n in counts:
+  puts(f"{name} {*n}")

@@ -105,6 +105,7 @@ const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a
 const examples = {
   links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
   latency: ['Latency', 'Milliseconds', '8 21 7 16 67 4 12 44 19 97 9 28 10 27 231 3 16 14 11 1230 2 8 19 26 641', 'p50 = 16 ms\np95 = 641 ms\np100 = 1230 ms'],
+  counts: ['Word counts', 'Words separated by spaces', 'Go go qq QQ qq', 'go 2\nqq 3'],
   packet: ['Binary packet', 'Hex', '000668656c6c6f21', '6 B -> hello!'],
   fib: ['Fibonacci', '', null, '6765'],
   sum: ['Sum', '', null, '55'],

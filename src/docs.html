@@ -1,5 +1,10 @@
 <h1>qq documentation</h1>
 <p>Start with <a href="learn.html">a ten-line link extractor</a>. Run it in your browser, break it and see what the compiler catches.</p>
+<h2 id="changes">What changed in qq 0.8.13</h2>
+<p>Try the <a href="play.html?example=counts">word counter</a>. It reuses one buffer to turn ASCII capitals into lowercase letters. <a href="library.html#owned_map"><code>OwnedStrMap</code></a> copies each new key, so you can clear the buffer after each word.</p>
+<p>You can pass a <code>Buf</code> to a <code>str</code> parameter and a <code>Vec&lt;T&gt;</code> to <code>const []T</code>. Both borrow the data.</p>
+<p>Write <code>xs Vec&lt;uint&gt; = [1, 2, 3]</code> and loop over it with <code>for x in xs:</code>. You can loop over a map too, as in <code>for name, n in counts:</code>. In a test, <code>opt?</code> fails the test if the value is missing.</p>
+<p><a href="<!--repo-->/releases/tag/v0.8.13">Release notes</a> · <a href="guide.html#ownership-and-effects">Borrowing a view</a></p>
 <h2 id="write">Write and test</h2>
 <p>The <a href="guide.html">cheatsheet</a> covers the syntax, <a href="guide.html#ownership-and-effects">ownership and effects</a>, and the commands you’ll use most. Give your agent <a href="ai.txt">ai.txt</a> for the same notes.</p>
 <p>To work locally, <a href="install.html">install qq</a> and <a href="editor.html">set up VS Code</a>. Try the <a href="examples.html#where-did-the-time-go">server log example</a> or <a href="packages.html">make a library and use it from another project</a>.</p>
