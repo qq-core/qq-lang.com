@@ -23,7 +23,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <a class="release" href="stability/#surface-classification-matrix" title="What’s stable" aria-label="qq v0.8.12 · What’s stable">v0.8.12</a>
+    <a class="release" href="stability/#surface-classification-matrix" title="What’s stable" aria-label="qq v0.8.13 · What’s stable">v0.8.13</a>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a data-install href="install/">Install</a>
@@ -40,9 +40,14 @@
 </header>
 
 <main class="wrap docs">
-<details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.12</div><a href="docs/" aria-current="page">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside></details>
-<aside><div class="kicker">qq v0.8.12</div><a href="docs/" aria-current="page">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1>qq documentation</h1>
+<details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.13</div><a href="docs/" aria-current="page">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside></details>
+<aside><div class="kicker">qq v0.8.13</div><a href="docs/" aria-current="page">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1>qq documentation</h1>
 <p>Start with <a href="learn/">a ten-line link extractor</a>. Run it in your browser, break it and see what the compiler catches.</p>
+<h2 id="changes">What changed in qq 0.8.13</h2>
+<p>Try the <a href="play/?example=counts">word counter</a>. It reuses one buffer to turn ASCII capitals into lowercase letters. <a href="library/#owned_map"><code>OwnedStrMap</code></a> copies each new key, so you can clear the buffer after each word.</p>
+<p>You can pass a <code>Buf</code> to a <code>str</code> parameter and a <code>Vec&lt;T&gt;</code> to <code>const []T</code>. Both borrow the data.</p>
+<p>Write <code>xs Vec&lt;uint&gt; = [1, 2, 3]</code> and loop over it with <code>for x in xs:</code>. You can loop over a map too, as in <code>for name, n in counts:</code>. In a test, <code>opt?</code> fails the test if the value is missing.</p>
+<p><a href="https://github.com/qq-core/qq/releases/tag/v0.8.13">Release notes</a> · <a href="guide/#ownership-and-effects">Borrowing a view</a></p>
 <h2 id="write">Write and test</h2>
 <p>The <a href="guide/">cheatsheet</a> covers the syntax, <a href="guide/#ownership-and-effects">ownership and effects</a>, and the commands you’ll use most. Give your agent <a href="ai.txt">ai.txt</a> for the same notes.</p>
 <p>To work locally, <a href="install/">install qq</a> and <a href="editor/">set up VS Code</a>. Try the <a href="examples/#where-did-the-time-go">server log example</a> or <a href="packages/">make a library and use it from another project</a>.</p>
@@ -52,7 +57,7 @@
 <h2 id="choose">Try it on a project</h2>
 <p>Check <a href="reference/#compilers--targets">platform support</a> and <a href="stability/#surface-classification-matrix">what’s stable</a>. Compare <a href="benchmarks/">four programs in four languages</a>. The <a href="agents/">agent guide</a> includes a small parser, a <a href="links/#results">four-language benchmark</a> and a way to compare qq on your own code.</p>
 </article>
-<aside class="contents"><div class="kicker">On this page</div><a href="docs/#write">Write and test</a><a href="docs/#lookup">Look something up</a><a href="docs/#choose">Try it on a project</a></aside>
+<aside class="contents"><div class="kicker">On this page</div><a href="docs/#changes">What changed in qq 0.8.13</a><a href="docs/#write">Write and test</a><a href="docs/#lookup">Look something up</a><a href="docs/#choose">Try it on a project</a></aside>
 </main><footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
     M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
