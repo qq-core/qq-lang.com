@@ -8,7 +8,7 @@ import {boundMemory, run} from './worker.mjs'
 
 const here = name => new URL(name, import.meta.url)
 export const gameFiles = ['game.qq', 'arena.qq', 'art.qq', 'sound.qq']
-export const modules = ['bytes', 'encoding', 'html', 'iter', 'map', 'map_iter', 'mem', 'sort', 'str', 'str_float', 'vec']
+export const modules = ['bytes', 'encoding', 'html', 'iter', 'map', 'map_iter', 'mem', 'owned_map', 'sort', 'str', 'str_float', 'vec']
 
 export function build(repo, qq, view = repo) {
   // All compiler inputs, including the generated SDK module, stay in a temporary tree.
@@ -20,7 +20,7 @@ export function build(repo, qq, view = repo) {
     cpSync(join(repo, 'std'), std, {recursive: true})
     for (const file of ['play.qq', 'play_std.qq']) copyFileSync(here(file), join(src, file))
     // map_hash and sort_radix are internal pkg helpers imported by map/map_iter and sort.
-    const rows = [...modules, 'map_hash', 'sort_radix', 'gfx'].map(name => {
+    const rows = [...modules, 'map_hash', 'sort_radix', 'gfx', 'math'].map(name => {
       const source = readFileSync(join(std, name + '.qq'), 'utf8')
       return '  "' + name + '": ' + JSON.stringify(source)
     })
@@ -33,7 +33,7 @@ ${local.join('\n')}
 source(name str,files const []str) str:
  i=local(name)
  if i>0: return if i<files.len: files[i] else: ""
- if files.len==1&&name=="gfx": return ""
+ if files.len==1&&name in "gfx","math": return ""
  match name:
 ${rows.join('\n')}
   _: ""
