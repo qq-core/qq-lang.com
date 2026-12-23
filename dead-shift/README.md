@@ -43,16 +43,16 @@ node build.mjs
 node test.mjs
 ```
 
-The build produces `game.wasm` and the standalone `index.html`. The replay checks use the original game settings. Try changing `GRAVITY` or `DELAY` in `game.qq`, or `SKIN` in `art.qq`, then rebuild.
+The build produces `game.wasm` and a standalone `index.html`. Try changing `GRAVITY` or `DELAY` in `game.qq`, or `SKIN` in `art.qq`, then rebuild. The `guns` table sets magazine sizes, prices, firing intervals and reload times. The replay uses the original settings.
 
 | File | What it does |
 | --- | --- |
-| [game.qq](game.qq) | Runs movement at 128 Hz, handles hits, weapon slots, rewards and waves. |
-| [arena.qq](arena.qq) | Builds the fortress and handles collision, spawning and pursuit. The whole horde shares one route search per player cell. |
+| [game.qq](game.qq) | Runs the 128 Hz simulation, handles hits, purchases and waves, and decides what the HUD shows. |
+| [arena.qq](arena.qq) | Builds the fortress and handles collision, spawning and pursuit. When a wall blocks the direct path, the horde shares one route search per player cell. |
 | [art.qq](art.qq) | Builds the characters, guns and effects from one instanced mesh. |
-| [sound.qq](sound.qq) | Synthesises the audio clips once at startup. |
-| [player.html](player.html) | Runs the game in a worker and handles input, WebGL 2, sound playback and the HUD. |
+| [sound.qq](sound.qq) | Synthesises 25 mono clips once at startup. |
+| [player.html](player.html) | Runs the edited Wasm in a worker. Forwards input, draws the scene with WebGL 2 and plays the clips with Web Audio. |
 
-Air movement follows Valve’s [Source air acceleration](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/gamemovement.cpp#L1585-L1624) and [30-unit projection cap](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/gamemovement.h#L94). The bitmap font comes from the qq standard library.
+Air movement follows Valve’s [Source air acceleration](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/gamemovement.cpp#L1585-L1624) and [30-unit projection cap](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/gamemovement.h#L94). The bitmap font comes from `std/gfx`. The compiler turns `math.sqrt` calls into a WebAssembly instruction.
 
 © 2026 The qq contributors. [Apache License 2.0](LICENSE).

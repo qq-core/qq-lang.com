@@ -30,7 +30,7 @@ function paint(sheet) {
   outline.add(new Option('Jump to…',''))
   if (!input.readOnly) {
     for (const [i,line] of lines.entries()){
-      const match=/^(?:struct\s+|const\s+)?([a-zA-Z_]\w*)\s*([:(=])/.exec(line)
+      const match=/^(?:struct\s+|const\s+)?([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)?)\s*([:(=])/.exec(line)
       if(match)outline.add(new Option(match[1]+(match[2]==='('?'()':'')+' · '+(i+1),i))
     }
   }

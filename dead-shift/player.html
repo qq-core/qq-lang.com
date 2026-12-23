@@ -771,7 +771,10 @@ function submit(pass,parts,n){
  g.bindTexture(g.TEXTURE_2D,shadows.tex)
  g.activeTexture(g.TEXTURE1)
 }
-function view(x,y,z,yaw,pitch,fov,time,kick,hurt,gate,dawn){
+function view(x,y,z,yaw,pitch,lens,time,kick,hurt,gate,dawn,scale){
+ const fov=lens*scale
+ weaponLens=lens
+ sensitivity=1/scale
  g.uniform3f(loc.eye,x,y,z)
  g.uniform4f(loc.fx,time,kick,hurt,gate)
  g.uniform1f(loc.dawn,dawn)
@@ -830,12 +833,26 @@ function present(){
 const $=id=>document.getElementById(id)
 const menu=$('menu'),action=$('action'),touch=$('touch')
 const overlay=$('overlay'),ui=overlay.getContext('2d')
+// Cache one strip of the qq bitmap font per colour and weight.
+const sheets=new Map()
 let font
 function type(ctx,text,x,y,color='#fff1d6',scale=1,weight=1,spacing=2){
- ctx.fillStyle=color
+ const key=weight+color
+ let sheet=sheets.get(key)
+ if(!sheet){
+  sheet=document.createElement('canvas')
+  sheet.width=font.length*6
+  sheet.height=7
+  const ink=sheet.getContext('2d')
+  ink.fillStyle=color
+  font.forEach((bits,n)=>{
+   for(let i=0;bits>0;i++,bits=Math.floor(bits/2))if(bits%2)ink.fillRect(n*6+i%5,Math.floor(i/5),weight,1)
+  })
+  sheets.set(key,sheet)
+ }
+ ctx.imageSmoothingEnabled=false
  for(const ch of text){
-  let bits=font[ch.charCodeAt()-32]
-  for(let i=0;bits>0;i++,bits=Math.floor(bits/2))if(bits%2)ctx.fillRect(x+i%5*scale,y+Math.floor(i/5)*scale,scale*weight,scale)
+  ctx.drawImage(sheet,(ch.charCodeAt()-32)*6,0,6,7,x,y,6*scale,7*scale)
   x+=(5+spacing)*scale
  }
 }
@@ -882,40 +899,39 @@ function logo(){
 // The module owns prices, slots and payment. Let the player inspect a trade before committing.
 const guns=[
  null,
- ['Trench','Pump shotgun','Aim low to leave a crawler.',`
+ {name:'Trench',role:'Pump shotgun',tip:'Aim low to leave a crawler.',path:`
   <path fill="#a0542d" d="M11 29H88V42L55 44 14 58Z"/><path d="M7 28H14L17 59H8ZM64 30H131V44H91L87 50H70ZM126 25H246V32H126ZM133 34H227V41H133Z"/>
   <path fill="#c47640" d="M148 33H209L205 45H149Z"/><path stroke="#50281b" stroke-width="3" d="M156 34V44M163 34V44M170 34V44M177 34V44M184 34V44M191 34V44M198 34V44"/>
   <path fill="#43444b" d="M81 24H144V43H81Z"/><path fill="#b5b8c3" d="M84 24H144V28H84ZM145 25H247V27H145Z"/>
-  <path fill="#ff652e" d="M93 30H99V41H93ZM102 30H108V41H102ZM111 30H117V41H111ZM120 30H126V41H120Z"/><path fill="#f2c270" d="M93 30H126V33H93ZM232 20H237V25H232Z"/>`],
- ['Rook','Assault rifle','Hold fire or tap for accuracy.',`
+  <path fill="#ff652e" d="M93 30H99V41H93ZM102 30H108V41H102ZM111 30H117V41H111ZM120 30H126V41H120Z"/><path fill="#f2c270" d="M93 30H126V33H93ZM232 20H237V25H232Z"/>`},
+ {name:'Rook',role:'Assault rifle',tip:'Hold fire or tap for accuracy.',path:`
   <path d="M7 24H53V35H39L22 50H8ZM47 26H80V35H47ZM83 36H101L93 60H77ZM119 34H139L148 59 127 63ZM170 27H248V33H170ZM231 23H248V36H231Z"/>
   <path fill="#738274" d="M13 26H49V31H29L16 45ZM66 22H140V42H66ZM137 21H203V39H137Z"/>
   <path fill="#a8b4ac" d="M68 21H201V25H68ZM69 30H125V34H69Z"/>
   <path d="M68 18H207V22H68ZM146 28H153V34H146ZM157 28H164V34H157ZM168 28H175V34H168ZM179 28H186V34H179ZM190 28H197V34H190ZM86 16L89 6H112L116 16V19H86Z"/>
-  <path fill="#f6ad53" d="M103 29H124V33H103ZM125 45H142L144 51H127Z"/><path fill="#9ed7bb" d="M91 8H109L111 15H90Z"/>`],
- ['Pike','Marksman rifle','Pierces a row of targets.',`
+  <path fill="#f6ad53" d="M103 29H124V33H103ZM125 45H142L144 51H127Z"/><path fill="#9ed7bb" d="M91 8H109L111 15H90Z"/>`},
+ {name:'Pike',role:'Marksman rifle',tip:'Pierces a row of targets.',path:`
   <path fill="#91613c" d="M6 29H85V42H49L8 55ZM76 39H91L83 58H70Z"/>
   <path d="M4 28H10L12 56H4ZM42 26H68V39H42ZM68 25H172V41H68ZM113 38H133V53H113ZM151 28H251V33H151ZM230 25H252V35H230ZM83 13H146V20H83ZM77 10H90V23H77ZM134 13L146 8H157V24H146L134 20ZM100 9H113V24H100ZM123 16H130V26H123Z"/>
   <path fill="#9b9ca2" d="M69 26H170V30H69ZM78 11H89V14H78ZM147 10H155V13H147ZM175 28H229V30H175Z"/>
-  <path fill="#ffbd61" d="M87 31H116V34H87ZM145 9H148V24H145ZM231 26H234V35H231Z"/>`],
- ['Arc','Arc cannon','Chains to four targets.',`
+  <path fill="#ffbd61" d="M87 31H116V34H87ZM145 9H148V24H145ZM231 26H234V35H231Z"/>`},
+ {name:'Arc',role:'Arc cannon',tip:'Chains to four targets.',path:`
   <path d="M8 23H81V40H37L11 54H8ZM74 38H90L82 60H64ZM116 33H138V55H116ZM57 18H177V44H57ZM158 21H229V41H158ZM200 13H246V23H200ZM200 39H246V49H200Z"/>
   <path fill="#748596" d="M16 26H57V31H29L16 42ZM62 20H132V40H62ZM135 14H201V46H135ZM207 14H241V19H207ZM207 40H241V45H207Z"/>
   <path fill="#274961" d="M70 24H119V36H70ZM139 16H199V44H139Z"/>
   <path fill="#64e6ff" d="M76 27H111V32H76ZM141 19H196V41H141ZM239 12H245V22H239ZM239 39H245V48H239ZM203 28H236L222 33H207Z"/>
-  <path stroke="#d9a158" stroke-width="5" d="M145 14V46M154 14V46M163 14V46M172 14V46M181 14V46M190 14V46"/>`]
+  <path stroke="#d9a158" stroke-width="5" d="M145 14V46M154 14V46M163 14V46M172 14V46M181 14V46M190 14V46"/>`}
 ]
-const shop=$('armory'),rack=$('rack'),kit=$('kit'),mag=[],cost=[]
-let cash=0,slot=0,hp=100,med=0,heads=0,zoom=0,slots=[1,0,0]
-function stock(id,count,price){
- if(!Number.isInteger(id)||!guns[id]||!(count>0&&count<=128)||!(price>=0&&price<=99999))throw Error('Invalid weapon.')
- mag[id]=count
- cost[id]=price
+const shop=$('armory'),rack=$('rack'),kit=$('kit')
+let cash=0,slot=0,hp=100,med=0,heads=0,sensitivity=1,slots=[1,0,0]
+function stock(id,capacity,cost){
+ if(!Number.isInteger(id)||!guns[id]||!(capacity>0&&capacity<=128)||!(cost>=0&&cost<=99999))throw Error('Invalid weapon.')
+ Object.assign(guns[id],{capacity,cost})
 }
 guns.forEach((gun,id)=>{
  if(!gun)return
  const button=document.createElement('button')
- const [name,role,tip,path]=gun
+ const {name,role,tip,path}=gun
  button.innerHTML=`<b>${name}</b><strong></strong><svg viewBox="0 0 256 68" fill="#53515a" aria-hidden="true"><g fill="#4c4a54">${path}</g></svg><small>${role} · ${tip}</small>`
  button.onclick=()=>resume(id)
  rack.append(button)
@@ -925,13 +941,13 @@ function armory(){
  stop('shop')
  $('wallet').textContent='◆ '+cash
  for(const [i,button] of [...rack.children].entries()){
-  const id=i+1,held=slots.indexOf(id),price=cost[id]
+  const id=i+1,held=slots.indexOf(id),price=guns[id].cost
   button.classList.toggle('carried',held>=0)
   button.disabled=held===slot||held<0&&price>cash
   button.querySelector('strong').textContent=held===slot?'In hand':held>=0?'Equip '+(held+1):price?'◆ '+price:'Free'
  }
  const empty=slots.indexOf(0)
- $('slotInfo').textContent=empty<0?`All slots full. Buying replaces ${guns[slots[slot]][0]} in slot ${slot+1}.`:`New weapon goes in slot ${empty+1} of 3.`
+ $('slotInfo').textContent=empty<0?`Buying replaces ${guns[slots[slot]].name} in slot ${slot+1}.`:`New weapon goes in slot ${empty+1}.`
  kit.disabled=hp>=100||!med||cash<med
  kit.textContent=!med?'Heal next wave':hp>=100?'Full health':'Heal '+(100-hp)+' HP · ◆ '+med
  shop.showModal()
@@ -941,39 +957,32 @@ function resume(id=0){
  shop.close()
  play()
 }
-kit.onclick=()=>resume(5)
+kit.onclick=()=>resume(guns.length)
 $('back').onclick=()=>resume()
 shop.oncancel=e=>{e.preventDefault();resume()}
 function nextGun(step=1){
- for(let i=1;i<=2;i++){
-  const j=(slot+3+step*i)%3
+ for(let i=1;i<slots.length;i++){
+  const j=(slot+slots.length+step*i)%slots.length
   if(slots[j]){equip=j+1;return}
  }
 }
 let state='title',reset=false,kills=0,wave=1,cleared=false
 const cream='#fff1cd',orange='#ff9036',red='#ff4326',black='#100b10',gold='#ffcf6c',ice='#80edff',panel='#0b090de0'
-function hud(health,shells,total,round,left,loading,hit,mark,rest,hurt,bearing,cue,speed,power,points,index,a,b,c,boss,tough,headshots,sight,price,warning,scoped){
- if(state!=='playing')return
- kills=total;wave=round;cash=points;slot=index;heads=headshots;zoom=sight;hp=health;med=price
+let painted=[]
+function hud(...values){
+ if(state!=='playing'||values.every((v,i)=>v===painted[i]))return
+ painted=values
+ const [health,shells,total,round,left,loading,hit,won,rest,hurt,bearing,cue,speed,power,
+  points,index,a,b,c,boss,tough,headshots,crosshair,price,warning,scoped]=values
+ kills=total;wave=round;cash=points;slot=index;heads=headshots;hp=health;med=price
  slots[0]=a;slots[1]=b;slots[2]=c
  if(touchInput)$('swap').hidden=!b
  if(!hp){stop('dead');return}
- if(round===5&&rest>0&&rest<=3.2&&!cleared){
+ if(won&&!cleared){
   cleared=true
   stop('won')
   return
  }
- paint(health,shells,total,round,left,loading,mark>0?hit:0,Math.ceil(rest),hurt,bearing,cue,speed>218||input[9]?speed:0,Math.ceil(power),points,index,a,b,c,boss,tough,sight,warning,scoped)
-}
-const painted=[]
-function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,speed,power,points,index,a,b,c,boss,tough,sight,warning,scoped){
- let dirty=false
- for(let i=0;i<arguments.length;i++){
-  if(painted[i]===arguments[i])continue
-  painted[i]=arguments[i]
-  dirty=true
- }
- if(!dirty)return
  const w=overlay.width,h=overlay.height,x=w>>1,y=h>>1,m=12,gun=slots[index]
  ui.clearRect(0,0,w,h)
  function box(x,y,w,h,c){
@@ -1016,7 +1025,7 @@ function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,
  }
  for(let i=0;i<4;i++){
   ui.rotate(Math.PI/2)
-  if(sight<.72){
+  if(crosshair){
    const inset=gun===1?5:3
    box(-1,inset,3,5,black)
    box(0,inset+1,1,3,cream)
@@ -1068,7 +1077,7 @@ function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,
   for(let k=0;k<9;k++)if(bits>>k&1)box(pos-15+k,m+row-1,1,1,orange)
  text(money,funds,m,gold)
  for(let i=-4;i<=4;i++)box(funds-9+Math.abs(i)-4,m+3+i,9-2*Math.abs(i),1,gold)
- if(!touchInput)text('B  ARMORY',w-m-62,m+12,points>=500?gold:cream)
+ if(!touchInput)text('B  ARMORY',w-m-62,m+12,points>=guns[2].cost?gold:cream)
  const base=h-m-21
  if(speed&&w>308)center(speed+' U/S',base+11,speed>218?ice:cream)
  if(power)center('RAPID FIRE  '+power,base-21,gold)
@@ -1080,23 +1089,23 @@ function paint(health,shells,total,round,left,loading,hit,rest,hurt,bearing,cue,
  const l=w-m-103
  box(l-6,base-5,114,35,panel)
  text(String(shells).padStart(2,'0'),l,base+2,loading?orange:cream,2)
- text(guns[gun][0].toUpperCase(),l+34,base+1,cream)
- for(let i=0;i<3;i++){
+ text(guns[gun].name.toUpperCase(),l+34,base+1,cream)
+ for(let i=0;i<slots.length;i++){
   const left=l+61+i*14
   box(left,base+10,12,9,index===i?'#9c401a':'#31282a')
   text(String(i+1),left+3,base+11,index===i?gold:slots[i]?cream:'#8b7972')
  }
- const n=mag[gun],width=103/n
+ const n=guns[gun].capacity,width=103/n
  for(let i=0;i<n;i++)box(l+Math.floor(i*width),base+21,Math.floor((i+1)*width)-Math.floor(i*width)-1,4,i<shells?gun===4?ice:gold:'#493b37')
 }
 // Keep edited qq code in a worker. Transfer only the draw lists and audio it produces.
 function runGame(){
  let game,keys,input,tick,rebuild
- const {sin,cos,sqrt,atan2}=Math
+ const {sin,cos,atan2}=Math
  let calls,transfer
- function emit(name,...args){
+ function emit(...call){
   if(calls.length>=64)throw Error('Too many player calls in one frame.')
-  calls.push([name,...args])
+  calls.push(call)
  }
  function take(Type,p,n){
   const copy=new Type(game.memory.buffer,p,n).slice()
@@ -1104,19 +1113,19 @@ function runGame(){
   return copy
  }
  const env=Object.assign(Object.create(null),{
-  sin,cos,sqrt,atan2,
+  sin,cos,atan2,
   trap(n){throw Error('qq trap '+n)},
-  view(...args){emit('view',...args)},
-  hud(...args){emit('hud',...args)},
-  stock(...args){emit('stock',...args)},
-  sound(id,pan){emit('sound',id,pan)},
+  view:emit.bind(null,'view'),
+  hud:emit.bind(null,'hud'),
+  stock:emit.bind(null,'stock'),
+  sound:emit.bind(null,'sound'),
   submit(pass,p,n){
    if(pass<0||pass>2||n<1||n>2048)throw Error('Invalid draw list.')
    emit('submit',pass,take(Uint8Array,p,n*64),n)
   },
-  samples(id,p,n){
+  samples(id,p,n,rate){
    if(id<0||id>31||n<1||n>32768)throw Error('Invalid sound clip.')
-   emit('samples',id,take(Float32Array,p,n))
+   emit('samples',id,take(Float32Array,p,n),rate)
   },
   attach(p,fn,font,fort){
    if(tick)throw Error('Only one player can attach.')
@@ -1198,7 +1207,6 @@ function size(){
  overlay.height=Math.round(innerHeight*u)
  input[8]=innerWidth/innerHeight
  aspect=h/w
- weaponLens=aspect>1?1.03:1.52
  const rw=reflection.w=Math.ceil(w*.45),rh=reflection.h=Math.ceil(h*.45)
  g.activeTexture(g.TEXTURE2)
  g.bindTexture(g.TEXTURE_2D,reflection.tex)
@@ -1258,9 +1266,8 @@ function frame(ms){
   input[1]=state==='title'?0:reset?1:2
   input[2]=axis('KeyW','KeyS')+tz
   input[3]=axis('KeyD','KeyA')+tx
-  const f=1/(1+zoom*(slots[slot]===3?1.34:.26))
-  input[4]=(dx+axis('ArrowRight','ArrowLeft')*dt*2.46)*f
-  input[5]=(dy+axis('ArrowUp','ArrowDown')*dt*1.5)*f
+  input[4]=(dx+axis('ArrowRight','ArrowLeft')*dt*2.46)*sensitivity
+  input[5]=(dy+axis('ArrowUp','ArrowDown')*dt*1.5)*sensitivity
   input[6]=tap?2:+(shoot||firing!=null||held.has('ControlLeft')||held.has('ControlRight'))
   input[7]=+reload
   input[9]=jumpTap?2:+(hopping!=null||held.has('Space'))
@@ -1465,9 +1472,9 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])addEventLis
 const clips=[]
 let audio,mix,muted=false
 $('audio').hidden=!window.AudioContext||!window.AudioBuffer
-function samples(id,pcm){
+function samples(id,pcm,sampleRate){
  if($('audio').hidden)return
- const clip=new AudioBuffer({length:pcm.length,sampleRate:22050})
+ const clip=new AudioBuffer({length:pcm.length,sampleRate})
  clip.copyToChannel(pcm,0)
  clips[id]=clip
 }

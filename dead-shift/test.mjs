@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
-const {sin,cos,sqrt,atan2,PI,abs,hypot}=Math
+const {sin,cos,atan2,PI,abs,hypot}=Math
 const clips=new Set(),passes=new Set(),sounds=[],weapons=[]
 let keys,tick,camera,hud,rebuild,aimAt,tracking=false
 const bytes=readFileSync(process.argv[2]||new URL('game.wasm',import.meta.url))
 const {instance:{exports:game}}=await WebAssembly.instantiate(bytes,{env:{
- sin,cos,sqrt,atan2,
+ sin,cos,atan2,
  trap(n){assert.fail('qq trap '+n)},
  attach(ptr,callback,font,fort){
   keys=new Float32Array(game.memory.buffer,ptr,14)
@@ -33,7 +33,8 @@ const {instance:{exports:game}}=await WebAssembly.instantiate(bytes,{env:{
   assert(clips.has(id)&&abs(pan)<=1)
   sounds.push(id)
  },
- samples(id,p,n){
+ samples(id,p,n,rate){
+  assert.equal(rate,22050)
   const pcm=new Float32Array(game.memory.buffer,p,n)
   assert(pcm.some(x=>abs(x)>.01)&&pcm.every(x=>abs(x)<=1))
   clips.add(id)
@@ -90,9 +91,10 @@ assert.deepEqual(hud.slice(14,19),[earned-weapons[3].price,1,1,3,0])
 steps(15,{aim:1})
 passes.delete(2)
 frame({aim:1})
-assert(hud.at(-1)&&!passes.has(2))
+const zoom=camera.at(-1)
+assert(zoom>1&&hud.at(-1)&&!passes.has(2))
 steps(2)
-assert(!hud.at(-1)&&passes.has(2))
+assert(!hud.at(-1)&&passes.has(2)&&camera.at(-1)<zoom)
 frame({fire:2})
 const magazine=hud[1]
 frame({equip:1})
@@ -144,9 +146,11 @@ function strafe(hz,turn){
  assert(apex>2.62&&apex<2.66)
  assert.equal(sounds.filter(n=>n===10).length,3)
  const speed=hud[12]
- for(let i=0;i<35;i++)frame()
+ steps(34)
+ const [x,,z]=camera
+ frame()
  assert(abs(camera[1]-1.51)<.001)
- assert.equal(hud[12],0)
+ assert(camera[0]===x&&camera[2]===z)
  assert.equal(sounds.filter(n=>n===12).length,1)
  return speed
 }

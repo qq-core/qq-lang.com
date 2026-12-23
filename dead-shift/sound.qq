@@ -1,19 +1,20 @@
 /// Mix one-shot sounds once at startup. The browser only schedules and pans them.
-import art: sin
-extern samples(id word,data const *f32,n word) uses io
+import art: sin, Random
+extern samples(id word,data const *f32,n,rate word) uses io
+const HZ=22050
 mut _pcm f32[32768]
 mut _used=0
-mut _seed=4721
+mut _noise=Random{4721}
 
-_layer(delay,length,hz,end,noise,volume f64,filter f64=1.0,growl bool=false):
- start=(delay*22050) as uint
- n=(length*22050) as uint
- if start+n>_used: _used=start+n
+_layer(delay,length,hz,end,noise,volume f64,filter f64=1,growl bool=false):
+ start=(delay*HZ) as uint
+ n=(length*HZ) as uint
+ _used max= start+n
+ inv=1.0/(n as f64)
  phase=0.0;rumble=0.0
  for i..n:
-  _seed=_seed*1664525+1013904223
-  white=((_seed>>8)&65535) as f64/32768-1
-  u=(i as f64)/(n as f64)
+  white=2*_noise.next()-1
+  u=(i as f64)*inv
   tail=(1-u)*(1-u)
   phase+=0.00028495*(end+(hz-end)*tail*tail)
   rumble+=(white-rumble)*filter
@@ -28,7 +29,7 @@ _save(id word):
  for i.._used:
   x=_pcm[i] as f64
   _pcm[i]=(x/(1+0.69*x*x)) as f32
- samples(id,&_pcm[0],_used as word)
+ samples(id,&_pcm[0],_used as word,HZ)
  for i.._used: _pcm[i]=0
  _used=0
 
