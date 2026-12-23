@@ -23,7 +23,7 @@ const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base6
 
 const urls = []
 const descriptions = {
-  index: 'qq is a general-purpose language for coding agents. Less time from edit to tested code, with fewer tokens along the way. Try it in your browser.',
+  index: 'qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. Try it in your browser.',
   play: 'Edit and run qq examples in your browser. Read the same program in a Python, JavaScript or Go style as you type.',
   docs: 'Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.',
   packages: 'Create a qq library, use it from an app, share it through Git and check the lockfile offline.',

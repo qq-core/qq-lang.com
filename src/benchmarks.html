@@ -17,11 +17,11 @@
   <div class="measure-title"><h1>Benchmarks</h1><!--backend--></div>
   <div class="bench-top">
     <div>
-      <p>We ran four programs in qq, Rust, Go and Python on one Apple M5 Max. Each version gets the same input. We check every answer.</p>
+      <p>We ran four programs in <!--compiler-->, Rust, Go and Python on one Apple M5 Max. Each version gets the same input. We check every answer.</p>
       <p><!--links--></p>
       <h2>How often did qq win?</h2>
       <!--scores-->
-      <p class="fine">Each row covers four jobs. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
+      <p class="fine">Each row covers requests, stacks and terrain. We report <a href="#links">HTML</a> separately. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
       <p><a href="#method">Run them yourself</a> · <a href="#size">Source counts</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
     </div>
     <figure id="map">
@@ -37,9 +37,9 @@
   <section id="size">
     <h2>What counts as source?</h2>
     <p>Start with the <a href="#reports">request report</a>. All four programs group requests by route, sort the latencies and pick the same three percentiles. That takes <!--reportLines-->.</p>
-    <p>In the request and stack reports, qq uses unkeyed wyhash and radix-hybrid integer sorting. Rust uses its default SipHash <code>HashMap</code> and comparison sorting.</p>
-    <p>The <a href="#links">HTML example</a> also shows what comes with each language. qq uses <code>std/html</code> and Python uses <code>html.parser</code>. The Go and Rust programs scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. This job accounts for 79% of the token gap between qq and Rust in the four-job set.</p>
-    <p>Across all four programs, the source adds up to <!--sourceTokens-->.</p>
+    <p>The request and stack reports use unkeyed wyhash in qq and the default SipHash <code>HashMap</code> in Rust. For request latencies, qq uses a radix hybrid and Rust uses comparison sorting. Both sort stack paths in byte order.</p>
+    <p>Requests, stacks and terrain take <!--sourceTokens-->.</p>
+    <p>The <a href="#links">HTML example</a> also shows what comes with each language. qq uses <code>std/html</code> and Python uses <code>html.parser</code>. The Go and Rust programs scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. This job alone takes <!--htmlTokens-->.</p>
     <p>We count the whole file, including tests, comments and blank lines. We leave out library code and use <code>o200k_base</code> for tokens. Prompts, retries and tool output cost tokens too. See <a href="<!--checkout-->/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
   </section>
   <details id="kernels">
@@ -49,8 +49,8 @@
   <section id="method">
     <h2>Run them yourself</h2>
     <p>The first tab uses qq’s direct ARM64 backend on macOS. The second compiles the same files through C11 and Clang. We rerun Rust, Go and Python for each set.</p>
-    <p>Already have <a href="install.html"><!--compiler--></a>? Unpack the <a href="apps.zip" download>source ZIP</a> and set <code>QQ_BIN</code> to your compiler’s full path. With the default macOS or Linux install, run <code>export QQ_BIN="$HOME/.qq/bin/qq"</code>.</p>
-    <p>You can also <a href="contributing.html#build-and-test">build the compiler</a> in the <a href="<!--checkout-->">measured checkout</a>. Both copies include the <a href="<!--checkout-->/bench/apps">runner and programs</a>. From the top folder, run these commands on Apple Silicon macOS. Elsewhere, use the second one.</p>
+    <p>Already have <!--compiler--> from the <a href="<!--checkout-->">measured checkout</a>? Unpack the <a href="apps.zip" download>source ZIP</a> and set <code>QQ_BIN</code> to your compiler’s full path. With the default macOS or Linux install, run <code>export QQ_BIN="$HOME/.qq/bin/qq"</code>.</p>
+    <p>You can also <a href="contributing.html#build-and-test">build the compiler</a> from that checkout. Both copies include the <a href="<!--checkout-->/bench/apps">runner and programs</a>. From the top folder, run these commands on Apple Silicon macOS. Elsewhere, use the second one.</p>
     <pre tabindex="0"><code>python3 -B bench/apps/run.py --json
 python3 -B bench/apps/run.py --target native --json</code></pre>
     <p class="fine"><!--versions--></p>
