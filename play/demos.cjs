@@ -118,21 +118,37 @@ async function narrow(browser, name, width, gpu, origin) {
   await page.close()
 }
 
-// A thumb can start outside the stick, leave the frame and be cancelled by the OS.
+// Check what reaches the game when the frame gets touch events without pointer events.
 async function touchDrag(page,frame) {
   const game=await frame.contentFrame()
   await game.locator('#action').tap()
+  await game.evaluate(()=>{
+    for (const type of ['pointerdown','pointermove','pointerup','pointercancel']) {
+      addEventListener(type,e=>e.stopImmediatePropagation(),true)
+    }
+    const post=Worker.prototype.postMessage
+    Worker.prototype.postMessage=function(input,...args){
+      if (input instanceof Float32Array) window.controls={strafe:input[3],fire:input[6]}
+      return post.call(this,input,...args)
+    }
+  })
   const stick=game.locator('#stick'), atRest=await stick.boundingBox()
   const area=await game.locator('#screen').boundingBox()
+  const fire=await game.locator('#shoot').boundingBox()
   const cdp=await page.context().newCDPSession(page)
   const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
-  const thumb={x:area.x+area.width*.44,y:area.y+area.height*.65}
+  const thumb={id:0,x:area.x+area.width*.44,y:area.y+area.height*.65}
+  const trigger={id:1,x:fire.x+fire.width/2,y:fire.y+fire.height/2}
   await send('touchStart',[thumb])
   const start=await stick.boundingBox()
   assert(Math.abs(start.x+start.width/2-thumb.x)<1)
-  await send('touchMove',[{x:area.x-5,y:thumb.y}])
-  assert((await game.locator('#stick i').boundingBox()).x<start.x)
+  await send('touchStart',[thumb,trigger])
+  await send('touchMove',[{...thumb,x:area.x-5},trigger])
+  await game.waitForFunction(()=>window.controls?.strafe < -.9 && controls.fire===1)
+  await send('touchEnd',[trigger])
+  await game.waitForFunction(()=>controls.strafe < -.9 && !controls.fire)
   await send('touchCancel',[])
+  await game.waitForFunction(()=>!controls.strafe&&!controls.fire)
   assert.deepEqual(await stick.boundingBox(),atRest)
   await cdp.detach()
   await game.locator('#hold').tap()

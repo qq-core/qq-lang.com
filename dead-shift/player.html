@@ -49,9 +49,10 @@ kbd,.mouse{display:inline-flex;justify-content:center;align-items:center;backgro
 .stopped #logo,.stopped #subtitle{display:none}
 .stopped #result{display:block;width:100%;filter:drop-shadow(0 6px #41110f)}
 #score{display:block;margin:8% auto;width:88%}
-#touch{pointer-events:none;--hit:clamp(36px,19vmin,44px)}
-#touch button{position:absolute;pointer-events:auto;min-width:var(--hit);min-height:var(--hit)}
-#screen,#touch button{touch-action:none}
+#touch{--hit:clamp(36px,19vmin,44px)}
+#touch button{position:absolute;min-width:var(--hit);min-height:var(--hit)}
+#screen,#touch,#touch button{touch-action:none}
+#stick,#touch svg{pointer-events:none}
 #hold{top:var(--pad);left:50%;transform:translateX(-50%)}
 #shoot,#stick,#hop{position:absolute;border-radius:50%;border:2px solid #ffecca70;width:19vmin;height:19vmin;background:#251a1677;bottom:22%;right:7%}
 #shoot svg{width:54%}
@@ -1292,6 +1293,7 @@ function lockFailed(){
 // WebKit can turn a touch into a mouse click. Use the original pointer.
 let touchInput=matchMedia('(pointer:coarse)').matches
 action.onpointerdown=e=>{touchInput=e.pointerType==='touch'}
+action.addEventListener('touchstart',()=>{touchInput=true},{passive:true})
 function play(){
  if(action.disabled||state==='playing')return
  if(state==='title'||state==='dead'){reset=true;cleared=false}
@@ -1413,6 +1415,8 @@ addEventListener('wheel',e=>{
 },{passive:false})
 $('store').onclick=armory
 $('swap').onclick=()=>nextGun()
+$('shoot').onclick=()=>{tap=true}
+$('hop').onclick=()=>{jumpTap=true}
 $('scope').onclick=()=>{
  aim=!aim
  $('scope').setAttribute('aria-pressed',aim)
@@ -1423,15 +1427,15 @@ function resetStick(){
  tx=tz=0
  stick.style.transform=stick.firstChild.style.transform=''
 }
-function joystick(e){
+function joystick(id,e){
  if(!moving){
   const b=stick.getBoundingClientRect(),r=b.width/2
   const x=b.left+r,y=b.top+r
   // A drag outside the stick starts at rest under the thumb.
   if(Math.hypot(e.clientX-x,e.clientY-y)>r){
-   moving={id:e.pointerId,x:e.clientX,y:e.clientY,r}
+   moving={id,x:e.clientX,y:e.clientY,r}
    stick.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`
-  }else moving={id:e.pointerId,x,y,r}
+  }else moving={id,x,y,r}
  }
  const {x,y,r}=moving
  const u=e.clientX-x,v=y-e.clientY,n=Math.max(r,Math.hypot(u,v))
@@ -1439,36 +1443,55 @@ function joystick(e){
  tz=v/n
  stick.firstChild.style.transform=`translate(${tx*r*.72}px,${-tz*r*.72}px)`
 }
-addEventListener('pointerdown',e=>{
- if(state!=='playing'||e.pointerType!=='touch')return
- const button=e.target.closest('button'),id=e.pointerId
+function press(id,e){
+ if(state!=='playing')return
+ const button=e.target.closest('button')
  if(button?.id==='shoot'&&firing==null){firing=id;tap=true}
  else if(button?.id==='hop'&&hopping==null){hopping=id;jumpTap=true}
  else if(button)return
  else if(e.clientX<innerWidth/2){
   if(moving)return
-  joystick(e)
+  joystick(id,e)
  }else if(e.clientY>innerHeight*.84&&e.clientX>innerWidth*.72)reload=true
- else if(!aiming)aiming=e
+ else if(!aiming)aiming={id,x:e.clientX,y:e.clientY}
  else return
- e.preventDefault()
- e.target.setPointerCapture(id)
-})
-addEventListener('pointermove',e=>{
- if(moving?.id===e.pointerId)joystick(e)
- if(aiming?.pointerId===e.pointerId){
-  dx+=(e.clientX-aiming.clientX)*.006
-  dy-=(e.clientY-aiming.clientY)*.005
-  aiming=e
- }
-})
-function release(e){
- if(moving?.id===e.pointerId)resetStick()
- if(aiming?.pointerId===e.pointerId)aiming=null
- if(firing===e.pointerId)firing=null
- if(hopping===e.pointerId)hopping=null
+ return true
 }
-for(const type of ['pointerup','pointercancel','lostpointercapture'])addEventListener(type,release)
+function drag(id,e){
+ if(moving?.id===id)joystick(id,e)
+ else if(aiming?.id===id){
+  dx+=(e.clientX-aiming.x)*.006
+  dy-=(e.clientY-aiming.y)*.005
+  aiming.x=e.clientX
+  aiming.y=e.clientY
+ }else return
+ return true
+}
+function release(id){
+ if(moving?.id===id)resetStick()
+ if(aiming?.id===id)aiming=null
+ if(firing===id)firing=null
+ if(hopping===id)hopping=null
+}
+// A touch keeps its original target during a drag. Leave ordinary button clicks alone.
+if(window.TouchEvent||'ontouchstart' in touch){
+ const events={touchstart:press,touchmove:drag,touchend:release,touchcancel:release}
+ for(const [type,handle] of Object.entries(events)){
+  touch.addEventListener(type,e=>{
+   for(const t of e.changedTouches){
+    if(handle(t.identifier,t)&&e.cancelable)e.preventDefault()
+   }
+  },{passive:false})
+ }
+}else{
+ touch.onpointerdown=e=>{
+  if(!press(e.pointerId,e))return
+  e.preventDefault()
+  touch.setPointerCapture(e.pointerId)
+ }
+ touch.onpointermove=e=>drag(e.pointerId,e)
+ touch.onpointerup=touch.onpointercancel=touch.onlostpointercapture=e=>release(e.pointerId)
+}
 const clips=[]
 let audio,mix,muted=false
 $('audio').hidden=!window.AudioContext||!window.AudioBuffer

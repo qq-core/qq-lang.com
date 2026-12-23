@@ -305,7 +305,7 @@ function selectExample(on) {
   if (on && !game.shadowRoot && !game.hasAttribute('aria-busy')) {
     game.setAttribute('aria-busy',true)
     game.textContent='Loading Dead Shift…'
-    load('dead-shift.js?v=2').then(()=>{
+    load('dead-shift.js?v=3').then(()=>{
       game.focusMode(expanded())
       game.visibility()
     }).catch(()=>{
