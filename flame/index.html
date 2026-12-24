@@ -76,7 +76,7 @@ const dec=new TextDecoder('utf-8',{ignoreBOM:true}),enc=new TextEncoder();
   get_pid(){return 1;},args_len(){return 0;},arg_ptr(){return 0;},arg_len(){return 0;},
   getenv(p,n,ol){return retBytes(null,ol);},
   clock_ns(){return BigInt(Math.round((typeof performance!=='undefined'&&performance.now?performance.now():Date.now())*1e6));},
-  sys_random(p,n){try{const s=sl(p,n);if(s.length)crypto.getRandomValues(s);return 0;}catch(_){return -1;}},
+  sys_random(p,n){try{const s=sl(p,n);for(let i=0;i<s.length;i+=65536)crypto.getRandomValues(s.length<=65536?s:s.subarray(i,i+65536));return 0;}catch(_){return -1;}},
  sys_hash_seed(){try{const b=new Uint8Array(8);crypto.getRandomValues(b);const v=new DataView(b.buffer).getBigUint64(0,true);return v===0n?1n:v;}catch(_){throw{qqTrap:0x22};}},
   web_body(){return regEl(doc.body);},
   web_el(p,n){return regEl(doc.createElement(gs(p,n)));},

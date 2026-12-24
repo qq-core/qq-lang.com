@@ -159,7 +159,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="standard-library-module-status">Standard Library Module Status</h2>
-<p>Every public module in <code>std/</code> is classified below. Internal files whose names start with <code>_</code> are implementation details and are excluded.</p>
+<p>Each public module in <code>std/</code> has an API stability tier. Passing an implementation audit does not freeze the API. Files whose names start with <code>_</code> are internal.</p>
 <div tabindex="0" class="scroll-table"><table>
 <thead>
 <tr>
@@ -175,16 +175,46 @@
 </tr>
 <tr>
 <td><code>Evolving</code></td>
-<td><code>async</code>, <code>box</code>, <code>collections</code>, <code>context</code>, <code>fs</code>, <code>fs_at</code>, <code>fs_ops</code>, <code>fs_walk</code>, <code>gfx</code>, <code>glob</code>, <code>json</code>, <code>json_builder</code>, <code>json_ext</code>, <code>kv</code>, <code>log</code>, <code>map_hash</code>, <code>map_iter</code>, <code>math</code>, <code>math3d</code>, <code>math_f32</code>, <code>metal</code>, <code>mock</code>, <code>net</code>, <code>owned_map</code>, <code>par</code>, <code>rand</code>, <code>regex</code>, <code>regex_ext</code>, <code>regex_glob</code>, <code>serde</code>, <code>sort</code>, <code>sort_radix</code>, <code>stats</code>, <code>sync</code>, <code>sync_pool</code>, <code>template</code>, <code>template_compile</code>, <code>template_html</code>, <code>testing</code>, <code>ui</code>, <code>unicode</code>, <code>web</code>, <code>webaudio</code>, <code>webaudio_abi</code>, <code>webgl</code>, <code>webgl_abi</code>, <code>webgl_const</code>, <code>window</code>, <code>window_macos</code>, <code>yaml_idx</code>, <code>toml_idx</code></td>
-<td>Module tests, strict-borrow checks and backend or browser harnesses where available</td>
+<td><code>async</code>, <code>box</code>, <code>collections</code>, <code>context</code>, <code>map_hash</code>, <code>map_iter</code>, <code>owned_map</code>, <code>par</code>, <code>sort</code>, <code>sort_radix</code>, <code>sync</code>, <code>sync_pool</code></td>
+<td>Ownership checks and <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/bench/torture_tsan.py">threaded stress tests</a></td>
 </tr>
 <tr>
-<td><code>Experimental</code></td>
-<td><code>aead</code>, <code>bufio</code>, <code>cli</code>, <code>cookies</code>, <code>crypto</code>, <code>csv</code>, <code>decimal</code>, <code>dns</code>, <code>dns_name</code>, <code>ed25519</code>, <code>encoding</code>, <code>gzip</code>, <code>gzip_enc</code>, <code>gzip_tables</code>, <code>h2</code>, <code>h2_hdr</code>, <code>hpack</code>, <code>html</code>, <code>html_scan</code>, <code>http</code>, <code>http_frame</code>, <code>http_host</code>, <code>http_wire</code>, <code>multipart</code>, <code>png</code>, <code>pq</code>, <code>sha3</code>, <code>sha512</code>, <code>tar</code>, <code>time</code>, <code>tls</code>, <code>tls13</code>, <code>tls_hs</code>, <code>tls_net</code>, <code>toml</code>, <code>toml_scalar</code>, <code>url</code>, <code>uuid</code>, <code>ws</code>, <code>ws_wire</code>, <code>x25519</code>, <code>xml</code>, <code>xml_decl</code>, <code>xml_name</code>, <code>yaml</code>, <code>zip</code></td>
-<td>Resource caps, strict malformed-input tests and bounded fuzzing are required before promotion</td>
+<td><code>Evolving</code></td>
+<td><code>bufio</code>, <code>cli</code>, <code>fs</code>, <code>fs_at</code>, <code>fs_ops</code>, <code>fs_walk</code>, <code>glob</code>, <code>kv</code>, <code>mock</code>, <code>net</code>, <code>time</code></td>
+<td>I/O limits, <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/bench/test_fs_traversal.py">filesystem traversal</a> and <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/bench/test_kv_recovery.py">recovery tests</a></td>
+</tr>
+<tr>
+<td><code>Evolving</code></td>
+<td><code>aead</code>, <code>crypto</code>, <code>decimal</code>, <code>ed25519</code>, <code>pq</code>, <code>rand</code>, <code>sha3</code>, <code>sha512</code>, <code>uuid</code>, <code>x25519</code></td>
+<td>Test vectors, input bounds and error handling</td>
+</tr>
+<tr>
+<td><code>Evolving</code></td>
+<td><code>csv</code>, <code>encoding</code>, <code>gzip</code>, <code>gzip_enc</code>, <code>gzip_tables</code>, <code>html</code>, <code>html_scan</code>, <code>json</code>, <code>json_builder</code>, <code>json_ext</code>, <code>png</code>, <code>regex</code>, <code>regex_ext</code>, <code>regex_glob</code>, <code>serde</code>, <code>tar</code>, <code>template</code>, <code>template_compile</code>, <code>template_html</code>, <code>toml</code>, <code>toml_idx</code>, <code>toml_scalar</code>, <code>unicode</code>, <code>xml</code>, <code>xml_decl</code>, <code>xml_name</code>, <code>yaml</code>, <code>yaml_idx</code>, <code>zip</code></td>
+<td>Resource limits, malformed inputs and <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/bench/fuzz_tier3_parsers.py">bounded parser fuzzing</a></td>
+</tr>
+<tr>
+<td><code>Evolving</code></td>
+<td><code>cookies</code>, <code>dns</code>, <code>dns_name</code>, <code>h2</code>, <code>h2_hdr</code>, <code>hpack</code>, <code>http</code>, <code>http_frame</code>, <code>http_host</code>, <code>http_wire</code>, <code>multipart</code>, <code>tls</code>, <code>tls13</code>, <code>tls_hs</code>, <code>tls_net</code>, <code>url</code>, <code>ws</code>, <code>ws_wire</code></td>
+<td>Framing, resource limits and <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/bench/fuzz_wave2b_proto.py">protocol fuzzing</a></td>
+</tr>
+<tr>
+<td><code>Evolving</code></td>
+<td><code>log</code>, <code>math</code>, <code>math3d</code>, <code>math_f32</code>, <code>stats</code>, <code>testing</code></td>
+<td>Cross-backend tests and boundary values</td>
+</tr>
+<tr>
+<td><code>Evolving</code></td>
+<td><code>gfx</code>, <code>ui</code>, <code>web</code>, <code>webaudio</code>, <code>webaudio_abi</code>, <code>webgl</code>, <code>webgl_abi</code>, <code>webgl_const</code>, <code>window</code></td>
+<td>Headless rendering and <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/bench/web_features.py">browser tests</a></td>
+</tr>
+<tr>
+<td><code>Evolving</code></td>
+<td><code>metal</code>, <code>window_macos</code></td>
+<td>Native resource lifetimes, window teardown and buffer growth limits</td>
 </tr>
 </tbody></table></div>
-<p>The protocol, parser and format modules remain <code>Experimental</code> until their resource caps, strict grammar, malformed-input tests and bounded fuzzing pass. Cryptography modules remain <code>Experimental</code> until their Tier 2 gates pass. Browser and native UI modules remain <code>Evolving</code> while their backend and lifecycle contracts continue to gain coverage.</p>
+<p><a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/std/tls_net.qq"><code>std/tls_net</code></a> authenticates the server by pinning its raw 32-byte Ed25519 public key. Pass that key as <code>server_pk</code>. An empty string disables server authentication. A non-empty <code>sni</code> tells the server which name you requested. The client does not verify hostnames or validate X.509 certificate chains against the Web PKI. The hybrid <code>X25519MLKEM768</code> exchange uses the <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/std/pq.qq"><code>std/pq</code></a> module.</p>
 <h2 id="exit-code-contract-stable-v07">Exit-Code Contract (<code>Stable v0.7+</code>)</h2>
 <p>These codes cover the stable command surface. <a href="stability/#package-manager-json-commands-evolving">Package commands</a> can also exit <code>1</code> for usage errors.</p>
 <ul>

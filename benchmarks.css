@@ -1,13 +1,13 @@
 .measures{padding:36px 0 58px}
-.measure-title .styles{font-size:15px}
+.bench-nav{display:flex;gap:8px 24px;flex-wrap:wrap;margin:12px 0;font-weight:550}
 .measures p{margin-top:15px;max-width:78ch;text-wrap:pretty}
 .measures code{font-size:.9em}
 .measures .styles{align-self:auto}
 .measures .styles button{padding:8px 0}
 .bench-top,.side-by-side{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:5%}
 .bench-top{margin:8px 0 26px;align-items:center}
-.bench-top h2{margin:26px 0 10px}
-.bench-top table{margin:0}
+.bench-top h2{margin:16px 0 8px}
+.bench-top table{margin:14px 0 0}
 .bench-top .fine,.volume,.key,#method .fine{font-size:14px;color:var(--soft)}
 #map{margin:15px 0 0;scroll-margin-top:22px}
 #terrain-map{display:block;width:100%;height:auto;border-radius:var(--round);cursor:crosshair}
@@ -15,17 +15,25 @@
 figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:14px}
 #route{font-family:var(--mono);font-size:13px}
 #route-help{color:var(--soft)}
-.measures .key{max-width:none;margin:0 0 18px}
-.workload,#size,#flexgrep,#kernels,#method{border-top:var(--rule1);padding:28px 0;scroll-margin-top:4px}
-#kernels :is(p,table){max-width:700px}
-#kernels td:first-child{text-align:left}
-#kernels summary{font-weight:600}
-#kernels :is(th,td){white-space:normal}
+.measures .key{margin:0 0 20px}
+.key p{max-width:100ch}
+.workload,.agent-trials,#method{border-top:var(--rule1);padding:28px 0;scroll-margin-top:4px}
+.agent-trials p{max-width:94ch}
+.more-columns{display:none;font-size:14px;color:var(--soft)}
+.table-scroll{overflow-x:auto}
+.agent-trials caption{text-align:left;padding:4px 0 8px;font-size:16px;font-weight:600}
+.agent-trials thead th{white-space:normal;line-height:1.25;vertical-align:bottom}
+.agent-trials details{margin-top:16px;border-top:var(--rule1);padding-top:14px}
+.agent-trials summary{font-weight:600;font-size:18px;color:var(--accent)}
+.agent-trials summary:hover{text-decoration:underline}
+.agent-trials table{width:auto;min-width:60%}
+.agent-trials th:first-child{position:sticky;left:0}
+.agent-trials tbody th{background:var(--page)}
 .workload p{max-width:none;margin:10px 0 18px}
 .workload table{margin:0;table-layout:fixed}
 .measures :is(th,td){padding:9px 14px;font-variant-numeric:tabular-nums}
-.workload :is(th,td){width:12%}
-.workload :is(th,td):nth-child(3){width:36%}
+.workload :is(th,td):first-child{width:18%}
+.workload :is(th,td):nth-child(3){width:30%}
 .workload :is(th,td):nth-child(4){width:16%}
 .trials{overflow:visible;color:var(--fill);fill:currentColor}
 .trials circle{opacity:.67}
@@ -37,13 +45,14 @@ figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:1
 .code-name{display:flex;align-items:center;font-weight:bold}
 .measures pre{tab-size:4;font:13px/1.65 var(--mono);background:var(--paper);border:var(--rule1);border-radius:var(--round);overflow:auto;padding:14px 16px}
 .measures pre code{font:inherit}
+.side-by-side .file-size{margin:0 0 8px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .side-by-side pre{max-height:65vh;white-space:pre-wrap;overflow-wrap:anywhere}
 #method pre{margin-top:18px;max-width:74ch;white-space:pre-wrap;overflow-wrap:anywhere}
 #method p{max-width:88ch}
 @media (max-width:1080px){
  .measures :is(th,td){padding:9px}
- .workload :is(th,td){width:14%}
- .workload :is(th,td):nth-child(3){width:26%}
+ .workload :is(th,td):first-child{width:19%}
+ .workload :is(th,td):nth-child(3){width:22%}
  .workload :is(th,td):nth-child(4){width:18%}
  .bench-top{gap:3%;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 }
@@ -56,17 +65,28 @@ figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:1
 @media(max-width:760px){
  .measures{padding-top:20px}
  .side-by-side{grid-template-columns:minmax(0,1fr);gap:5px}
- .measures .key{display:none}
+ .measures .plot-key{display:none}
  .volume{float:none;font-size:13px}
  .measures :is(th,td){font-size:13px;padding:8px 5px}
  .workload :is(th,td):nth-child(3){display:none}
  .bench-top h2{margin-top:22px}
- .bench-top th{white-space:normal;line-height:1.22}
+ .measures th{white-space:normal;line-height:1.22}
+ .agent-trials table{min-width:100%}
+ .agent-trials th:first-child{min-width:104px}
+ .agent-trials details th:first-child{max-width:135px}
+ .agent-trials th{font-size:13px}
+ .more-columns{display:block}
+ .bench-nav{gap:8px 16px;font-size:14px}
 }
 @media(max-width:520px){
  .measures :is(th,td){padding:8px 4px;font-size:12px}
  .workload :is(th,td):nth-child(4){width:auto}
- .measures .measure-title{display:block}
+ .workload :is(th,td):first-child{width:27%}
+ .workload :is(th,td):nth-child(4){white-space:normal}
+ .agent-trials table:has(th:nth-child(8)){table-layout:fixed;width:582px}
+ .agent-trials thead:has(th:nth-child(8)) th:first-child{width:94px}
+ .agent-trials thead:has(th:nth-child(8)) th:is(:nth-child(2),:nth-child(3),:nth-child(5)){width:54px}
+ .agent-trials thead:has(th:nth-child(8)) th:nth-child(4){width:83px}
  .measures .styles{margin-top:5px}
  .measures .styles button{font-size:15px}
  .measures pre{padding:11px;font-size:12px}
@@ -75,4 +95,5 @@ figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:1
 @media(max-width:380px){
  .measures :is(th,td){padding:7px 3px}
  .workload thead th{white-space:normal;line-height:1.2}
+ .agent-trials th:first-child{min-width:92px}
 }

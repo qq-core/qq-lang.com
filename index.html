@@ -2,8 +2,8 @@
 <html lang="en">
 <head><base href="./">
 <link rel="canonical" href="https://qq-lang.com/">
-<meta name="description" content="qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. Try it in your browser.">
-<meta property="og:description" content="qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. Try it in your browser.">
+<meta name="description" content="qq is a general-purpose programming language for coding agents. Try qq in your browser and compare source size, agent effort and runtime.">
+<meta property="og:description" content="qq is a general-purpose programming language for coding agents. Try qq in your browser and compare source size, agent effort and runtime.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/">
 <meta property="og:title" content="The qq Programming Language">
@@ -19,7 +19,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
 <script src="site.js"></script>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="home.css?v=4">
+<link rel="stylesheet" href="home.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,7 +53,7 @@
   <div class="wrap welcome">
     <div class="summary">
       <h1>A general-purpose language <em>for <span>coding agents.</span></em></h1>
-      <p>The goal is to get to tested code in less time, with fewer tokens.</p>
+      <p>Try qq in your browser. See how much code an agent wrote and how long the work took.</p>
       <div class="actions">
         <a class="button primary" href="#start">Get started <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
         <button class="button" id="agent"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button>
@@ -138,47 +138,48 @@
     <p id="mixed" hidden>Some lines use the original qq syntax.</p>
   </div>
 </section>
-<section class="wrap overview" id="benchmarks" aria-labelledby="measures">
+<section class="wrap overview" id="benchmarks" aria-labelledby="measures" data-picker="job">
     <div class="choose">
       <h2 id="measures">How fast is qq?</h2>
-      <div class="samples" role="group" aria-label="Choose a program"><button data-show="group" aria-pressed="true">First three</button><button data-show="reports" aria-pressed="false">Requests</button><button data-show="stacks" aria-pressed="false">Stacks</button><button data-show="terrain" aria-pressed="false">Terrain</button><button data-show="links" aria-pressed="false">HTML</button></div>
+      <div class="samples" role="group" aria-label="Choose a program"><button data-show="reports" aria-pressed="true">Requests</button><button data-show="stacks" aria-pressed="false">Stacks</button><button data-show="terrain" aria-pressed="false">Terrain</button></div>
     </div>
     <div class="summit">
-      <div class="speeds" role="status" aria-atomic="true"><div><strong>1.13<span>×</span></strong> <span>as fast as <b>Rust</b></span>
-      <small><b>31%</b> fewer source tokens</small></div><div><strong>1.40<span>×</span></strong> <span>as fast as <b>Go</b></span>
-      <small><b>38%</b> fewer source tokens</small></div><div><strong>10.07<span>×</span></strong> <span>as fast as <b>Python</b></span>
-      <small><b>3.1%</b> fewer source tokens</small></div></div>
+      <div class="speeds" aria-live="polite" aria-atomic="true"><div data-panel="reports">
+      <div class="scroll-table"><table aria-label="Request report"><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq (direct)</th><td>67.00</td><td>48,480</td><td>212</td></tr><tr><th scope="row">qq (C11+Clang)</th><td>47.74</td><td>42,480</td><td>212</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#reports">Rust</a></th><td>82.78</td><td>43,200</td><td>296</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#reports">Go</a></th><td>106.14</td><td>66,000</td><td>376</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#reports">Python</a></th><td>454.60</td><td>54,240</td><td>221</td></tr></tbody></table></div>
+      <a href="benchmarks/#reports">Request report · ten runs and code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    </div><div data-panel="stacks" hidden>
+      <div class="scroll-table"><table aria-label="Stack profile"><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq (direct)</th><td>25.38</td><td>12,668</td><td>204</td></tr><tr><th scope="row">qq (C11+Clang)</th><td>21.33</td><td>14,676</td><td>204</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#stacks">Rust</a></th><td>23.55</td><td>14,400</td><td>284</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#stacks">Go</a></th><td>21.42</td><td>23,040</td><td>338</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#stacks">Python</a></th><td>118.41</td><td>13,680</td><td>144</td></tr></tbody></table></div>
+      <a href="benchmarks/#stacks">Stack profile · ten runs and code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    </div><div data-panel="terrain" hidden>
+      <div class="scroll-table"><table aria-label="Terrain routing"><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq (direct)</th><td>5.21</td><td>2,400</td><td>475</td></tr><tr><th scope="row">qq (C11+Clang)</th><td>4.51</td><td>3,840</td><td>475</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#terrain">Rust</a></th><td>5.30</td><td>4,080</td><td>607</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#terrain">Go</a></th><td>5.14</td><td>4,080</td><td>596</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#terrain">Python</a></th><td>74.04</td><td>14,160</td><td>479</td></tr></tbody></table></div>
+      <a href="benchmarks/#terrain">Terrain routing · ten runs and code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    </div></div>
       <div class="peak" aria-hidden="true">
         <img src="summit.svg" width="510" height="270" loading="lazy" alt="">
         <img src="explorer.svg" width="424" height="356" loading="lazy" alt="">
       </div>
     </div>
-    <a id="all-results" href="benchmarks/?backend=aarch64">All results <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-    <details>
-      <summary>qq 0.8.12 · <span id="measure-label">Geometric mean</span><span> · M5 Max · <span id="target">ARM64</span></span></summary>
-      <div class="measure-title">
-        <div class="styles" role="group" aria-label="Measurements"><button data-show="o200k" aria-pressed="true">Source tokens</button><button data-show="time" aria-pressed="false">Runtime</button><button data-show="lines" aria-pressed="false">Lines</button></div>
-        <label>qq backend <select id="backend"><option value="aarch64">Direct ARM64</option><option value="native">C11 + Clang</option></select></label>
-      </div>
-      <div class="scroll-table"><table aria-label="Program measurements"><thead><tr><th scope="col">Program</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Python</th></tr></thead><tbody><tr><th scope="row"><a href="benchmarks/?backend=aarch64#reports">Request report</a></th><td><b>204</b></td><td><a href="benchmarks/?backend=aarch64&amp;versus=Rust#reports">296</a></td><td><a href="benchmarks/?backend=aarch64&amp;versus=Go#reports">376</a></td><td><a href="benchmarks/?backend=aarch64&amp;versus=Python#reports">221</a></td></tr><tr><th scope="row"><a href="benchmarks/?backend=aarch64#stacks">Stack profile</a></th><td>193</td><td><a href="benchmarks/?backend=aarch64&amp;versus=Rust#stacks">284</a></td><td><a href="benchmarks/?backend=aarch64&amp;versus=Go#stacks">338</a></td><td><b><a href="benchmarks/?backend=aarch64&amp;versus=Python#stacks">144</a></b></td></tr><tr><th scope="row"><a href="benchmarks/?backend=aarch64#terrain">Terrain routing</a></th><td><b>421</b></td><td><a href="benchmarks/?backend=aarch64&amp;versus=Rust#terrain">607</a></td><td><a href="benchmarks/?backend=aarch64&amp;versus=Go#terrain">596</a></td><td><a href="benchmarks/?backend=aarch64&amp;versus=Python#terrain">479</a></td></tr><tr><th scope="row">Total</th><td><b>818</b></td><td>1,187</td><td>1,310</td><td>844</td></tr></tbody></table></div>
-      <p>Apple M5 Max · macOS. Median of 12 runs after one warmup, including startup and file I/O. <span id="measure-note">Speed is the geometric mean of the median time ratios for requests, stacks and terrain. Tokens are totals for those three jobs. Select HTML to see it separately. Timing ranges overlap for stack profile and terrain routing.</span> Source tokens count the whole file with <code>o200k_base</code>, excluding libraries, prompts, retries and tool output.</p>
-      <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a>
+    <p>qq 0.8.17 at <a href="https://github.com/qq-core/qq/tree/9da38249233e183b77141ebd93b66194e8e56e65">9da3824</a> · Intel Core i9-14900K · Linux x86_64. Medians cover ten runs after one warmup and include startup, file I/O and exit. The direct backend emits machine code without LLVM. We measured peak memory in a separate run.</p>
+    <p>Production tokens across the three jobs (<code>o200k_base</code>)<br><strong>qq 891 · Rust 1,187 · Go 1,310 · Python 844</strong><br>We used <code>qq fmt --pretty</code> for qq and the checked-in formatting for the others. We excluded tests and libraries.</p>
+    <details class="effort">
+      <summary>How much work did the agents do?</summary>
+      <p>GeminiDX ran three separate tasks once per setup. These totals count the agent’s input and output across all three builds, including work on failed attempts. The T14 Rust program implements SHA-256 in scalar code. qq and Go use hardware instructions. The T15 Blood build includes a reported 760-second stall. We kept the full wall times.</p>
+      <div class="scroll-table"><table aria-label="GeminiDX build totals across T14 to T16"><thead><tr><th scope="col">Setup</th><th scope="col">Input + output tokens</th><th scope="col">Failed / total commands</th><th scope="col">Wall time (s)</th></tr></thead><tbody><tr><th scope="row">qq (ai.txt)</th><td>4,791,002</td><td>18 / 107</td><td>3,457</td></tr><tr><th scope="row">qq (SKILL.md)</th><td>5,738,910</td><td>16 / 98</td><td>4,595</td></tr><tr><th scope="row">Rust</th><td>1,737,608</td><td>4 / 26</td><td>2,005</td></tr><tr><th scope="row">Go</th><td>1,200,562</td><td>0 / 12</td><td>1,583</td></tr><tr><th scope="row">Blood</th><td>10,631,710</td><td>30 / 158</td><td>5,818</td></tr></tbody></table></div>
     </details>
-    <script type="application/json" id="measurements">{"aarch64":[{"id":"reports","name":"Request report","qq":{"time":48071937.5,"lines":21,"o200k":204,"min":47697500,"max":49516375},"Rust":{"time":58910542,"lines":40,"o200k":296,"min":58287500,"max":60347959},"Go":{"time":98158083,"lines":57,"o200k":376,"min":96074292,"max":101960667},"Python":{"time":433942500,"lines":32,"o200k":221,"min":429649250,"max":447997792}},{"id":"stacks","name":"Stack profile","qq":{"time":16186708.5,"lines":21,"o200k":193,"min":15546250,"max":17096500},"Rust":{"time":17351666.5,"lines":31,"o200k":284,"min":16884084,"max":18982208},"Go":{"time":17437729,"lines":54,"o200k":338,"min":16950250,"max":19243375},"Python":{"time":108231541.5,"lines":19,"o200k":144,"min":107309417,"max":113585875}},{"id":"terrain","name":"Terrain routing","qq":{"time":5725604.5,"lines":43,"o200k":421,"min":5159250,"max":6829833},"Rust":{"time":6336125,"lines":58,"o200k":607,"min":5849750,"max":7426334},"Go":{"time":7071020.5,"lines":72,"o200k":596,"min":6686834,"max":8089583},"Python":{"time":96805500,"lines":61,"o200k":479,"min":94754208,"max":105045667}},{"id":"links","name":"HTML catalogue","qq":{"time":8372396,"lines":112,"o200k":1245,"min":7995708,"max":8737667},"Rust":{"time":13498353.5,"lines":320,"o200k":2662,"min":12929666,"max":14470375},"Go":{"time":27279104,"lines":279,"o200k":2013,"min":26045250,"max":28540542},"Python":{"time":259901083.5,"lines":135,"o200k":1036,"min":256940333,"max":266065417}}],"native":[{"id":"reports","name":"Request report","qq":{"time":51473374.5,"lines":21,"o200k":204,"min":50197209,"max":55448500},"Rust":{"time":63767854,"lines":40,"o200k":296,"min":61031042,"max":65942959},"Go":{"time":104309625,"lines":57,"o200k":376,"min":99980667,"max":109824208},"Python":{"time":460650708.5,"lines":32,"o200k":221,"min":446869042,"max":483235333}},{"id":"stacks","name":"Stack profile","qq":{"time":15507021,"lines":21,"o200k":193,"min":14859416,"max":17568208},"Rust":{"time":18773333,"lines":31,"o200k":284,"min":17666167,"max":20218625},"Go":{"time":19367458.5,"lines":54,"o200k":338,"min":17531208,"max":20765417},"Python":{"time":115084729,"lines":19,"o200k":144,"min":110605041,"max":121919750}},{"id":"terrain","name":"Terrain routing","qq":{"time":6454395.5,"lines":43,"o200k":421,"min":5697041,"max":6647125},"Rust":{"time":7169021,"lines":58,"o200k":607,"min":6335667,"max":7914000},"Go":{"time":7866563,"lines":72,"o200k":596,"min":6466167,"max":8427875},"Python":{"time":101288771,"lines":61,"o200k":479,"min":97814834,"max":108791041}},{"id":"links","name":"HTML catalogue","qq":{"time":7776312.5,"lines":112,"o200k":1245,"min":7121709,"max":8385167},"Rust":{"time":13290208,"lines":320,"o200k":2662,"min":12056000,"max":14343125},"Go":{"time":26733146.5,"lines":279,"o200k":2013,"min":26230333,"max":28165041},"Python":{"time":260952021,"lines":135,"o200k":1036,"min":258176500,"max":271423458}}]}</script>
-    <script src="overview.js?v=4" defer></script>
+    <div class="bench-links"><a id="all-results" href="benchmarks/">All results <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a href="benchmarks/#agents">Agent trials and methods <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
   </section>
 <div class="details">
   <section class="wrap columns" id="how">
     <div>
       <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5h14v14H5zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></svg>
       <h2>Write it in qq</h2>
-      <p>The compiler checks ownership, borrows and effects. There’s no garbage collector or lifetime syntax. The <a href="https://github.com/qq-core/qq/tree/9be46ebd933ad0a281ef9b163d96df6730fa0b3b/selfhost/src">compiler itself</a> is written in qq.</p>
+      <p>The compiler checks ownership, borrows and effects. There’s no garbage collector or lifetime syntax. The <a href="https://github.com/qq-core/qq/tree/9da38249233e183b77141ebd93b66194e8e56e65/selfhost/src">compiler itself</a> is written in qq.</p>
       <a href="learn/">Read a program <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
     <div>
       <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>
       <h2>What can it build?</h2>
-      <p>Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph</a> in your browser or boot a <a href="https://github.com/qq-core/qq/blob/9be46ebd933ad0a281ef9b163d96df6730fa0b3b/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
+      <p>Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph</a> in your browser or boot a <a href="https://github.com/qq-core/qq/blob/9da38249233e183b77141ebd93b66194e8e56e65/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
       <a href="examples/">See the examples <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
     <div>
