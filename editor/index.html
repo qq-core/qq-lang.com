@@ -48,7 +48,7 @@
 <p>Download the <code>.vsix</code> for your version of qq from <a href="https://github.com/qq-core/qq/releases">Releases</a>. In VS Code, open Extensions, choose <strong>… → Install from VSIX…</strong> and select the file. Repeat this step to update the extension.</p>
 <p>Use <strong>qq: Restart Language Server</strong> after changing the executable. Check <strong>Output → qq</strong> if the server fails to start.</p>
 <h3 id="build-from-source">Build from source</h3>
-<p>Check out the <a href="https://github.com/qq-core/qq/tree/cd84750f74252facb3d131d3f57f6a1e54417eb4/./">qq source</a> at the tag matching <code>qq --version</code>. The build uses <code>qq</code> on PATH to compile the reading pane’s parser to WebAssembly. From <code>editors/vscode</code> with Node.js, Python 3 and the VS Code CLI installed, run</p>
+<p>Check out the <a href="https://github.com/qq-core/qq/tree/1e080076b0ed0715fa61adcdda4ad2349cf15e57/./">qq source</a> at the tag matching <code>qq --version</code>. The build uses <code>qq</code> on PATH to compile the reading pane’s parser to WebAssembly. From <code>editors/vscode</code> with Node.js, Python 3 and the VS Code CLI installed, run</p>
 <pre tabindex="0"><code class="language-sh">npm ci
 npm run package
 code --install-extension qq.vsix
@@ -61,6 +61,7 @@ code --install-extension qq.vsix
 <p>Click the book in the status bar or run <strong>qq: Read As…</strong>. Pick Python, JavaScript with types, or Go. The right pane follows you across <code>.qq</code> files. Scroll either side or press F12 on a call to jump to the qq definition. With unsaved edits, choose <strong>Compare changes</strong> to review the saved and current versions in the same style.</p>
 <p><strong>Ctrl+K, V</strong> toggles the pane. On macOS use <strong>⌘K, V</strong>. The setting is <code>qq.readingStyle</code> and defaults to <code>Off</code>.</p>
 <p>Edit the source on the left. The tabs on the right (<code>main.qq.py</code>, <code>main.qq.ts</code>, <code>main.qq.go</code>) are read-only views. The compiler parses qq locally and formats each view as you type. No other language tools are required. These views explain the code and aren’t meant to run. A <code>qq |</code> comment preserves a declaration the reader can&#39;t express. Reading pauses for incomplete syntax or files over 128 KiB.</p>
+<p>To review the saved changes in a terminal, try <code>qq view --style go --diff examples/frames.qq</code> from the qq checkout. It compares the file with <code>HEAD</code>. Leave out <code>--diff</code> to see the whole file. Try <code>--style python</code> or <code>--style js</code> for the other two views.</p>
 <p>Try <code>xs Vec&lt;uint&gt;=[1,2,3]</code> in a test. In <code>for i,x in xs:</code> the first name is the index. In <code>for k,v in m:</code> over an <code>OwnedStrMap</code>, it’s the key.</p>
 <p>In Python and TypeScript views, <code>ignore_error(check, read())</code> discards an error from <code>check</code> while letting an error from <code>read()</code> propagate. For a call whose signature is outside the file, <code>discard_result</code> marks the explicit discard without guessing which errors the call can return.</p>
 <h2 id="extension-test">Extension test</h2>
