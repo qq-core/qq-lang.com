@@ -37,17 +37,19 @@ The [playground panel](src/dead-shift/) handles editing, rebuilding and download
 
 ## Refresh measured results
 
-The build runs `qq check` on all four qq programs from the compiler checkout. It publishes those files in the source panels and in `results.json`. The `source_updates` object gives the path, revision and SHA-256 of each qq file that differs from the measured snapshot. The hashes under `programs`, token counts and timings refer to the originals in `apps.zip`.
+The build runs `qq check` on all four qq programs from the compiler checkout. The source panels, `results.json` and `apps.zip` keep the measured bytes. When a qq file changes, `source_updates` records the current code, path, revision and SHA-256 separately. The panel links to that revision. The timing tables show production tokens after `qq fmt --pretty` for qq, using checked-in formatting for the other languages. The panels show full file counts.
 
-The measurements come from a fixed snapshot. To replace that snapshot, follow `bench/apps/README.md` in the compiler repository. From that repository on Apple Silicon, record both backends on the same clean revision with Node.js and `js-tiktoken` available. Keep other heavy jobs off the machine during measurement.
+The whole-program results come from one paired run. On a quiet Linux machine, run this from the compiler checkout with the matching self-hosted compiler, Clang, Go 1.24+, Rust 2024, Python 3.9+, GNU time, Node.js and `js-tiktoken`. Use an available CPU.
 
 ```sh
-python3 -B bench/apps/run.py --json > ../arm.json
-python3 -B bench/apps/run.py --target native --json > ../native.json
+export QQ_BIN="$PWD/bin/qq"
+taskset -c 0 python3 -B bench/apps/run.py --target both --runs 10 --rss --json > ../paired.json
 ```
 
-Then run `python3 -B collect.py ../qq ../arm.json ../native.json "$(git -C ../qq rev-parse HEAD)"` in this directory and rebuild. The collector checks compiler versions, sample counts, program hashes and matching inputs and outputs. It also checks the terrain fixture against the measured digests before encoding one shortest path predecessor per cell. Review the workload descriptions if you change the inputs.
+From this directory on the same machine, run `python3 -B collect.py ../qq ../paired.json "$(git -C ../qq rev-parse HEAD)"` with the same `QQ_BIN`, then rebuild. Use the full measured compiler revision if the paired runner lives in a newer checkout. The collector checks the compiler digest, programs, standard library and fixture generator. It recounts source tokens, repeats the application safety checks, rebuilds every compiled program, compares executable digests and checks all eight qq build receipts. It regenerates all four inputs and reference answers. Install `js-tiktoken` in the compiler checkout or point `QQ_TIKTOKEN_PATH` at its package directory. The ZIP includes the original programs, runner and fixture generator. It copies the shared Python definitions the runner needs. Review the workload descriptions and replay the ZIP before publishing.
 
-The separate [seven-program comparison](data/kernels.md) records one versioned run of `python3 -B bench/suite.py --qq bin/qq`. Keep the version, source links and counts with its medians when updating that table.
+Both views in `results.json` share the Rust, Go and Python samples. Keep qq’s direct and C11+Clang times separate. The HTML extractors handle different subsets of HTML, so the page compares only the two builds of the same qq program there. The raw download includes all five programs.
+
+`data/trials.json` contains an independent snapshot of GeminiDX T14 to T16. The build validates 15 records and derives the effort tables and 21 runtime rows from the recorded counts and samples. Review the methods, task definitions and measurement limits when updating the extract. Keep agent-service counters separate from source tokens and omit private transcripts.
 
 The site and compiler use the Apache License 2.0. IBM Plex [Sans](brand/ibmplexsans-OFL.txt) and [Mono](brand/ibmplexmono-OFL.txt) use the SIL Open Font License.

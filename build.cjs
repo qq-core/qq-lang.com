@@ -24,7 +24,7 @@ const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base6
 
 const urls = []
 const descriptions = {
-  index: 'qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. Try it in your browser.',
+  index: 'qq is a general-purpose programming language for coding agents. Try qq in your browser and compare source size, agent effort and runtime.',
   play: 'Edit and run qq examples in your browser. Read the same program in a Python, JavaScript or Go style as you type.',
   docs: 'Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.',
   packages: 'Create a qq library, use it from an app, share it through Git and check the lockfile offline.',
@@ -38,8 +38,8 @@ const descriptions = {
   reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
   stability: 'Check which qq features and compiler interfaces are stable, evolving or experimental before choosing a toolchain.',
   contributing: 'Build and test the qq compiler and standard library from source, starting with the Rust bootstrap compiler.',
-  benchmarks: 'Compare four complete programs in qq, Rust, Go and Python. A separate flexgrep result measures command-line search on Linux. Download the measurements and run them yourself.',
-  links: 'Compare HTML parsing, loopback HTTP, command-line startup and peak memory in qq, Rust, Go and Python.',
+  benchmarks: 'Compare qq’s direct and C11 backends with Rust, Go and Python. Inspect the raw samples and see how much work each GeminiDX agent trial took.',
+  links: 'Run the HTML catalogue and loopback HTTP tests with qq, Rust, Go and Python. See what each extractor handles.',
   flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.',
   orbit: 'Move 96 bodies under gravity in a qq WebAssembly app. Try three presets, drag to attract bodies and watch the energy drift.',
   ui: 'Edit nested settings with controls generated from qq types. This WebAssembly app renders with WebGPU or Canvas2D.'

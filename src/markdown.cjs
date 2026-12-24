@@ -42,7 +42,12 @@ function docs(repo, sources, origin, save) {
         },
       },
       walkTokens(token) {
-        if (token.type !== "link" || /^(?:[a-z]+:|\/\/)/i.test(token.href)) return
+        if (token.type !== "link") return
+        if (token.href.startsWith(origin + "benchmarks/#")) {
+          token.href = token.href.replace(origin + "benchmarks/", "benchmarks.html")
+          return
+        }
+        if (/^(?:[a-z]+:|\/\/)/i.test(token.href)) return
         const [relative, hash = ""] = token.href.split(/(#.*)/)
         if (token.href === "benchmarks.txt") return
         const target = relative ? path.posix.join(path.posix.dirname(file), relative) : file
@@ -53,7 +58,7 @@ function docs(repo, sources, origin, save) {
       },
     })
     const text = fs.readFileSync(path.join(repo, file), "utf8")
-    const extra = slug === "agents" ? "\n[Whole-program benchmarks in qq, Rust, Go and Python](benchmarks.txt)\n" : ""
+    const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [GeminiDX agent trials T14 to T16](${origin}benchmarks/#agents)\n` : ""
     const body = md.parse(text + extra)
     if (file.endsWith(".txt")) {
       // Give agents plain source files. Keep links to named sections navigable.

@@ -8,21 +8,21 @@
 <link rel="icon" href="qq.svg" type="image/svg+xml">
 <script src="site.js"></script>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="benchmarks.css?v=2">
+<link rel="stylesheet" href="benchmarks.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <!--header-->
-<main class="wrap measures" id="main" data-picker="backend">
-  <div class="measure-title"><h1>Benchmarks</h1><!--backend--></div>
-  <div class="bench-top">
+<main class="wrap measures" id="main">
+  <h1>Benchmarks</h1>
+  <div role="navigation" aria-label="Measurements" class="bench-nav"><a href="#programs">Whole programs</a><a href="#agents">Agent trials</a><a href="#method">Run them yourself</a></div>
+  <div class="bench-top" id="programs">
     <div>
-      <p>We ran four programs in <!--compiler-->, Rust, Go and Python on one Apple M5 Max. Each version gets the same input. We check every answer.</p>
-      <p><!--links--></p>
-      <h2>How often did qq win?</h2>
-      <!--scores-->
-      <p class="fine">Each row covers requests, stacks and terrain. We report <a href="#links">HTML</a> separately. “Both” means a lower median time and fewer lines. Close times can swap places between runs.</p>
-      <p><a href="#method">Run them yourself</a> · <a href="#size">Source counts</a> · <a href="results.json" download>Raw results</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">For agents</a></p>
+      <h2>Median time in milliseconds</h2>
+      <p>We ran the same three jobs in qq, Rust, Go and Python on one machine. <!--backends--></p>
+      <!--summary-->
+      <p class="fine"><!--date--> · <!--platform--><br>One warmup, then ten runs each. Times include startup, file I/O and exit. Small differences can change order on another run.</p>
+      <p><a href="#links">HTML extractors</a> · <a href="results.json" download>Raw samples</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">Plain text</a></p>
     </div>
     <figure id="map">
       <canvas id="terrain-map" width="<!--width-->" height="<!--height-->" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
@@ -32,36 +32,28 @@
       </figcaption>
     </figure>
   </div>
-  <p class="key">These four jobs include startup, file I/O and exit. Each dot is one run. The bar ends at the median.</p>
+  <div class="key" id="size">
+    <p><strong>Production tokens across requests, stacks and terrain</strong><br><!--sourceSize--></p>
+    <p><!--sizes--> Open each source panel for the original counts. The two qq rows share one file. The <a href="#agents">agent trials</a> record build turns, failed commands and wall time.</p>
+    <p><!--memory--></p>
+    <p class="plot-key">Each dot is one run. The bar ends at the median. Each job has its own scale.</p>
+  </div>
   <!--sections-->
-  <section id="size">
-    <h2>What counts as source?</h2>
-    <p>Start with the <a href="#reports">request report</a>. All four programs group requests by route, sort the latencies and pick the same three percentiles. That takes <!--reportLines-->.</p>
-    <p>The request and stack reports use unkeyed wyhash in qq and the default SipHash <code>HashMap</code> in Rust. For request latencies, qq uses a radix hybrid and Rust uses comparison sorting. Both sort stack paths in byte order.</p>
-    <p>Requests, stacks and terrain take <!--sourceTokens-->.</p>
-    <p>The <a href="#links">HTML example</a> also shows what comes with each language. qq uses <code>std/html</code> and Python uses <code>html.parser</code>. The Go and Rust programs scan the tags themselves. The Rust file also implements JSON escaping and HTTP over TCP without external crates. This job alone takes <!--htmlTokens-->.</p>
-    <p>We count the whole file, including tests, comments and blank lines. We leave out library code and use <code>o200k_base</code> for tokens. Prompts, retries and tool output cost tokens too. See <a href="<!--checkout-->/bench#source-cost-per-verified-solution">how to measure an agent’s attempts</a>.</p>
+  <section class="agent-trials" id="agents">
+    <!--agents-->
   </section>
-  <details id="kernels">
-    <summary>Which qq backend is faster?</summary>
-    <!--kernels-->
-  </details>
   <section id="method">
-    <h2>Run them yourself</h2>
-    <p>The first tab uses qq’s direct ARM64 backend on macOS. The second compiles the same files through C11 and Clang. We rerun Rust, Go and Python for each set.</p>
-    <p>Already have <!--compiler--> from the <a href="<!--checkout-->">measured checkout</a>? Unpack the <a href="apps.zip" download>source ZIP</a> and set <code>QQ_BIN</code> to your compiler’s full path. With the default macOS or Linux install, run <code>export QQ_BIN="$HOME/.qq/bin/qq"</code>.</p>
-    <p>You can also <a href="contributing.html#build-and-test">build the compiler</a> from that checkout. Both copies include the <a href="<!--checkout-->/bench/apps">runner and programs</a>. From the top folder, run these commands on Apple Silicon macOS. Elsewhere, use the second one.</p>
-    <pre tabindex="0"><code>python3 -B bench/apps/run.py --json
-python3 -B bench/apps/run.py --target native --json</code></pre>
+    <h2>Run the whole programs yourself</h2>
+    <p>We measured the compiler and standard library at <a href="<!--checkout-->"><!--revision--></a>. Download the <a href="apps.zip" download>source ZIP</a> for the paired runner and all 16 source files.</p>
+    <p>Unpack the ZIP. Set <code>QQ_BIN</code> to the full path of the matching compiler and <code>QQ_STD</code> to its <code>std</code> folder. Run this from the extracted folder on Linux x86-64 or AArch64 with GNU time installed. Choose an available CPU. On Apple Silicon macOS, omit <code>taskset -c 0</code> and <code>--rss</code>.</p>
+    <pre tabindex="0"><code><!--command--></code></pre>
     <p class="fine"><!--versions--></p>
-    <p>For token counts, install <code>js-tiktoken</code> in the same folder or set <code>QQ_TIKTOKEN_PATH</code> to its package directory. You can also inspect the <a href="results.json" download>raw timings and checksums</a> without building anything.</p>
-    <p>Give your agent <a href="benchmarks.txt">benchmarks.txt</a> for the numbers and <a href="llms.txt">llms.txt</a> to try qq on your project.</p>
-    <p>For the four jobs above, we build once with <code>qq build --release -O3</code>, <code>rustc --edition=2024 -O</code> and <code>go build</code>. Python uses the interpreter running the benchmark. After one warmup per program, we time 12 fresh processes per language. <!--order--> We check all outputs against an independent reference. Input generation, compilation and verification are outside the timer.</p>
-    <p>The inputs are synthetic. For the map, each step costs 1 to 9. You can move up, down, left or right over land. All four programs group pending cells by cost. A separate implementation uses a priority queue to check every distance. The map traces one of the cheapest routes using those distances.</p>
-    <p>For the HTML catalogue, JSON key order and escape sequences vary. We compare the decoded result with the reference, then check every byte against that program’s verified output. The other three jobs match the reference byte for byte.</p>
-    <p>The <a href="links.html#results">small HTML benchmark</a> uses the same extractors to time parsing, file I/O and loopback HTTP separately.</p>
+    <p><!--flags--> For token counts, install Node.js. Install <code>js-tiktoken</code> in the extracted folder or set <code>QQ_TIKTOKEN_PATH</code> to its package directory.</p>
+    <p>The inputs are synthetic. We build once, then run each program in a fresh process for every sample. <!--order--> We time startup, reading, processing, writing to a pipe and exit. Builds, input generation and output checks happen outside the timer.</p>
+    <p>The first three jobs match independent reference outputs byte for byte. For HTML, key order and JSON escaping can differ. We check decoded JSON during warmup, then compare each output byte for byte with that program’s verified answer. The <a href="links.html#small-page-and-loopback-http">small page and loopback tests</a> use a separate runner.</p>
+    <p>We check each qq application with <code>qq safety --json</code>. The four files use no <code>trust</code>, <code>uses mem</code> or external functions. Imported library code can use them. Both qq builds must report the same digest for the program and its imports.</p>
+    <p>The <a href="results.json" download>raw data</a> include all nanosecond samples, the schedule from the runner and SHA-256 digests for the archive, qq compiler, sources and executables. For Python we hash the interpreter. The direct and native views share the same Rust, Go and Python samples. The <a href="trials.json" download>agent trial data</a> come from separate builds.</p>
   </section>
-  <section id="flexgrep"><!--flexgrep--></section>
 </main>
 <!--footer-->
 <script src="terrain.js" async></script>

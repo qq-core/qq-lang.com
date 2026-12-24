@@ -219,30 +219,50 @@ async function main() {
     assert(await frame.evaluate(f => f.isConnected))
     await page.click('#open-game')
     assert.equal(await page.locator('#out').textContent(),'Cocoa')
-    await page.click('.overview summary')
-    const tasks = JSON.parse(fs.readFileSync(path.join(root,'public/results.json'),'utf8')).direct.tasks
-    const counts = (...jobs) => ['qq','Rust','Go','Python'].map(lang=>
-      jobs.reduce((sum,key)=>sum+tasks[key].programs[lang].o200k,0).toLocaleString('en-US'))
-    const lastRow = page.locator('.overview tbody tr:last-child td')
-    const totals = await lastRow.allTextContents()
-    assert.deepEqual(totals,counts('reports','stacks','terrain'))
-    const [qq,...other] = totals.map(n=>Number(n.replaceAll(',','')))
-    const tokens = await page.locator('.speeds small').allTextContents()
-    other.forEach((n,i)=>{
-      assert(tokens[i].includes(qq<n?'fewer':qq>n?'more':'Same'))
-      assert(Math.abs(parseFloat(tokens[i])-Math.abs(1-qq/n)*100)<=.5 || qq===n)
-    })
-    await page.click('.overview [data-show=links]')
-    assert.deepEqual(await page.locator('.overview tbody td').allTextContents(),counts('links'))
-    await page.selectOption('#backend','native')
-    await page.click('.overview [data-show=group]')
-    assert.deepEqual(await lastRow.allTextContents(),totals)
-    await page.click('[data-show=stacks]')
-    await page.click('[data-show=time]')
+    const snapshot = JSON.parse(fs.readFileSync(path.join(root,'public/results.json'),'utf8'))
+    assert.equal(await page.locator('.overview a[href*="/tree/"]').getAttribute('href'),
+      'https://github.com/qq-core/qq/tree/'+snapshot.compiler_revision)
+    const labels = ['qq (direct)','qq (C11+Clang)','Rust','Go','Python']
+    const jobs = ['reports','terrain','stacks']
+    const count = n=>n.toLocaleString('en-US')
+    for (const job of jobs) {
+      await page.click('.overview [data-show='+job+']')
+      const {programs:p} = snapshot.direct.tasks[job]
+      const rows = [p.qq,snapshot.native.tasks[job].programs.qq,p.Rust,p.Go,p.Python]
+      const current = page.locator('.overview [data-panel]:visible')
+      assert.deepEqual(await current.locator('tbody th').allTextContents(),labels)
+      assert.deepEqual(await current.locator('tbody td').allTextContents(),rows.flatMap(r=>{
+        const sorted = [...r.ns].sort((a,b)=>a-b)
+        return [(Math.round((sorted[4]+sorted[5])/20000)/100).toFixed(2),count(r.peak_kib),count(r.qq_pretty_prod_o200k ?? r.prod_o200k)]
+      }))
+    }
+    const trials = JSON.parse(fs.readFileSync(path.join(root,'public/trials.json'),'utf8')).trials
+    await page.locator('.effort summary').click()
+    const sum = (i,key)=>trials.reduce((n,t)=>n+t.arms[i][key],0)
+    assert.deepEqual(await page.locator('.effort tbody td').allTextContents(),trials[0].arms.flatMap((_,i)=>[
+      count(sum(i,'inputTokens')+sum(i,'outputTokens')),sum(i,'failedCommands')+' / '+sum(i,'commands'),count(sum(i,'wallSeconds'))
+    ]))
     await page.click('.overview a[href*="versus=Python#stacks"]')
     await page.waitForLoadState('domcontentloaded')
-    assert.equal(await page.locator('.measure-title [aria-pressed=true]').getAttribute('data-show'),'native')
     assert(await page.locator('#stacks .program-source [data-panel=Python]').isVisible())
+    for (const job of [...jobs,'links']) {
+      const section = page.locator('#'+job)
+      const expected = job==='links' ? labels.slice(0,2) : labels
+      assert.deepEqual(await section.locator('tbody th').allTextContents(),expected)
+      assert.equal(await section.locator('circle').count(),expected.length*10)
+      const {qq,Rust,Go,Python} = snapshot.sources[job]
+      assert.deepEqual(await section.locator('.side-by-side pre code').allTextContents(),[qq,Rust,Go,Python])
+    }
+    const totals = await page.locator('#agents > .table-scroll tbody td:first-of-type').allTextContents()
+    assert.deepEqual(totals,trials[0].arms.map((_,i)=>count(sum(i,'sourceTokens'))))
+    for (const trial of trials) {
+      const section = page.locator('#trial-'+trial.id)
+      await section.locator('summary').click()
+      const times = await section.locator('table').last().locator('tbody td:first-of-type').allTextContents()
+      const rows = trial.arms.flatMap(a=>a.directMs ? [a.directMs,a.runtimeMs] : [a.runtimeMs])
+      assert.deepEqual(times,rows.map(ns=>[...ns].sort((a,b)=>a-b)[1].toFixed(1)))
+    }
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await page.goto(origin+'/examples/')
     assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
     assert.equal(await page.locator('article a[href="ui/"]').count(),1)
