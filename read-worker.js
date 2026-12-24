@@ -1,4 +1,6 @@
 const module={exports:{}}
+const { randomBytes } = require('node:crypto')
+
 // Run the compiler’s parser locally. No source text leaves the editor.
 async function makeReader(bytes, { linesOnly = false } = {}) {
   const module = await WebAssembly.compile(bytes)
@@ -9,6 +11,7 @@ async function makeReader(bytes, { linesOnly = false } = {}) {
     arg_ptr: () => ptr, arg_len: () => size,
     print_str(p, n) { result = decode.decode(new Uint8Array(app.memory.buffer, p, n)) },
     write_fd: (_, p, n) => n,
+    sys_hash_seed: () => randomBytes(8).readBigUInt64LE() || 1n,
     eprint_str() { },
     trap() { throw new Error('qq could not render this file.') }
   }
