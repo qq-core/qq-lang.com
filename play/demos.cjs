@@ -168,6 +168,29 @@ async function touchDrag(page,frame) {
   await game.locator('#hold').tap()
 }
 
+async function lesson(page, origin) {
+  await page.goto(origin+'/learn/')
+  const [input,source] = await page.locator('article pre code').allTextContents()
+  await page.locator('article a[href*="example=links"]').first().click()
+  const original = await page.inputValue('#source')
+  assert.equal(original.trim(),source.trim())
+  async function execute() {
+    await page.click('#run')
+    await page.waitForSelector('#run:not(.busy)')
+    return page.textContent('#out')
+  }
+  await page.fill('#input',input.replace('href="/docs"',''))
+  assert.equal(await execute(),'No output')
+  await page.fill('#input',input.replace('href="/docs"','href=""'))
+  assert.equal(await execute(),'Read the docs ->')
+  await page.fill('#source',original.replace('uses io alloc','uses alloc'))
+  assert.match(await execute(),/E105[\s\S]*arg[\s\S]*io/)
+  await page.click('#reset')
+  assert.equal(await page.inputValue('#source'),original)
+  assert.equal(await page.inputValue('#input'),input)
+  assert.equal(await execute(),'Read the docs -> /docs')
+}
+
 async function main() {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
   const origin = `http://127.0.0.1:${server.address().port}`
@@ -263,6 +286,7 @@ async function main() {
       assert.deepEqual(times,rows.map(ns=>[...ns].sort((a,b)=>a-b)[1].toFixed(1)))
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await lesson(page,origin)
     await page.goto(origin+'/examples/')
     assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
     assert.equal(await page.locator('article a[href="ui/"]').count(),1)
