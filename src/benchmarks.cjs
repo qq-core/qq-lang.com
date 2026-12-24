@@ -1,10 +1,13 @@
 const fs = require('node:fs')
+const {execFileSync} = require('node:child_process')
+const {createHash} = require('node:crypto')
 const {parse} = require('marked')
 const path = require('node:path')
 const {arrow} = require('./icons.cjs')
 const {languages,ms,count,total,row,comparison,measurementRows,selectJobs} = require('./overview.js')
 const highlight = require('./highlight.js')
-const {compiler_revision:revision,direct,native,sources,width,height} = require('../data/results.json')
+const snapshot = require('../data/results.json')
+const {compiler_revision:revision,direct,native,width,height} = snapshot
 
 const jobs = {
   reports: ['Request report', 'Read a million requests. For each of 128 routes, count requests and server errors, add up the bytes and find the exact p50, p95 and p99 latency. qq uses unkeyed wyhash and radix-hybrid integer sorting. Rust uses its default SipHash HashMap and comparison sort.'],
@@ -70,6 +73,7 @@ function forAgents(versions,checkout,origin) {
   }
   lines.push('',...keys.map(name=>name+' — '+jobs[name][1]),'',
     'We rerun all four languages for each backend. Direct uses qq build -t aarch64 --release -O3. The Clang set uses qq build -t native --release -O3. The other commands are rustc --edition=2024 -O, go build and python3.',
+    'The qq examples in results.json come from the current checkout. source_updates lists any that differ from the measured files. Program hashes, counts and timings refer to the originals in apps.zip.',
     'Use the measured checkout or unpack apps.zip and set QQ_BIN to the full path of the matching qq executable. From the root run python3 -B bench/apps/run.py --target native --json. On Apple Silicon macOS, repeat with --target aarch64. For token counts set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match reference output byte for byte.',
     'For a project decision, pick a representative task. Use the same tests, count failed attempts and report any missing library or platform support.',
     '',
@@ -128,21 +132,43 @@ function times({programs}) {
   })
   return table(['Program','Median (ms)','12 runs','Range (ms)','Lines','Tokens'],rows)
 }
-function source(name,html) {
+// The archive and both sets of measurements stay pinned to the original run.
+function checkedSources(root,qq,sourceRevision,read) {
+  const sources = {}, source_updates = {}
+  for (const name of keys) {
+    const file = name==='links' ? 'bench/links/links.qq' : `bench/apps/${name}/${name}.qq`
+    execFileSync(qq,['check','--compact',file], {
+      cwd:root, stdio:'inherit', env:{...process.env,QQ_STD:path.join(root,'std')}
+    })
+    const code = read(file,root)
+    const original = snapshot.sources[name]
+    sources[name] = {...original,qq:code}
+    if (code !== original.qq) {
+      const sha256 = createHash('sha256').update(code).digest('hex')
+      source_updates[name] = {file,revision:sourceRevision,sha256}
+    }
+  }
+  return {...snapshot,sources,source_updates}
+}
+
+function source(program,update,html) {
   const blocks=languages.slice(1).map(lang=>{
-    const code = sources[name][lang].trimEnd()
+    const code = program[lang].trimEnd()
     return `<div data-panel="${lang}" ${lang==='Rust'?'':'hidden'}><pre tabindex="0"><code>${html(code)}</code></pre></div>`
   })
   return `<details class="program-source"><summary>Read the source</summary>
+    ${update ? '<p>The qq example follows the current API. The timings and source counts cover the original file in the <a href="apps.zip" download>source ZIP</a>.</p>' : ''}
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><pre tabindex="0"><code>${highlight(sources[name].qq.trimEnd())}</code></pre></div>
+      <div><div class="code-name">qq</div><pre tabindex="0"><code>${highlight(program.qq.trimEnd())}</code></pre></div>
       <div data-picker="versus">${controls('Compare qq with',{Rust:'Rust',Go:'Go',Python:'Python'})}${blocks.join('')}</div>
     </div>
   </details>`
 }
 
-function benchmarks({save,read,html,template,header,footer,repo,origin,sourceRevision}) {
-  for (const file of ['apps.zip','results.json']) save(file,fs.readFileSync(path.join(__dirname,'../data',file)))
+function benchmarks({save,read,html,template,header,footer,repo,origin,sourceRevision,root,qq}) {
+  const report = checkedSources(root,qq,sourceRevision,read)
+  save('results.json',JSON.stringify(report,null,2)+'\n')
+  save('apps.zip',fs.readFileSync(path.join(__dirname,'../data/apps.zip')))
   const bytes=fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
   save('overview.js',read('src/overview.js'))
@@ -156,7 +182,7 @@ function benchmarks({save,read,html,template,header,footer,repo,origin,sourceRev
       <h2>${title}</h2><p>${desc}</p>
       ${readings(r=>times(r.tasks[name]))}
       <div class="volume">${count(task.input_bytes)} bytes in · ${name==='links'?'24,576 records checked':count(task.output_bytes)+' bytes checked'}</div>
-      ${source(name,html)}
+      ${source(report.sources[name],report.source_updates[name],html)}
     </section>`
   }).join('')
   const versions = Object.entries(native.versions).map(([lang,v])=>html(lang==='Python'?'Python '+v:v)).join(' · ')

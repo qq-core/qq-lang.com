@@ -192,7 +192,7 @@ async function main() {
   }
   save('programs.js','const programs='+JSON.stringify(programs)+'\n')
   const p = programs.links
-  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo,origin,sourceRevision:revision})
+  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo,origin,sourceRevision:revision,root,qq})
   for (const file of ['install.sh','install.ps1']) save(file,read('scripts/'+file,root))
   const assets = repo+'/releases/download/'+version
   const vsix = `<a href="${assets}/qq-${version}.vsix">Download qq-${version}.vsix</a>`

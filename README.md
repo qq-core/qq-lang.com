@@ -37,7 +37,9 @@ The [playground panel](src/dead-shift/) handles editing, rebuilding and download
 
 ## Refresh measured results
 
-The website builds from a fixed snapshot. A change to the compiler checkout does not silently relabel older timings. To replace that snapshot, follow `bench/apps/README.md` in the compiler repository. From that repository on Apple Silicon, record both backends on the same clean revision with Node.js and `js-tiktoken` available. Keep other heavy jobs off the machine during measurement.
+The build runs `qq check` on all four qq programs from the compiler checkout. It publishes those files in the source panels and in `results.json`. The `source_updates` object gives the path, revision and SHA-256 of each qq file that differs from the measured snapshot. The hashes under `programs`, token counts and timings refer to the originals in `apps.zip`.
+
+The measurements come from a fixed snapshot. To replace that snapshot, follow `bench/apps/README.md` in the compiler repository. From that repository on Apple Silicon, record both backends on the same clean revision with Node.js and `js-tiktoken` available. Keep other heavy jobs off the machine during measurement.
 
 ```sh
 python3 -B bench/apps/run.py --json > ../arm.json
