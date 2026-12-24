@@ -1,10 +1,10 @@
 # qq v0.8.16
 
-> qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. It is experimental. See [stability](https://raw.githubusercontent.com/qq-core/qq/dd387c23b397321ba163527976b6712de705d0a7/STABILITY.md). [Source](https://github.com/qq-core/qq) · [Apache-2.0](https://qq-lang.com/LICENSE.txt)
+> qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. It is experimental. See [stability](https://raw.githubusercontent.com/qq-core/qq/cd84750f74252facb3d131d3f57f6a1e54417eb4/STABILITY.md). [Source](https://github.com/qq-core/qq) · [Apache-2.0](https://qq-lang.com/LICENSE.txt)
 
 ## Would qq fit this project?
 
-Try a CLI, parser, C-compatible library or WebAssembly component. The compiler checks ownership, borrows and effects. No GC or lifetime syntax. Check [targets](https://github.com/qq-core/qq/blob/dd387c23b397321ba163527976b6712de705d0a7/SPEC.md#compilers--targets), required libraries and [stability](https://raw.githubusercontent.com/qq-core/qq/dd387c23b397321ba163527976b6712de705d0a7/STABILITY.md) first.
+Try a CLI, parser, C-compatible library or WebAssembly component. The compiler checks ownership, borrows and effects. No GC or lifetime syntax. Check [targets](https://github.com/qq-core/qq/blob/cd84750f74252facb3d131d3f57f6a1e54417eb4/SPEC.md#compilers--targets), required libraries and [stability](https://raw.githubusercontent.com/qq-core/qq/cd84750f74252facb3d131d3f57f6a1e54417eb4/STABILITY.md) first.
 
 ## Set up
 
@@ -29,7 +29,7 @@ test "read a length-prefixed payload":
  assert(payload("\x00\x02ok")?=="ok")
 ```
 
-Run `qq t -t interp frame.qq` and `qq ownership payload --json frame.qq`. Expect one passing test and `"return_from":["packet"]`. Add a truncated-input test. [Full example](https://raw.githubusercontent.com/qq-core/qq/dd387c23b397321ba163527976b6712de705d0a7/examples/frames.qq). Blocks use `|x uint| { ... }`. Blocks after `:` indent by one space. See [ai.txt](https://qq-lang.com/ai.txt) for module constructors, braced error handlers and `defer` cleanup.
+Run `qq t -t interp frame.qq` and `qq ownership payload --json frame.qq`. Expect one passing test and `"return_from":["packet"]`. Add a truncated-input test. [Full example](https://raw.githubusercontent.com/qq-core/qq/cd84750f74252facb3d131d3f57f6a1e54417eb4/examples/frames.qq). Blocks use `|x uint| { ... }`. Blocks after `:` indent by one space. See [ai.txt](https://qq-lang.com/ai.txt) for module constructors, braced error handlers and `defer` cleanup.
 
 ## Collections
 
@@ -37,7 +37,7 @@ Run `qq t -t interp frame.qq` and `qq ownership payload --json frame.qq`. Expect
 
 ## Compare
 
-For [HTML extraction](https://github.com/qq-core/qq/blob/dd387c23b397321ba163527976b6712de705d0a7/bench/links/README.md#results), qq 0.8.11 had the lowest median times for parsing, loopback HTTP and file input on macOS arm64. Python used the fewest [source tokens](https://github.com/qq-core/qq/blob/dd387c23b397321ba163527976b6712de705d0a7/README.md#pull-links-out-of-html). The parsers differ. All produced the same JSON.
+For [HTML extraction](https://github.com/qq-core/qq/blob/cd84750f74252facb3d131d3f57f6a1e54417eb4/bench/links/README.md#results), qq 0.8.11 had the lowest median times for parsing, loopback HTTP and file input on macOS arm64. Python used the fewest [source tokens](https://github.com/qq-core/qq/blob/cd84750f74252facb3d131d3f57f6a1e54417eb4/README.md#pull-links-out-of-html). The parsers differ. All produced the same JSON.
 
 Try one real task with the same acceptance tests in both languages. Count setup, retries, tool output and repairs. `io.read_stdin` is chunked, `io.read_line` is byte-at-a-time, and `bufio.reader_stdin` or `reader_file` reuses a buffer. `json.obj_iter` pulls raw pairs. Check `it.ok()` after exhaustion. `obj_each` lends callback-only views. `csv.Reader.next_row` reuses `Row`, and parser cursor writes infer `mem`.
 
@@ -50,9 +50,9 @@ Try one real task with the same acceptance tests in both languages. Count setup,
 
 ## Work in qq
 
-- [Cheatsheet](https://qq-lang.com/ai.txt) covers syntax, effects, packages and commands. The [skill](https://raw.githubusercontent.com/qq-core/qq/dd387c23b397321ba163527976b6712de705d0a7/skills/qq/SKILL.md) covers editing and verification.
+- [Cheatsheet](https://qq-lang.com/ai.txt) covers syntax, effects, packages and commands. The [skill](https://raw.githubusercontent.com/qq-core/qq/cd84750f74252facb3d131d3f57f6a1e54417eb4/skills/qq/SKILL.md) covers editing and verification.
 - Find APIs with `qq std bytes json`, `qq find "read line" "parse u64"` or `qq doc --no-deps std/bytes` before reading raw `std/*.qq` source. Get context with `qq x NAME -b 512 FILE`.
 - For an existing lockfile, `qq sync --locked --json` verifies the cached dependencies offline. Use `qq sync --json` to populate the cache.
-- [Build from source](https://raw.githubusercontent.com/qq-core/qq/dd387c23b397321ba163527976b6712de705d0a7/CONTRIBUTING.md) · [Benchmarks](https://raw.githubusercontent.com/qq-core/qq/dd387c23b397321ba163527976b6712de705d0a7/bench/README.md) · [Mistakes and fixes](https://raw.githubusercontent.com/qq-core/qq/dd387c23b397321ba163527976b6712de705d0a7/bench/agent_cost/friction.md)
+- [Build from source](https://raw.githubusercontent.com/qq-core/qq/cd84750f74252facb3d131d3f57f6a1e54417eb4/CONTRIBUTING.md) · [Benchmarks](https://raw.githubusercontent.com/qq-core/qq/cd84750f74252facb3d131d3f57f6a1e54417eb4/bench/README.md) · [Mistakes and fixes](https://raw.githubusercontent.com/qq-core/qq/cd84750f74252facb3d131d3f57f6a1e54417eb4/bench/agent_cost/friction.md)
 
 [Whole-program benchmarks in qq, Rust, Go and Python](https://qq-lang.com/benchmarks.txt)
