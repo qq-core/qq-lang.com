@@ -48,7 +48,7 @@
 <p>Download the <code>.vsix</code> for your version of qq from <a href="https://github.com/qq-core/qq/releases">Releases</a>. In VS Code, open Extensions, choose <strong>… → Install from VSIX…</strong> and select the file. Repeat this step to update the extension.</p>
 <p>Use <strong>qq: Restart Language Server</strong> after changing the executable. Check <strong>Output → qq</strong> if the server fails to start.</p>
 <h3 id="build-from-source">Build from source</h3>
-<p>Check out the <a href="https://github.com/qq-core/qq/tree/19284d7c9e3768932097cae54d25cdc2ff401d59/./">qq source</a> at the tag matching <code>qq --version</code>. The build uses <code>qq</code> on PATH to compile the reading pane’s parser to WebAssembly. From <code>editors/vscode</code> with Node.js, Python 3 and the VS Code CLI installed, run</p>
+<p>Check out the <a href="https://github.com/qq-core/qq/tree/9be46ebd933ad0a281ef9b163d96df6730fa0b3b/./">qq source</a> at the tag matching <code>qq --version</code>. The build uses <code>qq</code> on PATH to compile the reading pane’s parser to WebAssembly. From <code>editors/vscode</code> with Node.js, Python 3 and the VS Code CLI installed, run</p>
 <pre tabindex="0"><code class="language-sh">npm ci
 npm run package
 code --install-extension qq.vsix
