@@ -1,5 +1,9 @@
 const module={exports:{}}
-const { randomBytes } = require('node:crypto')
+const randomBytes = n => {
+  const bytes = new Uint8Array(n)
+  globalThis.crypto.getRandomValues(bytes)
+  return {readBigUInt64LE: () => new DataView(bytes.buffer).getBigUint64(0,true)}
+}
 
 // Run the compiler’s parser locally. No source text leaves the editor.
 async function makeReader(bytes, { linesOnly = false } = {}) {

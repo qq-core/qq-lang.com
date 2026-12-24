@@ -43,7 +43,7 @@ For literal counts, median time was 4.458 ms for flexgrep and 4.020 ms for ripgr
 
 We ran this separately on Linux 6.8.0-31 x86-64 with an Intel Core i9-14900K. We built flexgrep with qq 0.8.11, Clang 18.1.3 and `qq build -t native --release`.
 
-[Current source and notes on this run](https://github.com/qq-core/qq/blob/b70340165c07565ab01b5bba0778e0210e9d09a9/examples/flexgrep/README.md)
+[Current source and notes on this run](https://github.com/qq-core/qq/blob/19284d7c9e3768932097cae54d25cdc2ff401d59/examples/flexgrep/README.md)
 
 ## Seven smaller programs
 
