@@ -191,6 +191,33 @@ async function lesson(page, origin) {
   assert.equal(await execute(),'Read the docs -> /docs')
 }
 
+// Links written in HTML can point to sections generated from a different qq checkout.
+async function checkSections(page, sitemap) {
+  const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>new URL(url).pathname)
+  const offline = routes.map(route=>'/offline/'+(route.slice(1,-1)||'index')+'.html')
+  const missing = await page.evaluate(async variants=>{
+    const missing = []
+    for (const paths of variants) {
+      const pages = new Map(await Promise.all(paths.map(async path=>{
+        const response = await fetch(path)
+        if (!response.ok) throw Error(path+' returned '+response.status)
+        return [path,new DOMParser().parseFromString(await response.text(),'text/html')]
+      })))
+      for (const [path,doc] of pages) {
+        const base = new URL(doc.querySelector('base')?.getAttribute('href')||'',new URL(path,location.origin))
+        for (const a of doc.links) {
+          const href = a.getAttribute('href')
+          const url = new URL(href,base)
+          if (url.origin !== location.origin || !url.hash) continue
+          if (!pages.get(url.pathname)?.getElementById(decodeURIComponent(url.hash.slice(1)))) missing.push(path+' -> '+href)
+        }
+      }
+    }
+    return missing
+  },[routes,offline])
+  assert.deepEqual(missing,[])
+}
+
 async function main() {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
   const origin = `http://127.0.0.1:${server.address().port}`
@@ -291,6 +318,7 @@ async function main() {
     assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
     assert.equal(await page.locator('article a[href="ui/"]').count(),1)
     const map = fs.readFileSync(path.join(root,'public/sitemap.xml'),'utf8')
+    await checkSections(page,map)
     for (const name of ['orbit','ui']) assert(map.includes('https://qq-lang.com/'+name+'/'))
   } finally { await browser.close() }
 }
