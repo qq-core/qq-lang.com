@@ -53,6 +53,7 @@
     <p>The first three jobs match independent reference outputs byte for byte. For HTML, key order and JSON escaping can differ. We check decoded JSON during warmup, then compare each output byte for byte with that program’s verified answer. The <a href="links.html#small-page-and-loopback-http">small page and loopback tests</a> use a separate runner.</p>
     <p>We check each qq application with <code>qq safety --json</code>. The four files use no <code>trust</code>, <code>uses mem</code> or external functions. Imported library code can use them. Both qq builds must report the same digest for the program and its imports.</p>
     <p>The <a href="results.json" download>raw data</a> include all nanosecond samples, the schedule from the runner and SHA-256 digests for the archive, qq compiler, sources and executables. For Python we hash the interpreter. The direct and native views share the same Rust, Go and Python samples. The <a href="trials.json" download>agent trial data</a> come from separate builds.</p>
+    <p>For a separate workload, <a href="examples.html#process-two-request-streams">run qq-data from a source checkout</a>. It groups requests from CSV and NDJSON and writes JSON and HTML. The timings and ZIP above cover only the four jobs on this page.</p>
   </section>
 </main>
 <!--footer-->

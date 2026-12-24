@@ -18,6 +18,12 @@ qq add ../units</pre>
 <p>From <code>demo</code>, run <code>qq run -t interp</code>. It prints <code>2048</code>. To see what the library exports, run <code>qq info units --json</code>.</p>
 <p>Adding the library records its location in <code>qq.toml</code> and a hash of its contents in <code>qq.lock</code>. The app uses a cached copy. Edit the original <code>units/src/lib.qq</code>, rerun its test and repeat <code>qq add ../units</code> in the app to accept the change.</p>
 <p>In <a href="editor.html">VS Code</a>, Go to Definition opens the original file when it matches the cached copy and qq can tell which checkout it came from. Otherwise it opens the cached file.</p>
+<h2 id="permissions">Review dependency permissions</h2>
+<p>With a <a href="contributing.html#build-and-test">compiler built from source</a>, try <code>qq add ../units --dry-run --json</code>. Our conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code> or <code>extern</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
+<p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>demo/qq.toml</code> and repeat the preview.</p>
+<pre><code>[allow-unsafe]
+units = ["trust"]</code></pre>
+<p>Each name needs its own grant, including aliases and transitive dependencies. A library can’t grant itself permission. <code>--allow-effects</code> can restrict the result further. See the <a href="reference.html#ecosystem--package-manager">package rules</a>.</p>
 <h2 id="git">Share it with Git</h2>
 <p>Put <code>qq.toml</code> and <code>src/</code> at the root of the library repository. Push the tested revision and a tag such as <code>v0.1.0</code>. There’s no separate publishing step.</p>
 <p>In the app, replace <code>OWNER</code> with the account that owns the repository. Preview the tag first.</p>
