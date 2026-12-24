@@ -49,17 +49,18 @@
 <pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
  page=html.<span class="fn">parse</span>(<span class="fn">arg</span>(<span class="num">1</span>))
  pos=<span class="num">0</span>
- text=Buf{}
- <span class="kw">while</span> tag = page.<span class="fn">next</span>(&amp;pos):
+ text=<span class="kw">Buf</span>{}
+ <span class="kw">while</span> page.<span class="fn">next</span>(&amp;pos) <span class="kw">as</span> tag:
   <span class="kw">if</span> !<span class="kw">str</span>.<span class="fn">eq_ignore_ascii</span>(tag.name,<span class="str">"a"</span>):
    <span class="kw">continue</span>
   href=tag.<span class="fn">attr</span>(<span class="str">"href"</span>) <span class="kw">else</span> <span class="kw">continue</span>
   label=page.<span class="fn">text</span>(&amp;pos,tag.name,&amp;text)
   <span class="fn">puts</span>(<span class="str">f"{label} -&gt; {href}"</span>)</code></pre>
 <p><code>arg(1)</code> is the text in the input box. <a href="library/#html.parse"><code>html.parse</code></a> borrows that text. It doesn’t build a tree or copy the whole page.</p>
-<p><a href="library/#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. <code>while tag = page.next(&amp;pos):</code> binds each tag and stops at <code>none</code>.</p>
+<p><a href="library/#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. <code>while page.next(&amp;pos) as tag:</code> binds each tag and stops at <code>none</code>.</p>
 <h2 id="skip">Skip a missing value</h2>
-<p><a href="library/#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present. Try it.</p>
+<p><a href="library/#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present.</p>
+<p>Try <code>href=""</code>. To make the empty value visible, put <code id="empty-href">href=match href { "": "(empty)", _: href }</code> just below the <code>else continue</code> line, with two spaces at the start. Run it again. You’ll see <code>Read the docs -&gt; (empty)</code>.</p>
 <p>With a <a href="contributing/#build-and-test">compiler built from source</a>, try <code>qq doc std/html.Tag.attr</code> for just this method. Run <code>qq doc --no-deps std/html</code> for the whole module.</p>
 <p><a href="library/#html.Page.text"><code>page.text</code></a> reads the label across nested tags. The same buffer gets reused for the next link.</p>
 <h2 id="checks">Ask the compiler</h2>

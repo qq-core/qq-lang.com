@@ -80,7 +80,7 @@
       <details class="program-source"><summary>Read the source</summary>
     <p>These are the original files and their full token counts.</p>
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">21 lines · 204 tokens</p><pre tabindex="0"><code><span class="kw">struct</span> Report: errors, total <span class="kw">uint</span>, times Vec&lt;<span class="kw">uint</span>&gt;
+      <div><div class="code-name">qq</div><p class="file-size">21 lines · 204 tokens</p><pre tabindex="0"><code><span class="kw">struct</span> Report: errors, total <span class="kw">uint</span>, times <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;
 
 Report.<span class="fn">pct</span>(p <span class="kw">uint</span>) <span class="kw">uint</span>: times[(times.len * p - <span class="num">1</span>) / <span class="num">100</span>]
 
@@ -245,7 +245,7 @@ if __name__ == &quot;__main__&quot;:
  input = fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?
  own = map.new&lt;<span class="kw">str</span>, <span class="kw">uint</span>&gt;()
  <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):
-  path, raw = <span class="kw">str</span>.<span class="fn">rsplit_once</span>(line, <span class="str">" "</span>) <span class="kw">else</span> fail badint
+  path, raw = <span class="kw">str</span>.<span class="fn">rsplit_once</span>(line, <span class="str">" "</span>) <span class="kw">else</span> <span class="kw">fail</span> badint
   *own.<span class="fn">entry</span>(path) += <span class="kw">str</span>.<span class="fn">parse_u64</span>(raw)?
 
  <span class="com">// Expand each distinct stack once, regardless of how often it was sampled.</span>
@@ -258,7 +258,7 @@ if __name__ == &quot;__main__&quot;:
 
  rows = total.<span class="fn">into_entries</span>()
  rows.<span class="fn">sort_by_key</span>(|a| a.<span class="num">0</span>)
- out = Buf{}
+ out = <span class="kw">Buf</span>{}
  <span class="kw">for</span> path, samples <span class="kw">in</span> rows.<span class="fn">into_iter</span>():
   out.<span class="fn">push</span>(<span class="str">f"{path}\t{samples}\t{own.get(path) ?? 0}\n"</span>)
  <span class="kw">io</span>.<span class="fn">print</span>(out.<span class="fn">as_str</span>())
@@ -378,9 +378,9 @@ sys.stdout.buffer.writelines(
     <p>These are the original files and their full token counts.</p>
     <div class="side-by-side">
       <div><div class="code-name">qq</div><p class="file-size">43 lines · 421 tokens</p><pre tabindex="0"><code><span class="com">// The pending costs lie between the current cost and current + 9.</span>
-<span class="fn">distances</span>(grid bytes,stride <span class="kw">uint</span>) Vec&lt;word&gt; <span class="kw">uses</span> <span class="kw">alloc</span>:
- cost=vec.filled&lt;word&gt;(grid.len,0xffff_ffff)
- buckets Vec&lt;<span class="kw">uint</span>&gt;[<span class="num">10</span>]
+<span class="fn">distances</span>(grid <span class="kw">bytes</span>,stride <span class="kw">uint</span>) <span class="kw">Vec</span>&lt;<span class="kw">word</span>&gt; <span class="kw">uses</span> <span class="kw">alloc</span>:
+ cost=vec.filled&lt;<span class="kw">word</span>&gt;(grid.len,<span class="num">0xffff_ffff</span>)
+ buckets <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;[<span class="num">10</span>]
  start=stride+<span class="num">1</span>
  cost[start]=<span class="num">0</span>
  grid[start]=<span class="num">0</span>
@@ -397,7 +397,7 @@ sys.stdout.buffer.writelines(
     <span class="com">// Every way into this cell costs the same, so first discovery is final.</span>
     grid[next]=<span class="num">0</span>
     candidate=distance+weight
-    cost[next]=candidate <span class="kw">as</span> word
+    cost[next]=candidate <span class="kw">as</span> <span class="kw">word</span>
     buckets[candidate%<span class="num">10</span>].<span class="fn">push</span>(next)
     pending++
   distance++
@@ -406,8 +406,8 @@ sys.stdout.buffer.writelines(
 <span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
  file=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
  data=file.<span class="fn">as_str</span>()
- width=bytes.<span class="fn">read_u32_le</span>(data,<span class="num">0</span>)
- height=bytes.<span class="fn">read_u32_le</span>(data,<span class="num">4</span>)
+ width=<span class="kw">bytes</span>.<span class="fn">read_u32_le</span>(data,<span class="num">0</span>)
+ height=<span class="kw">bytes</span>.<span class="fn">read_u32_le</span>(data,<span class="num">4</span>)
  <span class="kw">if</span> !(<span class="num">1</span>&lt;=width&lt;=<span class="num">2048</span>&amp;&amp;<span class="num">1</span>&lt;=height&lt;=<span class="num">2048</span>)||data.len!=<span class="num">8</span>+width*height: <span class="kw">return</span> <span class="num">1</span>
  <span class="com">// A blocked border keeps row ends from connecting.</span>
  stride=width+<span class="num">2</span>
@@ -415,11 +415,11 @@ sys.stdout.buffer.writelines(
  <span class="kw">for</span> y..height:
   src=<span class="num">8</span>+y*width
   dst=(y+<span class="num">1</span>)*stride+<span class="num">1</span>
-  _=bytes.<span class="fn">copy_slice</span>(grid[dst..],data[src..src+width])
+  _=<span class="kw">bytes</span>.<span class="fn">copy_slice</span>(grid[dst..],data[src..src+width])
  cost=<span class="fn">distances</span>(grid[..],stride)
  <span class="com">// Pack rows in place. Every destination starts before its source.</span>
  <span class="kw">for</span> y..height: <span class="kw">mem</span>.<span class="fn">copy_within</span>(cost[..],y*width,(y+<span class="num">1</span>)*stride+<span class="num">1</span>,width)
- <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,bytes.<span class="fn">u32_le_view</span>(cost[..width*height])): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span>
+ <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,<span class="kw">bytes</span>.<span class="fn">u32_le_view</span>(cost[..width*height])): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span>
 </code></pre></div>
       <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><p class="file-size">58 lines · 607 tokens</p><pre tabindex="0"><code>use std::io::{self, Write};
 use std::{env, fs};
@@ -629,14 +629,14 @@ if __name__ == &quot;__main__&quot;:
 <span class="kw">import</span> std/<span class="kw">str</span>
 <span class="kw">import</span> std/html
 
-<span class="fn">extract</span>(page <span class="kw">str</span>) Buf <span class="kw">uses</span> <span class="kw">alloc</span>:
+<span class="fn">extract</span>(page <span class="kw">str</span>) <span class="kw">Buf</span> <span class="kw">uses</span> <span class="kw">alloc</span>:
  h=html.<span class="fn">parse</span>(page);pos=<span class="num">0</span>
  hint=page.len;hint min=<span class="num">4096</span>
  result=<span class="kw">str</span>.<span class="fn">buf_with_cap</span>(hint);result.<span class="fn">push</span>(<span class="str">"{\"links\":["</span>)
- first=result.len;fields=Buf{}
- scratch=Buf{};names=Buf{};attrs=html.<span class="fn">attrs</span>()
+ first=result.len;fields=<span class="kw">Buf</span>{}
+ scratch=<span class="kw">Buf</span>{};names=<span class="kw">Buf</span>{};attrs=html.<span class="fn">attrs</span>()
  <span class="kw">while</span> h.<span class="fn">next</span>(&amp;pos) <span class="kw">as</span> tag:
-  name=match tag.name[<span class="num">0</span>]|<span class="num">32</span>:
+  name=<span class="kw">match</span> tag.name[<span class="num">0</span>]|<span class="num">32</span>:
    <span class="str">'a'</span>: <span class="kw">if</span> tag.name.len==<span class="num">1</span>: <span class="str">"a"</span> <span class="kw">else</span>: <span class="str">"area"</span>
    <span class="str">'i'</span>: <span class="str">"input"</span>
    <span class="str">'b'</span>: <span class="str">"button"</span>
@@ -672,11 +672,11 @@ if __name__ == &quot;__main__&quot;:
  doc=<span class="fn">extract</span>(<span class="str">"&lt;a\x0chref='' href=x title='&amp;#x1f600;' TITLE=y&gt; &amp;#65; &lt;/a&gt;"</span>)
  <span class="fn">assert</span>(doc.<span class="fn">as_str</span>()==<span class="str">"{\"links\":[{\"href\":\"\",\"attrs\":{\"title\":\"😀\"},\"text\":\"A\"}],\"fields\":[]}"</span>)
 
-!<span class="fn">_read</span>(source <span class="kw">str</span>) Buf:
- <span class="kw">if</span> <span class="kw">str</span>.<span class="fn">starts_with</span>(source,<span class="str">"https://"</span>): <span class="kw">return</span> http.<span class="fn">get_url</span>(source) !_: fail fetch
+!<span class="fn">_read</span>(source <span class="kw">str</span>) <span class="kw">Buf</span>:
+ <span class="kw">if</span> <span class="kw">str</span>.<span class="fn">starts_with</span>(source,<span class="str">"https://"</span>): <span class="kw">return</span> http.<span class="fn">get_url</span>(source) !_: <span class="kw">fail</span> fetch
  fs.<span class="fn">read_buf</span>(source)?
 
-<span class="kw">struct</span> Server: listener http.Server,page Buf,count
+<span class="kw">struct</span> Server: listener http.Server,page <span class="kw">Buf</span>,count
 
 <span class="fn">_die</span>(msg <span class="kw">str</span>):
  <span class="fn">eputs</span>(msg)
@@ -686,17 +686,17 @@ if __name__ == &quot;__main__&quot;:
  <span class="fn">eputs</span>(<span class="str">f"Server {stage} failed on GET {i+1}/{n}"</span>)
  <span class="kw">false</span>
 
-<span class="fn">serve</span>(use s Server) <span class="kw">bool</span> <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> net:
+<span class="fn">serve</span>(<span class="kw">use</span> s Server) <span class="kw">bool</span> <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">net</span>:
  <span class="kw">for</span> i..count:
   conn=listener.<span class="fn">accept</span>() !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"accept"</span>)
   <span class="com">// Bound each peer's complete request and response so one stalled client cannot stop this sequential loop.</span>
-  req=http.<span class="fn">read_req_timeout</span>(&amp;conn,<span class="num">0</span>,<span class="num">5000</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"read"</span>)
-  <span class="kw">if</span> req.<span class="fn">method</span>()!=<span class="str">"GET"</span>||req.<span class="fn">path</span>()!=<span class="str">"/"</span>: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"request"</span>)
+  <span class="kw">req</span>=http.<span class="fn">read_req_timeout</span>(&amp;conn,<span class="num">0</span>,<span class="num">5000</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"read"</span>)
+  <span class="kw">if</span> <span class="kw">req</span>.<span class="fn">method</span>()!=<span class="str">"GET"</span>||<span class="kw">req</span>.<span class="fn">path</span>()!=<span class="str">"/"</span>: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"request"</span>)
   http.<span class="fn">write_resp_timeout</span>(&amp;conn,<span class="num">200</span>,<span class="str">"text/html"</span>,page.<span class="fn">as_str</span>(),<span class="num">5000</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"write"</span>)
  <span class="kw">true</span>
 
-<span class="fn">_run</span>(page Buf,loopback,timed <span class="kw">bool</span>,count):
- output=Buf{}
+<span class="fn">_run</span>(page <span class="kw">Buf</span>,loopback,timed <span class="kw">bool</span>,count):
+ output=<span class="kw">Buf</span>{}
  elapsed=<span class="num">0</span>
  <span class="kw">if</span> loopback:
   host=<span class="str">"127.0.0.1"</span>
@@ -709,7 +709,7 @@ if __name__ == &quot;__main__&quot;:
    resp=http.<span class="fn">request_timeout</span>(<span class="str">"GET"</span>,host,port,<span class="str">"/"</span>,<span class="str">""</span>,<span class="str">""</span>,size,<span class="num">5000</span>) <span class="kw">catch</span> {
     limit: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Response too large"</span>)
     badhttp: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Malformed response"</span>)
-    net: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">f"GET {i+1}/{count} failed on port {port}"</span>)
+    <span class="kw">net</span>: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">f"GET {i+1}/{count} failed on port {port}"</span>)
    }
    <span class="kw">if</span> resp.status!=<span class="num">200</span>||resp.<span class="fn">body</span>().len!=size: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Unexpected HTTP response"</span>)
    output=<span class="fn">extract</span>(resp.<span class="fn">body</span>())
@@ -722,7 +722,7 @@ if __name__ == &quot;__main__&quot;:
  <span class="kw">if</span> timed: <span class="fn">eputs</span>(<span class="str">f"{elapsed}"</span>)
  <span class="fn">puts</span>(output.<span class="fn">as_str</span>())
 
-<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> net sync panic:
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">net</span> <span class="kw">sync</span> <span class="kw">panic</span>:
  n=<span class="fn">args_len</span>()
  i=<span class="kw">if</span> n&gt;<span class="num">1</span>&amp;&amp;<span class="fn">arg</span>(<span class="num">1</span>)==<span class="str">"--loopback"</span>: <span class="num">2</span> <span class="kw">else</span>: <span class="num">1</span>
  source=<span class="kw">if</span> n&gt;i: <span class="fn">arg</span>(i) <span class="kw">else</span>: <span class="str">"https://example.com/"</span>

@@ -1,5 +1,5 @@
 const escapeText = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const tokens = /(\/\/[^\n]*|#[^\n]*)|([fr]?"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\\n]|\\.)*`?)|\b(while|for|as|else|elif|return|continue|break|if|in|let|var|struct|type|test|uses|alloc|mem|io|const|import|from|function|func|def|try|catch|except|raise|throw|range|None|nil|false|true|int|uint|bool|str|byte)\b|\b(0x[0-9a-f]+|\d+)\b|\b([a-zA-Z_]\w*)(?=\()/g
+const tokens = /(\/\/[^\n]*|#[^\n]*)|([fr]?"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\\n]|\\.)*`?)|\b(as|break|catch|const|continue|defer|elif|else|enum|extern|fail|false|fn|for|if|iface|import|in|match|mut|none|packed|pub|return|struct|test|true|trust|type|uses|while|comptime|move|use|with|pkg|req|ens|inv|alloc|io|mem|mmio|net|panic|state|sync|void|bool|byte|half|word|uint|int|usize|isize|u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|str|bytes|Box|Cell|SyncCell|Arena|Buf|Vec|Fn|OwnedFn|let|var|from|function|func|def|try|except|raise|throw|range|None|nil)\b|\b(0x[\da-fA-F_]+|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)\b|\b([a-zA-Z_]\w*)(?=\()/g
 function highlight(s) {
   let out = '', from = 0
   for (const m of s.matchAll(tokens)) {
