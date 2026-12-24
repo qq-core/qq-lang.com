@@ -137,7 +137,12 @@ function runtime(compiler, reader) {
   save('worker.js', worker)
   // Offline previews cannot fetch file URLs. Load the fallback only on first use.
   save('local-compiler.js', `window.localCompiler={bytes:"${compiler.toString('base64')}",worker:${JSON.stringify(worker)}}\n`)
-  const adapter = read('editors/vscode/reading/reader.js',view)
+  const readerSource = read('editors/vscode/reading/reader.js',view)
+  const adapter = readerSource.replace(
+    "const { randomBytes } = require('node:crypto')",
+    "const randomBytes = n => {\n  const bytes = new Uint8Array(n)\n  globalThis.crypto.getRandomValues(bytes)\n  return {readBigUInt64LE: () => new DataView(bytes.buffer).getBigUint64(0,true)}\n}"
+  )
+  assert.notEqual(adapter, readerSource, 'browser reader crypto adapter')
   const script = `const module={exports:{}}\n${adapter}\n${read('src/read-worker.js')}`
   save('read-worker.js',script)
   save('reader.wasm',reader)
