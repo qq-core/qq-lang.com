@@ -7,6 +7,7 @@ const {build, modules, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
+const {checkGitHubLinks} = require('./src/github_links.cjs')
 
 const root = path.resolve(process.argv[2] || '..')
 const qq = path.resolve(process.argv[3] || path.join(root, 'bin/qq'))
@@ -151,6 +152,11 @@ function runtime(compiler, reader) {
 
 async function main() {
   for (const dir of [out,site]) fs.mkdirSync(dir,{recursive:true})
+  for (const dir of [out,site]) {
+    const target = path.join(dir,'skills','qq','SKILL.md')
+    fs.mkdirSync(path.dirname(target),{recursive:true})
+    fs.copyFileSync(path.join(root,'skills','qq','SKILL.md'),target)
+  }
   for(const file of ['site.css','home.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
@@ -232,6 +238,8 @@ async function main() {
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')
+  const links = checkGitHubLinks(site) + checkGitHubLinks(out)
+  assert(links > 0, 'No qq GitHub links checked')
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
 }
 main().catch(e => {console.error(e);process.exitCode=1})

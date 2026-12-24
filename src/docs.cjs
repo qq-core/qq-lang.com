@@ -5,8 +5,9 @@ function render(pages, {header,footer,version,html,save,icons,vsix,checksums,gam
     const name=slug==='agents'?'For agents':title||labels[slug]
     const docs=nav.map(([s,t])=>`<a href="${s}.html"${slug===s?' aria-current="page"':''}>${t}</a>`).join('')
     const contents=toc.map(h=>`<a href="#${html(h.id)}">${html(h.title)}</a>`).join('')
-    const raw={guide:'ai.txt',agents:'llms.txt'}[slug]
-    const aside=`<aside><div class="kicker">qq ${version}</div>${docs}${raw?`<a class="file-link" href="${raw}">${raw} ${icons.external}</a>`:''}</aside>`
+    const raw={guide:'ai.txt'}[slug]
+    const agents=slug==='agents' ? `<a class="file-link" href="ai.txt">ai.txt ${icons.external}</a><a class="file-link" href="llms.txt">llms.txt ${icons.external}</a><a class="file-link" href="skills/qq/SKILL.md">skills/qq/SKILL.md ${icons.external}</a><a class="file-link" href="guide.html">qq guide std</a>` : ''
+    const aside=`<aside><div class="kicker">qq ${version}</div>${docs}${raw?`<a class="file-link" href="${raw}">${raw} ${icons.external}</a>`:''}${agents}</aside>`
     let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
     if(slug==='editor') clean=clean.replace('</h1>', `$&<p>${vsix} · ${checksums}</p>`)
     if(slug==='examples') {
