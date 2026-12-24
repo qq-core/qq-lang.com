@@ -1,5 +1,5 @@
 <h1>Install qq <!--version--></h1>
-<p>Get the compiler, standard library and language server together. They live in <code>~/.qq</code>. You don’t need administrator access.</p>
+<p>Get the compiler, standard library and language server together. They live in <code>~/.qq</code> by default. You don’t need administrator access.</p>
 <!--setup-->
 <p><a href="<!--tag-->/scripts/install.sh">Read the shell script</a> · <a href="<!--tag-->/scripts/install.ps1">Read the PowerShell script</a> · <a href="#downloads">Download an archive</a></p>
 <h2 id="first">Run a program</h2>
@@ -11,9 +11,9 @@
 <p>Choose <a id="agent-install" href="install.html?mode=ci">Agents and CI</a> for a pinned, noninteractive install with JSON output. Use <code>--prefix DIR</code> or <code>-Prefix DIR</code> to isolate a job. Run <code>DIR/bin/qq</code> or <code>DIR\bin\qq.exe</code> directly. The compiler finds its own standard library. Unset <code>QQ_STD</code> if it points to another checkout.</p>
 <p>Check the exit status before using the result. A successful install reports <code>ok</code>, <code>version</code> and <code>changed</code>. If the same archive is installed, only the checksum list is fetched. See <a href="llms.txt">llms.txt</a> for project commands.</p>
 <h2 id="updates">Updates</h2>
-<p>Builds and tests never check for updates.</p>
+<p>Builds and tests never check for updates. If you chose a different directory, use the full path to your copy of qq.</p>
 <ul id="update-commands">
-  <li><code>qq <span>update --check --json</span></code> checks for a newer release without installing it.</li>
+  <li><code>qq <span>update --check --json</span></code> shows the installed version and the latest release without installing anything.</li>
   <li><code>qq update</code> installs the latest release.</li>
   <li><code>qq <span>update --version <!--number--></span></code> installs that exact version.</li>
 </ul>
@@ -30,7 +30,7 @@
 <h3 id="vscode">VS Code</h3>
 <p><!--vsix-->. In the Extensions view, choose <strong>Install from VSIX…</strong> and select the file. <a href="editor.html#try-it">Try the editor</a></p>
 <h2 id="remove">Uninstall</h2>
-<p>Run this in your usual shell to remove the SDK and the PATH entry the installer added. Your projects and the package cache in <code>~/.qq/pkg</code> stay where they are.</p>
+<p>These commands remove the default SDK and its PATH entry. If you chose another directory, replace <code>~/.qq</code> or <code>$HOME\.qq</code> with that directory. Your projects and the package cache in <code>~/.qq/pkg</code> stay where they are.</p>
 <h3>macOS and Linux</h3>
 <pre>~/.qq/bin/qqup --uninstall --modify-path</pre>
 <h3>Windows PowerShell</h3>
