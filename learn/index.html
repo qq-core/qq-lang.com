@@ -44,7 +44,7 @@
 <aside><div class="kicker">qq v0.8.17</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/" aria-current="page">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1>Read a qq program</h1>
 <p>Start with <a href="play/?example=links">the link extractor</a>. Give it this HTML and press Run.</p>
 <pre tabindex="0"><code>&lt;a href="/docs"&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</code></pre>
-<p>You get <code>Read the docs -&gt; /docs</code>. Try deleting <code>href="/docs"</code>. The program skips that link.</p>
+<p>You get <code>Read the docs -&gt; /docs</code>. Try deleting <code>href="/docs"</code>. The program skips that link and the playground shows <code>No output</code>.</p>
 <h2 id="scan">Scan the HTML</h2>
 <pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
  page=html.<span class="fn">parse</span>(<span class="fn">arg</span>(<span class="num">1</span>))
@@ -60,9 +60,10 @@
 <p><a href="library/#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. <code>while tag = page.next(&amp;pos):</code> binds each tag and stops at <code>none</code>.</p>
 <h2 id="skip">Skip a missing value</h2>
 <p><a href="library/#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present. Try it.</p>
+<p>With a <a href="contributing/#build-and-test">compiler built from source</a>, try <code>qq doc std/html.Tag.attr</code> for just this method. Run <code>qq doc --no-deps std/html</code> for the whole module.</p>
 <p><a href="library/#html.Page.text"><code>page.text</code></a> reads the label across nested tags. The same buffer gets reused for the next link.</p>
 <h2 id="checks">Ask the compiler</h2>
-<p>Remove <code>io</code> from the first line and run it again. <code>puts</code> writes to standard output, so the compiler reports a missing effect. Put it back or press Reset.</p>
+<p>Remove <code>io</code> from the first line and run it again. You’ll get <code>E105</code>. Both <code>arg(1)</code> and <code>puts</code> need <code>io</code>. The compiler points to the first call. Put <code>io</code> back or press Reset.</p>
 <p>The second pane shows the same program in a familiar syntax. Switch between Python, JavaScript and Go. The reader uses the qq parser and makes no model calls. Only the qq source compiles and runs.</p>
 <p><a href="play/?example=links">Edit this program</a> · <a href="guide/">Language cheatsheet</a> · <a href="agents/">Try qq with an agent</a></p>
 </article>

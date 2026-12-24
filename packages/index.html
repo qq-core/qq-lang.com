@@ -78,6 +78,7 @@ qq add ../units</pre>
 <ul>
   <li>On a fresh machine, <code>qq sync --json</code> restores dependencies. In CI, run <code>git diff --exit-code -- qq.lock</code> to catch unexpected changes.</li>
   <li>With a populated cache, <code>qq sync --locked --json</code> checks the lockfile, cached packages and local sources offline. It fails if any are missing or out of date.</li>
+  <li>With a compiler built from source, run <code>qq pkg-verify --json</code> to check the manifest, lockfile, local sources and cached packages.</li>
   <li>Use <code>qq list --json</code> to see what’s locked and <code>qq rm units</code> to remove a dependency.</li>
 </ul>
 <p><a href="stability/#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide/#projects-and-dependencies">Cheatsheet</a> · <a href="agents/">Agent guide</a></p>
