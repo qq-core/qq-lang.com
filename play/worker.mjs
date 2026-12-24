@@ -87,6 +87,12 @@ export function run({compiler, source, arg}) {
     const newline = Uint8Array.of(10)
     return {
       trap,
+      sys_hash_seed() {
+        const b = new Uint8Array(8)
+        globalThis.crypto.getRandomValues(b)
+        const v = new DataView(b.buffer).getBigUint64(0, true)
+        return v === 0n ? 1n : v
+      },
       print_str(p, n) { line(1, p, n) },
       eprint_str(p, n) { line(2, p, n) },
       write_fd(fd, p, n) { return write(fd, bytes(p, n)) },
