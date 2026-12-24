@@ -171,6 +171,7 @@ async function touchDrag(page,frame) {
 async function lesson(page, origin) {
   await page.goto(origin+'/learn/')
   const [input,source] = await page.locator('article pre code').allTextContents()
+  const emptyHref = await page.locator('#empty-href').innerText()
   await page.locator('article a[href*="example=links"]').first().click()
   const original = await page.inputValue('#source')
   assert.equal(original.trim(),source.trim())
@@ -183,12 +184,27 @@ async function lesson(page, origin) {
   assert.equal(await execute(),'No output')
   await page.fill('#input',input.replace('href="/docs"','href=""'))
   assert.equal(await execute(),'Read the docs ->')
+  await page.fill('#source',original.replace('else continue','else continue\n  '+emptyHref))
+  assert.equal(await execute(),'Read the docs -> (empty)')
+  assert.equal(await page.locator('#syntax .kw').filter({hasText:/^match$/}).count(),1)
   await page.fill('#source',original.replace('uses io alloc','uses alloc'))
   assert.match(await execute(),/E105[\s\S]*arg[\s\S]*io/)
   await page.click('#reset')
   assert.equal(await page.inputValue('#source'),original)
   assert.equal(await page.inputValue('#input'),input)
   assert.equal(await execute(),'Read the docs -> /docs')
+}
+
+// The agent guides can be downloaded separately from the site and checkout.
+function checkGuideLinks() {
+  for (const dir of ['public','out']) {
+    for (const file of ['ai.txt','llms.txt','skills/qq/SKILL.md']) {
+      const text = fs.readFileSync(path.join(root,dir,file),'utf8')
+      for (const [,href] of text.matchAll(/\[[^\]\n]+\]\(([^)\s]+)\)/g)) {
+        assert(href.startsWith('#') || URL.canParse(href), dir+'/'+file+' needs an absolute link for '+href)
+      }
+    }
+  }
 }
 
 // Links written in HTML can point to sections generated from a different qq checkout.
@@ -219,6 +235,7 @@ async function checkSections(page, sitemap) {
 }
 
 async function main() {
+  checkGuideLinks()
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
   const origin = `http://127.0.0.1:${server.address().port}`
   const browser = await chromium.launch({headless:true,...(process.argv[3]?{executablePath:process.argv[3]}:{}),args:[

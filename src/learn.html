@@ -5,9 +5,10 @@
 <h2 id="scan">Scan the HTML</h2>
 <pre tabindex="0"><code><!--sample--></code></pre>
 <p><code>arg(1)</code> is the text in the input box. <a href="library.html#html.parse"><code>html.parse</code></a> borrows that text. It doesn’t build a tree or copy the whole page.</p>
-<p><a href="library.html#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. <code>while tag = page.next(&amp;pos):</code> binds each tag and stops at <code>none</code>.</p>
+<p><a href="library.html#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. <code>while page.next(&amp;pos) as tag:</code> binds each tag and stops at <code>none</code>.</p>
 <h2 id="skip">Skip a missing value</h2>
-<p><a href="library.html#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present. Try it.</p>
+<p><a href="library.html#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present.</p>
+<p>Try <code>href=""</code>. To make the empty value visible, put <code id="empty-href">href=match href { "": "(empty)", _: href }</code> just below the <code>else continue</code> line, with two spaces at the start. Run it again. You’ll see <code>Read the docs -&gt; (empty)</code>.</p>
 <p>With a <a href="contributing.html#build-and-test">compiler built from source</a>, try <code>qq doc std/html.Tag.attr</code> for just this method. Run <code>qq doc --no-deps std/html</code> for the whole module.</p>
 <p><a href="library.html#html.Page.text"><code>page.text</code></a> reads the label across nested tags. The same buffer gets reused for the next link.</p>
 <h2 id="checks">Ask the compiler</h2>

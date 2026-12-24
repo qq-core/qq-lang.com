@@ -2,7 +2,7 @@ main() uses io alloc:
  page=html.parse(arg(1))
  pos=0
  text=Buf{}
- while tag = page.next(&pos):
+ while page.next(&pos) as tag:
   if !str.eq_ignore_ascii(tag.name,"a"):
    continue
   href=tag.attr("href") else continue

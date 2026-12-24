@@ -151,12 +151,7 @@ function runtime(compiler, reader) {
 }
 
 async function main() {
-  for (const dir of [out,site]) fs.mkdirSync(dir,{recursive:true})
-  for (const dir of [out,site]) {
-    const target = path.join(dir,'skills','qq','SKILL.md')
-    fs.mkdirSync(path.dirname(target),{recursive:true})
-    fs.copyFileSync(path.join(root,'skills','qq','SKILL.md'),target)
-  }
+  for (const dir of [out,site]) fs.mkdirSync(path.join(dir,'skills','qq'),{recursive:true})
   for(const file of ['site.css','home.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)

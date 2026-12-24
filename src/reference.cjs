@@ -12,7 +12,7 @@ function doc(lines, end) {
 
 function reference(root, qq = path.resolve(root, 'bin/qq')) {
   const std = path.resolve(root, 'std')
-  const files = fs.readdirSync(std).filter(f => f.endsWith('.qq')).sort().map(f => 'std/' + f)
+  const files = fs.readdirSync(std).filter(f => !f.startsWith('_') && f.endsWith('.qq')).sort().map(f => 'std/' + f)
   // Text mode renders complete signatures, including error aliases and externs.
   const text = execFileSync(qq, ['sigs', '--pub', '--no-deps', '--lines', ...files], {
     cwd: root, env: {...process.env, QQ_STD: std}, encoding: 'utf8'

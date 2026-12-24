@@ -20,6 +20,22 @@ function docs(repo, sources, origin, save) {
     const folder = fs.statSync(path.join(repo, file)).isDirectory()
     return (folder ? sources.tree : sources.blob) + "/" + file + hash
   }
+  // A downloaded guide has no checkout to resolve its relative links.
+  const skill = "skills/qq/SKILL.md"
+  function saveText(file, text) {
+    const raw = text.replace(/(\[[^\]\n]+\]\()([\w./-]+)(#[^)]*)?\)/g,
+      (_, prefix, relative, hash) => {
+        const target = path.posix.join(path.posix.dirname(file), relative)
+        let link
+        if (target.endsWith(".txt") || target === skill) link = origin + target
+        else if (target === "LICENSE") link = origin + "LICENSE.txt"
+        else if (!hash && !target.endsWith("/")) link = sources.raw + "/" + target
+        else link = url(target, hash)
+        return prefix + link + ")"
+      })
+    save(file, raw)
+  }
+  saveText(skill, fs.readFileSync(path.join(repo, skill), "utf8"))
   const anchors = new Set(), fragments = []
   const result = Array.from(pages, ([file, slug]) => {
     const toc = []
@@ -60,19 +76,7 @@ function docs(repo, sources, origin, save) {
     const text = fs.readFileSync(path.join(repo, file), "utf8")
     const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [GeminiDX agent trials T14 to T16](${origin}benchmarks/#agents)\n` : ""
     const body = md.parse(text + extra)
-    if (file.endsWith(".txt")) {
-      // Give agents plain source files. Keep links to named sections navigable.
-      const raw = (text + extra).replace(/(\[[^\]\n]+\]\()([\w./-]+)(#[^)]*)?\)/g,
-        (_, prefix, target, hash) => {
-          let link
-          if (target.endsWith(".txt")) link = origin + target
-          else if (target === "LICENSE") link = origin + "LICENSE.txt"
-          else if (!hash && !target.endsWith("/")) link = sources.raw + "/" + target
-          else link = url(target, hash)
-          return prefix + link + ")"
-        })
-      save(file, raw)
-    }
+    if (file.endsWith(".txt")) saveText(file, text + extra)
     return { file, slug, title, body, toc }
   })
   for (const [file, href] of fragments) {
