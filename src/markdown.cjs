@@ -73,7 +73,7 @@ function docs(repo, sources, origin, save) {
         })
       save(file, raw)
     }
-    return { slug, title, body, toc }
+    return { file, slug, title, body, toc }
   })
   for (const [file, href] of fragments) {
     if (!anchors.has(decodeURI(href))) throw new Error(`Broken link in ${file}: ${href}`)

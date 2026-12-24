@@ -8,6 +8,7 @@
 <p><a href="library.html#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. <code>while tag = page.next(&amp;pos):</code> binds each tag and stops at <code>none</code>.</p>
 <h2 id="skip">Skip a missing value</h2>
 <p><a href="library.html#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present. Try it.</p>
+<p>With a <a href="contributing.html#build-and-test">compiler built from source</a>, try <code>qq doc std/html.Tag.attr</code> for just this method. Run <code>qq doc --no-deps std/html</code> for the whole module.</p>
 <p><a href="library.html#html.Page.text"><code>page.text</code></a> reads the label across nested tags. The same buffer gets reused for the next link.</p>
 <h2 id="checks">Ask the compiler</h2>
 <p>Remove <code>io</code> from the first line and run it again. <code>puts</code> writes to standard output, so the compiler reports a missing effect. Put it back or press Reset.</p>

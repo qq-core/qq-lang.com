@@ -234,7 +234,7 @@ async function main() {
   }
   // Source line numbers belong to the checkout that supplied the signatures.
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
-  require('./src/docs.cjs').render(pages,{header,footer,version,html,save,icons,vsix,checksums,gameRepo})
+  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

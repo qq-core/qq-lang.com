@@ -1,7 +1,7 @@
 const labels={docs:'Overview',install:'Install',learn:'First program',guide:'Cheatsheet',packages:'Packages',examples:'Examples',editor:'VS Code',contributing:'Build and test',reference:'Language reference',library:'Standard library',stability:'Stability',benchmarks:'Benchmarks',links:'HTML extraction',agents:'For agents'}
-function render(pages, {header,footer,version,html,save,icons,vsix,checksums,gameRepo}){
+function render(pages, {header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo}){
   const nav=Object.entries(labels)
-  for(const {slug,title,body,toc} of pages){
+  for(const {file,slug,title,body,toc} of pages){
     const name=slug==='agents'?'For agents':title||labels[slug]
     const docs=nav.map(([s,t])=>`<a href="${s}.html"${slug===s?' aria-current="page"':''}>${t}</a>`).join('')
     const contents=toc.map(h=>`<a href="#${html(h.id)}">${html(h.title)}</a>`).join('')
@@ -9,6 +9,12 @@ function render(pages, {header,footer,version,html,save,icons,vsix,checksums,gam
     const agents=slug==='agents' ? `<a class="file-link" href="ai.txt">ai.txt ${icons.external}</a><a class="file-link" href="llms.txt">llms.txt ${icons.external}</a><a class="file-link" href="skills/qq/SKILL.md">skills/qq/SKILL.md ${icons.external}</a><a class="file-link" href="guide.html">qq guide std</a>` : ''
     const aside=`<aside><div class="kicker">qq ${version}</div>${docs}${raw?`<a class="file-link" href="${raw}">${raw} ${icons.external}</a>`:''}${agents}</aside>`
     let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
+    // The checkout can be ahead of the downloadable SDK.
+    if (revision !== version && (file || slug === 'library')) {
+      const source = ref => file ? `${repo}/blob/${ref}/${file}` : `${repo}/tree/${ref}/std`
+      const note = `<p class="edition">From <a href="${source(revision)}">qq ${revision.slice(0,7)}</a> · <a href="${source(version)}">${version} release source</a></p>`
+      clean = clean.replace('</h1>', '$&' + note)
+    }
     if(slug==='editor') clean=clean.replace('</h1>', `$&<p>${vsix} · ${checksums}</p>`)
     if(slug==='examples') {
       clean=clean.replace('</h1>', `$&<p><a href="play.html?example=dead-shift">Play Dead Shift</a>. Edit a weapon, rebuild the game in your browser or read the WebGL renderer in qq. <a href="${gameRepo}">Source and build instructions</a></p>`)

@@ -1,5 +1,17 @@
 <h1>qq documentation</h1>
 <p>Start with <a href="learn.html">a ten-line link extractor</a>. Run it in your browser, break it and see what the compiler catches.</p>
+<h2 id="write">Write and test</h2>
+<p>The <a href="reference.html">language reference</a> and <a href="library.html">library</a> follow the source checkout. If you <a href="install.html">installed <!--version--></a>, try <code>qq std html</code> to see the signatures in your copy.</p>
+<p>The <a href="guide.html">cheatsheet</a> covers the syntax, <a href="guide.html#ownership-and-effects">ownership and effects</a>, and the commands you’ll use most. Give your agent <a href="ai.txt">ai.txt</a> for the same notes.</p>
+<p>Try the <a href="examples.html#where-did-the-time-go">server log example</a> or <a href="packages.html">make a library and use it from another project</a>. With a <a href="contributing.html#build-and-test">compiler built from source</a>, open the log example in <a href="editor.html#try-it">VS Code</a>. Search the workspace for <code>summarize</code> and turn on inlay hints to see the types qq inferred.</p>
+<p>A field such as <code>_count</code> is <a href="reference.html#core-design-principles">private to its file</a>. Reading it from another file gives <code>E113</code>, even in the same package. Put a method beside the struct to expose the value.</p>
+<h2 id="lookup">Look something up</h2>
+<p>Search the <a href="library.html">standard library</a> by module or function. In a terminal, try <code>qq find "read line" "parse decimal"</code> to look up both in one go.</p>
+<p>In the <a href="reference.html">language reference</a> you’ll find <a href="reference.html#types">types</a>, <a href="reference.html#declarations">declarations</a>, <a href="reference.html#statements--expressions">control flow</a> and <a href="reference.html#builtins--runtime">built-ins</a>.</p>
+<p>Check the <a href="stability.html#standard-library-module-status">module stability table</a> before choosing an API. For example, <a href="library.html#tls_net"><code>std/tls_net</code></a> pins a raw Ed25519 server key. It doesn’t check hostnames or X.509 certificate chains. An empty <code>server_pk</code> disables server authentication.</p>
+<h2 id="choose">Try it on a project</h2>
+<p>Check <a href="reference.html#compilers--targets">platform support</a> and <a href="stability.html#surface-classification-matrix">what’s stable</a>. The <a href="agents.html">agent guide</a> shows how to compare two implementations on your own code.</p>
+<p>See <a href="benchmarks.html">direct and C11+Clang timings</a> for the same qq files or run the <a href="links.html#results">HTML catalogue</a> locally. The <a href="benchmarks.html#agents">GeminiDX trials</a> list source tokens, failed commands and elapsed time for 15 agent builds.</p>
 <h2 id="changes">What changed in qq 0.8.17</h2>
 <p>Try the <a href="play.html?example=counts">word counter</a>. Add <code>counts.retain(|_,n| *n&gt;=3)</code> just before the last loop, with one space at the start of the line. Run it again. Only <code>qq 3</code> should be left.</p>
 <p><a href="library.html#owned_map.OwnedStrMap.retain"><code>retain</code></a> filters the map in place. If your default value is expensive to build, <a href="library.html#owned_map.OwnedStrMap.get_or_put_with"><code>get_or_put_with</code></a> only calls your function when the key is missing. <code>OwnedStrMap</code> now checks eight slots at a time and stores keys of up to 16 bytes inline.</p>
@@ -13,13 +25,3 @@
 <p><a href="library.html#sync.WaitGroup.close"><code>std/sync</code></a> closes <code>WaitGroup</code>, <code>Pool</code>, <code>Barrier</code> and <code>Chan</code> through a shared teardown gate that drains admitted operations before storage is freed. The <a href="<!--tag-->/.github/SECURITY.md">security policy</a> explains trust and effect boundaries and points private reports to GitHub Security Advisories.</p>
 <p>The standard library docs now spell out the <code>Arena.push</code> lifetime, strict RFC 4648 Base64 decoding, JSON duplicate names, template missing values and <code>fmt_f64</code> precision.</p>
 <p><a href="<!--repo-->/releases/tag/v0.8.17">Release notes</a> · <a href="guide.html#ownership-and-effects">Borrowing a view</a></p>
-<h2 id="write">Write and test</h2>
-<p>The <a href="guide.html">cheatsheet</a> covers the syntax, <a href="guide.html#ownership-and-effects">ownership and effects</a>, and the commands you’ll use most. Give your agent <a href="ai.txt">ai.txt</a> for the same notes.</p>
-<p>To work locally, <a href="install.html">install qq</a> and <a href="editor.html">set up VS Code</a>. Try the <a href="examples.html#where-did-the-time-go">server log example</a> or <a href="packages.html">make a library and use it from another project</a>.</p>
-<h2 id="lookup">Look something up</h2>
-<p>Search the <a href="library.html">standard library</a> by module or function. In a terminal, try <code>qq find "read line" "parse decimal"</code> to look up both in one go.</p>
-<p>In the <a href="reference.html">language reference</a> you’ll find <a href="reference.html#types">types</a>, <a href="reference.html#declarations">declarations</a>, <a href="reference.html#statements--expressions">control flow</a> and <a href="reference.html#builtins--runtime">built-ins</a>.</p>
-<p>Check the <a href="stability.html#standard-library-module-status">module stability table</a> before choosing an API. For example, <a href="library.html#tls_net"><code>std/tls_net</code></a> pins a raw Ed25519 server key. It doesn’t check hostnames or X.509 certificate chains. An empty <code>server_pk</code> disables server authentication.</p>
-<h2 id="choose">Try it on a project</h2>
-<p>Check <a href="reference.html#compilers--targets">platform support</a> and <a href="stability.html#surface-classification-matrix">what’s stable</a>. The <a href="agents.html">agent guide</a> shows how to compare two implementations on your own code.</p>
-<p>See <a href="benchmarks.html">direct and C11+Clang timings</a> for the same qq files or run the <a href="links.html#results">HTML catalogue</a> locally. The <a href="benchmarks.html#agents">GeminiDX trials</a> list source tokens, failed commands and elapsed time for 15 agent builds.</p>
