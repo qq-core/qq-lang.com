@@ -109,7 +109,7 @@ Rust	23979	534	0 / 11	27	5	629070	50975
 Go	24889	604	0 / 4	16	1	544715	60048
 Blood	27813	1810	13 / 41	70	20	4274610	68187
 
-Validate, evaluate 50,000 rows against 30 rules and render the report on CPU 28. Each range covers three runs.
+Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU. Each range covers three runs.
 
 CSV rules checker · Program runtime
 Program	Median (ms)	Min (ms)	Max (ms)
