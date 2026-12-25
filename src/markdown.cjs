@@ -74,7 +74,7 @@ function docs(repo, sources, origin, save) {
       },
     })
     const text = fs.readFileSync(path.join(repo, file), "utf8")
-    const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [GeminiDX agent trials T14 to T16](${origin}benchmarks/#agents)\n` : ""
+    const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [Coding agent trials](${origin}benchmarks/#agents)\n` : ""
     const body = md.parse(text + extra)
     if (file.endsWith(".txt")) saveText(file, text + extra)
     return { file, slug, title, body, toc }

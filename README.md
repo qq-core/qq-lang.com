@@ -50,6 +50,6 @@ From this directory on the same machine, run `python3 -B collect.py ../qq ../pai
 
 Both views in `results.json` share the Rust, Go and Python samples. Keep qq’s direct and C11+Clang times separate. The HTML extractors handle different subsets of HTML, so the page compares only the two builds of the same qq program there. The raw download includes all five programs.
 
-`data/trials.json` contains an independent snapshot of GeminiDX T14 to T16. The build validates 15 records and derives the effort tables and 21 runtime rows from the recorded counts and samples. Review the methods, task definitions and measurement limits when updating the extract. Keep agent-service counters separate from source tokens and omit private transcripts.
+`data/trials.json` records 15 agent builds across three tasks. The site checks the counts and timings before generating the tables. When adding a task, describe what the agent built, how you tested it and what you measured. Keep source tokens separate from the agent’s input and output.
 
 The site and compiler use the Apache License 2.0. IBM Plex [Sans](brand/ibmplexsans-OFL.txt) and [Mono](brand/ibmplexmono-OFL.txt) use the SIL Open Font License.

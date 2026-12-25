@@ -9,6 +9,39 @@ const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 const {checkGitHubLinks} = require('./src/github_links.cjs')
 
+// Check the source, including this file, and the two finished trees. Some text
+// comes from the compiler checkout and some files bypass save().
+const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[b]randex|dx[-_ ](?:lab|trials?)|t\d{2,}|f[-_]\d{3,}|(?:pass|train)\s*#\w*|board(?:_sub)?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
+const ignored = new Set(['.git','.proof','node_modules','out','public','logs','proof','tmp','__pycache__','.DS_Store'])
+function checkCopy(file, text) {
+  // Short codes can occur by chance in embedded programs and compressed terrain.
+  const copy = text.replace(/(?:;base64,|decodeBytes\(['"]|bytes:['"])[A-Za-z0-9+/]{128,}={0,2}/g,' ')
+    .replace(/\\u([a-f\d]{4})|(?:\\x|%)([a-f\d]{2})|&#x([a-f\d]+);|&#(\d+);/gi,
+      (_,u,h,x,d)=>String.fromCodePoint(d ? Number(d) : parseInt(u || h || x,16)))
+    .replace(/&(?:nbsp|tab|newline);/gi,' ').replace(/&num;/gi,'#').replace(/&hyphen;|[‐‑–]/g,'-')
+    .replace(/&(?:lowbar|underbar);/gi,'_').replace(/&period;/gi,'.')
+    .replace(/[\u200B-\u200D\uFEFF]/g,'').normalize('NFKC')
+  const match = internal.exec(copy) || internal.exec(copy.replace(/<\/?(?:em|strong|b|i|code|span)\b[^>]*>/gi,''))
+  if (match) throw Error('Internal identifier in '+file+':'+match.input.slice(0,match.index).split('\n').length)
+}
+function checkTree(dir, source = false) {
+  for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
+    const name = entry.name
+    if (source && (dir === __dirname && ignored.has(name) || name.startsWith('.env'))) continue
+    const file = path.join(dir,name)
+    const relative = path.relative(__dirname,file)
+    checkCopy(relative,name)
+    if (entry.isDirectory()) checkTree(file,source)
+    else {
+      assert(entry.isFile(), 'Expected a regular file at '+relative)
+      if (!/\.(?:jpe?g|png|woff2?|wasm|gz|zip)$/i.test(name)) {
+        checkCopy(relative,new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(file)))
+      }
+    }
+  }
+}
+checkTree(__dirname,true)
+
 const root = path.resolve(process.argv[2] || '..')
 const qq = path.resolve(process.argv[3] || path.join(root, 'bin/qq'))
 const view = path.resolve(process.argv[4] || root)
@@ -38,7 +71,7 @@ const descriptions = {
   reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
   stability: 'Check which qq features and compiler interfaces are stable, evolving or experimental before choosing a toolchain.',
   contributing: 'Build and test the qq compiler and standard library from source, starting with the Rust bootstrap compiler.',
-  benchmarks: 'Compare qq’s direct and C11 backends with Rust, Go and Python. Inspect the raw samples and see how much work each GeminiDX agent trial took.',
+  benchmarks: 'Compare qq with Rust, Go and Python on real programs. See the code size, time and token counts for 15 coding agent runs.',
   links: 'Run the HTML catalogue and loopback HTTP tests with qq, Rust, Go and Python. See what each extractor handles.',
   flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.',
   orbit: 'Move 96 bodies under gravity in a qq WebAssembly app. Try three presets, drag to attract bodies and watch the energy drift.',
@@ -233,6 +266,8 @@ async function main() {
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')
+  checkTree(site)
+  checkTree(out)
   const links = checkGitHubLinks(site) + checkGitHubLinks(out)
   assert(links > 0, 'No qq GitHub links checked')
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')

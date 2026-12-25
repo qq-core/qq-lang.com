@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 
 const labels = {qq:'qq (ai.txt)', qq_skill:'qq (SKILL.md)', rust:'Rust', go:'Go', blood:'Blood'}
-const tasks = {T14:'sigpack', T15:'jobhub', T16:'confkit'}
+const tasks = {'release-verifier':'Release verifier', 'http-queue':'HTTP job queue', 'csv-rules':'CSV rules checker'}
 const counts = ['sourceTokens','turns','discoveryTurns','toolCalls','commands','failedCommands','errors',
   'wallSeconds','inputTokens','uncachedInputTokens','cacheReadTokens','outputTokens','binaryBytes']
 const definitions = ['scope','setup','build','sourceTokens','agentTokens','errors','runtime','provenance']
@@ -22,7 +22,7 @@ function check(data) {
   for (const t of trials) {
     fields(t, ['id','name','task','workload','qqCommit','rustCrates','arms'])
     assert(t.name === tasks[t.id] && commit(t.qqCommit) && validText(t.task) && validText(t.workload))
-    assert(Array.isArray(t.rustCrates) && t.rustCrates.every(validText) && (t.id === 'T14') === !t.rustCrates.length)
+    assert(Array.isArray(t.rustCrates) && t.rustCrates.every(validText) && (t.id === 'release-verifier') === !t.rustCrates.length)
     assert.deepEqual(t.arms.map(a => a.id), Object.keys(labels))
     for (const a of t.arms) {
       const timing = a.id.startsWith('qq') ? ['runtimeMs','directMs'] : ['runtimeMs']
@@ -63,7 +63,7 @@ function scoreboard(data) {
     text.push('### '+title,'')
   }
   function builds(caption, arms) {
-    table(caption, ['Setup','Source tokens','Wall (s)','Failed / total commands','Turns','Before code','Input tokens','Output tokens'],
+    table(caption, ['Setup','Source tokens','Wall (s)','Failed / total commands','Turns','Turns before coding','Input tokens','Output tokens'],
       arms.map(a => [labels[a.id],a.sourceTokens,a.wallSeconds,a.failedCommands+' / '+a.commands,a.turns,a.discoveryTurns,a.inputTokens,a.outputTokens]))
   }
   const totals = Object.keys(labels).map((id,i) => {
@@ -74,10 +74,10 @@ function scoreboard(data) {
     }
     return row
   })
-  const heading = 'GeminiDX agent trials · T14 to T16'
+  const heading = 'Coding agent trials'
   html.push('<h2>'+heading+'</h2>')
   text.push('## '+heading,'')
-  paragraph('Each task had five agent runs. Two used qq, one with ai.txt and one with SKILL.md. Rust, Go and Blood had one run each. All 15 passed the reported acceptance and stress tests. A single build per setup gives no estimate of run-to-run variation.')
+  paragraph('We asked coding agents to build a release verifier, an HTTP job queue and a tool that checks CSV rows against TOML rules. Each task had two qq runs with different guides and one run each in Rust, Go and Blood. All 15 submissions passed the reported acceptance and stress tests. With one run per setup, we can’t tell how much the results vary.')
   paragraph(method.scope)
   html.push('<p class="more-columns">Scroll the tables sideways for turns and agent token counts.</p>')
   builds('Build totals across three tasks',totals)
@@ -85,7 +85,7 @@ function scoreboard(data) {
   html.push('<p><a href="trials.json" download>Download the trial data (JSON)</a></p>')
 
   for (const t of trials) {
-    details(t.name+' · '+t.id,'trial-'+t.id)
+    details(t.name,'trial-'+t.id)
     const deps = t.rustCrates.length ? 'Rust used '+t.rustCrates.join(', ')+'.' : 'All programs used the standard library only.'
     paragraph(t.task+' qq '+versions.qq+' at '+t.qqCommit+'. '+deps)
     builds(t.name+' · Agent effort',t.arms)

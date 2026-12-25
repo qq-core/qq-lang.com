@@ -143,8 +143,8 @@ function overview(html,agents,checkout) {
     <p>Production tokens across the three jobs (<code>o200k_base</code>)<br><strong>${sourceSize}</strong><br>We used <code>qq fmt --pretty</code> for qq and the checked-in formatting for the others. We excluded tests and libraries.</p>
     <details class="effort">
       <summary>How much work did the agents do?</summary>
-      <p>GeminiDX ran three separate tasks once per setup. These totals count the agent’s input and output across all three builds, including work on failed attempts. ${html(agents.scope)}</p>
-      ${table(['Setup','Input + output tokens','Failed / total commands','Wall time (s)'],effort,'GeminiDX build totals across T14 to T16')}
+      <p>We asked coding agents to verify a release bundle, serve an HTTP job queue and check CSV rows against a set of rules. Each row totals one run per task, including retries. ${html(agents.scope)}</p>
+      ${table(['Setup','Input + output tokens','Failed / total commands','Wall time (s)'],effort,'Agent effort across three tasks')}
     </details>
     <div class="bench-links"><a id="all-results" href="benchmarks.html">All results ${arrow}</a><a href="benchmarks.html#agents">Agent trials and methods ${arrow}</a></div>
   </section>`
@@ -199,7 +199,7 @@ function forAgents(versions,checkout,origin,agents) {
     'Unpack apps.zip on Linux x86-64 or AArch64 with GNU time. Pick an available CPU. On Apple Silicon macOS omit taskset -c 0 and --rss. Set QQ_BIN to the absolute path of the matching qq executable and QQ_STD to the corresponding std folder. For source counts install Node.js and set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. Run this from the extracted folder.',
     '',command,'',
     `[Raw samples and source](${origin}results.json) · [Runner and programs](${origin}apps.zip) · [Agent guide](${origin}llms.txt)`,
-    '',agents.text,`[GeminiDX trial data](${origin}trials.json)`,'')
+    '',agents.text,`[Agent trial data (JSON)](${origin}trials.json)`,'')
   return lines.join('\n')
 }
 

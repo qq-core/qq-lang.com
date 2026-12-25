@@ -8,19 +8,19 @@
     "go": null
   },
   "method": {
-    "scope": "The T14 Rust program implements SHA-256 in scalar code. qq and Go use hardware instructions. The T15 Blood build includes a reported 760-second stall. We kept the full wall times.",
+    "scope": "The Rust release verifier used scalar SHA-256. qq and Go used hardware instructions. The time for the Blood job queue includes a reported 760-second stall.",
     "setup": "The two qq runs used the same SDK per task. One started with ai.txt. The other used the standalone SKILL.md (3,575 o200k_base tokens). Both could query compiler documentation. Only Rust used third-party libraries, listed per task.",
-    "build": "Build turns count agent responses through task completion, excluding the debrief. Discovery turns count those before writing code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.",
+    "build": "Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.",
     "sourceTokens": "Source tokens here count whole files with o200k_base, including comments and tests. The scorer selected files by extension and skipped common build and cache directories. These reports have no separate production counts or common formatting pass.",
     "agentTokens": "The scorer sums reported input, output and cache reads separately over build turns. Uncached input sums max(0, input minus cache reads) per turn. These counters use the agent service's units. Adding input and output gives the scorecard total. Token counts alone cannot establish price.",
     "errors": "Diagnostic matches in command output can repeat. qq counts three-digit E codes and traps. Rust counts E0 plus three digits. Blood counts four-digit E codes. Rust and Blood also count one generic error per failed command with error text and no code. Go counts selected error phrases on failed commands. These rules differ across languages.",
-    "runtime": "Each array holds three interleaved elapsed times in milliseconds for the whole workload. For qq, runtimeMs uses the native C11 route with Clang and directMs uses the x86_64-linux backend without LLVM. Binary bytes refer to the primary release build. The reports omit the processor model, full build flags and warm-up policy. Only T16 specifies CPU pinning. Small differences may reflect run order or load.",
-    "provenance": "GeminiDX T14 to T16. Build and file counts come from the individual scorecards. Discovery, acceptance and timing come from the final trial reports. The data omit adjusted times and derived context totals because some reports disagree with the scorecards."
+    "runtime": "Each array holds three interleaved elapsed times in milliseconds for the whole workload. For qq, runtimeMs uses the native C11 route with Clang and directMs uses the x86_64-linux backend without LLVM. Binary bytes refer to the primary release build. The reports omit the processor model, full build flags and warm-up policy. Only the CSV rules checker report specifies CPU pinning. Small differences may reflect run order or load.",
+    "provenance": "Build and file counts come from the individual scorecards. The final reports supply the counts of turns before coding, test results and timings. The data omit adjusted times and derived context totals because some reports disagree with the scorecards."
   },
   "trials": [
     {
-      "id": "T14",
-      "name": "sigpack",
+      "id": "release-verifier",
+      "name": "Release verifier",
       "task": "Build and verify a release bundle with HMAC-SHA256.",
       "workload": "Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state.",
       "qqCommit": "059820b",
@@ -34,8 +34,8 @@
       ]
     },
     {
-      "id": "T15",
-      "name": "jobhub",
+      "id": "http-queue",
+      "name": "HTTP job queue",
       "task": "Serve a concurrent job queue over HTTP/1.1.",
       "workload": "Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development.",
       "qqCommit": "059820b",
@@ -54,8 +54,8 @@
       ]
     },
     {
-      "id": "T16",
-      "name": "confkit",
+      "id": "csv-rules",
+      "name": "CSV rules checker",
       "task": "Compile TOML rules, evaluate CSV rows and generate an HTML report.",
       "workload": "Validate, evaluate 50,000 rows against 30 rules and render the report on CPU 28.",
       "qqCommit": "a4e55e7",
