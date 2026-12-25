@@ -6,7 +6,7 @@
 <pre><code id="packet-tail"> suffix=r.take_str(1) !short: ""
  puts(f"{body}{suffix}")</code></pre>
 <p>Run it again. You’ll get <code>Cocoa!</code>. The first string is still valid after the reader moves on to the exclamation mark. Remove the final <code>21</code> and you’ll get <code>Cocoa</code>.</p>
-<p>In a terminal, try <code>qq doc std/bytes.Reader.take_str</code> for just this method or <code>qq std bytes</code> for the whole module.</p>
+<p>In a terminal, try <code>qq doc std/bytes.Reader.take_str</code> for just this method, <code>qq api std/http std/json</code> for short public API cards or <code>qq std bytes</code> for the whole module.</p>
 <p><a href="<!--release-->"><!--version--> release notes</a> · <a href="<!--tag-->/.github/SECURITY.md">Security policy</a> · <a href="guide.html#ownership-and-effects">Borrowing a view</a></p>
 <h2 id="write">Write and test</h2>
 <p>The <a href="reference.html">language reference</a> and <a href="library.html">library</a> follow the source checkout. Run <code>qq --version</code> to check which compiler you <a href="install.html">installed</a>.</p>
