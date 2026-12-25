@@ -45,14 +45,14 @@ taskset -c 0 python3 -B bench/apps/run.py --target both --runs 10 --rss --json
 
 [Raw samples and source](https://qq-lang.com/results.json) · [Runner and programs](https://qq-lang.com/apps.zip) · [Agent guide](https://qq-lang.com/llms.txt)
 
-## GeminiDX agent trials · T14 to T16
+## Coding agent trials
 
-Each task had five agent runs. Two used qq, one with ai.txt and one with SKILL.md. Rust, Go and Blood had one run each. All 15 passed the reported acceptance and stress tests. A single build per setup gives no estimate of run-to-run variation.
+We asked coding agents to build a release verifier, an HTTP job queue and a tool that checks CSV rows against TOML rules. Each task had two qq runs with different guides and one run each in Rust, Go and Blood. All 15 submissions passed the reported acceptance and stress tests. With one run per setup, we can’t tell how much the results vary.
 
-The T14 Rust program implements SHA-256 in scalar code. qq and Go use hardware instructions. The T15 Blood build includes a reported 760-second stall. We kept the full wall times.
+The Rust release verifier used scalar SHA-256. qq and Go used hardware instructions. The time for the Blood job queue includes a reported 760-second stall.
 
 Build totals across three tasks
-Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Before code	Input tokens	Output tokens
+Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
 qq (ai.txt)	41321	3457	18 / 107	140	54	4604167	186835
 qq (SKILL.md)	49140	4595	16 / 98	154	32	5540853	198057
 Rust	61955	2005	4 / 26	76	7	1567206	170402
@@ -61,12 +61,12 @@ Blood	71624	5818	30 / 158	203	100	10458066	173644
 
 Source tokens here count whole files with o200k_base, including comments and tests. The scorer selected files by extension and skipped common build and cache directories. These reports have no separate production counts or common formatting pass. Input and output come from the agent service. Turns before code are part of the total. The reports omit model and effort settings.
 
-### sigpack · T14
+### Release verifier
 
 Build and verify a release bundle with HMAC-SHA256. qq 0.8.17 at 059820b. All programs used the standard library only.
 
-sigpack · Agent effort
-Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Before code	Input tokens	Output tokens
+Release verifier · Agent effort
+Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
 qq (ai.txt)	8709	1208	4 / 46	55	26	1614787	45767
 qq (SKILL.md)	10405	671	4 / 23	36	10	1187741	44023
 Rust	19317	859	1 / 8	25	1	475388	55943
@@ -75,7 +75,7 @@ Blood	19707	1322	8 / 67	79	42	2077746	55242
 
 Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state. Times cover the whole workload. Each range spans three interleaved runs. Hardware and build flags were only partially recorded.
 
-sigpack · Program runtime
+Release verifier · Program runtime
 Program	Median (ms)	Min (ms)	Max (ms)
 qq (direct) · ai.txt	260.5	254.1	262.0
 qq (C11+Clang) · ai.txt	255.6	250.9	265.0
@@ -85,12 +85,12 @@ Rust	914.9	902.5	930.7
 Go	247.3	212.0	264.0
 Blood	168.3	166.3	181.7
 
-### jobhub · T15
+### HTTP job queue
 
 Serve a concurrent job queue over HTTP/1.1. qq 0.8.17 at 059820b. Rust used tokio, bytes, serde, serde_json.
 
-jobhub · Agent effort
-Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Before code	Input tokens	Output tokens
+HTTP job queue · Agent effort
+Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
 qq (ai.txt)	12483	1214	10 / 42	47	19	1519049	90278
 qq (SKILL.md)	14993	2108	9 / 53	73	12	2226792	65210
 Rust	18659	612	3 / 7	24	1	462748	63484
@@ -99,7 +99,7 @@ Blood	24104	2686	9 / 50	54	38	4105710	50215
 
 Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development. Times cover the whole workload. Each range spans three interleaved runs. Hardware and build flags were only partially recorded.
 
-jobhub · Program runtime
+HTTP job queue · Program runtime
 Program	Median (ms)	Min (ms)	Max (ms)
 qq (direct) · ai.txt	75.6	69.2	84.7
 qq (C11+Clang) · ai.txt	55.6	51.8	60.6
@@ -109,12 +109,12 @@ Rust	42.9	42.3	45.8
 Go	42.2	30.8	45.5
 Blood	49.3	48.2	50.3
 
-### confkit · T16
+### CSV rules checker
 
 Compile TOML rules, evaluate CSV rows and generate an HTML report. qq 0.8.17 at a4e55e7. Rust used clap, serde, serde_json, thiserror.
 
-confkit · Agent effort
-Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Before code	Input tokens	Output tokens
+CSV rules checker · Agent effort
+Setup	Source tokens	Wall (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
 qq (ai.txt)	20129	1035	4 / 19	38	9	1470331	50790
 qq (SKILL.md)	23742	1816	3 / 22	45	10	2126320	88824
 Rust	23979	534	0 / 11	27	5	629070	50975
@@ -123,7 +123,7 @@ Blood	27813	1810	13 / 41	70	20	4274610	68187
 
 Validate, evaluate 50,000 rows against 30 rules and render the report on CPU 28. Times cover the whole workload. Each range spans three interleaved runs. Hardware and build flags were only partially recorded.
 
-confkit · Program runtime
+CSV rules checker · Program runtime
 Program	Median (ms)	Min (ms)	Max (ms)
 qq (direct) · ai.txt	114.8	110.9	115.6
 qq (C11+Clang) · ai.txt	62.6	59.5	66.6
@@ -139,7 +139,7 @@ The 2026-12-24 trials used qq 0.8.17 and Blood 0.0.22 at 22a8a91f. The reports o
 
 The two qq runs used the same SDK per task. One started with ai.txt. The other used the standalone SKILL.md (3,575 o200k_base tokens). Both could query compiler documentation. Only Rust used third-party libraries, listed per task.
 
-Build turns count agent responses through task completion, excluding the debrief. Discovery turns count those before writing code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.
+Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.
 
 The scorer sums reported input, output and cache reads separately over build turns. Uncached input sums max(0, input minus cache reads) per turn. These counters use the agent service's units. Adding input and output gives the scorecard total. Token counts alone cannot establish price.
 
@@ -153,8 +153,8 @@ Rust	5
 Go	0
 Blood	20
 
-Each array holds three interleaved elapsed times in milliseconds for the whole workload. For qq, runtimeMs uses the native C11 route with Clang and directMs uses the x86_64-linux backend without LLVM. Binary bytes refer to the primary release build. The reports omit the processor model, full build flags and warm-up policy. Only T16 specifies CPU pinning. Small differences may reflect run order or load.
+Each array holds three interleaved elapsed times in milliseconds for the whole workload. For qq, runtimeMs uses the native C11 route with Clang and directMs uses the x86_64-linux backend without LLVM. Binary bytes refer to the primary release build. The reports omit the processor model, full build flags and warm-up policy. Only the CSV rules checker report specifies CPU pinning. Small differences may reflect run order or load.
 
-GeminiDX T14 to T16. Build and file counts come from the individual scorecards. Discovery, acceptance and timing come from the final trial reports. The data omit adjusted times and derived context totals because some reports disagree with the scorecards.
+Build and file counts come from the individual scorecards. The final reports supply the counts of turns before coding, test results and timings. The data omit adjusted times and derived context totals because some reports disagree with the scorecards.
 
-[GeminiDX trial data](https://qq-lang.com/trials.json)
+[Agent trial data (JSON)](https://qq-lang.com/trials.json)
