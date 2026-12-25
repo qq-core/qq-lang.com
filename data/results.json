@@ -1,980 +1,565 @@
 {
-  "compiler_revision": "9da38249233e183b77141ebd93b66194e8e56e65",
+  "compiler_revision": "ada6cc2813fabaad52d144b0e7e31e05d229b117",
   "method": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "cpu": "Intel(R) Core(TM) i9-14900K",
     "cpu_affinity": [
       0
     ],
     "os_version": "6.8.0-31-generic",
-    "runs": 10,
+    "runs": 12,
     "warmup": 1,
-    "qq_targets": {
-      "qq (direct)": "x86_64-linux",
-      "qq (C11+Clang)": "native"
-    },
-    "compiler_sha256": "020fc122e9a0896f8c7083a14d6115494a8f6042b7103d7e235727d0be6f607a",
+    "compiler_sha256": "1ed12ac8d5c7690cd61ecf62670c6ca93b4550a67fa4e59f5fdc8d375089de96",
     "peak_rss": "GNU time %M in KiB, one separate verified process per program after timing",
     "order_including_warmup": [
       [
+        "qq",
         "Rust",
-        "qq (C11+Clang)",
         "Go",
-        "qq (direct)",
         "Python"
       ],
       [
-        "qq (direct)",
-        "qq (C11+Clang)",
+        "Go",
+        "Python",
+        "qq",
+        "Rust"
+      ],
+      [
         "Python",
         "Rust",
+        "Go",
+        "qq"
+      ],
+      [
+        "Rust",
+        "qq",
+        "Python",
         "Go"
       ],
       [
-        "qq (C11+Clang)",
-        "Rust",
-        "qq (direct)",
+        "qq",
         "Go",
+        "Rust",
         "Python"
       ],
       [
-        "Rust",
-        "Go",
-        "qq (C11+Clang)",
-        "Python",
-        "qq (direct)"
-      ],
-      [
+        "qq",
         "Go",
         "Python",
-        "Rust",
-        "qq (direct)",
-        "qq (C11+Clang)"
-      ],
-      [
-        "Python",
-        "qq (direct)",
-        "Go",
-        "qq (C11+Clang)",
         "Rust"
       ],
       [
         "Go",
         "Rust",
-        "Python",
-        "qq (C11+Clang)",
-        "qq (direct)"
+        "qq",
+        "Python"
       ],
       [
-        "Python",
-        "Go",
-        "qq (direct)",
-        "Rust",
-        "qq (C11+Clang)"
-      ],
-      [
-        "qq (direct)",
-        "Python",
-        "qq (C11+Clang)",
-        "Go",
-        "Rust"
-      ],
-      [
-        "qq (C11+Clang)",
-        "qq (direct)",
         "Rust",
         "Python",
+        "Go",
+        "qq"
+      ],
+      [
+        "Python",
+        "qq",
+        "Rust",
         "Go"
       ],
       [
         "Rust",
-        "qq (C11+Clang)",
+        "Python",
+        "qq",
+        "Go"
+      ],
+      [
+        "Python",
         "Go",
-        "qq (direct)",
+        "Rust",
+        "qq"
+      ],
+      [
+        "Go",
+        "qq",
+        "Python",
+        "Rust"
+      ],
+      [
+        "qq",
+        "Rust",
+        "Go",
         "Python"
       ]
-    ],
-    "sampling": "One interleaved run. The direct and native views share the same Rust, Go and Python samples."
+    ]
   },
-  "direct": {
-    "platform": "Linux x86_64",
-    "target": "x86_64-linux",
-    "versions": {
-      "qq": "qq 0.8.17",
-      "Rust": "rustc 1.100.1",
-      "Go": "go1.27.5",
-      "Python": "3.12.3",
-      "Clang": "Ubuntu clang version 18.1.3 (1ubuntu1)"
-    },
-    "tasks": {
-      "reports": {
-        "input_bytes": 32644772,
-        "input_sha256": "212fc0af8738d990d6784aea77b6a5a08093cc0a8caf246eb387623334232e01",
-        "output_bytes": 6851,
-        "output_sha256": "4d7d27467c89b7420dc6b91941d96a7b0155eec95db06918f754b6a370989b37",
-        "programs": {
-          "qq": {
-            "lines": 21,
-            "sha256": "2fcf9a7946a115ba351284ab0e85f24d330b146c05799ddfa03a9eb8403423b8",
-            "o200k": 204,
-            "prod_o200k": 204,
-            "test_o200k": 0,
-            "qq_pretty_prod_o200k": 212,
-            "ns": [
-              67062047,
-              66941177,
-              70384437,
-              66835972,
-              66660763,
-              67114692,
-              66877137,
-              66538514,
-              67150466,
-              67776279
-            ],
-            "peak_kib": 48480,
-            "exe_sha256": "cf6e82009e89cd7bacd11d0e38bde402f5fdec8d2ba89d0084756e0e9657a277",
-            "exe_bytes": 45104
-          },
-          "Rust": {
-            "lines": 40,
-            "sha256": "45d7c0538d5a574a27a7563be285d14566c9632436be99ea8112d6a5ca44623b",
-            "o200k": 296,
-            "prod_o200k": 296,
-            "test_o200k": 0,
-            "ns": [
-              82991512,
-              82781874,
-              83650795,
-              82504376,
-              82406970,
-              82722177,
-              82793281,
-              82770273,
-              82715066,
-              82887824
-            ],
-            "peak_kib": 43200,
-            "exe_sha256": "c7cbe299d6ae75421d89c38d36ec3f9d46dca5ccfb2d5babf75898c3ba773876",
-            "exe_bytes": 4542824
-          },
-          "Go": {
-            "lines": 57,
-            "sha256": "0f307d031555add69b0f75c86b6855c2a48d9b106994d28b204387460800e3ca",
-            "o200k": 376,
-            "prod_o200k": 376,
-            "test_o200k": 0,
-            "ns": [
-              106474296,
-              105634699,
-              106057242,
-              105743577,
-              106985226,
-              106104824,
-              106353114,
-              106172358,
-              106104615,
-              108673009
-            ],
-            "peak_kib": 66000,
-            "exe_sha256": "2faa36506c040c656aae75dc9d69f687e372879aa1d83c43f9c34ea5a5957c47",
-            "exe_bytes": 2542400
-          },
-          "Python": {
-            "lines": 32,
-            "sha256": "77c2000b74e696ed1350dd6b9ddd87560046386348d655d4ead11e7c87bc94dc",
-            "o200k": 221,
-            "prod_o200k": 221,
-            "test_o200k": 0,
-            "ns": [
-              454464976,
-              451411188,
-              450676087,
-              450868646,
-              464303407,
-              460815628,
-              458449503,
-              453758130,
-              454744124,
-              463608438
-            ],
-            "peak_kib": 54240,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048
-          }
-        },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
-        },
-        "qq_source_sha256": "2e21474c2d880e12a9c00d86b9c6b9e2f247679989daca1702d5765fe0c0ea9b"
+  "platform": "Linux x86_64",
+  "target": "native",
+  "versions": {
+    "qq": "qq 0.8.17",
+    "Rust": "rustc 1.100.1",
+    "Go": "go1.27.5",
+    "Python": "3.12.3",
+    "Clang": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+  },
+  "tasks": {
+    "reports": {
+      "input_bytes": 32644772,
+      "input_sha256": "212fc0af8738d990d6784aea77b6a5a08093cc0a8caf246eb387623334232e01",
+      "output_bytes": 6851,
+      "output_sha256": "4d7d27467c89b7420dc6b91941d96a7b0155eec95db06918f754b6a370989b37",
+      "qq_safety": {
+        "root_unsafe_blocks": 0,
+        "root_uses_mem": 0,
+        "root_extern": 0,
+        "ownership_errors": 0,
+        "possible_leaks": 0
       },
-      "stacks": {
-        "input_bytes": 10527455,
-        "input_sha256": "b03685fff70493db261724afccc189321a9d288e468ddb9d311e65aaf4cd4f0f",
-        "output_bytes": 1184450,
-        "output_sha256": "7e8b551a37117253fb16dfd21b515cc6adddb735c12321cfae5a21089985bb85",
-        "programs": {
-          "qq": {
-            "lines": 21,
-            "sha256": "0a5958a5490ba254df10790bece7dab22b4e4ffcf6bb408142a27316c903fc6c",
-            "o200k": 193,
-            "prod_o200k": 193,
-            "test_o200k": 0,
-            "qq_pretty_prod_o200k": 204,
-            "ns": [
-              25037865,
-              24946924,
-              25450184,
-              25527107,
-              25509838,
-              25358852,
-              24763083,
-              24854931,
-              27718181,
-              25395082
-            ],
-            "peak_kib": 12668,
-            "exe_sha256": "0906874f41c3b8fe495075c86f98f16102ad31b0b3e7408b39c90b38c160ed13",
-            "exe_bytes": 32992
-          },
-          "Rust": {
-            "lines": 31,
-            "sha256": "3d601743180b1cc7066db0284738346e1f885d29fcd6410cd69e135359c6c9a8",
-            "o200k": 284,
-            "prod_o200k": 284,
-            "test_o200k": 0,
-            "ns": [
-              23067660,
-              23451259,
-              26120631,
-              23345694,
-              23601234,
-              23493109,
-              23254961,
-              23815382,
-              23674216,
-              23839249
-            ],
-            "peak_kib": 14400,
-            "exe_sha256": "f967a378e98c2f1fd42f75266a7f12aa8c32f3dee9fec18a12814b841895881a",
-            "exe_bytes": 4545216
-          },
-          "Go": {
-            "lines": 54,
-            "sha256": "890b87321e12df9541f1b01b5d877ea31818e772df3293940fc741938f42bc14",
-            "o200k": 338,
-            "prod_o200k": 338,
-            "test_o200k": 0,
-            "ns": [
-              20518447,
-              21667989,
-              22106855,
-              22476338,
-              20822599,
-              21336740,
-              21505928,
-              21008386,
-              22723641,
-              20834188
-            ],
-            "peak_kib": 23040,
-            "exe_sha256": "47553ff191e9a5409a097ea2dafb54a9c91e1fe9d926666b74694489d07d5ffb",
-            "exe_bytes": 2254086
-          },
-          "Python": {
-            "lines": 19,
-            "sha256": "2d8306ed9e1f895c6d5543bd4cfe1eda028ece3acdead9dff52b25d29affa897",
-            "o200k": 144,
-            "prod_o200k": 144,
-            "test_o200k": 0,
-            "ns": [
-              119809283,
-              118508752,
-              119079676,
-              117245915,
-              118844169,
-              116659621,
-              119179299,
-              117466671,
-              117705368,
-              118316855
-            ],
-            "peak_kib": 13680,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048
-          }
+      "qq_source_sha256": "df0c22687d5f6643e6c90ca3071e6965488cdd82f2081eed964721bba5b8bf39",
+      "programs": {
+        "qq": {
+          "lines": 21,
+          "sha256": "2fcf9a7946a115ba351284ab0e85f24d330b146c05799ddfa03a9eb8403423b8",
+          "o200k": 204,
+          "prod_o200k": 204,
+          "test_o200k": 0,
+          "qq_pretty_prod_o200k": 212,
+          "exe_sha256": "9eaa9d84ec9a8bdb9c2c47ef4a263723ab508051a5744904db4baae8ae0eae33",
+          "exe_bytes": 50824,
+          "ns": [
+            48399711,
+            48989082,
+            48656528,
+            48091669,
+            48060287,
+            48316707,
+            49099688,
+            48983524,
+            48104657,
+            47600902,
+            49049514,
+            47818796
+          ],
+          "peak_kib": 42480
         },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
+        "Rust": {
+          "lines": 40,
+          "sha256": "45d7c0538d5a574a27a7563be285d14566c9632436be99ea8112d6a5ca44623b",
+          "o200k": 296,
+          "prod_o200k": 296,
+          "test_o200k": 0,
+          "exe_sha256": "c7cbe299d6ae75421d89c38d36ec3f9d46dca5ccfb2d5babf75898c3ba773876",
+          "exe_bytes": 4542824,
+          "ns": [
+            84402372,
+            82778960,
+            84233316,
+            83072042,
+            83341766,
+            83055785,
+            84531840,
+            84713785,
+            83213220,
+            83397556,
+            82853380,
+            82864157
+          ],
+          "peak_kib": 42960
         },
-        "qq_source_sha256": "08070c86c062a58c61f2f27920335ed6129cc62ff60d728bf7266f857b1160dc"
-      },
-      "terrain": {
-        "input_bytes": 393224,
-        "input_sha256": "46ebd21dc027fe719c1d7a484293ef2b4a920903377d8178a2d7274bad7296f1",
-        "output_bytes": 1572864,
-        "output_sha256": "444fcaefd703378e2d9fef212c24e629435f02bfedd1afe159c73176dac709b2",
-        "programs": {
-          "qq": {
-            "lines": 43,
-            "sha256": "074700203ed9d9b633c93dc509c518e1d2bbe53706e53685834e5b8b961c856d",
-            "o200k": 421,
-            "prod_o200k": 421,
-            "test_o200k": 0,
-            "qq_pretty_prod_o200k": 475,
-            "ns": [
-              5494198,
-              5137452,
-              5489851,
-              5117074,
-              5382877,
-              5175282,
-              5223191,
-              5117931,
-              5192575,
-              5225593
-            ],
-            "peak_kib": 2400,
-            "exe_sha256": "00a514dd19629a244231bbdf7e4aafbff3aae6be55191197f6f3a2bec45bf220",
-            "exe_bytes": 10928
-          },
-          "Rust": {
-            "lines": 58,
-            "sha256": "b1f861109826396c56fc3fe381d561e4f86eb936abcf7c9dda74a626a03c54ec",
-            "o200k": 607,
-            "prod_o200k": 607,
-            "test_o200k": 0,
-            "ns": [
-              5606850,
-              5175729,
-              5525424,
-              5499860,
-              5315821,
-              5222938,
-              5277809,
-              5196562,
-              5101917,
-              5395573
-            ],
-            "peak_kib": 4080,
-            "exe_sha256": "c74c67c690883083010673501604b6eec716a0a47df52cc48e89b93944aa255f",
-            "exe_bytes": 4507888
-          },
-          "Go": {
-            "lines": 72,
-            "sha256": "c24a19827b2f4d5798fb202a25268aac2e0dc771c39e6856788c680c7469d473",
-            "o200k": 596,
-            "prod_o200k": 596,
-            "test_o200k": 0,
-            "ns": [
-              5066537,
-              4960860,
-              4844993,
-              6003371,
-              6282751,
-              4971361,
-              5229789,
-              5211320,
-              6233633,
-              4780368
-            ],
-            "peak_kib": 4080,
-            "exe_sha256": "2113694da06ffc685a0fefbc0006c03087f18f70064f070ac43187e74780d0fc",
-            "exe_bytes": 2188270
-          },
-          "Python": {
-            "lines": 61,
-            "sha256": "21cd55e3bea5ca878f23a8e238a368bb3346aeed5536324d53c511f471a5df64",
-            "o200k": 479,
-            "prod_o200k": 479,
-            "test_o200k": 0,
-            "ns": [
-              74123009,
-              73706610,
-              74787491,
-              74535982,
-              73950467,
-              73800504,
-              74125132,
-              73490675,
-              74133002,
-              73140999
-            ],
-            "peak_kib": 14160,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048
-          }
+        "Go": {
+          "lines": 57,
+          "sha256": "0f307d031555add69b0f75c86b6855c2a48d9b106994d28b204387460800e3ca",
+          "o200k": 376,
+          "prod_o200k": 376,
+          "test_o200k": 0,
+          "exe_sha256": "2faa36506c040c656aae75dc9d69f687e372879aa1d83c43f9c34ea5a5957c47",
+          "exe_bytes": 2542400,
+          "ns": [
+            107299963,
+            108377893,
+            107829614,
+            106597244,
+            108395127,
+            106669293,
+            109703527,
+            108349096,
+            107103420,
+            106991416,
+            108354341,
+            106972802
+          ],
+          "peak_kib": 65040
         },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
-        },
-        "qq_source_sha256": "4efd589765efacd057d1692945e4d538e8d5ab8bd39b2be3d0c94a8627852e3d"
-      },
-      "links": {
-        "input_bytes": 2285736,
-        "input_sha256": "1a9f692ddbecc07dcc39577660ba57792f5ee4e2d63125fa68f366f91d25052d",
-        "output_bytes": 2196662,
-        "output_sha256": "6544396c7a0a90a87222d8d9e5fd2eafcc209019e2cf207de026245262fa64fc",
-        "programs": {
-          "qq": {
-            "lines": 112,
-            "sha256": "9fb90131ad3b3c3e21224c18728bbfbb50f3b0b93f69211fd580348e3e04606c",
-            "o200k": 1247,
-            "prod_o200k": 1064,
-            "test_o200k": 183,
-            "qq_pretty_prod_o200k": 1154,
-            "ns": [
-              10276884,
-              9831642,
-              10122449,
-              10492830,
-              10198618,
-              9830533,
-              10095885,
-              9716403,
-              9778651,
-              10228904
-            ],
-            "peak_kib": 6000,
-            "exe_sha256": "3367f91dcb16b2f0bcdaa3bc6abbb028c441ff5c9c3e628a16df7a3bb1a9e8ba",
-            "exe_bytes": 104328,
-            "output_bytes": 2196663,
-            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
-          },
-          "Rust": {
-            "lines": 320,
-            "sha256": "ab5c94d16b6e762587b7b48e92376569ae8f82c72afcb775781bf96f012015ee",
-            "o200k": 2662,
-            "prod_o200k": 2662,
-            "test_o200k": 0,
-            "ns": [
-              12344827,
-              12155152,
-              12233650,
-              12549805,
-              12032086,
-              12588225,
-              12218919,
-              12358119,
-              11721926,
-              12219765
-            ],
-            "peak_kib": 8640,
-            "exe_sha256": "00fa087791acf62736b72436d7fbbcdd8fe154f323dbd9b9aaa6069139842a30",
-            "exe_bytes": 4704480,
-            "output_bytes": 2196663,
-            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
-          },
-          "Go": {
-            "lines": 279,
-            "sha256": "e72b2ee5bd0479eb7ad271c86ec326e6ae939565730e811d5be929bbac221ec1",
-            "o200k": 2013,
-            "prod_o200k": 2013,
-            "test_o200k": 0,
-            "ns": [
-              43251701,
-              42841063,
-              43011401,
-              43997235,
-              43135218,
-              44275643,
-              44717175,
-              43685947,
-              43163939,
-              43166959
-            ],
-            "peak_kib": 45600,
-            "exe_sha256": "778478e5c53e2a0784cb3726e492b6e883c72017ca9713078b18d2c82a46f310",
-            "exe_bytes": 10731138,
-            "output_bytes": 2278583,
-            "output_sha256": "3174c648e851dcacd0caf9d84f43d10ab4ca8769fa918a1daea8ebcef9b6d87a"
-          },
-          "Python": {
-            "lines": 135,
-            "sha256": "bb97e5e34a0d917522112c3c32e39d466f0b885896648a110f1831cce179d470",
-            "o200k": 1036,
-            "prod_o200k": 1036,
-            "test_o200k": 0,
-            "ns": [
-              217643548,
-              217699279,
-              220290798,
-              220127611,
-              218009863,
-              218864992,
-              219408794,
-              218374423,
-              220155027,
-              218889478
-            ],
-            "peak_kib": 41124,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048,
-            "output_bytes": 2196663,
-            "output_sha256": "74d863de1c4d657809dc24e2811a173e45a2f0c53be8aa0c2f8287cefaa34468"
-          }
-        },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
-        },
-        "qq_source_sha256": "ba360246ee843e101aad5c3c5221553089d2f044bf45b6e98ba601fccf6aaf4e"
+        "Python": {
+          "lines": 32,
+          "sha256": "77c2000b74e696ed1350dd6b9ddd87560046386348d655d4ead11e7c87bc94dc",
+          "o200k": 221,
+          "prod_o200k": 221,
+          "test_o200k": 0,
+          "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
+          "exe_bytes": 8014048,
+          "ns": [
+            465690672,
+            459820115,
+            465299010,
+            464035174,
+            459309421,
+            462974158,
+            476294184,
+            470572017,
+            458936072,
+            460150116,
+            465556152,
+            466777990
+          ],
+          "peak_kib": 54720
+        }
       }
-    }
-  },
-  "native": {
-    "platform": "Linux x86_64",
-    "target": "native",
-    "versions": {
-      "qq": "qq 0.8.17",
-      "Rust": "rustc 1.100.1",
-      "Go": "go1.27.5",
-      "Python": "3.12.3",
-      "Clang": "Ubuntu clang version 18.1.3 (1ubuntu1)"
     },
-    "tasks": {
-      "reports": {
-        "input_bytes": 32644772,
-        "input_sha256": "212fc0af8738d990d6784aea77b6a5a08093cc0a8caf246eb387623334232e01",
-        "output_bytes": 6851,
-        "output_sha256": "4d7d27467c89b7420dc6b91941d96a7b0155eec95db06918f754b6a370989b37",
-        "programs": {
-          "qq": {
-            "lines": 21,
-            "sha256": "2fcf9a7946a115ba351284ab0e85f24d330b146c05799ddfa03a9eb8403423b8",
-            "o200k": 204,
-            "prod_o200k": 204,
-            "test_o200k": 0,
-            "qq_pretty_prod_o200k": 212,
-            "ns": [
-              47845058,
-              47514713,
-              47599597,
-              47650036,
-              48061736,
-              48081465,
-              47971201,
-              47777659,
-              47712332,
-              47686881
-            ],
-            "peak_kib": 42480,
-            "exe_sha256": "141ec865da0fb499e5cb387e59aa4e555c7c33474fb3f928fead2d58720581bb",
-            "exe_bytes": 50824
-          },
-          "Rust": {
-            "lines": 40,
-            "sha256": "45d7c0538d5a574a27a7563be285d14566c9632436be99ea8112d6a5ca44623b",
-            "o200k": 296,
-            "prod_o200k": 296,
-            "test_o200k": 0,
-            "ns": [
-              82991512,
-              82781874,
-              83650795,
-              82504376,
-              82406970,
-              82722177,
-              82793281,
-              82770273,
-              82715066,
-              82887824
-            ],
-            "peak_kib": 43200,
-            "exe_sha256": "c7cbe299d6ae75421d89c38d36ec3f9d46dca5ccfb2d5babf75898c3ba773876",
-            "exe_bytes": 4542824
-          },
-          "Go": {
-            "lines": 57,
-            "sha256": "0f307d031555add69b0f75c86b6855c2a48d9b106994d28b204387460800e3ca",
-            "o200k": 376,
-            "prod_o200k": 376,
-            "test_o200k": 0,
-            "ns": [
-              106474296,
-              105634699,
-              106057242,
-              105743577,
-              106985226,
-              106104824,
-              106353114,
-              106172358,
-              106104615,
-              108673009
-            ],
-            "peak_kib": 66000,
-            "exe_sha256": "2faa36506c040c656aae75dc9d69f687e372879aa1d83c43f9c34ea5a5957c47",
-            "exe_bytes": 2542400
-          },
-          "Python": {
-            "lines": 32,
-            "sha256": "77c2000b74e696ed1350dd6b9ddd87560046386348d655d4ead11e7c87bc94dc",
-            "o200k": 221,
-            "prod_o200k": 221,
-            "test_o200k": 0,
-            "ns": [
-              454464976,
-              451411188,
-              450676087,
-              450868646,
-              464303407,
-              460815628,
-              458449503,
-              453758130,
-              454744124,
-              463608438
-            ],
-            "peak_kib": 54240,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048
-          }
-        },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
-        },
-        "qq_source_sha256": "2e21474c2d880e12a9c00d86b9c6b9e2f247679989daca1702d5765fe0c0ea9b"
+    "stacks": {
+      "input_bytes": 10527455,
+      "input_sha256": "b03685fff70493db261724afccc189321a9d288e468ddb9d311e65aaf4cd4f0f",
+      "output_bytes": 1184450,
+      "output_sha256": "7e8b551a37117253fb16dfd21b515cc6adddb735c12321cfae5a21089985bb85",
+      "qq_safety": {
+        "root_unsafe_blocks": 0,
+        "root_uses_mem": 0,
+        "root_extern": 0,
+        "ownership_errors": 0,
+        "possible_leaks": 0
       },
-      "stacks": {
-        "input_bytes": 10527455,
-        "input_sha256": "b03685fff70493db261724afccc189321a9d288e468ddb9d311e65aaf4cd4f0f",
-        "output_bytes": 1184450,
-        "output_sha256": "7e8b551a37117253fb16dfd21b515cc6adddb735c12321cfae5a21089985bb85",
-        "programs": {
-          "qq": {
-            "lines": 21,
-            "sha256": "0a5958a5490ba254df10790bece7dab22b4e4ffcf6bb408142a27316c903fc6c",
-            "o200k": 193,
-            "prod_o200k": 193,
-            "test_o200k": 0,
-            "qq_pretty_prod_o200k": 204,
-            "ns": [
-              21880954,
-              21081222,
-              20987746,
-              21901777,
-              21394613,
-              21475104,
-              20819316,
-              21106188,
-              21258500,
-              21816116
-            ],
-            "peak_kib": 14676,
-            "exe_sha256": "2d01e76c2ab6466392deb9d6cd3321c334d3f820836e8d7da47b673cbc4e1af3",
-            "exe_bytes": 34152
-          },
-          "Rust": {
-            "lines": 31,
-            "sha256": "3d601743180b1cc7066db0284738346e1f885d29fcd6410cd69e135359c6c9a8",
-            "o200k": 284,
-            "prod_o200k": 284,
-            "test_o200k": 0,
-            "ns": [
-              23067660,
-              23451259,
-              26120631,
-              23345694,
-              23601234,
-              23493109,
-              23254961,
-              23815382,
-              23674216,
-              23839249
-            ],
-            "peak_kib": 14400,
-            "exe_sha256": "f967a378e98c2f1fd42f75266a7f12aa8c32f3dee9fec18a12814b841895881a",
-            "exe_bytes": 4545216
-          },
-          "Go": {
-            "lines": 54,
-            "sha256": "890b87321e12df9541f1b01b5d877ea31818e772df3293940fc741938f42bc14",
-            "o200k": 338,
-            "prod_o200k": 338,
-            "test_o200k": 0,
-            "ns": [
-              20518447,
-              21667989,
-              22106855,
-              22476338,
-              20822599,
-              21336740,
-              21505928,
-              21008386,
-              22723641,
-              20834188
-            ],
-            "peak_kib": 23040,
-            "exe_sha256": "47553ff191e9a5409a097ea2dafb54a9c91e1fe9d926666b74694489d07d5ffb",
-            "exe_bytes": 2254086
-          },
-          "Python": {
-            "lines": 19,
-            "sha256": "2d8306ed9e1f895c6d5543bd4cfe1eda028ece3acdead9dff52b25d29affa897",
-            "o200k": 144,
-            "prod_o200k": 144,
-            "test_o200k": 0,
-            "ns": [
-              119809283,
-              118508752,
-              119079676,
-              117245915,
-              118844169,
-              116659621,
-              119179299,
-              117466671,
-              117705368,
-              118316855
-            ],
-            "peak_kib": 13680,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048
-          }
+      "qq_source_sha256": "02c3881f9de56333e2b1e6c950d2c9e369f6bf1b37841fc42ad477450d40cf2c",
+      "programs": {
+        "qq": {
+          "lines": 21,
+          "sha256": "0a5958a5490ba254df10790bece7dab22b4e4ffcf6bb408142a27316c903fc6c",
+          "o200k": 193,
+          "prod_o200k": 193,
+          "test_o200k": 0,
+          "qq_pretty_prod_o200k": 204,
+          "exe_sha256": "69eea4b7bc17900d8983229483c0d07a44dae209940451d2e3198c1fb1053c71",
+          "exe_bytes": 34264,
+          "ns": [
+            21244821,
+            21762563,
+            21622562,
+            21197762,
+            21423436,
+            21523206,
+            21310558,
+            21394656,
+            21891649,
+            21398735,
+            22136540,
+            21372935
+          ],
+          "peak_kib": 14676
         },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
+        "Rust": {
+          "lines": 31,
+          "sha256": "3d601743180b1cc7066db0284738346e1f885d29fcd6410cd69e135359c6c9a8",
+          "o200k": 284,
+          "prod_o200k": 284,
+          "test_o200k": 0,
+          "exe_sha256": "f967a378e98c2f1fd42f75266a7f12aa8c32f3dee9fec18a12814b841895881a",
+          "exe_bytes": 4545216,
+          "ns": [
+            23755049,
+            23867250,
+            23734263,
+            24276023,
+            23626307,
+            23665328,
+            23847392,
+            27858782,
+            23494077,
+            24177762,
+            23433163,
+            23988473
+          ],
+          "peak_kib": 14400
         },
-        "qq_source_sha256": "08070c86c062a58c61f2f27920335ed6129cc62ff60d728bf7266f857b1160dc"
+        "Go": {
+          "lines": 54,
+          "sha256": "890b87321e12df9541f1b01b5d877ea31818e772df3293940fc741938f42bc14",
+          "o200k": 338,
+          "prod_o200k": 338,
+          "test_o200k": 0,
+          "exe_sha256": "47553ff191e9a5409a097ea2dafb54a9c91e1fe9d926666b74694489d07d5ffb",
+          "exe_bytes": 2254086,
+          "ns": [
+            21870041,
+            22521703,
+            22601811,
+            23264417,
+            22498477,
+            21967021,
+            23605723,
+            23220590,
+            24081441,
+            22739557,
+            22324780,
+            24202645
+          ],
+          "peak_kib": 22800
+        },
+        "Python": {
+          "lines": 19,
+          "sha256": "2d8306ed9e1f895c6d5543bd4cfe1eda028ece3acdead9dff52b25d29affa897",
+          "o200k": 144,
+          "prod_o200k": 144,
+          "test_o200k": 0,
+          "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
+          "exe_bytes": 8014048,
+          "ns": [
+            121056207,
+            117522746,
+            120852143,
+            118482330,
+            118506062,
+            118579143,
+            118685849,
+            118870339,
+            120078954,
+            121340180,
+            118327231,
+            117504492
+          ],
+          "peak_kib": 13680
+        }
+      }
+    },
+    "terrain": {
+      "input_bytes": 393224,
+      "input_sha256": "46ebd21dc027fe719c1d7a484293ef2b4a920903377d8178a2d7274bad7296f1",
+      "output_bytes": 1572864,
+      "output_sha256": "444fcaefd703378e2d9fef212c24e629435f02bfedd1afe159c73176dac709b2",
+      "qq_safety": {
+        "root_unsafe_blocks": 0,
+        "root_uses_mem": 0,
+        "root_extern": 0,
+        "ownership_errors": 0,
+        "possible_leaks": 0
       },
-      "terrain": {
-        "input_bytes": 393224,
-        "input_sha256": "46ebd21dc027fe719c1d7a484293ef2b4a920903377d8178a2d7274bad7296f1",
-        "output_bytes": 1572864,
-        "output_sha256": "444fcaefd703378e2d9fef212c24e629435f02bfedd1afe159c73176dac709b2",
-        "programs": {
-          "qq": {
-            "lines": 43,
-            "sha256": "074700203ed9d9b633c93dc509c518e1d2bbe53706e53685834e5b8b961c856d",
-            "o200k": 421,
-            "prod_o200k": 421,
-            "test_o200k": 0,
-            "qq_pretty_prod_o200k": 475,
-            "ns": [
-              4515725,
-              4418458,
-              4479123,
-              4556067,
-              4481060,
-              4756318,
-              4589569,
-              4853561,
-              4479767,
-              4513135
-            ],
-            "peak_kib": 3840,
-            "exe_sha256": "70c07d1936a6a1a26d5c5e66fbf2ebfb0b9b323c869492e2b06309b95fef9e75",
-            "exe_bytes": 21344
-          },
-          "Rust": {
-            "lines": 58,
-            "sha256": "b1f861109826396c56fc3fe381d561e4f86eb936abcf7c9dda74a626a03c54ec",
-            "o200k": 607,
-            "prod_o200k": 607,
-            "test_o200k": 0,
-            "ns": [
-              5606850,
-              5175729,
-              5525424,
-              5499860,
-              5315821,
-              5222938,
-              5277809,
-              5196562,
-              5101917,
-              5395573
-            ],
-            "peak_kib": 4080,
-            "exe_sha256": "c74c67c690883083010673501604b6eec716a0a47df52cc48e89b93944aa255f",
-            "exe_bytes": 4507888
-          },
-          "Go": {
-            "lines": 72,
-            "sha256": "c24a19827b2f4d5798fb202a25268aac2e0dc771c39e6856788c680c7469d473",
-            "o200k": 596,
-            "prod_o200k": 596,
-            "test_o200k": 0,
-            "ns": [
-              5066537,
-              4960860,
-              4844993,
-              6003371,
-              6282751,
-              4971361,
-              5229789,
-              5211320,
-              6233633,
-              4780368
-            ],
-            "peak_kib": 4080,
-            "exe_sha256": "2113694da06ffc685a0fefbc0006c03087f18f70064f070ac43187e74780d0fc",
-            "exe_bytes": 2188270
-          },
-          "Python": {
-            "lines": 61,
-            "sha256": "21cd55e3bea5ca878f23a8e238a368bb3346aeed5536324d53c511f471a5df64",
-            "o200k": 479,
-            "prod_o200k": 479,
-            "test_o200k": 0,
-            "ns": [
-              74123009,
-              73706610,
-              74787491,
-              74535982,
-              73950467,
-              73800504,
-              74125132,
-              73490675,
-              74133002,
-              73140999
-            ],
-            "peak_kib": 14160,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048
-          }
+      "qq_source_sha256": "a3fa41111572cde0724bc3a253579f741eae3b23cd10254006ec476676549a4b",
+      "programs": {
+        "qq": {
+          "lines": 43,
+          "sha256": "074700203ed9d9b633c93dc509c518e1d2bbe53706e53685834e5b8b961c856d",
+          "o200k": 421,
+          "prod_o200k": 421,
+          "test_o200k": 0,
+          "qq_pretty_prod_o200k": 475,
+          "exe_sha256": "e9c11f51796f13cb16b7be922b47c69aeb8afb1ba03d03a219d02bdb04e832ff",
+          "exe_bytes": 21456,
+          "ns": [
+            4770357,
+            4660343,
+            4491399,
+            4597056,
+            4788669,
+            4708436,
+            4564184,
+            5514013,
+            4811285,
+            4515882,
+            4538922,
+            4569083
+          ],
+          "peak_kib": 3840
         },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
+        "Rust": {
+          "lines": 58,
+          "sha256": "b1f861109826396c56fc3fe381d561e4f86eb936abcf7c9dda74a626a03c54ec",
+          "o200k": 607,
+          "prod_o200k": 607,
+          "test_o200k": 0,
+          "exe_sha256": "c74c67c690883083010673501604b6eec716a0a47df52cc48e89b93944aa255f",
+          "exe_bytes": 4507888,
+          "ns": [
+            5235098,
+            5603884,
+            5330026,
+            5402395,
+            5558014,
+            5284407,
+            5633169,
+            5520561,
+            5288682,
+            5478450,
+            6844300,
+            5328233
+          ],
+          "peak_kib": 4080
         },
-        "qq_source_sha256": "4efd589765efacd057d1692945e4d538e8d5ab8bd39b2be3d0c94a8627852e3d"
+        "Go": {
+          "lines": 72,
+          "sha256": "c24a19827b2f4d5798fb202a25268aac2e0dc771c39e6856788c680c7469d473",
+          "o200k": 596,
+          "prod_o200k": 596,
+          "test_o200k": 0,
+          "exe_sha256": "2113694da06ffc685a0fefbc0006c03087f18f70064f070ac43187e74780d0fc",
+          "exe_bytes": 2188270,
+          "ns": [
+            5156152,
+            4890071,
+            5200713,
+            6393949,
+            5271897,
+            4914743,
+            5336180,
+            5073798,
+            6078182,
+            5449585,
+            6057751,
+            5237380
+          ],
+          "peak_kib": 4080
+        },
+        "Python": {
+          "lines": 61,
+          "sha256": "21cd55e3bea5ca878f23a8e238a368bb3346aeed5536324d53c511f471a5df64",
+          "o200k": 479,
+          "prod_o200k": 479,
+          "test_o200k": 0,
+          "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
+          "exe_bytes": 8014048,
+          "ns": [
+            78724593,
+            78902679,
+            77398372,
+            73951078,
+            74656018,
+            77561765,
+            72854643,
+            78003753,
+            77357033,
+            77928745,
+            74083837,
+            73783571
+          ],
+          "peak_kib": 14160
+        }
+      }
+    },
+    "links": {
+      "input_bytes": 2285736,
+      "input_sha256": "1a9f692ddbecc07dcc39577660ba57792f5ee4e2d63125fa68f366f91d25052d",
+      "output_bytes": 2196662,
+      "output_sha256": "6544396c7a0a90a87222d8d9e5fd2eafcc209019e2cf207de026245262fa64fc",
+      "qq_safety": {
+        "root_unsafe_blocks": 0,
+        "root_uses_mem": 0,
+        "root_extern": 0,
+        "ownership_errors": 0,
+        "possible_leaks": 0
       },
-      "links": {
-        "input_bytes": 2285736,
-        "input_sha256": "1a9f692ddbecc07dcc39577660ba57792f5ee4e2d63125fa68f366f91d25052d",
-        "output_bytes": 2196662,
-        "output_sha256": "6544396c7a0a90a87222d8d9e5fd2eafcc209019e2cf207de026245262fa64fc",
-        "programs": {
-          "qq": {
-            "lines": 112,
-            "sha256": "9fb90131ad3b3c3e21224c18728bbfbb50f3b0b93f69211fd580348e3e04606c",
-            "o200k": 1247,
-            "prod_o200k": 1064,
-            "test_o200k": 183,
-            "qq_pretty_prod_o200k": 1154,
-            "ns": [
-              7476930,
-              7788181,
-              7587538,
-              7801937,
-              8023064,
-              7825391,
-              7246125,
-              7701600,
-              7511868,
-              7566974
-            ],
-            "peak_kib": 7440,
-            "exe_sha256": "2dbfc2b8866f9c5829864d23acd1ce05ee55fba29549f827db131ec874a8a93e",
-            "exe_bytes": 106872,
-            "output_bytes": 2196663,
-            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
-          },
-          "Rust": {
-            "lines": 320,
-            "sha256": "ab5c94d16b6e762587b7b48e92376569ae8f82c72afcb775781bf96f012015ee",
-            "o200k": 2662,
-            "prod_o200k": 2662,
-            "test_o200k": 0,
-            "ns": [
-              12344827,
-              12155152,
-              12233650,
-              12549805,
-              12032086,
-              12588225,
-              12218919,
-              12358119,
-              11721926,
-              12219765
-            ],
-            "peak_kib": 8640,
-            "exe_sha256": "00fa087791acf62736b72436d7fbbcdd8fe154f323dbd9b9aaa6069139842a30",
-            "exe_bytes": 4704480,
-            "output_bytes": 2196663,
-            "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
-          },
-          "Go": {
-            "lines": 279,
-            "sha256": "e72b2ee5bd0479eb7ad271c86ec326e6ae939565730e811d5be929bbac221ec1",
-            "o200k": 2013,
-            "prod_o200k": 2013,
-            "test_o200k": 0,
-            "ns": [
-              43251701,
-              42841063,
-              43011401,
-              43997235,
-              43135218,
-              44275643,
-              44717175,
-              43685947,
-              43163939,
-              43166959
-            ],
-            "peak_kib": 45600,
-            "exe_sha256": "778478e5c53e2a0784cb3726e492b6e883c72017ca9713078b18d2c82a46f310",
-            "exe_bytes": 10731138,
-            "output_bytes": 2278583,
-            "output_sha256": "3174c648e851dcacd0caf9d84f43d10ab4ca8769fa918a1daea8ebcef9b6d87a"
-          },
-          "Python": {
-            "lines": 135,
-            "sha256": "bb97e5e34a0d917522112c3c32e39d466f0b885896648a110f1831cce179d470",
-            "o200k": 1036,
-            "prod_o200k": 1036,
-            "test_o200k": 0,
-            "ns": [
-              217643548,
-              217699279,
-              220290798,
-              220127611,
-              218009863,
-              218864992,
-              219408794,
-              218374423,
-              220155027,
-              218889478
-            ],
-            "peak_kib": 41124,
-            "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
-            "exe_bytes": 8014048,
-            "output_bytes": 2196663,
-            "output_sha256": "74d863de1c4d657809dc24e2811a173e45a2f0c53be8aa0c2f8287cefaa34468"
-          }
+      "qq_source_sha256": "72329ef634248d3c3b9eb4e9fc86117d2855b05f3c57ee54e35343419cbe66e9",
+      "programs": {
+        "qq": {
+          "lines": 112,
+          "sha256": "9fb90131ad3b3c3e21224c18728bbfbb50f3b0b93f69211fd580348e3e04606c",
+          "o200k": 1247,
+          "prod_o200k": 1064,
+          "test_o200k": 183,
+          "qq_pretty_prod_o200k": 1154,
+          "exe_sha256": "ffee85d0bae36c9141df387b7c59b697f2b5d5809f70f8366e11d765e198094f",
+          "exe_bytes": 106984,
+          "ns": [
+            7651430,
+            8003127,
+            7780853,
+            7566790,
+            7686171,
+            7325101,
+            7542776,
+            7736588,
+            7831759,
+            7351795,
+            7686551,
+            7740626
+          ],
+          "peak_kib": 7440,
+          "output_bytes": 2196663,
+          "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
         },
-        "qq_safety": {
-          "root_unsafe_blocks": 0,
-          "root_uses_mem": 0,
-          "extern": 0,
-          "ownership_errors": 0,
-          "possible_leaks": 0
+        "Rust": {
+          "lines": 320,
+          "sha256": "ab5c94d16b6e762587b7b48e92376569ae8f82c72afcb775781bf96f012015ee",
+          "o200k": 2662,
+          "prod_o200k": 2662,
+          "test_o200k": 0,
+          "exe_sha256": "00fa087791acf62736b72436d7fbbcdd8fe154f323dbd9b9aaa6069139842a30",
+          "exe_bytes": 4704480,
+          "ns": [
+            12369297,
+            12207361,
+            12492659,
+            12367281,
+            12313653,
+            12131873,
+            12263150,
+            12185336,
+            12487829,
+            12233575,
+            12539692,
+            12202677
+          ],
+          "peak_kib": 8640,
+          "output_bytes": 2196663,
+          "output_sha256": "f51ecc2a912b09ef6fac3bddd2df43ad404f63e96711b02fa7ff535321a068a6"
         },
-        "qq_source_sha256": "ba360246ee843e101aad5c3c5221553089d2f044bf45b6e98ba601fccf6aaf4e"
+        "Go": {
+          "lines": 279,
+          "sha256": "e72b2ee5bd0479eb7ad271c86ec326e6ae939565730e811d5be929bbac221ec1",
+          "o200k": 2013,
+          "prod_o200k": 2013,
+          "test_o200k": 0,
+          "exe_sha256": "778478e5c53e2a0784cb3726e492b6e883c72017ca9713078b18d2c82a46f310",
+          "exe_bytes": 10731138,
+          "ns": [
+            43294107,
+            43279751,
+            43191044,
+            42406367,
+            42764759,
+            43284892,
+            43458806,
+            43401881,
+            42791657,
+            43306530,
+            43111607,
+            43000321
+          ],
+          "peak_kib": 45600,
+          "output_bytes": 2278583,
+          "output_sha256": "3174c648e851dcacd0caf9d84f43d10ab4ca8769fa918a1daea8ebcef9b6d87a"
+        },
+        "Python": {
+          "lines": 135,
+          "sha256": "bb97e5e34a0d917522112c3c32e39d466f0b885896648a110f1831cce179d470",
+          "o200k": 1036,
+          "prod_o200k": 1036,
+          "test_o200k": 0,
+          "exe_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
+          "exe_bytes": 8014048,
+          "ns": [
+            219331075,
+            217013677,
+            218984097,
+            218927691,
+            218904639,
+            219684571,
+            218893291,
+            224253933,
+            218681809,
+            218987001,
+            218552897,
+            219495647
+          ],
+          "peak_kib": 41124,
+          "output_bytes": 2196663,
+          "output_sha256": "74d863de1c4d657809dc24e2811a173e45a2f0c53be8aa0c2f8287cefaa34468"
+        }
       }
     }
   },
@@ -1006,5 +591,5 @@
   },
   "width": 768,
   "height": 512,
-  "archive_sha256": "b60b1da6e904f8ff505ab6062ba15d0e95f88a228a7f33cd1c2c207087dec3b9"
+  "archive_sha256": "41ec8fbcff31fcf7370f25f30f69d2cba42725661e8cae59182f5a8dd675f2ff"
 }

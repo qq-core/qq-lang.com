@@ -39,16 +39,16 @@ The [playground panel](src/dead-shift/) handles editing, rebuilding and download
 
 The build runs `qq check` on all four qq programs from the compiler checkout. The source panels, `results.json` and `apps.zip` keep the measured bytes. When a qq file changes, `source_updates` records the current code, path, revision and SHA-256 separately. The panel links to that revision. The timing tables show production tokens after `qq fmt --pretty` for qq, using checked-in formatting for the other languages. The panels show full file counts.
 
-The whole-program results come from one paired run. On a quiet Linux machine, run this from the compiler checkout with the matching self-hosted compiler, Clang, Go 1.24+, Rust 2024, Python 3.9+, GNU time, Node.js and `js-tiktoken`. Use an available CPU.
+The whole-program results come from one run of all four languages. On a quiet Linux machine, run this from the compiler checkout with the matching self-hosted compiler, Clang, Go 1.24+, Rust 2024, Python 3.9+, GNU time, Node.js and `js-tiktoken`. Use an available CPU.
 
 ```sh
 export QQ_BIN="$PWD/bin/qq"
-taskset -c 0 python3 -B bench/apps/run.py --target both --runs 10 --rss --json > ../paired.json
+taskset -c 0 python3 -B bench/apps/run.py --runs 12 --rss --json > ../results.json
 ```
 
-From this directory on the same machine, run `python3 -B collect.py ../qq ../paired.json "$(git -C ../qq rev-parse HEAD)"` with the same `QQ_BIN`, then rebuild. Use the full measured compiler revision if the paired runner lives in a newer checkout. The collector checks the compiler digest, programs, standard library and fixture generator. It recounts source tokens, repeats the application safety checks, rebuilds every compiled program, compares executable digests and checks all eight qq build receipts. It regenerates all four inputs and reference answers. Install `js-tiktoken` in the compiler checkout or point `QQ_TIKTOKEN_PATH` at its package directory. The ZIP includes the original programs, runner and fixture generator. It copies the shared Python definitions the runner needs. Review the workload descriptions and replay the ZIP before publishing.
+From this directory on the same machine, run `python3 -B collect.py ../qq ../results.json "$(git -C ../qq rev-parse HEAD)"` with the same `QQ_BIN`, then rebuild. Use the full measured compiler revision if the runner lives in a newer checkout. The collector checks the compiler digest, programs, standard library and fixture generator. It recounts source tokens, repeats the application safety checks, rebuilds every compiled program, compares executable digests and checks all four qq build receipts. It regenerates all four inputs and reference answers. Install `js-tiktoken` in the compiler checkout or point `QQ_TIKTOKEN_PATH` at its package directory. The ZIP includes the original programs, runner and fixture generator. It copies the shared Python definitions the runner needs. Review the workload descriptions and replay the ZIP before publishing.
 
-Both views in `results.json` share the Rust, Go and Python samples. Keep qq’s direct and C11+Clang times separate. The HTML extractors handle different subsets of HTML, so the page compares only the two builds of the same qq program there. The raw download includes all five programs.
+The runner uses `qq build --release`. The HTML extractors handle different subsets of HTML, so the page shows only the qq timing for that job. The raw download includes all four programs.
 
 `data/trials.json` records 15 agent builds across three tasks. The site checks the counts and timings before generating the tables. When adding a task, describe what the agent built, how you tested it and what you measured. Keep source tokens separate from the agent’s input and output.
 

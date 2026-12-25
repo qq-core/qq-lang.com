@@ -168,7 +168,7 @@ async function touchDrag(page,frame) {
   await game.locator('#hold').tap()
 }
 
-async function lesson(page, origin) {
+async function lessons(page, origin) {
   await page.goto(origin+'/learn/')
   const [input,source] = await page.locator('article pre code').allTextContents()
   const emptyHref = await page.locator('#empty-href').innerText()
@@ -202,6 +202,18 @@ async function lesson(page, origin) {
   assert.equal(await page.inputValue('#source'),original)
   assert.equal(await page.inputValue('#input'),input)
   assert.equal(await execute(),'Read the docs -> /docs')
+
+  await page.goto(origin+'/docs/')
+  const packet = await page.textContent('#packet-input')
+  const tail = await page.textContent('#packet-tail')
+  await page.locator('article a[href*="example=packet"]').click()
+  const program = await page.inputValue('#source')
+  await page.fill('#input',packet)
+  assert.equal(await execute(),'5 B -> Cocoa')
+  await page.fill('#source',program.slice(0,program.lastIndexOf('\n')+1)+tail)
+  assert.equal(await execute(),'Cocoa!')
+  await page.fill('#input',packet.slice(0,-2))
+  assert.equal(await execute(),'Cocoa')
 }
 
 // The agent guides can be downloaded separately from the site and checkout.
@@ -305,24 +317,27 @@ async function main() {
     const snapshot = JSON.parse(fs.readFileSync(path.join(root,'public/results.json'),'utf8'))
     assert.equal(await page.locator('.overview a[href*="/tree/"]').getAttribute('href'),
       'https://github.com/qq-core/qq/tree/'+snapshot.compiler_revision)
-    const labels = ['qq (direct)','qq (C11+Clang)','Rust','Go','Python']
+    const labels = ['qq','Rust','Go','Python']
     const jobs = ['reports','terrain','stacks']
     const count = n=>n.toLocaleString('en-US')
     for (const job of jobs) {
       await page.click('.overview [data-show='+job+']')
-      const {programs:p} = snapshot.direct.tasks[job]
-      const rows = [p.qq,snapshot.native.tasks[job].programs.qq,p.Rust,p.Go,p.Python]
+      const {programs:p} = snapshot.tasks[job]
+      const rows = labels.map(lang=>p[lang])
       const current = page.locator('.overview [data-panel]:visible')
       assert.deepEqual(await current.locator('tbody th').allTextContents(),labels)
       assert.deepEqual(await current.locator('tbody td').allTextContents(),rows.flatMap(r=>{
         const sorted = [...r.ns].sort((a,b)=>a-b)
-        return [(Math.round((sorted[4]+sorted[5])/20000)/100).toFixed(2),count(r.peak_kib),count(r.qq_pretty_prod_o200k ?? r.prod_o200k)]
+        return [(Math.round((sorted[5]+sorted[6])/20000)/100).toFixed(2),count(r.peak_kib),count(r.qq_pretty_prod_o200k ?? r.prod_o200k)]
       }))
     }
     const trials = JSON.parse(fs.readFileSync(path.join(root,'public/trials.json'),'utf8')).trials
     await page.locator('.effort summary').click()
-    const sum = (i,key)=>trials.reduce((n,t)=>n+t.arms[i][key],0)
-    assert.deepEqual(await page.locator('.effort tbody td').allTextContents(),trials[0].arms.flatMap((_,i)=>[
+    const main = arms=>arms.filter(a=>a.id!=='qq_skill')
+    const languages = ['qq','Rust','Go','Blood']
+    assert.deepEqual(await page.locator('.effort tbody th').allTextContents(),languages)
+    const sum = (i,key)=>trials.reduce((n,t)=>n+main(t.arms)[i][key],0)
+    assert.deepEqual(await page.locator('.effort tbody td').allTextContents(),main(trials[0].arms).flatMap((_,i)=>[
       count(sum(i,'inputTokens')+sum(i,'outputTokens')),sum(i,'failedCommands')+' / '+sum(i,'commands'),count(sum(i,'wallSeconds'))
     ]))
     await page.click('.overview a[href*="versus=Python#stacks"]')
@@ -330,23 +345,28 @@ async function main() {
     assert(await page.locator('#stacks .program-source [data-panel=Python]').isVisible())
     for (const job of [...jobs,'links']) {
       const section = page.locator('#'+job)
-      const expected = job==='links' ? labels.slice(0,2) : labels
+      const expected = job==='links' ? labels.slice(0,1) : labels
       assert.deepEqual(await section.locator('tbody th').allTextContents(),expected)
-      assert.equal(await section.locator('circle').count(),expected.length*10)
+      assert.equal(await section.locator('circle').count(),expected.length*12)
       const {qq,Rust,Go,Python} = snapshot.sources[job]
       assert.deepEqual(await section.locator('.side-by-side pre code').allTextContents(),[qq,Rust,Go,Python])
     }
+    assert.deepEqual(await page.locator('#programs tbody th').allTextContents(),labels)
+    assert.match(await page.locator('#method').textContent(),/qq build --release/)
     const totals = await page.locator('#agents > .table-scroll tbody td:first-of-type').allTextContents()
-    assert.deepEqual(totals,trials[0].arms.map((_,i)=>count(sum(i,'sourceTokens'))))
-    for (const trial of trials) {
-      const section = page.locator('#trial-'+trial.id)
+    assert.deepEqual(totals,main(trials[0].arms).map((_,i)=>count(sum(i,'sourceTokens'))))
+    async function checkTimes(id, rows, names) {
+      const section = page.locator(id)
       await section.locator('summary').click()
-      const times = await section.locator('table').last().locator('tbody td:first-of-type').allTextContents()
-      const rows = trial.arms.flatMap(a=>a.directMs ? [a.directMs,a.runtimeMs] : [a.runtimeMs])
-      assert.deepEqual(times,rows.map(ns=>[...ns].sort((a,b)=>a-b)[1].toFixed(1)))
+      const table = section.locator('table').last()
+      assert.deepEqual(await table.locator('tbody th').allTextContents(),names)
+      assert.deepEqual(await table.locator('tbody td:first-of-type').allTextContents(),
+        rows.map(a=>a.runtimeMs.toSorted((a,b)=>a-b)[1].toFixed(1)))
     }
+    for (const trial of trials) await checkTimes('#trial-'+trial.id,main(trial.arms),languages)
+    await checkTimes('#skill-runs',trials.map(t=>t.arms.find(a=>a.id==='qq_skill')),trials.map(t=>t.name))
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-    await lesson(page,origin)
+    await lessons(page,origin)
     await page.goto(origin+'/examples/')
     assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
     assert.equal(await page.locator('article a[href="ui/"]').count(),1)

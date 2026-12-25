@@ -15,13 +15,13 @@
 <!--header-->
 <main class="wrap measures" id="main">
   <h1>Benchmarks</h1>
-  <div role="navigation" aria-label="Measurements" class="bench-nav"><a href="#programs">Whole programs</a><a href="#agents">Agent trials</a><a href="#method">Run them yourself</a></div>
+  <div role="navigation" aria-label="Measurements" class="bench-nav"><a href="#programs">Whole programs</a><a href="#agents">Agent trials</a><a href="#method">Run them yourself</a><a href="#runners">More programs</a></div>
   <div class="bench-top" id="programs">
     <div>
       <h2>Median time in milliseconds</h2>
-      <p>We ran the same three jobs in qq, Rust, Go and Python on one machine. <!--backends--></p>
+      <p>We ran the same three jobs in qq, Rust, Go and Python on one machine. We built each qq program with <code>qq build --release</code>.</p>
       <!--summary-->
-      <p class="fine"><!--date--> · <!--platform--><br>One warmup, then ten runs each. Times include startup, file I/O and exit. Small differences can change order on another run.</p>
+      <p class="fine"><!--date--> · <!--platform--><br>One warmup, then <!--runs--> runs each. Times include startup, file I/O and exit. Small differences can change order on another run.</p>
       <p><a href="#links">HTML extractors</a> · <a href="results.json" download>Raw samples</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">Plain text</a></p>
     </div>
     <figure id="map">
@@ -34,7 +34,7 @@
   </div>
   <div class="key" id="size">
     <p><strong>Production tokens across requests, stacks and terrain</strong><br><!--sourceSize--></p>
-    <p><!--sizes--> Open each source panel for the original counts. The two qq rows share one file. The <a href="#agents">agent trials</a> record build turns, failed commands and wall time.</p>
+    <p><!--sizes--> Open each source panel for the original counts. The <a href="#agents">agent trials</a> record build turns, failed commands and wall time.</p>
     <p><!--memory--></p>
     <p class="plot-key">Each dot is one run. The bar ends at the median. Each job has its own scale.</p>
   </div>
@@ -44,16 +44,21 @@
   </section>
   <section id="method">
     <h2>Run the whole programs yourself</h2>
-    <p>We measured the compiler and standard library at <a href="<!--checkout-->"><!--revision--></a>. Download the <a href="apps.zip" download>source ZIP</a> for the paired runner and all 16 source files.</p>
+    <p>We measured the compiler and standard library at <a href="<!--checkout-->"><!--revision--></a>. Download the <a href="apps.zip" download>source ZIP</a> for the runner and all 16 source files.</p>
     <p>Unpack the ZIP. Set <code>QQ_BIN</code> to the full path of the matching compiler and <code>QQ_STD</code> to its <code>std</code> folder. Run this from the extracted folder on Linux x86-64 or AArch64 with GNU time installed. Choose an available CPU. On Apple Silicon macOS, omit <code>taskset -c 0</code> and <code>--rss</code>.</p>
     <pre tabindex="0"><code><!--command--></code></pre>
     <p class="fine"><!--versions--></p>
     <p><!--flags--> For token counts, install Node.js. Install <code>js-tiktoken</code> in the extracted folder or set <code>QQ_TIKTOKEN_PATH</code> to its package directory.</p>
     <p>The inputs are synthetic. We build once, then run each program in a fresh process for every sample. <!--order--> We time startup, reading, processing, writing to a pipe and exit. Builds, input generation and output checks happen outside the timer.</p>
     <p>The first three jobs match independent reference outputs byte for byte. For HTML, key order and JSON escaping can differ. We check decoded JSON during warmup, then compare each output byte for byte with that program’s verified answer. The <a href="links.html#small-page-and-loopback-http">small page and loopback tests</a> use a separate runner.</p>
-    <p>We check each qq application with <code>qq safety --json</code>. The four files use no <code>trust</code>, <code>uses mem</code> or external functions. Imported library code can use them. Both qq builds must report the same digest for the program and its imports.</p>
-    <p>The <a href="results.json" download>raw data</a> include all nanosecond samples, the schedule from the runner and SHA-256 digests for the archive, qq compiler, sources and executables. For Python we hash the interpreter. The direct and native views share the same Rust, Go and Python samples. The <a href="trials.json" download>agent trial data</a> come from separate builds.</p>
-    <p>For a separate workload, <a href="examples.html#process-two-request-streams">run qq-data from a source checkout</a>. It groups requests from CSV and NDJSON and writes JSON and HTML. The timings and ZIP above cover only the four jobs on this page.</p>
+    <p>We check each qq application with <code>qq safety --json</code>. The four files use no <code>trust</code>, <code>uses mem</code> or external functions. Imported library code can use them. The runner checks the executable against the qq build receipt, which also records the digest of the source and its imports.</p>
+    <p>The <a href="results.json" download>raw data</a> include all nanosecond samples, the schedule from the runner and SHA-256 digests for the archive, qq compiler, sources and executables. For Python we hash the interpreter. The <a href="trials.json" download>agent trial data</a> come from separate builds.</p>
+  </section>
+  <section class="workload" id="runners">
+    <h2>More programs to try</h2>
+    <p>These four programs have their own runners. Use a <a href="contributing.html#build-and-test">source checkout</a> on Linux x86-64. The timings and ZIP above cover only the request report, stack profile, terrain routes and HTML catalogue.</p>
+    <p><a href="<!--runners-->/data/README.md#run">qq-data</a> reads CSV and NDJSON and writes JSON and HTML. <a href="<!--runners-->/http/README.md#run">qq-http</a> serves JSON over loopback. <a href="<!--runners-->/rg/README.md#run">qq-rg</a> searches a directory tree in parallel.</p>
+    <p><a href="<!--runners-->/gzip/README.md">qq-gzip</a> compresses a 200 MiB file. Compare sizes and times with GNU gzip and Python zlib.</p>
   </section>
 </main>
 <!--footer-->

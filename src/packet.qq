@@ -7,7 +7,7 @@ main() uses io alloc:
  n=r.u16_be() !short {
   return puts("Missing length")
  }
- body=r.take(n) !short {
+ body=r.take_str(n) !short {
   return puts("Incomplete packet")
  }
  puts(f"{n} B -> {body}")

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 
-const labels = {qq:'qq (ai.txt)', qq_skill:'qq (SKILL.md)', rust:'Rust', go:'Go', blood:'Blood'}
+const labels = {qq:'qq', rust:'Rust', go:'Go', blood:'Blood'}
+const setups = ['qq','qq_skill','rust','go','blood']
 const tasks = {'release-verifier':'Release verifier', 'http-queue':'HTTP job queue', 'csv-rules':'CSV rules checker'}
 const counts = ['sourceTokens','turns','discoveryTurns','toolCalls','commands','failedCommands','errors',
   'wallSeconds','inputTokens','uncachedInputTokens','cacheReadTokens','outputTokens','binaryBytes']
@@ -23,19 +24,19 @@ function check(data) {
     fields(t, ['id','name','task','workload','qqCommit','rustCrates','arms'])
     assert(t.name === tasks[t.id] && commit(t.qqCommit) && validText(t.task) && validText(t.workload))
     assert(Array.isArray(t.rustCrates) && t.rustCrates.every(validText) && (t.id === 'release-verifier') === !t.rustCrates.length)
-    assert.deepEqual(t.arms.map(a => a.id), Object.keys(labels))
+    assert.deepEqual(t.arms.map(a => a.id), setups)
     for (const a of t.arms) {
-      const timing = a.id.startsWith('qq') ? ['runtimeMs','directMs'] : ['runtimeMs']
-      fields(a, ['id','accepted',...counts,...timing])
+      fields(a, ['id','accepted',...counts,'runtimeMs'])
       const context = t.id+' '+a.id
       assert.equal(a.accepted, true, context+' acceptance')
       for (const k of counts) assert(Number.isSafeInteger(a[k]) && a[k] >= 0, context+' '+k)
       assert(a.sourceTokens && a.turns && a.wallSeconds && a.binaryBytes && a.inputTokens && a.outputTokens, context)
-      assert(a.discoveryTurns <= a.turns && a.failedCommands <= a.commands && a.uncachedInputTokens <= a.inputTokens, context)
-      for (const k of timing) {
-        const ms = a[k]
-        assert(Array.isArray(ms) && ms.length === 3 && ms.every(n => Number.isFinite(n) && n >= 0.1 && Number.isSafeInteger(n*10)), context+' '+k)
-      }
+      assert(a.discoveryTurns <= a.turns && a.failedCommands <= a.commands, context)
+      // Each turn contributes at most its cache reads to the cached part of the input.
+      const cached = a.inputTokens - a.uncachedInputTokens
+      assert(cached >= 0 && cached <= a.cacheReadTokens, context+' cached input')
+      const ms = a.runtimeMs
+      assert(Array.isArray(ms) && ms.length === 3 && ms.every(n => Number.isFinite(n) && n >= 0.1 && Number.isSafeInteger(n*10)), context+' runtimeMs')
     }
   }
 }
@@ -62,11 +63,18 @@ function scoreboard(data) {
     html.push('<details'+(id ? ' id="'+id+'"' : '')+'><summary>'+htmlText(title)+'</summary>')
     text.push('### '+title,'')
   }
-  function builds(caption, arms) {
-    table(caption, ['Setup','Source tokens','Wall (s)','Failed / total commands','Turns','Turns before coding','Input tokens','Output tokens'],
-      arms.map(a => [labels[a.id],a.sourceTokens,a.wallSeconds,a.failedCommands+' / '+a.commands,a.turns,a.discoveryTurns,a.inputTokens,a.outputTokens]))
+  function builds(caption, arms, column='Language') {
+    table(caption, [column,'Source tokens','Wall (s)','Failed / total commands','Turns','Turns before coding','Input tokens','Output tokens'],
+      arms.map(a => [a.label || labels[a.id],a.sourceTokens,a.wallSeconds,a.failedCommands+' / '+a.commands,a.turns,a.discoveryTurns,a.inputTokens,a.outputTokens]))
   }
-  const totals = Object.keys(labels).map((id,i) => {
+  function timings(caption, arms, column='Program') {
+    table(caption,[column,'Median (ms)','Min (ms)','Max (ms)'],arms.map(a=>{
+      const [min,median,max] = a.runtimeMs.toSorted((a,b)=>a-b)
+      return [a.label || labels[a.id],median.toFixed(1),min.toFixed(1),max.toFixed(1)]
+    }))
+  }
+  const main = arms => arms.filter(a=>a.id!=='qq_skill')
+  const all = setups.map((id,i) => {
     const row = {id,label:labels[id]}
     for (const k of counts) {
       row[k] = trials.reduce((sum,t) => sum+t.arms[i][k],0)
@@ -74,10 +82,11 @@ function scoreboard(data) {
     }
     return row
   })
+  const totals = main(all)
   const heading = 'Coding agent trials'
   html.push('<h2>'+heading+'</h2>')
   text.push('## '+heading,'')
-  paragraph('We asked coding agents to build a release verifier, an HTTP job queue and a tool that checks CSV rows against TOML rules. Each task had two qq runs with different guides and one run each in Rust, Go and Blood. All 15 submissions passed the reported acceptance and stress tests. With one run per setup, we can’t tell how much the results vary.')
+  paragraph('We asked coding agents to build a release verifier, an HTTP job queue and a tool that checks CSV rows against TOML rules. We used ai.txt for qq. We also tried the same tasks with SKILL.md and show those runs separately. All 15 submissions passed the reported acceptance and stress tests. There’s only one run per setup.')
   paragraph(method.scope)
   html.push('<p class="more-columns">Scroll the tables sideways for turns and agent token counts.</p>')
   builds('Build totals across three tasks',totals)
@@ -88,23 +97,20 @@ function scoreboard(data) {
     details(t.name,'trial-'+t.id)
     const deps = t.rustCrates.length ? 'Rust used '+t.rustCrates.join(', ')+'.' : 'All programs used the standard library only.'
     paragraph(t.task+' qq '+versions.qq+' at '+t.qqCommit+'. '+deps)
-    builds(t.name+' · Agent effort',t.arms)
-    paragraph(t.workload+' Times cover the whole workload. Each range spans three interleaved runs. Hardware and build flags were only partially recorded.')
-    const rows = []
-    for (const a of t.arms) {
-      function timing(name, values) {
-        const [min,median,max] = [...values].sort((a,b) => a-b)
-        rows.push([name,median.toFixed(1),min.toFixed(1),max.toFixed(1)])
-      }
-      if (a.directMs) {
-        const guide = a.id==='qq' ? 'ai.txt' : 'SKILL.md'
-        timing('qq (direct) · '+guide,a.directMs)
-        timing('qq (C11+Clang) · '+guide,a.runtimeMs)
-      } else timing(labels[a.id],a.runtimeMs)
-    }
-    table(t.name+' · Program runtime', ['Program','Median (ms)','Min (ms)','Max (ms)'],rows)
+    const programs = main(t.arms)
+    builds(t.name+' · Agent effort',programs)
+    paragraph(t.workload+' Each range covers three runs.')
+    timings(t.name+' · Program runtime',programs)
     html.push('</details>')
   }
+  details('A second run with SKILL.md','skill-runs')
+  const extra = trials.map(t=>({...t.arms.find(a=>a.id==='qq_skill'),label:t.name}))
+  const total = all.find(a=>a.id==='qq_skill')
+  paragraph('We changed the starting guide for qq. With one run per task, we can’t tell how much difference the guide made.')
+  builds('Agent effort with SKILL.md',[...extra,{...total,label:'Total'}],'Task')
+  timings('Program runtime with SKILL.md',extra,'Task')
+  paragraph('We counted '+number(total.errors)+' diagnostic matches in these three runs.')
+  html.push('</details>')
   details('How to read these trials')
   paragraph('The '+date+' trials used qq '+versions.qq+' and Blood '+versions.blood+' at '+versions.bloodCommit+'. The reports omit Rust and Go versions.')
   for (const k of ['setup','build','agentTokens']) paragraph(method[k])

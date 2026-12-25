@@ -7,10 +7,11 @@ qq init demo</pre>
 <p>Scripts can use <code>qq init demo --json</code> for the second command. It prints the new directory and whether it’s a library.</p>
 <p>Replace <code>units/src/lib.qq</code> with a function that converts kibibytes to bytes and a test for it.</p>
 <pre><code><!--library--></code></pre>
-<p>Run the test, then add the library to the app.</p>
+<p>Run the test, preview the dependency and then add it to the app. The preview can populate the cache. It leaves <code>qq.toml</code> and <code>qq.lock</code> alone.</p>
 <pre>cd units
 qq t -t interp
 cd ../demo
+qq add ../units --dry-run --json
 qq add ../units</pre>
 <h2 id="import">Import the library</h2>
 <p>Replace <code>demo/src/main.qq</code> with this program. The first part of the import is the package name. The second is the module in its <code>src</code> directory.</p>
@@ -19,7 +20,7 @@ qq add ../units</pre>
 <p>Adding the library records its location in <code>qq.toml</code> and a hash of its contents in <code>qq.lock</code>. The app uses a cached copy. Edit the original <code>units/src/lib.qq</code>, rerun its test and repeat <code>qq add ../units</code> in the app to accept the change.</p>
 <p>In <a href="editor.html">VS Code</a>, Go to Definition opens the original file when it matches the cached copy and qq can tell which checkout it came from. Otherwise it opens the cached file.</p>
 <h2 id="permissions">Review dependency permissions</h2>
-<p>With a <a href="contributing.html#build-and-test">compiler built from source</a>, try <code>qq add ../units --dry-run --json</code>. Our conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code> or <code>extern</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
+<p>The conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code> or <code>extern</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
 <p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>demo/qq.toml</code> and repeat the preview.</p>
 <pre><code>[allow-unsafe]
 units = ["trust"]</code></pre>
@@ -36,7 +37,7 @@ units = ["trust"]</code></pre>
 <ul>
   <li>On a fresh machine, <code>qq sync --json</code> restores dependencies. In CI, run <code>git diff --exit-code -- qq.lock</code> to catch unexpected changes.</li>
   <li>With a populated cache, <code>qq sync --locked --json</code> checks the lockfile, cached packages and local sources offline. It fails if any are missing or out of date.</li>
-  <li>With a compiler built from source, run <code>qq pkg-verify --json</code> to check the manifest, lockfile, local sources and cached packages.</li>
+  <li>Run <code>qq pkg-verify --json</code> to check the manifest, lockfile, local sources and cached packages, including their effects.</li>
   <li>Use <code>qq list --json</code> to see what’s locked and <code>qq rm units</code> to remove a dependency.</li>
 </ul>
 <p><a href="stability.html#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide.html#projects-and-dependencies">Cheatsheet</a> · <a href="agents.html">Agent guide</a></p>

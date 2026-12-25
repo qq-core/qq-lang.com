@@ -1,4 +1,4 @@
-"""Freeze a paired whole-program run for the site."""
+"""Freeze a whole-program run for the site."""
 import ast
 import gzip
 import json
@@ -23,22 +23,19 @@ sys.path.insert(0, str(apps))
 from run import (LANGS, TASKS, RSS_METHOD, build, check_app, digest, round_orders, sha,
                  source_digest, source_metrics, source_paths)
 
-paired = json.loads(results.read_text())
-direct, native = "qq (direct)", "qq (C11+Clang)"
-targets = paired["qq_targets"]
-target = {"Linux x86_64": "x86_64-linux", "Linux aarch64": "aarch64-linux"}
+result = json.loads(results.read_text())
 qq = Path(os.environ.get("QQ_BIN", root / "bin/qq")).absolute()
 env = dict(os.environ, QQ_STD=str(root / "std"))
-assert paired["compiler_sha256"] == sha(qq.read_bytes()), "Use the compiler from the paired run."
-assert paired["peak_rss"] == RSS_METHOD
-assert targets == {direct: target[paired["platform"]], native: "native"}
-assert paired["target"] == "both" and paired["runs"] == 10 and paired["warmup"] == 1
-assert list(paired["tasks"]) == list(TASKS)
-assert paired["versions"].keys() == LANGS.keys() | {"Clang"}
-assert all(paired["versions"].values()) and paired["cpu"] and paired["os_version"]
-assert re.fullmatch(r"\d{4}-\d\d-\d\d", paired["date"])
-assert len(paired["cpu_affinity"]) == 1 and type(paired["cpu_affinity"][0]) is int and paired["cpu_affinity"][0] >= 0
-labels = [direct, native, "Rust", "Go", "Python"]
+assert result["compiler_sha256"] == sha(qq.read_bytes()), "Use the compiler from the measured run."
+assert result["peak_rss"] == RSS_METHOD
+assert result["platform"] in ("Linux x86_64", "Linux aarch64") and result["target"] == "native"
+assert result["runs"] == 12 and result["warmup"] == 1
+assert result["order_including_warmup"] == [list(row) for row in round_orders(LANGS, 12, 1)]
+assert list(result["tasks"]) == list(TASKS)
+assert result["versions"].keys() == LANGS.keys() | {"Clang"}
+assert all(result["versions"].values()) and result["cpu"] and result["os_version"]
+assert re.fullmatch(r"\d{4}-\d\d-\d\d", result["date"])
+assert len(result["cpu_affinity"]) == 1 and type(result["cpu_affinity"][0]) is int and result["cpu_affinity"][0] >= 0
 paths = source_paths(TASKS)
 files = [apps / "fixtures.py", *(p for group in paths.values() for p in group.values())]
 
@@ -48,31 +45,27 @@ subprocess.run(["git", "diff", "--exit-code", "--quiet", compiler_revision, "--"
 files.append(apps / "run.py")
 metrics = source_metrics(paths, qq, env)
 sources = {}
-for name, task in paired["tasks"].items():
+for name, task in result["tasks"].items():
     rows, src = task["programs"], paths[name]
-    assert list(rows) == labels, name
+    assert list(rows) == list(LANGS), name
     sources[name] = {lang: p.read_bytes().decode("utf-8") for lang, p in src.items()}
     assert task["qq_safety"] == check_app(qq, src["qq"], env)
     with tempfile.TemporaryDirectory() as tmp:
-        commands = build(src, Path(tmp), qq, targets, env)
+        commands = build(src, Path(tmp), qq, env)
         binaries = {label: digest(cmd[0]) for label, cmd in commands.items()}
-        assert task["qq_source_sha256"] == source_digest(targets, commands, binaries, paired["versions"]["qq"])
+        assert task["qq_source_sha256"] == source_digest(result["target"], commands, binaries, result["versions"]["qq"])
         for label, attrs in binaries.items():
             assert all(rows[label][k] == v for k, v in attrs.items()), (name, label, "executable")
-    for label, row in rows.items():
-        lang = "qq" if label in targets else label
+    for lang, row in rows.items():
         expected = metrics[src[lang].name]
         assert expected["o200k"], "Set QQ_TIKTOKEN_PATH to the js-tiktoken package directory."
-        assert all(row[k] == v for k, v in expected.items()), (name, label, "source")
+        assert all(row[k] == v for k, v in expected.items()), (name, lang, "source")
         assert sha(sources[name][lang].encode()) == row["sha256"]
         assert re.fullmatch("[0-9a-f]{64}", row["exe_sha256"])
         assert all(type(row[k]) is int and row[k] > 0 for k in ("exe_bytes", "peak_kib"))
-        assert len(row["ns"]) == paired["runs"] and all(type(n) is int and n > 0 for n in row["ns"])
+        assert len(row["ns"]) == result["runs"] and all(type(n) is int and n > 0 for n in row["ns"])
         if name == "links":
             assert row["output_bytes"] > 0 and re.fullmatch("[0-9a-f]{64}", row["output_sha256"])
-    if name == "links":
-        for key in ("output_bytes", "output_sha256"):
-            assert rows[direct][key] == rows[native][key]
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / name
         output = TASKS[name](path)
@@ -99,36 +92,33 @@ for i, w in enumerate(grid):
     grid[i] = w * 8 + parent
 
 
-# Keep existing JSON readers working. The two views share the Rust, Go and Python samples.
-def view(backend):
-    tasks = {}
-    for name, task in paired["tasks"].items():
-        rows = task["programs"]
-        tasks[name] = dict(task, programs={lang: rows[backend if lang == "qq" else lang] for lang in LANGS})
-    return dict(platform=paired["platform"], target=targets[backend], versions=paired["versions"], tasks=tasks)
-
-
-method = {k: paired[k] for k in ("date", "cpu", "cpu_affinity", "os_version", "runs", "warmup", "qq_targets",
-                                 "compiler_sha256", "peak_rss")}
-method["order_including_warmup"] = list(round_orders(labels, paired["runs"], paired["warmup"]))
-method["sampling"] = "One interleaved run. The direct and native views share the same Rust, Go and Python samples."
-report = dict(compiler_revision=compiler_revision, method=method, direct=view(direct), native=view(native),
-              sources=sources, width=width, height=height)
+method = {k: result[k] for k in ("date", "cpu", "cpu_affinity", "os_version", "runs", "warmup", "compiler_sha256",
+                                 "peak_rss", "order_including_warmup")}
+report = dict(compiler_revision=compiler_revision, method=method, platform=result["platform"], target=result["target"],
+              versions=result["versions"], tasks=result["tasks"], sources=sources, width=width, height=height)
 data.mkdir(exist_ok=True)
 with (data / "terrain.gz").open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as out:
     out.write(grid)
 
 
-# Move the guide to the ZIP root. Link missing docs to the measured checkout.
+# The guide and its links can be newer than the measured compiler.
+guide_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+
 def guide_link(match):
-    href = urljoin("bench/apps/", match[1])
+    if match[1] == "#separate-runners":
+        return "](https://qq-lang.com/benchmarks/#runners)"
+    if match[1] == "../../README.md#how-fast-is-qq":
+        return "](https://qq-lang.com/benchmarks/)"
+    href = urljoin("bench/apps/README.md", match[1])
     path = root / href.partition("#")[0]
     if path not in files and not any(f.parent == path for f in files):
-        href = urljoin(f"https://github.com/qq-core/qq/blob/{compiler_revision}/", href)
+        kind = "tree" if path.is_dir() else "blob"
+        href = urljoin(f"https://github.com/qq-core/qq/{kind}/{guide_revision}/", href)
     return f"]({href})"
 
 
-# Copy intact definitions for the paired runner. The other suites need files outside the ZIP.
+# Copy intact definitions for the whole-program runner. The other suites need files outside the ZIP.
 def helpers(file, *names):
     text = file.read_text(encoding="utf-8")
     body = ast.parse(text).body
@@ -157,13 +147,18 @@ with zipfile.ZipFile(data / "apps.zip", "w") as archive:
         info.external_attr = 0o100644 << 16
         archive.writestr(info, contents, compress_type=zipfile.ZIP_DEFLATED)
 
-    guide = re.sub(r"\]\(([^)]+)\)", guide_link, (apps / "README.md").read_text(encoding="utf-8"))
-    guide = guide.replace("From the repository root", "From the extracted folder")
+    guide = (apps / "README.md").read_text(encoding="utf-8")
+    # Only the whole-program runner ships in the ZIP. Keep the link to the other runners.
+    guide = guide.partition("\n## Separate runners\n")[0]
+    guide = re.sub(r"\]\(([^)]+)\)", guide_link, guide)
+    guide = guide.replace("the repository root", "the extracted folder")
+    for command in re.findall(r"^python3 (?:-B )?(\S+\.py)\b", guide, re.MULTILINE):
+        assert root / command in files, f"Guide uses a script outside the ZIP: {command}"
     sdk = 'export QQ_BIN="$PWD/bin/qq"'
     assert sdk in guide
     guide = guide.replace(sdk, 'export QQ_BIN="$HOME/.qq/bin/qq"')
     title, body = guide.split("\n\n", 1)
-    setup = f"We used {paired['versions']['qq']} at [revision {compiler_revision[:7]}](https://github.com/qq-core/qq/tree/{compiler_revision}). The programs and runner are complete. The ZIP includes the parts of `measure.py` and `compare_langs.py` they use. Adjust `QQ_BIN` below to point to the matching compiler. Set `QQ_STD` to the absolute path of its `std` folder if you keep the library elsewhere."
+    setup = f"We used {result['versions']['qq']} at [revision {compiler_revision[:7]}](https://github.com/qq-core/qq/tree/{compiler_revision}). The programs and runner are complete. The ZIP includes the parts of `measure.py` and `compare_langs.py` they use. Adjust `QQ_BIN` below to point to the matching compiler. Set `QQ_STD` to the absolute path of its `std` folder if you keep the library elsewhere."
     write("README.md", f"{title}\n\n{setup}\n\n{body}".encode())
     write("bench/measure.py", helpers(apps.parent / "measure.py", "ROOT", "RUN_A64", "require_tools", "run", "round_orders"))
     write("bench/agent_cost/compare_langs.py", helpers(apps.parent / "agent_cost/compare_langs.py",
