@@ -187,15 +187,17 @@ const dec=new TextDecoder('utf-8',{ignoreBOM:true}),enc=new TextEncoder();
   e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end);e.addEventListener('lostpointercapture',end);
   if(doc.defaultView&&doc.defaultView.addEventListener)doc.defaultView.addEventListener('blur',()=>end());
  };
- function fmtF64(v){
-  if(Number.isNaN(v))return 'nan';if(!Number.isFinite(v))return v<0?'-inf':'inf';
-  if(v===0)return Object.is(v,-0)?'-0':'0';
-  const s=v<0?'-':'',p=Math.abs(v).toExponential(14).split('e'),e=parseInt(p[1],10);
-  const tr=p[0].replace(/0+$/,'').replace(/\.$/,'');
-  if(e<-4||e>=15)return s+tr+'e'+(e>=0?'+':'-')+String(Math.abs(e)).padStart(2,'0');
-  const d=tr.replace('.','');if(e<0)return s+'0.'+'0'.repeat(-e-1)+d;
-  const il=e+1;return s+(il>=d.length?d+'0'.repeat(il-d.length):d.slice(0,il)+'.'+d.slice(il));
- }
+function fmtF64(v){
+ if(Number.isNaN(v))return 'nan';if(!Number.isFinite(v))return v<0?'-inf':'inf';if(v===0)return Object.is(v,-0)?'-0':'0';
+ const dv=new DataView(new ArrayBuffer(8));dv.setFloat64(0,v);const b=dv.getBigUint64(0),ex=Number((b>>52n)&2047n),fr=b&4503599627370495n;
+ let n=ex===0?fr:fr+(1n<<52n),e=ex===0?-1074:ex-1075,d=1n;if(e>=0)n<<=BigInt(e);else d<<=BigInt(-e);
+ const cmp=(q)=>{if(q>=0){const z=d*10n**BigInt(q);return n<z?-1:n>z?1:0;}const z=n*10n**BigInt(-q);return z<d?-1:z>d?1:0;};
+ let q=Math.floor(Math.log10(Math.abs(v)));while(cmp(q)<0)q--;while(cmp(q+1)>=0)q++;
+ const k=14-q;if(k>=0)n*=10n**BigInt(k);else d*=10n**BigInt(-k);let m=n/d,r=n%d,t=r*2n;
+ if(t>d||(t===d&&(m&1n)!==0n))m++;if(m>=1000000000000000n){m/=10n;q++;}const ds=m.toString().replace(/0+$/,'');
+ const sg=v<0?'-':'';if(q<-4||q>=15)return sg+ds[0]+(ds.length>1?'.'+ds.slice(1):'')+'e'+(q>=0?'+':'-')+String(Math.abs(q)).padStart(2,'0');
+ if(q<0)return sg+'0.'+'0'.repeat(-q-1)+ds;const il=q+1;return sg+(il>=ds.length?ds+'0'.repeat(il-ds.length):ds.slice(0,il)+'.'+ds.slice(il));
+}
  const outLn=(s)=>{if(state.out)state.out(s);else console.log(s);};
  const errLn=(s)=>{if(state.err)state.err(s);else console.error(s);};
  const outRaw=(b)=>outLn(dec.decode(b)),errRaw=(b)=>errLn(dec.decode(b));
