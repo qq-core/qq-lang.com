@@ -206,7 +206,12 @@ async function lessons(page, origin) {
   await page.goto(origin+'/docs/')
   const packet = await page.textContent('#packet-input')
   const tail = await page.textContent('#packet-tail')
-  await page.locator('article a[href*="example=packet"]').click()
+  const packetLink = page.locator('article a[href*="example=packet"]')
+  await Promise.all([
+    page.waitForURL(url=>(url.pathname.endsWith('/play.html') || url.pathname.endsWith('/play/')) && url.searchParams.get('example')==='packet',
+      {waitUntil:'domcontentloaded'}),
+    packetLink.click()
+  ])
   const program = await page.inputValue('#source')
   await page.fill('#input',packet)
   assert.equal(await execute(),'5 B -> Cocoa')
