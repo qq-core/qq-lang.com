@@ -57,7 +57,7 @@
       "id": "csv-rules",
       "name": "CSV rules checker",
       "task": "Compile TOML rules, evaluate CSV rows and generate an HTML report.",
-      "workload": "Validate, evaluate 50,000 rows against 30 rules and render the report on CPU 28.",
+      "workload": "Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU.",
       "qqCommit": "a4e55e7",
       "rustCrates": [
         "clap",
