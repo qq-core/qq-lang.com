@@ -7,6 +7,7 @@ We used qq build --release. On this machine that selects the native target with 
 
 One interleaved run. Each median covers 12 fresh processes after one warmup. Each program runs three times in each position. From the last warmup onwards, each follows every other program four times.
 Times include startup, file I/O and exit. They exclude builds, fixture generation and verification. All inputs are synthetic. Close results can switch order.
+The raw data have 16 result rows with 12 timings each. For 15 rows, the standard deviation was less than 5% of the mean. Go terrain had a 6.66% coefficient of variation, with a 12-run range of 5.788 to 7.199 ms.
 Peak KiB is the maximum resident set size from one extra run per program. We used GNU time and checked each output.
 Tokens count production source with o200k_base. We use qq fmt --pretty for qq and the checked-in formatting for Rust, Go and Python. We exclude tests and libraries. We timed the original files.
 Lines and full_tokens cover the original files, including comments and tests.
