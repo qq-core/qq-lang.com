@@ -12,6 +12,7 @@ const {checkGitHubLinks} = require('./src/github_links.cjs')
 // Check the source, including this file, and the two finished trees. Some text
 // comes from the compiler checkout and some files bypass save().
 const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[b]randex|dx[-_ ](?:lab|trials?)|t\d{2,}|f[-_]\d{3,}|(?:pass|train)\s*#\w*|board(?:_sub)?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
+const splitRow = /\bqq(?:\s*\(\s*|\s+)(?:direct\b|c11\s*\+\s*clang\b)|\bqq[-_](?:direct|native|targets)\b|\bdirectMs\b|--target\s+both\b/i
 const ignored = new Set(['.git','.proof','node_modules','out','public','logs','proof','tmp','__pycache__','.DS_Store'])
 function checkCopy(file, text) {
   // Short codes can occur by chance in embedded programs and compressed terrain.
@@ -21,8 +22,11 @@ function checkCopy(file, text) {
     .replace(/&(?:nbsp|tab|newline);/gi,' ').replace(/&num;/gi,'#').replace(/&hyphen;|[‐‑–]/g,'-')
     .replace(/&(?:lowbar|underbar);/gi,'_').replace(/&period;/gi,'.')
     .replace(/[\u200B-\u200D\uFEFF]/g,'').normalize('NFKC')
-  const match = internal.exec(copy) || internal.exec(copy.replace(/<\/?(?:em|strong|b|i|code|span)\b[^>]*>/gi,''))
-  if (match) throw Error('Internal identifier in '+file+':'+match.input.slice(0,match.index).split('\n').length)
+  const plain = copy.replace(/<\/?(?:em|strong|b|i|code|span)\b[^>]*>/gi,'')
+  for (const [pattern,reason] of [[internal,'Internal identifier'],[splitRow,'Unexpected benchmark label']]) {
+    const match = pattern.exec(copy) || pattern.exec(plain)
+    if (match) throw Error(reason+' in '+file+':'+match.input.slice(0,match.index).split('\n').length)
+  }
 }
 function checkTree(dir, source = false) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -34,16 +38,20 @@ function checkTree(dir, source = false) {
     if (entry.isDirectory()) checkTree(file,source)
     else {
       assert(entry.isFile(), 'Expected a regular file at '+relative)
-      if (!/\.(?:jpe?g|png|woff2?|wasm|gz|zip)$/i.test(name)) {
-        checkCopy(relative,new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(file)))
-      }
+      if (/\.(?:jpe?g|png|woff2?|wasm|gz)$/i.test(name)) continue
+      // Read names and text without extracting the downloadable source archive.
+      const bytes = /\.zip$/i.test(name) ? execFileSync(qq,['run','-t','interp',path.join(__dirname,'src/archive.qq'),'--',file],{
+        env:{...process.env,QQ_STD:path.join(root,'std')},maxBuffer:5*1024*1024
+      }) : fs.readFileSync(file)
+      checkCopy(relative,new TextDecoder('utf-8',{fatal:true}).decode(bytes))
     }
   }
 }
-checkTree(__dirname,true)
 
 const root = path.resolve(process.argv[2] || '..')
 const qq = path.resolve(process.argv[3] || path.join(root, 'bin/qq'))
+checkTree(__dirname,true)
+
 const view = path.resolve(process.argv[4] || root)
 const repository = 'qq-core/qq'
 const repo = 'https://github.com/' + repository

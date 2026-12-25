@@ -1,0 +1,9 @@
+import std/zip
+
+main() int uses io alloc:
+ data=fs.read_all(arg(1)) !_: return 1
+ contents=zip.parse_str(data.as_str(),512,4*1024*1024) !_: return 1
+ for i..contents.len():
+  puts(contents.entry_name(i))
+  puts(contents.entry_data(i))
+ 0
