@@ -94,7 +94,7 @@ units = ["trust"]</code></pre>
 members = ["apps/app", "libs/units"]</code></pre>
 <p>Run <code>qq sync</code> from the root to resolve the workspace and write its <code>qq.lock</code>. Run <code>qq test --workspace</code> to test all declared members.</p>
 <h2 id="native-links">Link a system library</h2>
-<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. The <a href="https://github.com/qq-core/qq/blob/a2e1f49a96958580e41931507dd87d3d37bd0f01/examples/sqlite/README.md">SQLite example</a> declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
+<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. The <a href="https://github.com/qq-core/qq/blob/c5cc30b584de7462f068126c52f743cf973cd6b3/examples/sqlite/README.md">SQLite example</a> declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
 <p>A dependency that declares native libraries needs the app’s <code>extern</code> grant. Run <code>qq safety --json src/main.qq</code> to inspect link declarations. For test-only dependencies, use <code>qq safety --tests --json src/db_test.qq</code>.</p>
 <p><a href="stability/#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide/#projects-and-dependencies">Cheatsheet</a> · <a href="agents/">Agent guide</a></p>
 </article>

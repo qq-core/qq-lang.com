@@ -55,15 +55,21 @@ function fmtF64(v){
  const errLn=(s)=>{if(state.err)state.err(s);else console.error(s);};
  const outRaw=(b)=>outLn(dec.decode(b)),errRaw=(b)=>errLn(dec.decode(b));
  const allocStr=(b)=>{const p=state.exports.qq_alloc(b.length+1)>>>0,u=new Uint8Array(state.mem.buffer);u.set(b,p);u[p+b.length]=0;return p;};
+ let textBytes;
  const sendText=(ci,invoke,v)=>{
-   const b=enc.encode(v),p=allocStr(b);try{
+   let b,u;
+   if(v.length<=65536&&enc.encodeInto){
+    u=textBytes;
+    if(!u||u.length<3*v.length){let n=512;while(n<3*v.length)n*=2;u=new Uint8Array(n);}
+    textBytes=null;
+    b=u.subarray(0,enc.encodeInto(v,u).written);
+   }else b=enc.encode(v);
+   const p=allocStr(b);if(u)textBytes=u;try{
     if(invoke===undefined)callCb(ci,BigInt(p),BigInt(b.length));else callCb(invoke,BigInt(ci),BigInt(p),BigInt(b.length));
    }finally{state.exports.qq_free(p);}
  };
  const onInput=(id,cb,invoke)=>{const e=getEl(id);e?.addEventListener('input',ev=>sendText(cb>>>0,invoke,String(ev?.target?.value??e.value??'')));};
  const retBytes=(b,ol)=>{const o=ol>>>0;if(b===null){if(o)new DataView(state.mem.buffer).setBigUint64(o,0n,true);return 0;}const p=allocStr(b);if(o)new DataView(state.mem.buffer).setBigUint64(o,BigInt(b.length),true);return p;};
- const argCache=new Map(),argBytesCache=new Map();
- const argBytes=k=>{let b=argBytesCache.get(k);if(!b){b=enc.encode(state.args[k]);argBytesCache.set(k,b);}return b;};
  return{env:{
   trap(c){throw{qqTrap:c>>>0};},
   exit(c){throw{qqExit:BigInt.asUintN(64,c)};},
