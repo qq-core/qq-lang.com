@@ -41,7 +41,7 @@
 
 <main class="wrap docs">
 <details><summary>Documentation <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><aside><div class="kicker">qq v0.8.19</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/" aria-current="page">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside></details>
-<aside><div class="kicker">qq v0.8.19</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/" aria-current="page">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1 id="working-on-qq">Working on qq</h1><p class="edition">From <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/CONTRIBUTING.md">qq f911c60</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.19/CONTRIBUTING.md">v0.8.19 release source</a></p>
+<aside><div class="kicker">qq v0.8.19</div><a href="docs/">Overview</a><a href="install/">Install</a><a href="learn/">First program</a><a href="guide/">Cheatsheet</a><a href="packages/">Packages</a><a href="examples/">Examples</a><a href="editor/">VS Code</a><a href="contributing/" aria-current="page">Build and test</a><a href="reference/">Language reference</a><a href="library/">Standard library</a><a href="stability/">Stability</a><a href="benchmarks/">Benchmarks</a><a href="links/">HTML extraction</a><a href="agents/">For agents</a></aside><article id="main" tabindex="-1"><h1 id="working-on-qq">Working on qq</h1><p class="edition">From <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/CONTRIBUTING.md">qq cfb9fb4</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.19/CONTRIBUTING.md">v0.8.19 release source</a></p>
 <p>To write a qq program, <a href="https://qq-lang.com/install/">install qq</a>. To work on the compiler, start with a Rust toolchain that supports the 2024 edition. The bootstrap compiler has no external Rust dependencies. Native builds use Clang.</p>
 <h2 id="find-the-code">Find the code</h2>
 <div tabindex="0" class="scroll-table"><table>
@@ -52,39 +52,39 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/src/">src/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/src/">src/</a></td>
 <td>Rust bootstrap compiler and CLI</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/selfhost/src/">selfhost/src/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/selfhost/src/">selfhost/src/</a></td>
 <td>Compiler written in qq, including the native code generators</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/std/">std/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/std/">std/</a></td>
 <td>Standard library and its inline tests</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/">examples/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/">examples/</a></td>
 <td>Worked examples for native, browser and embedded targets</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/tests/qq/">tests/qq/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/tests/qq/">tests/qq/</a></td>
 <td>Focused language and library regressions in qq</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/tests/compiler/">tests/compiler/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/tests/compiler/">tests/compiler/</a></td>
 <td>Rust integration tests grouped by compiler behavior</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/bench/">bench/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/bench/">bench/</a></td>
 <td>Compiler comparisons, conformance checks, and benchmarks</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/skills/qq/">skills/qq/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/skills/qq/">skills/qq/</a></td>
 <td>Compact language and tool guide for agents</td>
 </tr>
 <tr>
-<td><a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/editors/">editors/</a></td>
+<td><a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/editors/">editors/</a></td>
 <td>Editor support</td>
 </tr>
 </tbody></table></div>
@@ -104,7 +104,7 @@ qq d tests/qq/*.qq examples/*.qq examples/multi/main.qq std/*.qq
 </code></pre>
 <p>For a staged compiler outside its installation tree, point <code>QQ_STD</code> at the matching trusted SDK. From this checkout, run <code>QQ_STD=&quot;$PWD/std&quot; /tmp/stage1 check selfhost/src/main.qq</code>. A discovered project <code>std/</code> directory alone does not grant SDK privileges.</p>
 <h2 id="try-the-examples">Try the examples</h2>
-<p><a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/frames.qq">Frames</a> shows a fixed-size queue, partial input and borrowed fields. <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/logging.qq">Logging</a> reads a stream of JSON events and counts malformed records. <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/channels.qq">Channels</a> counts newlines and bytes in parallel and prints results in argument order. <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/multi/main.qq">Percentiles</a> calls a sibling module to sort millisecond samples and report nearest-rank p50 and p95. <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/contracts.qq">Contracts</a> renders a latency chart and lets the verifier check its array bounds. <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/elf_header.qq">ELF headers</a> reads the entry point of a Linux binary without running it.</p>
+<p><a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/frames.qq">Frames</a> shows a fixed-size queue, partial input and borrowed fields. <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/logging.qq">Logging</a> reads a stream of JSON events and counts malformed records. <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/channels.qq">Channels</a> counts newlines and bytes in parallel and prints results in argument order. <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/multi/main.qq">Percentiles</a> calls a sibling module to sort millisecond samples and report nearest-rank p50 and p95. <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/contracts.qq">Contracts</a> renders a latency chart and lets the verifier check its array bounds. <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/elf_header.qq">ELF headers</a> reads the entry point of a Linux binary without running it.</p>
 <pre tabindex="0"><code class="language-sh">qq run examples/frames.qq
 qq run examples/logging.qq
 qq run examples/channels.qq -- README.md examples/frames.qq
@@ -126,10 +126,10 @@ qq run examples/upload.qq
 qq find &quot;format float without allocation&quot;
 qq test -k downmix tests/qq/iteration.qq
 </code></pre>
-<p>In <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/ledger.qq">Ledger</a>, <code>str.split_once(s, sep str) ?(str, str)</code> returns two slices that borrow the line. <code>decimal.parse(s str) ?Decimal</code> reads the amount without allocating. The number survives <code>line.clear()</code>.</p>
-<p><a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/upload.qq">Upload</a> feeds borrowed parts to <code>gzip_enc.encoder()</code> and returns an owned <code>str.Buf</code> once the whole form is valid. To stream to a file where partial output is acceptable, call <code>file.write_all(out.as_str())?</code> then <code>out.clear()</code> after each <code>enc.write(chunk, &amp;out)</code> and after <code>enc.finish(&amp;out)</code>.</p>
-<p><a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/tests/qq/iteration.qq">Downmix</a> mixes two adjacent channels in place and appends each CSV row with <code>out.push(f&quot;\n{i:04d},{sample:.2f}&quot;)</code>. For a single value without allocation, pass a 320-byte array to <code>str_float.fixed(sample,2,scratch)</code>. Finite results borrow the array.</p>
-<p><a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/dylib_math.qq">Geometry</a> exports qq functions to C. Build the static library and include its generated header to pass points by value. This client prints <code>5</code>.</p>
+<p>In <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/ledger.qq">Ledger</a>, <code>str.split_once(s, sep str) ?(str, str)</code> returns two slices that borrow the line. <code>decimal.parse(s str) ?Decimal</code> reads the amount without allocating. The number survives <code>line.clear()</code>.</p>
+<p><a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/upload.qq">Upload</a> feeds borrowed parts to <code>gzip_enc.encoder()</code> and returns an owned <code>str.Buf</code> once the whole form is valid. To stream to a file where partial output is acceptable, call <code>file.write_all(out.as_str())?</code> then <code>out.clear()</code> after each <code>enc.write(chunk, &amp;out)</code> and after <code>enc.finish(&amp;out)</code>.</p>
+<p><a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/tests/qq/iteration.qq">Downmix</a> mixes two adjacent channels in place and appends each CSV row with <code>out.push(f&quot;\n{i:04d},{sample:.2f}&quot;)</code>. For a single value without allocation, pass a 320-byte array to <code>str_float.fixed(sample,2,scratch)</code>. Finite results borrow the array.</p>
+<p><a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/dylib_math.qq">Geometry</a> exports qq functions to C. Build the static library and include its generated header to pass points by value. This client prints <code>5</code>.</p>
 <pre tabindex="0"><code class="language-sh">mkdir -p target
 qq build -t staticlib --emit-header -o target/geometry.a examples/dylib_math.qq
 clang -std=c11 -Itarget -x c - -x none target/geometry.a -lm -o target/distance &lt;&lt;&#39;C&#39;
@@ -141,12 +141,12 @@ int main(void) {
 C
 target/distance
 </code></pre>
-<p>Run the <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/window_ui.qq">window demo</a> without opening a window. It replays pointer and keyboard input, resizes the window and reports frame checksums. It uses the CPU when Metal is unavailable.</p>
+<p>Run the <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/window_ui.qq">window demo</a> without opening a window. It replays pointer and keyboard input, resizes the window and reports frame checksums. It uses the CPU when Metal is unavailable.</p>
 <pre tabindex="0"><code class="language-sh">QQ_WINDOW_HEADLESS=1 qq run -t native --release examples/window_ui.qq
 </code></pre>
-<p><a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/web_ui.qq">Web settings</a> uses the same controls and draw list for WebGPU and Canvas2D. Run <code>qq run -t web examples/web_ui.qq</code> in the Node runner or set <code>QQ_WEB_GPU=0</code> to exercise the software renderer.</p>
-<p>For WebGL2 and Web Audio, run the <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/examples/web.md">waveform example</a> in a browser and the <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/bench/README.md#checks">browser checks</a> for the generated host.</p>
-<p>Keep small syntax and compiler regressions in <a href="https://github.com/qq-core/qq/tree/f911c60edca9f7626fcd636d9ce036ca1982d859/tests/qq/">tests/qq/</a>. Keep the inline tests for a worked example beside that program.</p>
+<p><a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/web_ui.qq">Web settings</a> uses the same controls and draw list for WebGPU and Canvas2D. Run <code>qq run -t web examples/web_ui.qq</code> in the Node runner or set <code>QQ_WEB_GPU=0</code> to exercise the software renderer.</p>
+<p>For WebGL2 and Web Audio, run the <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/examples/web.md">waveform example</a> in a browser and the <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/bench/README.md#checks">browser checks</a> for the generated host.</p>
+<p>Keep small syntax and compiler regressions in <a href="https://github.com/qq-core/qq/tree/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/tests/qq/">tests/qq/</a>. Keep the inline tests for a worked example beside that program.</p>
 <h2 id="integrate-with-qq">Integrate with qq</h2>
 <p>Pin the compiler and <code>std/</code> to the same revision. Use <code>qq --version</code> to identify the release and <code>qq help COMMAND</code> for its flags. Check the <a href="stability/#surface-classification-matrix">stability of each interface</a> before depending on its output.</p>
 <pre tabindex="0"><code class="language-sh">qq c --json examples/frames.qq
@@ -154,7 +154,7 @@ qq check --fix --dry-run --json examples/frames.qq
 printf &#39;c\nx decode -b 512\nownership decode\nimpact decode --tests\n&#39; | qq serve examples/frames.qq
 </code></pre>
 <p>Read <a href="stability/#cli-json-envelopes">the JSON and session contracts</a> before integrating. Route diagnostics by code. For E130, inspect both the use site and the optional <code>mutation</code> location. A dry run can report edits and still fail the check. Use <code>qq check --fix --atomic</code> to recheck before writing. Close stdin to end a session.</p>
-<p>Run the <a href="https://github.com/qq-core/qq/blob/f911c60edca9f7626fcd636d9ce036ca1982d859/bench/README.md#checks">protocol checks</a> when changing diagnostics, edits or the query session.</p>
+<p>Run the <a href="https://github.com/qq-core/qq/blob/cfb9fb45603d8a9ece4163ad0c0e2b6643651537/bench/README.md#checks">protocol checks</a> when changing diagnostics, edits or the query session.</p>
 <h2 id="propose-a-change">Propose a change</h2>
 <ul>
 <li>Test observable behavior. Extend an existing case where possible and keep a separate regression when it catches a distinct failure. For a compiler change, check both implementations and each affected backend.</li>

@@ -252,7 +252,8 @@ function fmtF64(v){
  };
  const auEmpty=new Float32Array(0),auCopy=(x,p,n,ch,o,from)=>{if(n<0||ch<0||n>0xffff_ffff||ch>0xffff_ffff||o>0xffff_ffff||p>0xffff_ffff)return 0;ch>>>=0;o>>>=0;n>>>=0;if(ch>=x.numberOfChannels)return 0;const m=o<x.length?Math.min(n,x.length-o):0,v=m?auF32(p,m):auEmpty;(from?x.copyFromChannel:x.copyToChannel).call(x,v,ch,o);return 1;};
  const auFits=(ch,n)=>ch>=1&&ch<=32&&n>0&&ch*n<=0x3fffffff;
- const argCache=new Map();
+ const argCache=new Map(),argBytesCache=new Map();
+ const argBytes=k=>{let b=argBytesCache.get(k);if(!b){b=enc.encode(state.args[k]);argBytesCache.set(k,b);}return b;};
  return{env:{
   trap(c){throw{qqTrap:c>>>0};},
   exit(c){throw{qqExit:BigInt.asUintN(64,c)};},
