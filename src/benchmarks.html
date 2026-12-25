@@ -59,7 +59,7 @@
     <p>These five programs have their own runners. Use a <a href="contributing.html#build-and-test">source checkout</a> on Linux x86-64. The timings and ZIP above cover only the request report, stack profile, terrain routes and HTML catalogue.</p>
     <p><a href="<!--runners-->/data/README.md#run">qq-data</a> streams seven million synthetic requests from CSV and NDJSON, then checks every output byte against a reference. <a href="<!--runners-->/http/README.md#run">qq-http</a> serves JSON over loopback. <a href="<!--runners-->/rg/README.md#run">qq-rg</a> searches a directory tree in parallel.</p>
     <p><a href="<!--runners-->/gzip/README.md">qq-gzip</a> compresses a 200 MiB file. Compare sizes and times with GNU gzip and Python zlib.</p>
-    <p><a href="<!--runners-->/hash/README.md#run">qq-hash</a> streams SHA-256 and CRC-32 across 1 GiB of file data, then authenticates the sorted manifest with HMAC-SHA-256.</p>
+    <p><a href="<!--runners-->/hash/README.md#run">qq-hash</a> streams SHA-256 and CRC-32 across 1 GiB of file data, then adds an HMAC-SHA-256 tag using the public benchmark key.</p>
   </section>
 </main>
 <!--footer-->

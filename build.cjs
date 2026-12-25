@@ -11,7 +11,7 @@ const {checkGitHubLinks} = require('./src/github_links.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
 // comes from the compiler checkout and some files bypass save().
-const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[b]randex|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_sub)?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
+const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[b]randex|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[m]3[ab]|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_sub)?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
 const splitRow = /\bqq(?:\s*\(\s*|\s+)(?:direct\b|native\b|c11(?:\s*\+\s*clang)?\b)|\bqq['’]s?\s+(?:direct|native|c11)\b|\bqq[-_](?:direct|native|targets)\b|\bdirectMs\b|--target\s+both\b|\b(?:direct|native)\s+(?:and|vs\.?|versus)\s+(?:native|c11|clang)\b|\bboth\s+qq\s+(?:builds?|backends?)\b/i
 const ignored = new Set(['.git','.proof','node_modules','out','public','logs','proof','tmp','__pycache__','.DS_Store'])
 function checkCopy(file, text) {
