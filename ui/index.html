@@ -187,9 +187,10 @@ const dec=new TextDecoder('utf-8',{ignoreBOM:true}),enc=new TextEncoder();
   e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end);e.addEventListener('lostpointercapture',end);
   if(doc.defaultView&&doc.defaultView.addEventListener)doc.defaultView.addEventListener('blur',()=>end());
  };
+const f64dv=new DataView(new ArrayBuffer(8));
 function fmtF64(v){
  if(Number.isNaN(v))return 'nan';if(!Number.isFinite(v))return v<0?'-inf':'inf';if(v===0)return Object.is(v,-0)?'-0':'0';
- const dv=new DataView(new ArrayBuffer(8));dv.setFloat64(0,v);const b=dv.getBigUint64(0),ex=Number((b>>52n)&2047n),fr=b&4503599627370495n;
+ f64dv.setFloat64(0,v);const b=f64dv.getBigUint64(0),ex=Number((b>>52n)&2047n),fr=b&4503599627370495n;
  let n=ex===0?fr:fr+(1n<<52n),e=ex===0?-1074:ex-1075,d=1n;if(e>=0)n<<=BigInt(e);else d<<=BigInt(-e);
  const cmp=(q)=>{if(q>=0){const z=d*10n**BigInt(q);return n<z?-1:n>z?1:0;}const z=n*10n**BigInt(-q);return z<d?-1:z>d?1:0;};
  let q=Math.floor(Math.log10(Math.abs(v)));while(cmp(q)<0)q--;while(cmp(q+1)>=0)q++;
