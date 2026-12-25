@@ -146,18 +146,18 @@
     <div class="summit">
       <div class="speeds" aria-live="polite" aria-atomic="true"><div data-panel="reports">
       <h3>Summarise a million HTTP requests by route.</h3>
-      <div class="scroll-table"><table aria-label="Request report"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>48.36</td><td>42,480</td><td>212</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#reports">Rust</a></th><td>83.28</td><td>42,960</td><td>296</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#reports">Go</a></th><td>107.56</td><td>65,040</td><td>376</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#reports">Python</a></th><td>464.67</td><td>54,720</td><td>221</td></tr></tbody></table></div>
+      <div class="scroll-table"><table aria-label="Request report"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>55.82</td><td>42,480</td><td>212</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#reports">Rust</a></th><td>96.18</td><td>42,960</td><td>296</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#reports">Go</a></th><td>124.25</td><td>66,000</td><td>376</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#reports">Python</a></th><td>547.61</td><td>54,480</td><td>221</td></tr></tbody></table></div>
       <p>Compared with Rust, the qq version ran in <b>42% less time</b> with <b>28% fewer source tokens</b>.</p>
       <a href="benchmarks/#reports">Source and timings <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div><div data-panel="stacks" hidden>
       <h3>Build a profile from 200,000 stack samples.</h3>
-      <div class="scroll-table"><table aria-label="Stack profile"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>21.41</td><td>14,676</td><td>204</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#stacks">Rust</a></th><td>23.80</td><td>14,400</td><td>284</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#stacks">Go</a></th><td>22.67</td><td>22,800</td><td>338</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#stacks">Python</a></th><td>118.63</td><td>13,680</td><td>144</td></tr></tbody></table></div>
-      <p>Compared with Rust, the qq version ran in <b>10% less time</b> with <b>28% fewer source tokens</b>.</p>
+      <div class="scroll-table"><table aria-label="Stack profile"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>27.66</td><td>14,684</td><td>204</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#stacks">Rust</a></th><td>29.93</td><td>14,160</td><td>284</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#stacks">Go</a></th><td>28.20</td><td>22,800</td><td>338</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#stacks">Python</a></th><td>147.44</td><td>13,920</td><td>144</td></tr></tbody></table></div>
+      <p>Compared with Rust, the qq version ran in <b>8% less time</b> with <b>28% fewer source tokens</b>.</p>
       <a href="benchmarks/#stacks">Source and timings <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div><div data-panel="terrain" hidden>
       <h3>Find the cheapest paths on a 768 × 512 map.</h3>
-      <div class="scroll-table"><table aria-label="Terrain routing"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>4.63</td><td>3,840</td><td>475</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#terrain">Rust</a></th><td>5.44</td><td>4,080</td><td>607</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#terrain">Go</a></th><td>5.25</td><td>4,080</td><td>596</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#terrain">Python</a></th><td>77.38</td><td>14,160</td><td>479</td></tr></tbody></table></div>
-      <p>Compared with Rust, the qq version ran in <b>15% less time</b> with <b>22% fewer source tokens</b>.</p>
+      <div class="scroll-table"><table aria-label="Terrain routing"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>5.59</td><td>3,840</td><td>475</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#terrain">Rust</a></th><td>6.36</td><td>4,080</td><td>607</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#terrain">Go</a></th><td>6.05</td><td>4,080</td><td>596</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#terrain">Python</a></th><td>83.82</td><td>14,160</td><td>479</td></tr></tbody></table></div>
+      <p>Compared with Rust, the qq version ran in <b>12% less time</b> with <b>22% fewer source tokens</b>.</p>
       <a href="benchmarks/#terrain">Source and timings <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div></div>
       <div class="peak" aria-hidden="true">
@@ -165,10 +165,10 @@
         <img src="explorer.svg" width="424" height="356" loading="lazy" alt="">
       </div>
     </div>
-    <p>qq 0.8.17 · Intel Core i9-14900K · Linux x86_64. Median of 12 runs with identical output.</p>
+    <p>qq 0.8.19 · Intel Core i9-14900K · Linux x86_64. Median of 12 runs with identical output.</p>
     <details class="method">
       <summary>How we measured</summary>
-      <p>We built the qq programs with <code>qq build --release</code> at <a href="https://github.com/qq-core/qq/tree/ada6cc2813fabaad52d144b0e7e31e05d229b117">ada6cc2</a>. After one warmup, we timed each program from startup to exit, including file I/O. We measured peak memory separately.</p>
+      <p>We built the qq programs with <code>qq build --release</code> at <a href="https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1">7edf94e</a>. After one warmup, we timed each program from startup to exit, including file I/O. We measured peak memory separately.</p>
       <p>Tokens count production source with o200k_base. We use qq fmt --pretty for qq and the checked-in formatting for Rust, Go and Python. We exclude tests and libraries. We timed the original files.</p>
     </details>
     <details class="effort">
@@ -238,13 +238,13 @@
     <div>
       <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5h14v14H5zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></svg>
       <h2>The compiler</h2>
-      <p>The <a href="https://github.com/qq-core/qq/tree/22a8c3a405af004956640141c77b9bed58e3c2a0/selfhost/src">qq compiler</a> is written in qq. It builds native binaries and WebAssembly without a garbage collector.</p>
+      <p>The <a href="https://github.com/qq-core/qq/tree/6a7b84d891574bd5ff636b7057434aebedffc408/selfhost/src">qq compiler</a> is written in qq. It builds native binaries and WebAssembly without a garbage collector.</p>
       <a href="learn/">Read a program <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
     <div>
       <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>
       <h2>What can I build?</h2>
-      <p>Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph</a> in your browser or boot a <a href="https://github.com/qq-core/qq/blob/22a8c3a405af004956640141c77b9bed58e3c2a0/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
+      <p>Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph</a> in your browser or boot a <a href="https://github.com/qq-core/qq/blob/6a7b84d891574bd5ff636b7057434aebedffc408/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
       <a href="examples/">See the examples <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
     <div>

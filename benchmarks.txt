@@ -1,8 +1,8 @@
 # Whole programs
 
-2026-12-25 · Intel Core i9-14900K · Linux x86_64 · 6.8.0-31-generic · CPU 0
-qq 0.8.17 · rustc 1.100.1 · go1.27.5 · Python 3.12.3 · Ubuntu clang version 18.1.3 (1ubuntu1)
-[Compiler and standard library](https://github.com/qq-core/qq/tree/ada6cc2813fabaad52d144b0e7e31e05d229b117)
+2026-12-25 · Intel Core i9-14900K · Linux x86_64 · 6.8.0-31-generic · CPU 13
+qq 0.8.19 · rustc 1.100.1 · go1.27.5 · Python 3.12.3 · Ubuntu clang version 18.1.3 (1ubuntu1)
+[Compiler and standard library](https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1)
 We used qq build --release. On this machine that selects the native target with Clang at -O3. The runner adds --receipt to record the build and -o to name the executable. Rust used rustc --edition=2024 -F unsafe-code -O with --remap-path-prefix. Go used go build -trimpath. Both remove the checkout path. Python used the interpreter running the benchmark.
 
 One interleaved run. Each median covers 12 fresh processes after one warmup. Each program runs three times in each position. From the last warmup onwards, each follows every other program four times.
@@ -13,30 +13,30 @@ Lines and full_tokens cover the original files, including comments and tests.
 
 Production tokens across requests, stacks and terrain · qq 891 · Rust 1,187 · Go 1,310 · Python 844
 job	program	lines	full_tokens	median_ms	min_ms	max_ms	peak_kib	prod_o200k	test_o200k	qq_pretty_prod_o200k
-reports	qq	21	204	48.36	47.60	49.10	42480	204	0	212
-reports	Rust	40	296	83.28	82.78	84.71	42960	296	0	
-reports	Go	57	376	107.56	106.60	109.70	65040	376	0	
-reports	Python	32	221	464.67	458.94	476.29	54720	221	0	
-stacks	qq	21	193	21.41	21.20	22.14	14676	193	0	204
-stacks	Rust	31	284	23.80	23.43	27.86	14400	284	0	
-stacks	Go	54	338	22.67	21.87	24.20	22800	338	0	
-stacks	Python	19	144	118.63	117.50	121.34	13680	144	0	
-terrain	qq	43	421	4.63	4.49	5.51	3840	421	0	475
-terrain	Rust	58	607	5.44	5.24	6.84	4080	607	0	
-terrain	Go	72	596	5.25	4.89	6.39	4080	596	0	
-terrain	Python	61	479	77.38	72.85	78.90	14160	479	0	
-links	qq	112	1247	7.69	7.33	8.00	7440	1064	183	1154
+reports	qq	21	204	55.82	51.86	58.50	42480	204	0	212
+reports	Rust	40	296	96.18	92.06	99.78	42960	296	0	
+reports	Go	57	376	124.25	118.84	126.68	66000	376	0	
+reports	Python	32	221	547.61	520.76	564.15	54480	221	0	
+stacks	qq	21	193	27.66	25.43	29.15	14684	193	0	204
+stacks	Rust	31	284	29.93	28.94	33.32	14160	284	0	
+stacks	Go	54	338	28.20	25.92	30.57	22800	338	0	
+stacks	Python	19	144	147.44	143.39	154.51	13920	144	0	
+terrain	qq	43	421	5.59	5.34	5.82	3840	421	0	475
+terrain	Rust	58	607	6.36	6.19	6.48	4080	607	0	
+terrain	Go	72	596	6.05	5.79	7.20	4080	596	0	
+terrain	Python	61	479	83.82	82.71	88.19	14160	479	0	
+links	qq	112	1247	9.59	8.39	9.77	7680	1064	183	1154
 
 reports — Read a million requests. For each of 128 routes, count requests and server errors, sum the bytes and find p50, p95 and p99 latency. qq sorts integer latencies with a radix hybrid. Rust uses sort_unstable.
 stacks — Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order. Here and in the request report, qq uses OS-seeded SipHash-1-3 for string keys. Rust uses its default HashMap.
 terrain — Find the cheapest route from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost per cell. Each step costs 1 to 9. All four implementations cycle through ten distance buckets. A separate priority queue checks every distance, including the marker for water and unreachable land.
 links — Extract 8,192 links and 16,384 form controls from a generated page and write JSON. The parsers do different work. qq uses std/html, Python uses html.parser, and Go and Rust scan tags themselves. The Rust file also implements JSON escaping and HTTP over TCP. We show only the qq timing here. The download includes all four programs.
 
-The HTML check compares decoded JSON, then verifies each serialization byte for byte. The other three jobs match the reference byte for byte.
+The HTML programs return equal parsed JSON. Go and Python serialize some values differently, so the runner checks each verified output byte for byte. The other three jobs match the reference byte for byte.
 The source panels, results.json and apps.zip show the measured files. The source_updates object holds newer qq files separately. Each qq build receipt covers the executable and the source with its imports.
 Unpack apps.zip on Linux x86-64 or AArch64 with GNU time. Pick an available CPU. On Apple Silicon macOS omit taskset -c 0 and --rss. Set QQ_BIN to the absolute path of the matching qq executable and QQ_STD to the corresponding std folder. For source counts install Node.js and set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. Run this from the extracted folder.
 
-taskset -c 0 python3 -B bench/apps/run.py --runs 12 --rss --json
+taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json
 
 [Raw samples and source](https://qq-lang.com/results.json) · [Runner and programs](https://qq-lang.com/apps.zip) · [Agent guide](https://qq-lang.com/llms.txt)
 
