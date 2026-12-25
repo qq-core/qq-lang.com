@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182 180" width="182" height="180" role="img" aria-label="The ferry passing the lighthouse on Rottnest Island">
+<path fill="#90dbce" d="M0 0h182v180H0z"/>
+<circle fill="#ffcf62" cx="105" cy="72" r="44"/>
+<path fill="#fff5cf" d="M0 36h12a8 8 0 0 1 11-5 10 10 0 0 1 19 1 7 7 0 0 1 9 4h6v3H0zm124 24h7a6 6 0 0 1 8-4 12 12 0 0 1 23-1q8-1 10 5h10v3h-58Z"/>
+<path stroke="#174143" stroke-width="2.3" stroke-linecap="round" fill="none" d="M138 26q6-1 9 5 1-7 9-9m-45 0q5-2 8 2 1-5 6-7m-50 37q4 0 6 4 2-6 7-6M41 23v-6"/>
+<path fill="#1e4b47" d="M31 34h20l-3-7-7-5-7 5zm2 0h16v13H33z"/>
+<path fill="#ffce59" d="M36 35h5v9h-5z"/>
+<path fill="#fdf2d4" d="M34 47h14l6 47H28z"/>
+<path fill="#7cbcae" d="M42 47h6l6 47h-9z"/>
+<path fill="#244746" d="M28 44h26v5H28zm11 11h3v7h-3zm-1 17h3v7h-3z"/>
+<path fill="#db7248" d="M30 48h22v4H30zm2 15h18l1 7H31z"/>
+<path fill="#548d76" d="m0 79 15-3 15 9 14-2 36 11 19 12H0zm114 27 33-10 14 2 21-12v20Z"/>
+<path fill="#205751" d="M0 83q12-6 21 3 10-2 14 7 17-3 24 6l12 7H0zm135 23 22-6 7 1 18-7v12Z"/>
+<path fill="#329484" d="M0 105h182v75H0z"/>
+<path fill="#96e2c3" d="m0 105 93 1-19 3-74 2zm150 1 32-1v4zM1 114h44l-8 3H0z"/>
+<g stroke="#12353a" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="none" stroke-width="3" d="M103 89V65m-6 8h13M19 113h41M19 118v-5m10 5v-5m10 5v-5"/>
+ <path fill="#c36648" stroke-width="2.5" d="M102 64 86 66l5 4-5 4 16-2Z"/>
+ <path fill="#fdf4d7" stroke-width="3" d="M60 106 64 84h54l12 21zm-23 15 4-18h94l9 15z"/>
+ <path fill="#183f41" stroke="none" d="M69 89h10v8H68zm15 0h10v8H84zm15 0h15l5 8H99zM48 108h9v7H48zm13 0h9v7h-9zm13 0h9v7h-9zm13 0h9v7h-9zm13 0h9v7h-9zm13 0h16l5 7h-21z"/>
+ <path fill="#edb442" stroke-width="2.8" d="M60 84h60l-3-5H64Z"/>
+ <path fill="#ffcc58" stroke-width="3.2" d="m15 119 95 1 55-7-19 25-16 7H33Z"/>
+ <path fill="#134748" stroke-width="2.5" d="m24 132 86 1 46-9-15 19-17 3H35Z"/>
+ <path fill="#fff0d6" stroke-width="2" d="M58 123a8 8 0 1 0 0 .1m-5 .1a3 3 0 1 0 0 .1" fill-rule="evenodd"/>
+</g>
+<path fill="#fff9db" d="m0 131 15 4 3-6 16 12 18-2 26 6-5-6 37 6q14-10 24-8l15-7-3 6 21-8-4 7 19-2v17H0Z"/>
+<path fill="#1e746b" d="M0 136q45 21 82 10l-6 6q36-2 65-10l-9 7 50-11v42H0Z"/>
+<path fill="#94eac8" d="m0 146 41 10-41-4zm58 15 44-5-7 5zm78-6 46-6v4l-36 4z"/>
+<path fill="#144947" d="M0 159q67 21 118 3l-7 6q43-1 71-9v21H0Z"/>
+</svg>

@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#fff">
 <title>The qq Programming Language</title>
 <link rel="icon" href="qq.svg" type="image/svg+xml">
-<script src="site.js"></script>
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="home.css?v=5">
+<script src="site.js?v=2"></script>
+<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="home.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,9 +18,9 @@
   <div class="wrap welcome">
     <div class="summary">
       <h1>A general-purpose language <em>for <span>coding agents.</span></em></h1>
-      <p>Try qq in your browser. See how much code an agent wrote and how long the work took.</p>
+      <p>The goal is fewer tokens and less time from edit to tested code.</p>
       <div class="actions">
-        <a class="button primary" href="#start">Get started <!--arrow--></a>
+        <a class="button primary" href="#start">Install qq <!--arrow--></a>
         <button class="button" id="agent"><!--copy--> Copy agent prompt</button>
       </div>
     </div>
@@ -78,31 +78,72 @@
     </div>
   </div>
   <div class="below">
-    <p><span id="status" role="status">Runs in your browser.</span> <a href="#how">How it works</a></p>
+    <p><span id="status" role="status">Runs in your browser.</span> <a href="#how">How qq checks memory</a></p>
     <span id="matched"></span>
     <p id="mixed" hidden>Some lines use the original qq syntax.</p>
   </div>
 </section>
 <!--overview-->
+<section class="wrap safety" id="how" aria-labelledby="memory">
+  <h2 id="memory">Memory safety</h2>
+  <p><code>guest</code> points to Cocoa’s ferry seat. If Pip takes it, the compiler rejects any later read through <code>guest</code>.</p>
+  <div class="pad" data-result="keep">
+    <div>
+      <div class="tools">
+        <code>main.qq</code>
+        <button id="change-return" class="button" hidden>Remove return</button>
+        <button id="copy-ferry" class="icon" aria-label="Copy ticket printer code" title="Copy main.qq" hidden><!--copy--></button>
+      </div>
+      <pre id="printer"><!--ferry--></pre>
+    </div>
+    <div class="booking">
+      <div class="tools">
+        <div class="styles" role="group" aria-label="Ferry booking" id="booking" hidden>
+          <button value="keep" aria-pressed="true">As booked</button>
+          <button value="cancel" aria-pressed="false">Cocoa cancels</button>
+        </div>
+      </div>
+      <div class="counter">
+        <div class="ticket">
+          <img src="ferry.svg" loading="lazy" alt="" width="182" height="180">
+          <div class="route">
+            <span>Fremantle <!--arrow--></span>
+            <b>Rottnest</b>
+            <small>Passenger</small>
+            <strong id="passenger"><!--guest--></strong>
+          </div>
+          <div class="stub" aria-hidden="true"><small>Seat</small><b>1A</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="verdict" role="status"><span id="finding">Line 7 prints Cocoa’s ticket.</span></div>
+  </div>
+  <details>
+    <summary>How qq checks both paths</summary>
+    <p>qq’s experimental checker builds a safety control-flow graph (SCFG). It checks the cancellation path even when you select “As booked”.</p>
+    <pre id="ferry-log" hidden></pre>
+    <!--checkTicket-->
+  </details>
+</section>
 <div class="details">
-  <section class="wrap columns" id="how">
+  <section class="wrap columns">
     <div>
       <!--chip-->
-      <h2>Write it in qq</h2>
-      <p>The compiler checks ownership, borrows and effects. There’s no garbage collector or lifetime syntax. The <a href="<!--tree-->/selfhost/src">compiler itself</a> is written in qq.</p>
+      <h2>The compiler</h2>
+      <p>The <a href="<!--tree-->/selfhost/src">qq compiler</a> is written in qq. It builds native binaries and WebAssembly without a garbage collector.</p>
       <a href="learn.html">Read a program <!--arrow--></a>
     </div>
     <div>
       <!--code-->
-      <h2>What can it build?</h2>
+      <h2>What can I build?</h2>
       <p>Parse a <a href="examples.html#where-did-the-time-go">server log</a>, draw a <a href="flame.html">flame graph</a> in your browser or boot a <a href="<!--blob-->/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
       <a href="examples.html">See the examples <!--arrow--></a>
     </div>
     <div>
       <!--terminal-->
-      <h2>Give it to your agent</h2>
-      <p>Pick one tool from your project. Ask your agent to port it to qq. Run the same tests and see where it gets stuck.</p>
-      <a href="agents.html">Try the agent guide <!--arrow--></a>
+      <h2>For coding agents</h2>
+      <p>Your agent can ask qq which tests call a function, what it borrows and where it allocates memory.</p>
+      <a href="agents.html">Agent guide <!--arrow--></a>
     </div>
   </section>
 </div>
@@ -110,27 +151,27 @@
   <section id="start">
     <h2>Install qq <!--version--></h2>
     <!--setup-->
-    <p class="fine"><a data-install href="install.html">Install guide</a> · <a data-install href="install.html#downloads">Archives and checksums</a> · <a href="contributing.html#build-and-test">Build from source</a></p>
+    <p class="fine"><a data-install href="install.html">Install guide</a> · <a data-install href="install.html#downloads">Downloads</a> · <a href="contributing.html#build-and-test">Build from source</a></p>
   </section>
   <section>
-    <h2>Try your first edit</h2>
-    <p>Start in an empty directory. You get a program and a test.</p>
+    <h2>Your first program</h2>
+    <p><span>Expect <code>ok 1</code> from the test, then <code>hello</code>.</span></p>
     <!--starter-->
-    <p class="fine">You’ll see <code>ok 1</code>, then <code>hello</code>. Edit <code>src/main.qq</code> and rerun the test. <a href="examples.html">More examples</a></p>
+    <p class="fine">Edit <code>src/main.qq</code> and rerun the test.</p>
   </section>
 </div>
 <section class="wrap limits">
   <details><summary>What runs in this playground?</summary>
-    <p>The self-hosted qq compiler runs as WebAssembly in your browser. Your code stays on this device. Programs run in a worker with no filesystem or network access.</p>
-    <p>The short examples take input via <code>arg(1)</code> and print to standard output or standard error. You can import <!--modules-->. Each run has three seconds. Source, input and combined output are limited to 16 KiB each.</p>
-    <p><a href="<!--gameRepo-->">Dead Shift</a> rebuilds four game files in your browser, up to 64 KiB in total. Its qq renderer uses <code>std/webgl</code>. Download the project to keep your edits or change the renderer and shaders.</p>
+    <p>The compiler runs locally in WebAssembly. Programs run in a worker without filesystem or network access.</p>
+    <p>Read input with <code>arg(1)</code>. Each run has three seconds and 16 KiB each for source, input and combined output. Available modules include <!--modules-->.</p>
+    <p><a href="<!--gameRepo-->">Dead Shift</a> rebuilds four game files in your browser, up to 64 KiB in total. Its qq renderer uses <code>std/webgl</code>. Download the project to keep your edits.</p>
   </details>
 </section>
 </main>
 <!--footer-->
 <!--clipboard-->
-<script src="install.js" defer></script>
+<script src="install.js?v=2" defer></script>
 <script src="highlight.js"></script>
 <script src="programs.js"></script>
-<script src="playground.js?v=8"></script>
+<script src="playground.js?v=9"></script>
 </body></html>

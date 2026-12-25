@@ -140,6 +140,10 @@ dialog::backdrop{background:#0017117d}
   .footlinks{font-size:13px;column-gap:10px}
   .base img{width:54px}
 }
+@media(max-width:420px){
+  .footlinks{display:grid;grid-template-columns:repeat(3,auto);gap:10px 16px}
+  .base span{grid-column:2/-1}
+}
 @media(max-width:385px){
   .base .wrap{gap:6px}
   .base img{width:45px}

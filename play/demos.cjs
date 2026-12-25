@@ -318,6 +318,13 @@ async function main() {
     assert.match(await game.locator('#diagnostic').textContent(),/sound\.qq:.*missing_value/s)
     assert(await frame.evaluate(f => f.isConnected))
     await page.click('#open-game')
+    // The ticket printer checks both branches and keeps its output separate from the editor.
+    await page.click('#change-return')
+    await page.waitForSelector('#how [data-result=rejected]')
+    assert.match(await page.textContent('#ferry-log'),/main\.qq:7:\d+: error\[E130\]/)
+    await page.click('#booking [value=cancel]')
+    await page.click('#change-return')
+    await page.waitForFunction(()=>document.getElementById('passenger').textContent==='Pip')
     assert.equal(await page.locator('#out').textContent(),'Cocoa')
     const snapshot = JSON.parse(fs.readFileSync(path.join(root,'public/results.json'),'utf8'))
     assert.equal(await page.locator('.overview a[href*="/tree/"]').getAttribute('href'),

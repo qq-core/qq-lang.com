@@ -18,7 +18,7 @@ async function assets(name) {
   const compiler = name === 'compiler'
   const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
   async function download(file) {
-    const response = await fetch(compiler ? file+'?v=2' : file, {mode:'same-origin'})
+    const response = await fetch(compiler ? file+'?v=3' : file, {mode:'same-origin'})
     if (!response.ok) throw new Error('Could not load '+file)
     return response
   }
@@ -295,7 +295,7 @@ function selectExample(on) {
   if (game.hidden !== on) return
   if (on && running) { idle(); status('Stopped') }
   game.hidden = !on
-  document.querySelector('.pad').hidden = document.querySelector('.below').hidden = on
+  el('play').querySelector('.pad').hidden = el('play').querySelector('.below').hidden = on
   opener.setAttribute('aria-pressed',on)
   opener.title = on ? 'Back to '+name+'.qq' : 'Play Dead Shift here'
   const display = document.querySelector('.friend svg')

@@ -116,14 +116,27 @@ function overview(html,agents,checkout) {
     assert(positive(tokens))
     return row(a.label,[count(tokens),a.failedCommands+' / '+a.commands,count(a.wallSeconds)])
   })
+  const difference = (n,less) => Math.abs(n)+'% '+(n>0 ? less : 'more')
+  const work = {
+    reports:'Summarise a million HTTP requests by route.',
+    stacks:'Build a profile from 200,000 stack samples.',
+    terrain:`Find the cheapest paths on a ${width} × ${height} map.`
+  }
   const panels = comparisons.map((key,i)=>{
+    const [qq,rust] = readings[key]
+    const time = Math.round(100*(1-median(qq)/median(rust)))
+    const tokens = Math.round(100*(1-production(qq)/production(rust)))
+    const elapsed = time ? `${difference(time,'less')} time` : 'about the same time'
+    const size = tokens ? `${difference(tokens,'fewer')} source tokens` : 'about the same number of source tokens'
     const rows = readings[key].map((p,j)=>{
       const label = j===0 ? languages[j] : `<a href="benchmarks.html?versus=${languages[j]}#${key}">${languages[j]}</a>`
       return row(label,[ms(median(p)),count(p.peak_kib),count(production(p))])
     })
     return `<div data-panel="${key}"${i?' hidden':''}>
-      ${table(['Program','Median (ms)','Peak KiB','Tokens'],rows,jobs[key][0])}
-      <a href="benchmarks.html#${key}">${jobs[key][0]} · ${method.runs} runs and code ${arrow}</a>
+      <h3>${work[key]}</h3>
+      ${table(['Language','Time (ms)','Peak memory (KiB)','Source tokens'],rows,jobs[key][0])}
+      <p>Compared with Rust, the qq version ran in <b>${elapsed}</b> with <b>${size}</b>.</p>
+      <a href="benchmarks.html#${key}">Source and timings ${arrow}</a>
     </div>`
   }).join('')
   return `<section class="wrap overview" id="benchmarks" aria-labelledby="measures" data-picker="job">
@@ -138,14 +151,19 @@ function overview(html,agents,checkout) {
         <img src="explorer.svg" width="424" height="356" loading="lazy" alt="">
       </div>
     </div>
-    <p>${html(snapshot.versions.qq)} at <a href="${checkout}">${revision.slice(0,7)}</a> · ${html(cpu)} · ${html(snapshot.platform)}. We used <code>qq build --release</code>. Medians cover ${method.runs} runs after one warmup and include startup, file I/O and exit. We measured peak memory in a separate run.</p>
-    <p>Production tokens across the three jobs (<code>o200k_base</code>)<br><strong>${sourceSize}</strong><br>We used <code>qq fmt --pretty</code> for qq and the checked-in formatting for the others. We excluded tests and libraries.</p>
-    <details class="effort">
-      <summary>How much work did the agents do?</summary>
-      <p>We asked coding agents to verify a release bundle, serve an HTTP job queue and check CSV rows against a set of rules. Each row totals one run per task, including retries. The qq agent started with ai.txt. See the <a href="benchmarks.html#skill-runs">second run with SKILL.md</a>. ${html(agents.scope)}</p>
-      ${table(['Language','Input + output tokens','Failed / total commands','Wall time (s)'],effort,'Agent effort across three tasks')}
+    <p>${html(snapshot.versions.qq)} · ${html(cpu)} · ${html(snapshot.platform)}. Median of ${method.runs} runs with identical output.</p>
+    <details class="method">
+      <summary>How we measured</summary>
+      <p>We built the qq programs with <code>qq build --release</code> at <a href="${checkout}">${revision.slice(0,7)}</a>. After one warmup, we timed each program from startup to exit, including file I/O. We measured peak memory separately.</p>
+      <p>${sizes}</p>
     </details>
-    <div class="bench-links"><a id="all-results" href="benchmarks.html">All results ${arrow}</a><a href="benchmarks.html#agents">Agent trials and methods ${arrow}</a></div>
+    <details class="effort">
+      <summary>Agent time and token use</summary>
+      <p>Agents built a release verifier, an HTTP job queue and a CSV checker. Totals include all retries. The qq agent used <code>ai.txt</code>. ${html(agents.scope)}</p>
+      ${table(['Language','Input + output tokens','Failed / total commands','Wall time (s)'],effort,'Agent effort across three tasks')}
+      <p><a href="benchmarks.html#agents">Full trials</a> · <a href="benchmarks.html#skill-runs">qq with SKILL.md</a></p>
+    </details>
+    <div class="bench-links"><a id="all-results" href="benchmarks.html">All benchmarks ${arrow}</a></div>
   </section>`
 }
 

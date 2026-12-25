@@ -1,4 +1,5 @@
 /// A fresh Wasm instance compiles one snippet or the four Dead Shift files.
+extern "scfg" _scfg() word uses io
 extern "file_count" _file_count() word uses io
 extern "source" _source(id word, p *byte, cap word) word uses io
 extern "module_bytes" _module(p const *byte, n word, unsigned bool) uses io
@@ -31,6 +32,11 @@ _compile(files const []str) int:
  for d in ctx.decls:
   if !game&&d.kind==ast.DK_EXTERN {io.eprintln("External functions are unavailable in the playground.");return 1}
  if !play_std.load(&ctx,files): return 1
+ // The ferry example asks for a separate, check-only SCFG pass.
+ if !game&&trust { _scfg() }!=0:
+  sm=chk.check_ex(&ctx,false,false,false,0,safety_cfg_cutover=true)
+  report=scfg_cutover.run(&sm)
+  return if ctx.errs==0&&report.complete&&report.summaries_converged&&report.frontend_ok: 0 else: 1
  sm=chk.check(&ctx)
  if ctx.errs!=0: return 1
  if sm.main_fn==ast.NO {io.eprintln("No main() function found.");return 1}

@@ -174,7 +174,7 @@ async function deadShift() {
 
 function runtime(compiler, reader) {
   const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
-  save('playground.js', read('src/runner.js') + '\n' + read('src/playground.js'))
+  save('playground.js', ['runner','playground','ferry'].map(name=>read('src/'+name+'.js')).join('\n'))
   save('compiler.wasm', compiler)
   save('worker.js', worker)
   // Offline previews cannot fetch file URLs. Load the fallback only on first use.
@@ -196,7 +196,7 @@ async function main() {
   for(const file of ['site.css','home.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
-  for(const file of ['wave.svg','quokka.svg','terminal.svg','tracks.svg','summit.svg','explorer.svg']) save(file,read('brand/'+file))
+  for(const file of ['wave.svg','quokka.svg','terminal.svg','tracks.svg','summit.svg','explorer.svg','ferry.svg']) save(file,read('brand/'+file))
   save('sans.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexsans.woff2')))
   save('sans-OFL.txt',read('brand/ibmplexsans-OFL.txt'))
   save('mono.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexmono.woff2')))
@@ -246,17 +246,28 @@ async function main() {
   const shell = (id,title,label='',code='') => template('shell.html',{id,title,label,code,copy:icons.copy})
   const commands = shell('commands','install commands')
   const setup = template('setup.html',{number,commands})
-  const starter = shell('starter','first program commands','First program',
+  const starter = shell('starter','first program commands','Terminal',
     'qq init hello\ncd hello\nqq t -t interp\nqq run -t interp -- hello')
   const clipboard = template('clipboard.html',icons)
-  const main = template('index.html',{...icons,...sourceLinks,gameRepo,overview,header,footer,version,setup,starter,clipboard,
+  const highlight = require('./src/highlight.js')
+  const ferry = read('src/ferry.qq').trimEnd()
+  const ride = (source,arg) => run({compiler:mod,source,arg,scfg:true})
+  const ticket = ride(ferry,'keep')
+  assert.equal(ticket.stdout,'Cocoa\n')
+  assert.equal(ride(ferry,'cancel').stdout,'Pip\n')
+  const invalid = ride(ferry.replace('return ',''),'keep')
+  assert(!invalid.ok && !invalid.stdout)
+  assert.match(invalid.stderr,/main\.qq:7:\d+: error\[E130\]/)
+  const main = template('index.html',{...icons,...sourceLinks,gameRepo,overview,footer,version,setup,starter,clipboard,
+    header:header.replace('href="benchmarks.html"','href="#benchmarks"'),
+    ferry:highlight(ferry), guest:html(ticket.stdout.trim()),
+    checkTicket:shell('check-ticket','safety check command','Check locally','qq check --safety-cfg-cutover main.qq'),
     examples:buttons.join(''), first:html(p.source), input:html(p.input), output:html(p.output),
     reading:html(p.views[0].text), modules:modules.map(m => '<code>'+m+'</code>').join(', ')
   }).replaceAll('href="index.html#','href="#')
   save('index.html', main)
   save('play.html', main.replace('The qq Programming Language</title>', 'Playground · qq</title>'))
   const pages = docs(root, sourceLinks, origin, save)
-  const highlight = require('./src/highlight.js')
   for (const slug of ['docs','learn','install','packages']) {
     const body = template(slug+'.html',{
       sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,

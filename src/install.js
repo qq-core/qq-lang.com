@@ -4,7 +4,7 @@
   const buttons = [...setup.querySelectorAll('[data-os]')]
   const ci = document.getElementById('ci')
   const code = document.getElementById('commands')
-  const snippets = [...document.querySelectorAll('#starter,#update-commands code')].map(el => [el, el.firstChild.data])
+  const snippets = [...document.querySelectorAll('#starter,#check-ticket,#update-commands code')].map(el => [el, el.firstChild.data])
   const agentLink = document.getElementById('agent-install')
   const guide = document.querySelector('nav [data-install]')
   const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
