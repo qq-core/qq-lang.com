@@ -212,7 +212,7 @@ function forAgents(versions,checkout,origin,agents) {
   lines.push('',...keys.map(name=>name+' — '+jobs[name][1]),'',
     'The HTML programs return equal parsed JSON. Go and Python serialize some values differently, so the runner checks each verified output byte for byte. The other three jobs match the reference byte for byte.',
     'The source panels, results.json and apps.zip show the measured files. The source_updates object holds newer qq files separately. Each qq build receipt covers the executable and the source with its imports.',
-    'Unpack apps.zip on Linux x86-64 or AArch64 with GNU time. Pick an available CPU. On Apple Silicon macOS omit taskset -c 0 and --rss. Set QQ_BIN to the absolute path of the matching qq executable and QQ_STD to the corresponding std folder. For source counts install Node.js and set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. Run this from the extracted folder.',
+    'Unpack apps.zip on Linux x86-64 or AArch64 with GNU time. Pick an available CPU. On Apple Silicon macOS omit taskset and --rss. Set QQ_BIN to the absolute path of the matching qq executable and QQ_STD to the corresponding std folder. For source counts install Node.js and set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. Run this from the extracted folder.',
     '',command,'',
     `[Raw samples and source](${origin}results.json) · [Runner and programs](${origin}apps.zip) · [Agent guide](${origin}llms.txt)`,
     '',`[qq-data, qq-http, qq-rg, qq-gzip and qq-hash](${origin}benchmarks/#runners) have separate Linux runners. The times and ZIP above cover only the four measured programs.`,

@@ -45,7 +45,7 @@
   <section id="method">
     <h2>Run the whole programs yourself</h2>
     <p>We measured the compiler and standard library at <a href="<!--checkout-->"><!--revision--></a>. Download the <a href="apps.zip" download>source ZIP</a> for the runner and all 16 source files.</p>
-    <p>Unpack the ZIP. Set <code>QQ_BIN</code> to the full path of the matching compiler and <code>QQ_STD</code> to its <code>std</code> folder. Run this from the extracted folder on Linux x86-64 or AArch64 with GNU time installed. Choose an available CPU. On Apple Silicon macOS, omit <code>taskset -c 0</code> and <code>--rss</code>.</p>
+    <p>Unpack the ZIP. Set <code>QQ_BIN</code> to the full path of the matching compiler and <code>QQ_STD</code> to its <code>std</code> folder. Run this from the extracted folder on Linux x86-64 or AArch64 with GNU time installed. Choose an available CPU. On Apple Silicon macOS, omit <code>taskset</code> and <code>--rss</code>.</p>
     <pre tabindex="0"><code><!--command--></code></pre>
     <p class="fine"><!--versions--></p>
     <p><!--flags--> For token counts, install Node.js. Install <code>js-tiktoken</code> in the extracted folder or set <code>QQ_TIKTOKEN_PATH</code> to its package directory.</p>
