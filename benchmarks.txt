@@ -40,7 +40,7 @@ taskset -c 0 python3 -B bench/apps/run.py --runs 12 --rss --json
 
 [Raw samples and source](https://qq-lang.com/results.json) · [Runner and programs](https://qq-lang.com/apps.zip) · [Agent guide](https://qq-lang.com/llms.txt)
 
-[qq-data, qq-http, qq-rg and qq-gzip](https://qq-lang.com/benchmarks/#runners) have separate Linux runners. The times and ZIP above cover only the four measured programs.
+[qq-data, qq-http, qq-rg, qq-gzip and qq-hash](https://qq-lang.com/benchmarks/#runners) have separate Linux runners. The times and ZIP above cover only the four measured programs.
 
 ## Coding agent trials
 
