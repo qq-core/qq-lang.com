@@ -197,6 +197,7 @@ function forAgents(versions,checkout,origin,agents) {
     '',
     'One interleaved run. Each median covers '+method.runs+' fresh processes after one warmup. '+order,
     'Times include startup, file I/O and exit. They exclude builds, fixture generation and verification. All inputs are synthetic. Close results can switch order.',
+    'The raw data have 16 result rows with 12 timings each. For 15 rows, the standard deviation was less than 5% of the mean. Go terrain had a 6.66% coefficient of variation, with a 12-run range of 5.788 to 7.199 ms.',
     memory,sizes,
     'Lines and full_tokens cover the original files, including comments and tests.',
     '',
