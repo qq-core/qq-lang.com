@@ -180,6 +180,15 @@ async function lesson(page, origin) {
     await page.waitForSelector('#run:not(.busy)')
     return page.textContent('#out')
   }
+  // Keep all three events in one task so the worker cannot finish between key presses.
+  const shortcuts = await page.locator('#source').evaluate(source =>
+    ['ctrlKey','metaKey'].map(key => [false,true,false].map(repeat => {
+      const event = new KeyboardEvent('keydown',{key:'Enter',[key]:true,repeat,bubbles:true,cancelable:true})
+      source.dispatchEvent(event)
+      return event.defaultPrevented ? document.querySelector('#run span').textContent : 'ignored'
+    })))
+  assert.deepEqual(shortcuts,[['Stop','Stop','Run'],['Stop','Stop','Run']])
+  assert.equal(await page.textContent('#out'),'Program stopped.')
   await page.fill('#input',input.replace('href="/docs"',''))
   assert.equal(await execute(),'No output')
   await page.fill('#input',input.replace('href="/docs"','href=""'))
@@ -246,6 +255,13 @@ async function main() {
     for (const name of ['orbit','ui']) for (const gpu of [false,true]) for (const offline of [false,'http','file']) await run(browser,name,gpu,offline,origin)
     for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
     const page = await browser.newPage({hasTouch:true})
+    await page.goto(origin+'/play/?example=packet#start')
+    await page.click('[data-os=windows]')
+    await page.check('#ci')
+    assert.equal(await page.locator('#navbar a[href="docs/"]').evaluate(a=>a.href),origin+'/docs/')
+    await page.click('#run')
+    await page.waitForSelector('#run:not(.busy)')
+    assert.equal(await page.textContent('#out'),'6 B -> hello!')
     await page.goto(origin+'/')
     await page.locator('#source').focus()
     await page.keyboard.press('Control+Home')

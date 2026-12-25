@@ -40,7 +40,12 @@
           else url.searchParams.delete(key)
         }
         history.replaceState(null,'',url)
-        if (!agentLink) base.href = url
+        // The playground loads its workers and examples from the site root.
+        if (!agentLink) {
+          const home = new URL(base.href)
+          home.search = url.search
+          base.href = home
+        }
       } else history.replaceState({setup:choice.toString()},'')
     }
     if (agentLink) {

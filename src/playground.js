@@ -392,8 +392,9 @@ document.addEventListener('keydown',e=>{
   }
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&el('play').contains(e.target)){
     e.preventDefault()
+    if(e.repeat)return
     if(game.hidden)run()
-    else if(!e.repeat)game.rebuild?.()
+    else game.rebuild?.()
   }
 })
 restore()
