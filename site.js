@@ -35,7 +35,7 @@ function decodeBytes(s) {
     const menu = document.getElementById('menu')
     const links = document.getElementById('navbar')
     for (const link of links.querySelectorAll('a')) {
-      if (new URL(link.href).pathname === location.pathname) link.setAttribute('aria-current','page')
+      if (!link.hash && link.pathname === location.pathname) link.setAttribute('aria-current','page')
     }
     function toggle(open) {
       links.classList.toggle('open', open)

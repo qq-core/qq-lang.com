@@ -1,5 +1,5 @@
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
-function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL} = {}) {
+function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
     let worker, timer
     function stop() {
@@ -36,7 +36,7 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL} = {}
       const limit = Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 1), 15000) : 3000
       timer = setTimeout(() => fail('Time limit reached. Check your loops or try a smaller example.'), limit)
       const start = performance.now()
-      worker.postMessage({compiler, source, arg})
+      worker.postMessage({compiler, source, arg, scfg})
     } catch {
       fail('This browser could not start the local qq worker.')
     }
@@ -63,7 +63,7 @@ async function assets(name) {
   const compiler = name === 'compiler'
   const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
   async function download(file) {
-    const response = await fetch(compiler ? file+'?v=2' : file, {mode:'same-origin'})
+    const response = await fetch(compiler ? file+'?v=3' : file, {mode:'same-origin'})
     if (!response.ok) throw new Error('Could not load '+file)
     return response
   }
@@ -340,7 +340,7 @@ function selectExample(on) {
   if (game.hidden !== on) return
   if (on && running) { idle(); status('Stopped') }
   game.hidden = !on
-  document.querySelector('.pad').hidden = document.querySelector('.below').hidden = on
+  el('play').querySelector('.pad').hidden = el('play').querySelector('.below').hidden = on
   opener.setAttribute('aria-pressed',on)
   opener.title = on ? 'Back to '+name+'.qq' : 'Play Dead Shift here'
   const display = document.querySelector('.friend svg')
@@ -443,3 +443,53 @@ document.addEventListener('keydown',e=>{
   }
 })
 restore()
+
+// The build prints the first ticket. Only fetch the compiler when someone tries a change.
+;(() => {
+  const printer=el('printer'), original=printer.textContent
+  const edit=el('change-return'), copyFerry=el('copy-ferry')
+  const booking=el('booking'), choices=booking.querySelectorAll('button')
+  const passenger=el('passenger'), finding=el('finding'), booked=finding.textContent
+  const panel=printer.closest('.pad'), log=el('ferry-log')
+  let text=original, arg='keep', check
+
+  function paint() {
+    printer.innerHTML=highlight(text).split('\n').map(line=>'<span>'+line+'</span>').join('\n')
+  }
+  async function issue() {
+    check?.abort()
+    check=new AbortController()
+    const {signal}=check
+    panel.setAttribute('aria-busy','true')
+    const result=await runProgram(text,{arg,scfg:true,signal}).catch(()=>null)
+    if(signal.aborted)return
+    panel.removeAttribute('aria-busy')
+    const invalid=result?.stderr.includes('error[E130]')
+    panel.dataset.result=result?.ok ? arg : invalid ? 'rejected' : 'failed'
+    passenger.textContent=result?.ok ? result.stdout.trim() : '—'
+    log.hidden=!invalid
+    log.textContent=invalid ? result.stderr.trim() : ''
+    if(invalid) {
+      finding.innerHTML='<b>E130</b> · '+(arg==='cancel'
+        ? 'Line 5 invalidates <code>guest</code>. Line 7 would print Pip’s ticket again.'
+        : 'qq checks both paths. Pip would get two tickets if Cocoa cancelled.')
+    } else {
+      finding.textContent=!result?.ok ? 'Couldn’t run the compiler. Choose a booking to retry.'
+        : arg==='cancel' ? 'Line 6 prints Pip’s ticket and returns before line 7.' : booked
+    }
+  }
+  edit.onclick=()=>{
+    text=text===original ? original.replace('return ','') : original
+    edit.textContent=text===original ? 'Remove return' : 'Restore return'
+    paint()
+    issue()
+  }
+  for(const button of choices)button.onclick=()=>{
+    arg=button.value
+    for(const choice of choices)choice.setAttribute('aria-pressed',choice===button)
+    issue()
+  }
+  copyFerry.onclick=()=>copy(text,'Code copied')
+  edit.hidden=copyFerry.hidden=booking.hidden=false
+  paint()
+})()

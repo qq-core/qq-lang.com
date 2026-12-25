@@ -52,7 +52,7 @@ function boundMemory(bytes, pages = 1024) {
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
-function run({compiler, source, arg}) {
+function run({compiler, source, arg, scfg = false}) {
   const out = new Uint8Array(16384)
   const err = new Uint8Array(16384)
   let stdout = 0, stderr = 0
@@ -112,23 +112,28 @@ function run({compiler, source, arg}) {
     // A precompiled module must come from the trusted, bounded build.
     const mod = compiler instanceof WebAssembly.Module
       ? compiler : new WebAssembly.Module(boundMemory(new Uint8Array(compiler)))
-    const cc = instance(mod, {
-      ...io(() => cc.memory),
-      file_count() { return inputs.length },
-      source(id, p, cap) {
-        const src = inputs[id]
-        if (src.length > cap) stop('Source is too large for the compiler.')
-        new Uint8Array(cc.memory.buffer, p >>> 0, src.length).set(src)
-        return src.length
-      },
-      module_bytes(p, n, isUnsigned) {
-        if ((n >>> 0) > 2 ** 20) stop('The compiled program exceeds the 1 MiB playground limit.')
-        guest = new Uint8Array(cc.memory.buffer, p >>> 0, n >>> 0).slice()
-        unsigned = isUnsigned
-      },
-    })
-    cc.__qq_init?.()
-    if (cc.main() !== 0n || !guest) return finish(false, null, stderr ? '' : 'Compilation failed.')
+    function compile(checkOnly) {
+      const cc = instance(mod, {
+        ...io(() => cc.memory),
+        scfg() { return Number(checkOnly) },
+        file_count() { return inputs.length },
+        source(id, p, cap) {
+          const src = inputs[id]
+          if (src.length > cap) stop('Source is too large for the compiler.')
+          new Uint8Array(cc.memory.buffer, p >>> 0, src.length).set(src)
+          return src.length
+        },
+        module_bytes(p, n, isUnsigned) {
+          if ((n >>> 0) > 2 ** 20) stop('The compiled program exceeds the 1 MiB playground limit.')
+          guest = new Uint8Array(cc.memory.buffer, p >>> 0, n >>> 0).slice()
+          unsigned = isUnsigned
+        },
+      })
+      cc.__qq_init?.()
+      return cc.main() === 0n
+    }
+    if (scfg && !compile(true)) return finish(false, null, stderr ? '' : 'SCFG check incomplete.')
+    if (!compile(false) || !guest) return finish(false, null, stderr ? '' : 'Compilation failed.')
 
     const bytes = boundMemory(guest, 512)
     if (game) return {...finish(true), bytes}
