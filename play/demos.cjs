@@ -91,6 +91,26 @@ async function run(browser, name, gpu, offline, origin) {
   await page.close()
 }
 
+async function wave(browser, offline, origin) {
+  const page = await browser.newPage({viewport:{width:960,height:720}})
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  const url = offline === 'file' ? pathToFileURL(path.join(root,'out','wave.html')).href
+    : origin + (offline ? '/offline/wave.html' : '/wave/')
+  await page.goto(url)
+  await page.waitForFunction(() => document.getElementById('status')?.textContent.includes('512 samples at 32 kHz'))
+  assert.equal(await page.locator('title').textContent(), 'A4 waveform · qq')
+  const canvas = page.locator('#wave')
+  assert.equal(await canvas.getAttribute('role'), 'img')
+  assert.match(await canvas.getAttribute('aria-label'), /440 Hz sine wave/)
+  assert.equal(await canvas.evaluate(el => !!el.getContext('webgl2')), true)
+  await page.getByRole('button', {name:'Play A4'}).click()
+  await page.waitForFunction(() => document.getElementById('status')?.textContent.includes('Playing A4 at 440 Hz.'))
+  assert.deepEqual(errors, [])
+  console.log(`SITE_DEMO_OK demo=wave offline=${offline || false} samples=512 audio=playing`)
+  await page.close()
+}
+
 async function narrow(browser, name, width, gpu, origin) {
   const page = await browser.newPage({viewport:{width,height:960}})
   const errors = []
@@ -270,6 +290,7 @@ async function main() {
   try {
     console.log('Browser '+browser.version())
     for (const name of ['orbit','ui']) for (const gpu of [false,true]) for (const offline of [false,'http','file']) await run(browser,name,gpu,offline,origin)
+    for (const offline of [false,'http','file']) await wave(browser,offline,origin)
     for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
     const page = await browser.newPage({hasTouch:true})
     await page.goto(origin+'/play/?example=packet#start')
@@ -382,9 +403,10 @@ async function main() {
     await page.goto(origin+'/examples/')
     assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
     assert.equal(await page.locator('article a[href="ui/"]').count(),1)
+    assert.equal(await page.locator('article a[href="wave/"]').count(),1)
     const map = fs.readFileSync(path.join(root,'public/sitemap.xml'),'utf8')
     await checkSections(page,map)
-    for (const name of ['orbit','ui']) assert(map.includes('https://qq-lang.com/'+name+'/'))
+    for (const name of ['orbit','ui','wave']) assert(map.includes('https://qq-lang.com/'+name+'/'))
   } finally { await browser.close() }
 }
 main().catch(error => {console.error(error);process.exitCode=1}).finally(() => server.close())

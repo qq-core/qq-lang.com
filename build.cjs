@@ -83,7 +83,8 @@ const descriptions = {
   links: 'Run the HTML catalogue and loopback HTTP tests with qq, Rust, Go and Python. See what each extractor handles.',
   flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.',
   orbit: 'Move 96 bodies under gravity in a qq WebAssembly app. Try three presets, drag to attract bodies and watch the energy drift.',
-  ui: 'Edit nested settings with controls generated from qq types. This WebAssembly app renders with WebGPU or Canvas2D.'
+  ui: 'Edit nested settings with controls generated from qq types. This WebAssembly app renders with WebGPU or Canvas2D.',
+  wave: 'Play A4 and inspect its sampled waveform in a qq Web Audio and WebGL2 demo.'
 }
 
 // Serve /docs/ and /play/ under either a custom domain or a GitHub Pages project.
@@ -203,10 +204,11 @@ async function main() {
   save('OFL.txt',read('brand/ibmplexmono-OFL.txt'))
   save('LICENSE.txt',read('LICENSE'))
 
-  const {compiler, reader, flame, orbit, ui} = build(root, qq, view)
+  const {compiler, reader, flame, orbit, ui, wave} = build(root, qq, view)
   save('flame.html',flame)
   save('orbit.html',orbit)
   save('ui.html',ui)
+  save('wave.html',wave)
   runtime(compiler,reader)
   await deadShift()
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })

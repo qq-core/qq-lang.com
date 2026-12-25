@@ -55,17 +55,19 @@ ${rows.join('\n')}
     function demo(file, source, title, link, release = false) {
       const wasm = compile(repo, file, source, release)
       const asset = name => readFileSync(join(stage, file, name), 'utf8')
-      const runtime = asset('qq_web.js').replace('./app.wasm', 'data:application/wasm;base64,' + wasm.toString('base64'))
+      const runtime = asset('qq_web.js').replaceAll('./app.wasm', 'data:application/wasm;base64,' + wasm.toString('base64'))
       const page = asset('index.html')
         .replace(/<title>[^<]*<\/title>/, '<title>' + title + ' · qq</title><link rel="icon" href="qq.svg" type="image/svg+xml">')
         .replace('<body>', '<body><div style="max-width:990px;margin:20px auto 0;padding:0 24px"><a style="color:inherit" href="index.html">← qq</a> &nbsp; <a style="color:inherit" href="' + link + '">Source and build instructions</a></div>')
         .replace('<script type="module" src="./qq_web.js">', () => '<script type="module">' + runtime)
       if (!page.includes('data:application/wasm')) throw Error('Cannot inline the generated WebAssembly module.')
+      if (runtime.includes('./app.wasm')) throw Error('Cannot inline every generated WebAssembly URL.')
       return page
     }
     const flame = demo('graph', 'examples/flamegraph/main.qq', 'Flame graph', 'examples.html#draw-a-flame-graph-in-the-browser')
     const orbit = demo('orbit', 'examples/particle_field.qq', 'Orbit lab', 'examples.html#move-96-bodies-under-gravity', true)
     const ui = demo('ui', 'examples/web_ui.qq', 'Reflected UI', 'examples.html#edit-controls-generated-from-types', true)
+    const wave = demo('wave', 'examples/web_wave.qq', 'A4 waveform', 'examples.html#plot-a-sound-wave', true)
     const compiler = compile(stage,'play')
     // The site and a downloaded project must compile the same game.
     const cwd = fileURLToPath(here('../dead-shift/'))
@@ -79,7 +81,7 @@ ${rows.join('\n')}
     assert(Buffer.from(game.bytes).equals(boundMemory(readFileSync(binary),512)), 'Dead Shift differs from the command-line build')
     writeFileSync(binary,game.bytes)
     execFileSync(process.execPath,['test.mjs',binary],{cwd,stdio:'inherit'})
-    return {compiler, reader:compile(view,'view'), flame, orbit, ui}
+    return {compiler, reader:compile(view,'view'), flame, orbit, ui, wave}
   } finally {
     rmSync(stage, {recursive: true, force: true})
   }

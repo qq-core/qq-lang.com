@@ -21,6 +21,7 @@ function render(pages, {header,footer,version,revision,repo,html,save,icons,vsix
       clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
       clean=clean.replace('id="move-96-bodies-under-gravity">Move 96 bodies under gravity</h2>', '$&<p><a href="orbit.html">Try Orbit lab</a></p>')
       clean=clean.replace('id="edit-controls-generated-from-types">Edit controls generated from types</h2>', '$&<p><a href="ui.html">Try the reflected UI</a></p>')
+      clean=clean.replace('id="plot-a-sound-wave">Plot a sound wave</h2>', '$&<p><a href="wave.html">Hear A4 and see its samples</a></p>')
     }
     save(slug+'.html',`<!doctype html>
 <html lang="en">
