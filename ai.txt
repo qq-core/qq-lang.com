@@ -1,4 +1,4 @@
-# qq v0.8.17 cheatsheet
+# qq v0.8.18 cheatsheet
 
 Static types, one file per module, no GC or lifetime annotations. These notes follow the source checkout. Check `qq --version`. The [SDK](https://qq-lang.com/install/?mode=ci) finds its own `std/`. For a source build, set `QQ_STD` to the absolute path of the matching library.
 
@@ -90,4 +90,4 @@ main() uses io alloc:
 - `qq fmt FILE` prints, `-w` writes and `--check` lists changes. `qq v --json FILE` reports proof status. Check `qq safety --json FILE` for unresolved or assumed obligations.
 - `qq cost --json FILE` reports effects and direct allocation sites. Add `--fn NAME` to select a declaration, including imports. For generics, quote a checked `name` from that result, e.g. `qq ownership 'main.id<uint>' --full --json main.qq`.
 - `qq serve FILE` reuses compiler state. Send one UTF-8 request per line (≤4096 bytes before LF). Read one JSON reply per line. Use `c`, `s`, `x NAME -b 512`, `safety`, `cost [--fn NAME]`, `refs NAME`, `impact NAME --tests`, `ownership NAME [--full]` or `find WORDS`. Paste names without shell quotes. Close stdin to finish.
-- `qq build -t native --release -o app FILE` uses Clang. C-linked targets accept `-L DIR` and `-l LIB` for linker paths and libraries. `--release` keeps unproved bounds, `req` and `ens` checks. It skips loop invariants (`inv`). `qq help build` covers direct targets, Wasm and C libraries. [Rules](https://raw.githubusercontent.com/qq-core/qq/ada6cc2813fabaad52d144b0e7e31e05d229b117/SPEC.md) · [Tool contracts](https://raw.githubusercontent.com/qq-core/qq/ada6cc2813fabaad52d144b0e7e31e05d229b117/STABILITY.md).
+- `qq build -t native --release -o app FILE` uses Clang. C-linked targets accept `-L DIR` and `-l LIB` for linker paths and libraries. `--release` keeps unproved bounds, `req` and `ens` checks. It skips loop invariants (`inv`). `qq help build` covers direct targets, Wasm and C libraries. [Rules](https://raw.githubusercontent.com/qq-core/qq/103f86573cd5ec35f2a955d25aa0a05cb321b1be/SPEC.md) · [Tool contracts](https://raw.githubusercontent.com/qq-core/qq/103f86573cd5ec35f2a955d25aa0a05cb321b1be/STABILITY.md).
