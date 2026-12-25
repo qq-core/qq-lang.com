@@ -40,4 +40,11 @@ units = ["trust"]</code></pre>
   <li>Run <code>qq pkg-verify --json</code> to check the manifest, lockfile, local sources and cached packages, including their effects.</li>
   <li>Use <code>qq list --json</code> to see what’s locked and <code>qq rm units</code> to remove a dependency.</li>
 </ul>
+<h2 id="workspace">Use a workspace</h2>
+<p>To keep several packages in one repository, list member directories in a root <code>qq.toml</code>.</p>
+<pre><code>[workspace]
+members = ["apps/app", "libs/units"]</code></pre>
+<p>Run <code>qq sync</code> from the root to resolve the workspace and write its <code>qq.lock</code>. Run <code>qq test --workspace</code> to test all declared members.</p>
+<h2 id="native-links">Link a system library</h2>
+<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. The <a href="https://github.com/qq-core/qq/blob/main/examples/sqlite/README.md">SQLite example</a> declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
 <p><a href="stability.html#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide.html#projects-and-dependencies">Cheatsheet</a> · <a href="agents.html">Agent guide</a></p>
