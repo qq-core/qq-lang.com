@@ -1,4 +1,5 @@
-const browserFiles={"compiler.wasm":"compiler.wasm?v=48718769f813","worker.js":"worker.js?v=2ba629e7e8a0","reader.wasm":"reader.wasm?v=5d996bef088d","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=3da803473048"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=5035388fb04f","worker.js":"worker.js?v=6f24f7d8472e","reader.wasm":"reader.wasm?v=f53acd5ee8d1","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=0ea24b7cbd74"}
+const columnSection="qq.character-columns"
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
 function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
@@ -85,13 +86,62 @@ async function assets(name) {
   }
   const [blob,wasm] = await Promise.all([script,data])
   const workerURL = URL.createObjectURL(blob)
-  return compiler ? {workerURL, wasm} : {workerURL, bytes:wasm}
+  return compiler
+    ? {workerURL, wasm, byteColumns:WebAssembly.Module.customSections(wasm,columnSection).length === 0}
+    : {workerURL, bytes:wasm}
 }
 
 async function runProgram(text, options) {
   runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
-  const {wasm,workerURL} = await runtime
-  return runQQ(wasm,text,{...options,workerURL})
+  const {wasm,workerURL,byteColumns} = await runtime
+  return Object.assign(await runQQ(wasm,text,{...options,workerURL}),{byteColumns})
+}
+
+function tabDraft(name, edits, recover) {
+  const key = 'qq.'+name+':'+new URL('./',document.baseURI).href
+  let storage, previous, timer, failed
+  function decode(value) {
+    try { return JSON.parse(value ?? 'null') }
+    catch { return undefined }
+  }
+  try {
+    storage = window.sessionStorage
+    previous = storage?.getItem(key)
+  } catch { /* Editing still works with storage disabled. */ }
+  function flush() {
+    if (!timer) return
+    clearTimeout(timer)
+    timer = null
+    try {
+      const draft = edits()
+      const value = Object.keys(draft).length ? JSON.stringify(draft) : null
+      if (value !== null) storage.setItem(key,value)
+      else storage.removeItem(key)
+      previous = value
+      failed = false
+    } catch { failed = true }
+  }
+  if (storage) {
+    window.addEventListener('pagehide',flush)
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
+    // Another document in this tab may have changed the draft while this one was cached.
+    window.addEventListener('pageshow',event=>{
+      if (!event.persisted || failed) return
+      let value
+      try { value = storage.getItem(key) } catch { return }
+      if (value === previous) return
+      const saved = decode(value)
+      if (saved === undefined) return
+      previous = value
+      recover(saved)
+    })
+  }
+  return {saved:decode(previous),remember() {
+    if (storage && !timer) timer = setTimeout(flush,200)
+  }}
+}
+function draftText(value, limit, fallback) {
+  return typeof value === 'string' && value.length <= limit ? value.replace(/\r\n?/g,'\n') : fallback
 }
 
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
@@ -99,12 +149,47 @@ const drafts = new Map()
 let name, current, running, style = 1, revision = 0
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 
-// Compiler columns count UTF-8 bytes. Textarea positions use UTF-16.
-function sourceOffset(text,row,col) {
+// A direct link to an example starts a separate draft for that history entry.
+const documentStart = performance.timeOrigin
+const linkedExample = new URLSearchParams(location.search).get('example')
+const draftEntry = history.state?.draftEntry ?? (Object.hasOwn(programs,linkedExample)
+  ? '-'+documentStart+'-'+Math.random().toString(36).slice(2) : '')
+if (draftEntry && history.state?.draftEntry !== draftEntry) history.replaceState({...history.state,draftEntry},'')
+const exampleDraft = tabDraft('playground'+draftEntry,()=>{
+  const changes = {}
+  for (const [key,draft] of drafts) {
+    const p = programs[key]
+    if (draft.source !== p.source) changes[key] = {source:draft.source}
+    if (draft.input !== p.input) (changes[key] ??= {}).input = draft.input
+  }
+  return changes
+},restoreExamples)
+function restoreExamples(saved) {
+  for (const [key,p] of Object.entries(programs)) {
+    const code = draftText(saved?.[key]?.source,source.maxLength,p.source)
+    const arg = p.input === null ? null : draftText(saved?.[key]?.input,input.maxLength,p.input)
+    const existing = drafts.get(key) || p
+    if (existing.source === code && existing.input === arg) continue
+    if (code === p.source && arg === p.input) drafts.delete(key)
+    else drafts.set(key,{source:code,input:arg,log:null})
+    if (key === name) choose(name)
+  }
+}
+restoreExamples(exampleDraft.saved)
+
+// Convert the compiler's byte or character column to a UTF-16 textarea offset.
+function sourceOffset(text,row,col,byteColumns = true) {
   const lines = text.split('\n')
-  const bytes = new TextEncoder().encode(lines[row-1])
-  const before = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
-  return before + new TextDecoder().decode(bytes.subarray(0,col-1)).length
+  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
+  let remaining = col-1
+  for (const ch of lines[row-1] || '') {
+    const cp = ch.codePointAt(0)
+    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
+    if (remaining < width) break
+    remaining -= width
+    offset += ch.length
+  }
+  return offset
 }
 // Read the painted text positions so tabs and fallback glyphs keep their widths.
 function revealSourceRange(start, end) {
@@ -130,8 +215,28 @@ function revealSourceRange(start, end) {
     offset = next
   }
 }
-function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
-function show(value, error = false) {
+function status(message,timing) {
+  const box=el('status')
+  if (!timing) {
+    box.removeAttribute('title')
+    box.textContent=message.endsWith('…') ? message : message + '.'
+    return
+  }
+  const time=ms=>{
+    const value=document.createElement('b')
+    const us=Math.round(ms*1000)
+    if (!us) {
+      value.textContent='—'
+      value.title='The browser clock did not advance during this step.'
+      value.setAttribute('aria-label',value.title)
+    } else value.textContent=us<1000 ? us+' µs' : Math.round(us/100)/10+' ms'
+    return value
+  }
+  box.title='Compile includes building and loading the WebAssembly program. Run includes initialization and execution. Both exclude downloading the compiler.'
+  box.replaceChildren('Compile ',time(timing.compile),' · Run ',time(timing.run))
+}
+
+function show(value, error = false, byteColumns = true) {
   output.textContent = value || 'No output'
   output.classList.toggle('error',error)
   output.scrollTop = 0
@@ -143,7 +248,7 @@ function show(value, error = false) {
   link.textContent = label
   link.title = 'Go to this position in the qq source'
   link.onclick = () => {
-    const start = sourceOffset(source.value,row,col)
+    const start = sourceOffset(source.value,row,col,byteColumns)
     const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
     source.focus()
     source.setSelectionRange(start, start + word.length)
@@ -170,9 +275,9 @@ async function run() {
     const result=await runProgram(current.source,{arg:current.input??undefined,signal})
     if(signal.aborted)return
     const log=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
-    show(log,!result.ok)
-    status(result.ok?'Ran in this browser':'Check the output')
-    current.log={value:log,error:!result.ok}
+    show(log,!result.ok,result.byteColumns)
+    current.log={value:log,error:!result.ok,byteColumns:result.byteColumns,timing:result.timing}
+    status(result.ok?'Ran in this browser':'Check the output',result.ok && result.timing)
   } catch (e) {
     if(!signal.aborted){show('Could not load the qq compiler. Press Run to retry.',true);status('Unavailable')}
   } finally { if(running===task)idle() }
@@ -212,6 +317,7 @@ function draw(view) {
     const indent = line.match(/^\s*/)[0].replaceAll('\t','    ').length
     return '<span style="--indent:'+Math.min(indent+3,16)+'ch">'+line+'</span>'
   }).join('\n')
+  reading.style.setProperty('--digits',String(reading.childElementCount).length)
   el('mixed').hidden = !view.mixed
   reading.scrollLeft = 0
   align(source)
@@ -295,7 +401,7 @@ editor.onpointerleave = reading.onpointerleave = caret
 editor.onpointermove = event => {
   if (event.pointerType!=='mouse' || !lines.length) return
   const css = getComputedStyle(source)
-  const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop - parseFloat(css.paddingTop)
+  const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop
   matchLine(1+Math.floor(y/parseFloat(css.lineHeight)))
 }
 reading.onpointerover = event => {
@@ -350,6 +456,7 @@ function edit() {
   idle()
   current.source=source.value
   if(current.input!==null)current.input=input.value
+  exampleDraft.remember()
   current.log=null
   status('Edited locally')
   show('Run to see the result.')
@@ -371,6 +478,7 @@ function choose(n,reset=false) {
   name=n
   const p=programs[n]
   if(reset||!drafts.has(n))drafts.set(n,{source:p.source,input:p.input,log:{value:p.output}})
+  if(reset)exampleDraft.remember()
   current=drafts.get(n)
   el('programName').textContent=n+'.qq'
   input.disabled=p.input===null
@@ -379,9 +487,9 @@ function choose(n,reset=false) {
   el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
-  if(current.log)show(current.log.value,current.log.error)
+  if(current.log)show(current.log.value,current.log.error,current.log.byteColumns)
   else show('Run to see the result.')
-  status('Runs in your browser')
+  status(current.log?.error?'Check the output':current.log?'Runs in your browser':'Edited locally',current.log?.timing)
   paint(true)
 }
 
@@ -394,7 +502,6 @@ const pageTitle = document.title
 const base = document.querySelector('base')
 const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
-const documentStart = performance.timeOrigin
 let closingExpansion = false
 
 function revealGame() {
@@ -447,7 +554,7 @@ function address(view, on, push=false) {
   if (view === 'game') url.searchParams.set('example','dead-shift')
   if (view === 'try' && (name !== 'links' || (sample && !on))) url.searchParams.set('example',name)
   const expandedFrom = on && (push ? documentStart : history.state?.expandedFrom)
-  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom},'',url)
+  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom,draftEntry},'',url)
 }
 function expand(on, navigate=true) {
   if (navigate) {
@@ -499,7 +606,7 @@ function startPlayground(selectTab) {
     }
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
-    const topic = url.hash.slice(1) || url.searchParams.get('view')
+    const topic = url.searchParams.get('view') || url.hash.slice(1)
     const on = sample && base ? url.pathname === playground.pathname : history.state?.expanded === true
     let view = 'try'
     if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'

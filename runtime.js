@@ -1,4 +1,5 @@
-const browserFiles={"compiler.wasm":"compiler.wasm?v=48718769f813","worker.js":"worker.js?v=2ba629e7e8a0","reader.wasm":"reader.wasm?v=5d996bef088d","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=3da803473048"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=5035388fb04f","worker.js":"worker.js?v=6f24f7d8472e","reader.wasm":"reader.wasm?v=f53acd5ee8d1","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=0ea24b7cbd74"}
+const columnSection="qq.character-columns"
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
 function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
@@ -85,11 +86,13 @@ async function assets(name) {
   }
   const [blob,wasm] = await Promise.all([script,data])
   const workerURL = URL.createObjectURL(blob)
-  return compiler ? {workerURL, wasm} : {workerURL, bytes:wasm}
+  return compiler
+    ? {workerURL, wasm, byteColumns:WebAssembly.Module.customSections(wasm,columnSection).length === 0}
+    : {workerURL, bytes:wasm}
 }
 
 async function runProgram(text, options) {
   runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
-  const {wasm,workerURL} = await runtime
-  return runQQ(wasm,text,{...options,workerURL})
+  const {wasm,workerURL,byteColumns} = await runtime
+  return Object.assign(await runQQ(wasm,text,{...options,workerURL}),{byteColumns})
 }

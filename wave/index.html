@@ -113,9 +113,29 @@ function fmtF64(v){
  const sg=v<0?'-':'';if(q<-4||q>=15)return sg+ds[0]+(ds.length>1?'.'+ds.slice(1):'')+'e'+(q>=0?'+':'-')+String(Math.abs(q)).padStart(2,'0');
  if(q<0)return sg+'0.'+'0'.repeat(-q-1)+ds;const il=q+1;return sg+(il>=ds.length?ds+'0'.repeat(il-ds.length):ds.slice(0,il)+'.'+ds.slice(il));
 }
- const outLn=(s)=>{if(state.out)state.out(s);else console.log(s);};
- const errLn=(s)=>{if(state.err)state.err(s);else console.error(s);};
- const outRaw=(b)=>outLn(dec.decode(b)),errRaw=(b)=>errLn(dec.decode(b));
+ const outText=(s)=>{if(state.out)state.out(s);else console.log(s);};
+ const errText=(s)=>{if(state.err)state.err(s);else console.error(s);};
+ const stream={stream:true},newDecoder=()=>new TextDecoder('utf-8',{ignoreBOM:true}),stdout={d:null,carry:false},stderr={d:null,carry:false};
+ const needsCarry=(b,i,c)=>{
+  if(c>=192)return c>=194&&c<=244;
+  if(i===0)return true;
+  const p=b[i-1];
+  if((p&192)!==128)return p>=224&&p<=244;
+  if(i===1)return true;
+  const q=b[i-2];
+  return q>=240&&q<=244;
+ };
+ const emitRaw=(emit,o,b)=>{
+  const i=b.length-1,c=b[i];
+  if(c<128||!needsCarry(b,i,c)){
+   if(!o.carry){emit(dec.decode(b));return;}
+   o.carry=false;emit(o.d.decode(b));return;
+  }
+  const s=(o.d??=newDecoder()).decode(b,stream);o.carry=true;if(s)emit(s);
+ };
+ const outRaw=(b)=>emitRaw(outText,stdout,b),errRaw=(b)=>emitRaw(errText,stderr,b);
+ const byteLine=(emit,o,b)=>{const d=o.carry?o.d:dec;o.carry=false;emit(d.decode(b));};
+ const outLn=(s)=>{if(stdout.carry){stdout.carry=false;const tail=stdout.d.decode();if(tail)s=tail+s;}outText(s);};
  const allocStr=(b)=>{const p=state.exports.qq_alloc(b.length+1)>>>0,u=new Uint8Array(state.mem.buffer);u.set(b,p);u[p+b.length]=0;return p;};
  const retBytes=(b,ol)=>{const o=ol>>>0;if(b===null){if(o)new DataView(state.mem.buffer).setBigUint64(o,0n,true);return 0;}const p=allocStr(b);if(o)new DataView(state.mem.buffer).setBigUint64(o,BigInt(b.length),true);return p;};
  const glContexts=new Map();
@@ -268,12 +288,12 @@ function fmtF64(v){
  return{env:{
   trap(c){throw{qqTrap:c>>>0};},
   exit(c){throw{qqExit:BigInt.asUintN(64,c)};},
-  print_str(p,n){outLn(gs(p,n));},
-  eprint_str(p,n){errLn(gs(p,n));},
+  print_str(p,n){byteLine(outText,stdout,sl(p,n));},
+  eprint_str(p,n){byteLine(errText,stderr,sl(p,n));},
   print_u64(v){outLn(BigInt.asUintN(64,v).toString());},
   print_i64(v){outLn(BigInt.asIntN(64,v).toString());},
   print_f64(v){outLn(fmtF64(v));},
-  write_fd(fd,p,n){const k=fd|0,s=sl(p,n);if(k===1)outRaw(s);else if(k===2)errRaw(s);else return -1;return n>>>0;},
+  write_fd(fd,p,n){const k=fd|0,l=n>>>0;if(!l)return k===1||k===2?0:-1;const s=sl(p,l);if(k===1)outRaw(s);else if(k===2)errRaw(s);else return -1;return l;},
   read_fd(){return -1;},open_fd(){return -1;},close_fd(){return -1;},file_size(){return -1n;},
   file_sync(){return -1;},truncate_fd(){return -1;},seek_fd(){return -1n;},pread_fd(){return -1;},pwrite_fd(){return -1;},file_stat(){return -1;},path_stat(){return -1;},
   file_exists(){return 0;},remove_file(){return -1;},mkdir(){return -1;},chmod_exec(){return -1;},
@@ -356,7 +376,7 @@ function fmtF64(v){
   webgl_get_shader_parameter(ctx,shader,pname){const c=glContexts.get(ctx>>>0);if(!c)return 0;try{const g=c.g;return glScalar(c,g.getShaderParameter(glRef(c,shader),pname));}catch(e){c.error||=e instanceof RangeError?1281:1282;return 0;}},
   webgl_get_shader_info_log(ctx,shader,out_len){const c=glContexts.get(ctx>>>0);if(!c)return 0;try{const g=c.g;return glText(g.getShaderInfoLog(glRef(c,shader)),out_len);}catch(e){c.error||=e instanceof RangeError?1281:1282;return 0;}},
   webgl_attach_shader(ctx,program,shader){const c=glContexts.get(ctx>>>0);if(!c)return 0;try{const g=c.g;glAttach(c,program,shader,true);}catch(e){c.error||=e instanceof RangeError?1281:1282;return 0;}},
-  web_log(p,n){outLn(gs(p,n));},
+  web_log(p,n){outText(gs(p,n));},
  }};
 }
 async function qqInstantiate(wasmUrl,imports){

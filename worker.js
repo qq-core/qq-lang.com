@@ -150,6 +150,7 @@ function run({compiler, source, arg, scfg = false}) {
       cc.__qq_init?.()
       return cc.main() === 0n
     }
+    const start = performance.now()
     if (scfg && !compile(true)) return finish(false, null, err.length ? '' : 'SCFG check incomplete.')
     if (!compile(false) || !guest) return finish(false, null, err.length ? '' : 'Compilation failed.')
 
@@ -178,11 +179,15 @@ function run({compiler, source, arg, scfg = false}) {
         return ptrs[i]
       },
     })
+    const ready = performance.now()
     program.__qq_init?.()
     const result = program.main()
+    const done = performance.now()
     const error = program.qq_last_err() >>> 0
     if (error) stop('Unhandled qq error 0x' + error.toString(16) + '.')
-    return finish(true, result === undefined ? null : String(unsigned ? BigInt.asUintN(64, result) : result))
+    const response = finish(true, result === undefined ? null : String(unsigned ? BigInt.asUintN(64, result) : result))
+    response.timing = {compile:ready-start, run:done-ready}
+    return response
   } catch (error) {
     const message = error instanceof Stop ? error.message : 'The ' + stage + ' could not finish in this playground.'
     return finish(false, null, message)

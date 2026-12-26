@@ -21,7 +21,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
 <script src="site.js?v=5d1d9a38fc41"></script>
 <link rel="stylesheet" href="site.css?v=44aeba9a313f">
-<link rel="stylesheet" href="home.css?v=c84e1f7228ec">
+<link rel="stylesheet" href="home.css?v=f177adbaf878">
 </head>
 <body class="solo"><a class="skip" href="play/#main">Skip to content</a><header class="nav">
   <div class="wrap">
@@ -47,7 +47,7 @@
   <div class="choose" role="group" aria-label="Choose an example">
     <h2>Try qq</h2>
     <div class="samples">
-      <button data-example="links" aria-pressed="true">Extract links</button><button data-example="latency" aria-pressed="false">Latency</button><button data-example="counts" aria-pressed="false">Word counts</button><button data-example="packet" aria-pressed="false">Binary packet</button><button data-example="fib" aria-pressed="false">Fibonacci</button><button data-example="sum" aria-pressed="false">Sum</button><button data-example="hello" aria-pressed="false">Hello, world</button>
+      <button data-example="links" aria-pressed="true">Extract links</button><button data-example="requests" aria-pressed="false">HTTP logs</button><button data-example="latency" aria-pressed="false">Latency</button><button data-example="counts" aria-pressed="false">Word counts</button><button data-example="packet" aria-pressed="false">Binary packet</button><button data-example="fib" aria-pressed="false">Fibonacci</button><button data-example="hello" aria-pressed="false">Hello, world</button>
       <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift</button>
     </div>
   </div>
@@ -77,8 +77,8 @@
     </div>
     <div class="terminal">
       <label><strong>Input<span id="inputLabel"> · HTML</span></strong><textarea id="input" rows="3" spellcheck="false" autocapitalize="off" maxlength="16384">&lt;a href=&quot;/docs&quot;&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</textarea></label>
-      <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><svg class="fill" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run</span></button>
       <div class="result"><strong id="outputLabel">Output</strong><pre tabindex="0" id="out" role="region" aria-labelledby="outputLabel" aria-live="polite">Read the docs -&gt; /docs</pre></div>
+      <div class="execution"><span id="status" role="status">Runs in your browser.</span><button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><svg class="fill" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run</span></button></div>
     </div>
     
     <div class="reading" >
@@ -106,7 +106,7 @@
     </div>
   </div>
   <div class="below">
-    <p><span id="status" role="status">Runs in your browser.</span> <a href="library/">Standard library</a> <a href="safety/">How qq checks memory</a></p>
+    <p><a href="library/">Standard library</a> <a href="safety/">How qq checks memory</a></p>
     <span id="matched"></span>
     <p id="mixed" hidden>Some lines use the original qq syntax.</p>
   </div>
@@ -126,4 +126,4 @@
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
 
-<script src="highlight.js?v=62df4500d59c"></script><script src="programs.js?v=ceee6a09553d"></script><script src="playground.js?v=47188109d6c3"></script></body></html>
+<script src="highlight.js?v=62df4500d59c"></script><script src="programs.js?v=f555d7b2fd75"></script><script src="playground.js?v=3a7b5c86383b"></script></body></html>

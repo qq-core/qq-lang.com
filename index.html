@@ -21,7 +21,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
 <script src="site.js?v=5d1d9a38fc41"></script>
 <link rel="stylesheet" href="site.css?v=44aeba9a313f">
-<link rel="stylesheet" href="home.css?v=c84e1f7228ec">
+<link rel="stylesheet" href="home.css?v=f177adbaf878">
 </head>
 <body class="tabs-home"><a class="skip" href="#main">Skip to content</a><header class="nav">
   <div class="wrap">
@@ -46,7 +46,7 @@
 <main id="main" tabindex="-1"><section class="trail">
   <div class="trail-scene"><div class="terrain"></div><img class="hiker" src="pack.svg?v=874e470d874f" alt="Cocoa planting the qq flag at the summit"></div>
   <div class="wrap">
-    <h1>A general-purpose<br>language for<br><em>coding agents.</em></h1>
+    <h1>A general-purpose <br>language for <br><em>coding agents.</em></h1>
     <div class="start-row"><a class="button primary" href="learn/">Get started <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><button class="button" id="agent"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button></div>
   </div>
 </section>
@@ -59,7 +59,7 @@
       <button id="tab-game" role="tab" aria-selected="false" aria-controls="play" tabindex="-1"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift</button>
     </div>
     <div class="match"><span>Compare with</span><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div></div>
-    <select hidden id="sample" aria-label="Example"><option value="links">Extract links</option><option value="latency">Latency</option><option value="counts">Word counts</option><option value="packet">Binary packet</option><option value="fib">Fibonacci</option><option value="sum">Sum</option><option value="hello">Hello, world</option></select>
+    <select hidden id="sample" aria-label="Example"><option value="links">Extract links</option><option value="requests">HTTP logs</option><option value="latency">Latency</option><option value="counts">Word counts</option><option value="packet">Binary packet</option><option value="fib">Fibonacci</option><option value="hello">Hello, world</option></select>
   </div>
   <section class="wrap field" id="benchmarks" role="tabpanel" aria-labelledby="tab-speed">
     <section class="sample-text pad" aria-label="Excerpt from reports.qq">
@@ -144,21 +144,24 @@ Report.print(route str) uses io alloc:
         </div>
       </div>
     </div>
-<div class="verdict" role="status"><span id="finding">Line 3 borrows the name with <code>&amp;seat</code>. Line 4 reads it with <code>*name</code>.</span></div>
+<div class="verdict">
+  <span role="status" id="finding">Line 3 borrows <code>seat</code>. Line 4 reads Cocoa’s name through <code>*name</code>.</span>
+  <button id="diagnostic" aria-controls="ferry-log" aria-expanded="false" hidden>Compiler output</button>
 </div>
-<details class="borrow-check"><summary>How qq checks the borrow</summary>
+<pre id="ferry-log" hidden></pre>
+</div>
 <div class="borrow">
- <div class="reason">
- <p>At compile time, qq builds a safety control-flow graph (SCFG). It tracks where <code>name</code> borrows <code>seat</code> and which paths can change <code>seat</code> before the printer reads it.</p>
- <p id="route-note">Here the printer can read the name without copying it. Nothing changes the booking between <code>&amp;seat</code> and <code>*name</code>.</p>
- </div>
- <div class="trace">
- <div class="flow" data-path="keep" aria-hidden="true"><code>"Cocoa"</code><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="rejected" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code class="use">*name</code></div><div class="flow" data-path="moved" aria-hidden="true" hidden><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="early" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><div><div><i></i><code class="use">*name</code></div><div><i></i><code>return</code></div></div></div>
- <button id="early" hidden>Try an early return</button>
- </div>
+  <div class="reason">
+    <h3 id="graph-title">How qq checks memory</h3>
+    <p>qq builds a safety control-flow graph (SCFG) for each function. The compiler tracks who owns each value through branches and loops. It works back from each read to see where a borrow must stay valid.</p>
+    <p>When a buffer goes out of scope, qq frees it, even on an early return or error. Move the buffer and its new owner takes over.</p>
+  </div>
+  <div class="trace">
+    <div class="flow" data-path="keep" aria-hidden="true"><code>"Cocoa"</code><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="rejected" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code class="use">*name</code></div><div class="flow" data-path="moved" aria-hidden="true" hidden><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="early" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><div class="branches"><i></i><code class="use">*name</code><i></i><code>return</code></div></div>
+    <p id="route-note">The printer reads directly from <code>seat</code>. If the booking can change before that read, qq rejects the program at compile time.</p>
+    <button id="early" hidden>Try an early return</button>
+  </div>
 </div>
-<details id="diagnostic" hidden><summary>Compiler output</summary><pre id="ferry-log"></pre></details>
-</details>
 <script type="application/json" id="booking-source">{"keep":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  puts(*name)","rejected":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n  puts(*name)","moved":"main() uses io:\n  seat = \"Cocoa\"\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n  name = &seat\n  puts(*name)","early":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n    return puts(seat)\n  puts(*name)","continued":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n    puts(seat)\n  puts(*name)"}</script>
 </section>
 
@@ -166,7 +169,7 @@ Report.print(route str) uses io alloc:
   <div class="choose" role="group" aria-label="Choose an example">
     <h2>Try qq</h2>
     <div class="samples">
-      <button data-example="links" aria-pressed="true">Extract links</button><button data-example="latency" aria-pressed="false">Latency</button><button data-example="counts" aria-pressed="false">Word counts</button><button data-example="packet" aria-pressed="false">Binary packet</button><button data-example="fib" aria-pressed="false">Fibonacci</button><button data-example="sum" aria-pressed="false">Sum</button><button data-example="hello" aria-pressed="false">Hello, world</button>
+      <button data-example="links" aria-pressed="true">Extract links</button><button data-example="requests" aria-pressed="false">HTTP logs</button><button data-example="latency" aria-pressed="false">Latency</button><button data-example="counts" aria-pressed="false">Word counts</button><button data-example="packet" aria-pressed="false">Binary packet</button><button data-example="fib" aria-pressed="false">Fibonacci</button><button data-example="hello" aria-pressed="false">Hello, world</button>
       <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift</button>
     </div>
   </div>
@@ -196,8 +199,8 @@ Report.print(route str) uses io alloc:
     </div>
     <div class="terminal">
       <label><strong>Input<span id="inputLabel"> · HTML</span></strong><textarea id="input" rows="3" spellcheck="false" autocapitalize="off" maxlength="16384">&lt;a href=&quot;/docs&quot;&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</textarea></label>
-      <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><svg class="fill" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run</span></button>
       <div class="result"><strong id="outputLabel">Output</strong><pre tabindex="0" id="out" role="region" aria-labelledby="outputLabel" aria-live="polite">Read the docs -&gt; /docs</pre></div>
+      <div class="execution"><span id="status" role="status">Runs in your browser.</span><button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><svg class="fill" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run</span></button></div>
     </div>
     <button id="compare" aria-expanded="false" aria-controls="comparison">Read as Python, JS or Go</button>
     <div class="reading" id="comparison">
@@ -225,12 +228,29 @@ Report.print(route str) uses io alloc:
     </div>
   </div>
   <div class="below">
-    <p><span id="status" role="status">Runs in your browser.</span> <a href="library/">Standard library</a> <a href="safety/">How qq checks memory</a></p>
+    <p><a href="library/">Standard library</a> <a href="safety/">How qq checks memory</a></p>
     <span id="matched"></span>
     <p id="mixed" hidden>Some lines use the original qq syntax.</p>
   </div>
 </section>
 
+  <section class="wrap projects" aria-labelledby="gallery-title" hidden>
+    <header><h2 id="gallery-title">Built with qq</h2><a href="examples/">All examples <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></header>
+    <div class="showcase">
+      <a href="orbit/">
+        <img src="orbit.png?v=6466535fa8f4" loading="lazy" alt="">
+        <span>Orbit lab <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><small>Drag to change the orbits of 96 bodies.</small>
+      </a>
+      <a href="benchmarks/#terrain">
+        <img src="route.png?v=3e83af8b30ab" loading="lazy" alt="">
+        <span>Pathfinding <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><small>Trace a path through the mountains.</small>
+      </a>
+      <a href="flame/">
+        <img src="flame.png?v=b6950fa417be" class="flame" loading="lazy" alt="">
+        <span>Flame graph <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><small>See where a program spends its time.</small>
+      </a>
+    </div>
+  </section>
 </div>
 </main>
 <footer class="end"><div class="wrap">
@@ -247,4 +267,4 @@ Report.print(route str) uses io alloc:
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
 
-<script src="highlight.js?v=62df4500d59c"></script><script src="programs.js?v=ceee6a09553d"></script><script src="playground.js?v=47188109d6c3"></script><script src="prompt.js?v=de69f6dd2978"></script><script src="ticket.js?v=1d8fef8911cc"></script><script src="tabs.js?v=d0378fde949f"></script></body></html>
+<script src="highlight.js?v=62df4500d59c"></script><script src="programs.js?v=f555d7b2fd75"></script><script src="playground.js?v=3a7b5c86383b"></script><script src="prompt.js?v=de69f6dd2978"></script><script src="ticket.js?v=1afd97a2c85f"></script><script src="tabs.js?v=691919908f5e"></script></body></html>
