@@ -50,4 +50,14 @@ module.exports = async function staleGameBuild(page, game, frame) {
   assert((await holdBuild(page,rebuild)).ok,'The edited game must compile before startup fails')
   await checkDraft(source,originalGame,'ready')
   console.log('SITE_DEAD_SHIFT_STARTUP_OK old startup failures stay with their source')
+
+  await game.getByRole('tab',{name:'sound.qq'}).click()
+  const brokenSound = originalSound+'\nextra() int uses io:\n puts("é🍐"); return missing_value\n'
+  await sound.fill(brokenSound)
+  await rebuild.click()
+  await game.locator('#locate').click()
+  assert.match(await game.locator('#diagnostic').textContent(),/sound\.qq:.*missing_value/s)
+  assert.equal(await sound.evaluate(el=>el.selectionStart),brokenSound.lastIndexOf('missing_value'))
+  assert(await frame.evaluate(f => f.isConnected))
+  console.log('SITE_DEAD_SHIFT_POSITION_OK Unicode before a diagnostic')
 }

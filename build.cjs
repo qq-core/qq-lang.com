@@ -220,10 +220,27 @@ async function deadShift() {
   save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/dead-shift/court.jpg')))
 }
 
-function runtime(compiler, reader) {
+function diagnosticsUseBytes(compiler) {
+  const prefix = ' puts("é🍐"); '
+  const {ok,stderr} = run({compiler,source:'main() uses io:\n'+prefix+'missing_name()\n'})
+  const col = Number(/^main\.qq:2:(\d+): error\b/m.exec(stderr)?.[1])
+  const bytes = Buffer.byteLength(prefix)+1, characters = [...prefix].length+1
+  assert(!ok && (col === bytes || col === characters), 'Unexpected playground diagnostic column\n'+stderr)
+  return col === bytes
+}
+
+function runtime(compiler, reader, byteColumns) {
+  const columnSection = 'qq.character-columns'
+  if (!byteColumns) {
+    // An empty Wasm custom section names the diagnostic format of this binary.
+    const name = Buffer.from(columnSection)
+    compiler = Buffer.concat([compiler,Buffer.of(0,name.length+1,name.length),name])
+  }
   const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
   save('prompt.js', `document.getElementById('agent').onclick = () => copy(${JSON.stringify(prompt)},'Agent prompt copied')\n`)
-  save('compiler.wasm', compiler)
+  // Older pages can still ask for the byte-column compiler at its original URL.
+  const compilerFile = byteColumns ? 'compiler.wasm' : 'compiler-characters.wasm'
+  save(compilerFile, compiler)
   save('worker.js', worker)
   // Offline previews cannot fetch file URLs. Load the fallback only on first use.
   save('local-compiler.js', `window.localCompiler={bytes:"${compiler.toString('base64')}",worker:${JSON.stringify(worker)}}\n`)
@@ -237,9 +254,9 @@ function runtime(compiler, reader) {
   save('read-worker.js',script)
   save('reader.wasm',reader)
   save('local-reader.js', `window.localReader={bytes:"${reader.toString('base64')}",worker:${JSON.stringify(script)}}\n`)
-  const lazy = ['compiler.wasm','worker.js','reader.wasm','read-worker.js','dead-shift.js']
-  const files = Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))
-  const runtime = `const browserFiles=${JSON.stringify(files)}\n`+read('src/runner.js')+'\n'+read('src/runtime.js')
+  const lazy = ['worker.js','reader.wasm','read-worker.js','dead-shift.js']
+  const files = {'compiler.wasm':assetURL(compilerFile),...Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))}
+  const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+read('src/runner.js')+'\n'+read('src/runtime.js')
   save('runtime.js',runtime)
   save('playground.js',runtime+'\n'+read('src/playground.js'))
 }
@@ -276,9 +293,9 @@ async function main() {
   save('ui.html',ui)
   save('wave.html',wave)
   await deadShift()
-  runtime(compiler,reader)
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
   const mod = await WebAssembly.compile(compiler)
+  runtime(compiler,reader,diagnosticsUseBytes(mod))
   const programs = {}
   const buttons = []
   for (const [name, [title,label,input,output]] of Object.entries(examples)) {

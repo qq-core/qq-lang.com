@@ -3,12 +3,19 @@ const drafts = new Map()
 let name, current, running, style = 1, revision = 0
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 
-// Compiler columns count UTF-8 bytes. Textarea positions use UTF-16.
-function sourceOffset(text,row,col) {
+// Convert the compiler's byte or character column to a UTF-16 textarea offset.
+function sourceOffset(text,row,col,byteColumns = true) {
   const lines = text.split('\n')
-  const bytes = new TextEncoder().encode(lines[row-1])
-  const before = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
-  return before + new TextDecoder().decode(bytes.subarray(0,col-1)).length
+  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
+  let remaining = col-1
+  for (const ch of lines[row-1] || '') {
+    const cp = ch.codePointAt(0)
+    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
+    if (remaining < width) break
+    remaining -= width
+    offset += ch.length
+  }
+  return offset
 }
 // Read the painted text positions so tabs and fallback glyphs keep their widths.
 function revealSourceRange(start, end) {
@@ -35,7 +42,7 @@ function revealSourceRange(start, end) {
   }
 }
 function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
-function show(value, error = false) {
+function show(value, error = false, byteColumns = true) {
   output.textContent = value || 'No output'
   output.classList.toggle('error',error)
   output.scrollTop = 0
@@ -47,7 +54,7 @@ function show(value, error = false) {
   link.textContent = label
   link.title = 'Go to this position in the qq source'
   link.onclick = () => {
-    const start = sourceOffset(source.value,row,col)
+    const start = sourceOffset(source.value,row,col,byteColumns)
     const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
     source.focus()
     source.setSelectionRange(start, start + word.length)
@@ -74,9 +81,9 @@ async function run() {
     const result=await runProgram(current.source,{arg:current.input??undefined,signal})
     if(signal.aborted)return
     const log=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
-    show(log,!result.ok)
+    show(log,!result.ok,result.byteColumns)
     status(result.ok?'Ran in this browser':'Check the output')
-    current.log={value:log,error:!result.ok}
+    current.log={value:log,error:!result.ok,byteColumns:result.byteColumns}
   } catch (e) {
     if(!signal.aborted){show('Could not load the qq compiler. Press Run to retry.',true);status('Unavailable')}
   } finally { if(running===task)idle() }
@@ -283,7 +290,7 @@ function choose(n,reset=false) {
   el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
-  if(current.log)show(current.log.value,current.log.error)
+  if(current.log)show(current.log.value,current.log.error,current.log.byteColumns)
   else show('Run to see the result.')
   status('Runs in your browser')
   paint(true)

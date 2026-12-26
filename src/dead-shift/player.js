@@ -45,7 +45,7 @@ function cancelBuild(){
   pending?.remove()
   pending=null
 }
-function showError(message){
+function showError(message,byteColumns){
   cancelBuild()
   const m=/^(\w+\.qq):(\d+):(\d+)/m.exec(message)
   $('locate').hidden=!m||!files.includes(m[1])
@@ -54,7 +54,7 @@ function showError(message){
     $('locate').textContent='Go to '+name+' · line '+line
     $('locate').onclick=()=>{
       show(name,line-1,true)
-      const offset=sourceOffset(active.input.value,line,col)
+      const offset=sourceOffset(active.input.value,line,col,byteColumns)
       active.input.setSelectionRange(offset,offset)
       $('files').scrollIntoView({block:'nearest'})
       active.input.focus({preventScroll:true})
@@ -68,8 +68,8 @@ function showError(message){
   finish()
 }
 
-function failBuild(message){
-  if(matches(current))return showError(message)
+function failBuild(message,byteColumns){
+  if(matches(current))return showError(message,byteColumns)
   cancelBuild()
   if(!player){$('boot').hidden=false;$('boot').textContent='Rebuild to play your edits.'}
   finish()
@@ -121,9 +121,9 @@ async function build(){
   task=new AbortController()
   const {signal}=task
   try{
-    const {ok,stderr,bytes,ms}=await runProgram(current,{signal,timeoutMs:6000})
+    const {ok,stderr,bytes,ms,byteColumns}=await runProgram(current,{signal,timeoutMs:6000})
     if(signal.aborted)return
-    if(!ok)return failBuild(stderr)
+    if(!ok)return failBuild(stderr,byteColumns)
     buildInfo='Built in '+ms+' ms · '+(bytes.length/1024).toFixed(1)+' KiB Wasm'
     pending=document.createElement('iframe')
     pending.title='Dead Shift game'

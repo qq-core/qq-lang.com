@@ -39,11 +39,13 @@ async function assets(name) {
   }
   const [blob,wasm] = await Promise.all([script,data])
   const workerURL = URL.createObjectURL(blob)
-  return compiler ? {workerURL, wasm} : {workerURL, bytes:wasm}
+  return compiler
+    ? {workerURL, wasm, byteColumns:WebAssembly.Module.customSections(wasm,columnSection).length === 0}
+    : {workerURL, bytes:wasm}
 }
 
 async function runProgram(text, options) {
   runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
-  const {wasm,workerURL} = await runtime
-  return runQQ(wasm,text,{...options,workerURL})
+  const {wasm,workerURL,byteColumns} = await runtime
+  return Object.assign(await runQQ(wasm,text,{...options,workerURL}),{byteColumns})
 }
