@@ -7,7 +7,7 @@ const cards = require('./brand/cards.cjs')
 const catalogue = require('./showcase/catalog.cjs')
 const showcase = require('./showcase/render.cjs')
 const icons = require('./src/icons.cjs')
-const {build, gameFiles} = require('./play/build.mjs')
+const {build, buildReader, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
@@ -233,6 +233,20 @@ function diagnosticsUseBytes(compiler) {
   return col === bytes
 }
 
+function checkReader(project) {
+  const source = 'import std/str\nprobe(s str) bool: str.ends_with(s,".qq")\n'
+  const word = 'ends_with'
+  const offset = source.indexOf(word)
+  for (const [i, translated] of ['endswith','endsWith','HasSuffix'].entries()) {
+    const {text,sites,mixed,paused} = project(source,i+1)
+    const linked = readSpans(sites).some(([start,end,at,until]) =>
+      start === offset && source.slice(start,end) === word && text.slice(at,until) === translated)
+    if (mixed || paused || !linked) throw Error(
+      'The reader cannot link translated words to qq source. Pass a compatible reader checkout as the third build argument. See Build in README.md.'
+    )
+  }
+}
+
 function runtime(compiler, reader, byteColumns) {
   const columnSection = 'qq.character-columns'
   if (!byteColumns) {
@@ -272,6 +286,9 @@ const stage = fs.mkdtempSync(path.join(tmp,'build-'))
 const out = path.join(stage,'out')
 const site = path.join(stage,'public')
 async function main() {
+  const reader = buildReader(view,qq,stage)
+  const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader)
+  checkReader(project)
   const outputs = [out,site].map(dir=>[dir,path.join(__dirname,path.basename(dir))])
   for (const [dir,target] of outputs) {
     const existing = fs.lstatSync(target,{throwIfNoEntry:false})
@@ -291,14 +308,13 @@ async function main() {
   save('OFL.txt',read('brand/ibmplexmono-OFL.txt'))
   save('LICENSE.txt',read('LICENSE'))
 
-  const {compiler, reader, flame, orbit, ui, wave} = build(root, qq, view, header, icons.arrow)
+  const {compiler, flame, orbit, ui, wave} = build(root, qq, header, icons.arrow)
   save('flame.html',flame)
   save('orbit.html',orbit)
   save('ui.html',ui)
   save('wave.html',wave)
   await deadShift()
   showcase.render({page,save,qq,root,html,stage,revision})
-  const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader)
   const mod = await WebAssembly.compile(compiler)
   runtime(compiler,reader,diagnosticsUseBytes(mod))
   const programs = {}

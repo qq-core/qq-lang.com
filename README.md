@@ -8,7 +8,7 @@
 
 ## Build
 
-Use Git, Node.js 22.13 or later, a qq checkout that includes `selfhost/src/view.qq` and `editors/vscode/reading/reader.js`, and its matching self-hosted compiler. Run these commands from this directory.
+Use Git, Node.js 22.13 or later, a qq source checkout and its matching self-hosted compiler. Run these commands from this directory.
 
 ```sh
 npm ci --ignore-scripts
@@ -17,7 +17,15 @@ npm run build -- ../qq ../qq/bin/qq
 
 The build checks the SDK version, runs the examples in WebAssembly and checks all three reading styles with the VS Code reader. It verifies the accepted and rejected paths in the [ticket example](https://qq-lang.com/safety/). It checks that the Dead Shift command-line build matches the playground build byte for byte after applying the playground’s 32 MiB memory cap. It then replays the game.
 
-Documentation and library links point to the compiler checkout’s commit. An optional third argument selects a separate checkout for the reading tools. The Learn page and installation guide share the command templates. Both installers come from the compiler checkout under `scripts/`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
+The build uses the first checkout for documentation, source links and both installers. It also uses that checkout for the reader sources and JavaScript adapter unless you pass a separate reader checkout as the third argument. The same compiler builds the playground and reader. The reader must link translated words back to qq source.
+
+To build from the `v0.8.20` tag with the published SDK, check out [reader revision `8158be44`](https://github.com/qq-core/qq/commit/8158be446826a7825c81a60ca030c10b6ae5bc90) in `../qq-reader`.
+
+```sh
+npm run build -- ../qq-v0.8.20 ../qq-sdk/bin/qq ../qq-reader
+```
+
+The Learn page and installation guide share the command templates. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
 Each successful build replaces `out/` and `public/`. Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
 

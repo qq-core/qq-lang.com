@@ -10,7 +10,21 @@ const here = name => new URL(name, import.meta.url)
 export const gameFiles = ['game.qq', 'arena.qq', 'art.qq', 'sound.qq']
 export const modules = ['bytes', 'encoding', 'html', 'iter', 'map', 'map_iter', 'mem', 'owned_map', 'sort', 'str', 'str_float', 'vec']
 
-export function build(repo, qq, view, header, arrow) {
+function compile(root, qq, stage, file, source = 'selfhost/src/' + file + '.qq', release = false) {
+  execFileSync(qq, ['build', '-t', 'web', ...(release ? ['--release'] : []), source, '-o', join(stage, file)], {
+    cwd: root, stdio: 'inherit',
+    env: {...process.env, QQ_STD: join(root,'std'), TMPDIR: stage, TEMP: stage, TMP: stage}
+  })
+  const wasm = boundMemory(readFileSync(join(stage, file, 'app.wasm')))
+  if (!WebAssembly.validate(wasm)) throw Error('Invalid ' + file + ' Wasm')
+  return Buffer.from(wasm)
+}
+
+export function buildReader(view, qq, stage) {
+  return compile(view, qq, stage, 'view')
+}
+
+export function build(repo, qq, header, arrow) {
   // All compiler inputs, including the generated SDK module, stay in a temporary tree.
   const stage = mkdtempSync(join(tmpdir(), 'qq-play-'))
   try {
@@ -43,17 +57,8 @@ ${rows.join('\n')}
   _: ""
 `)
 
-    function compile(root, file, source = 'selfhost/src/' + file + '.qq', release = false) {
-      execFileSync(qq, ['build', '-t', 'web', ...(release ? ['--release'] : []), source, '-o', join(stage, file)], {
-        cwd: root, stdio: 'inherit',
-        env: {...process.env, QQ_STD: join(root,'std'), TMPDIR: stage, TEMP: stage, TMP: stage}
-      })
-      const wasm = boundMemory(readFileSync(join(stage, file, 'app.wasm')))
-      if (!WebAssembly.validate(wasm)) throw Error('Invalid ' + file + ' Wasm')
-      return Buffer.from(wasm)
-    }
     function demo(file, source, title, link, release = false) {
-      const wasm = compile(repo, file, source, release)
+      const wasm = compile(repo, qq, stage, file, source, release)
       const asset = name => readFileSync(join(stage, file, name), 'utf8')
       const runtime = asset('qq_web.js').replaceAll('./app.wasm', 'data:application/wasm;base64,' + wasm.toString('base64'))
       const page = asset('index.html')
@@ -67,7 +72,7 @@ ${rows.join('\n')}
       if (runtime.includes('./app.wasm')) throw Error('Cannot inline every generated WebAssembly URL.')
       return page
     }
-    const compiler = compile(stage,'play')
+    const compiler = compile(stage,qq,stage,'play')
     // The site and a downloaded project must compile the same game.
     const cwd = fileURLToPath(here('../dead-shift/'))
     const source = gameFiles.map(file => readFileSync(join(cwd,file),'utf8'))
@@ -84,7 +89,7 @@ ${rows.join('\n')}
     const orbit = demo('orbit', 'examples/particle_field.qq', 'Orbit lab', 'examples.html#move-96-bodies-under-gravity', true)
     const ui = demo('ui', 'examples/web_ui.qq', 'Reflected UI', 'examples.html#edit-controls-generated-from-types', true)
     const wave = demo('wave', 'examples/web_wave.qq', 'A4 waveform', 'examples.html#plot-a-sound-wave', true)
-    return {compiler, reader:compile(view,'view'), flame, orbit, ui, wave}
+    return {compiler, flame, orbit, ui, wave}
   } finally {
     rmSync(stage, {recursive: true, force: true})
   }
