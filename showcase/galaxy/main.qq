@@ -80,6 +80,7 @@ _target(use s *Render,w,h word) bool:
  g.viewport(0,0,w as i32,h as i32)
  width=w
  height=h
+ camera.dirty=true
  g.get_error()==gl.NO_ERROR
 
 Render.reserve(i word) uses io:
@@ -96,20 +97,14 @@ Render.start(next word):
  camera=Camera{zoom=1.0 aim=1.0}
  seeds=true
 
-Render.draw(step f64) uses io:
- dt=clamp_f(step,0.0,0.033)
- if seeds: dt=0.0
+Render._trace(step,px,py,pull f64) uses io:
+ dt=if seeds: 0.0 else: clamp_f(step,0.0,0.033)
  time+=dt
  w=width as f64
  h=height as f64
  x,y,z=cores.step(dt)
  size=camera.fit(w,h,x,y,z,time,mode==2)
  pixels=size*0.5
- px,py,pull=(0.5,0.5,0.0)
- if !rotate&&touch.pull():
-  px=touch.a.x/w
-  py=1-touch.a.y/h
-  pull=1.7
  g.bind_framebuffer(gl.FRAMEBUFFER,image)
  g.clear(gl.COLOR_BUFFER_BIT)
  g.use_program(particles)
@@ -145,8 +140,17 @@ Render.draw(step f64) uses io:
  seeds=false
  g.bind_framebuffer(gl.FRAMEBUFFER,Framebuffer{})
  g.generate_mipmap(gl.TEXTURE_2D)
+
+Render.draw(step f64) uses io:
+ px,py,pull=(0.5,0.5,0.0)
+ if !rotate&&touch.pull():
+  px=touch.a.x/(width as f64)
+  py=1-touch.a.y/(height as f64)
+  pull=1.7
+ // Moving only the pull marker leaves the star field and its glow unchanged.
+ if seeds||step>0||camera.dirty: _trace(step,px,py,pull)
  g.use_program(lens)
- g.uniform4f(frame,w as f32,h as f32,time as f32,if hdr: 1.0 else: 2.38)
+ g.uniform4f(frame,width as f32,height as f32,time as f32,if hdr: 1.0 else: 2.38)
  g.uniform3f(pointer,px as f32,py as f32,pull as f32)
  g.draw_arrays(gl.TRIANGLES,0,3)
 
@@ -194,7 +198,7 @@ _next(now f64):
    clock.frames=0
    clock.elapsed=0
  sky.draw(if clock.paused: 0.0 else: ms*0.00029*clock.speed)
- if !clock.paused||math.abs(sky.camera.aim-sky.camera.zoom)>0.001: screen.wake(_next)
+ if !clock.paused||sky.camera.dirty: screen.wake(_next)
 
 resize(w,h,coarse word) uses io state:
  if w<1||h<1: return

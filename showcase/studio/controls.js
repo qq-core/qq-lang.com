@@ -1,7 +1,6 @@
 const el = id => document.getElementById(id)
 const grid = el('matrix'), chooser = el('pattern'), play = el('play')
 const score = new Uint8Array(qq.memory.buffer, qq.preset(0), 118)
-const channels = new Float32Array(qq.memory.buffer, qq.prepare(24000), 4096)
 const knobs = ['tempo', 'swing', 'filter', 'echo', 'volume'].map(el)
 const tuning = el('tuning')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -20,8 +19,8 @@ const note = ['F','G','A','B','C','D','E','F','G']
 const pads = [], rows = [], marks = [], saved = [score.slice()]
 let pattern = saved[0], selected = 0, current = -1, drag
 let context, node, analyser, gain, ready, playing = false, suspendTimer, redrawTimer, frame
-let previewLength = 0
-const trace = new Float32Array(2048)
+let peaks
+const signal = new Float32Array(2048)
 const screen = el('screen'), pen = screen.getContext('2d')
 
 function showStep(step) {
@@ -73,7 +72,7 @@ function update() {
   score.set(pattern)
   node?.port.postMessage(pattern)
   el('wav').disabled = !qq.audible()
-  if (!previewLength) return overview()
+  peaks = null
   if (!playing || reduced.matches) {
     clearTimeout(redrawTimer)
     redrawTimer = setTimeout(overview, 40)
@@ -261,6 +260,7 @@ function soundError() {
 }
 
 function transport(active) {
+  clearTimeout(redrawTimer)
   playing = active
   play.lastElementChild.textContent = active ? 'Pause' : 'Play'
   play.querySelector('path').setAttribute('d', active ? 'M4 3h4v14H4ZM12 3h4v14h-4Z' : 'M4 2.5 17 10 4 17.5Z')
@@ -280,7 +280,6 @@ function pause() {
 play.onclick = async () => {
   if (playing) return pause()
   clearTimeout(suspendTimer)
-  clearTimeout(redrawTimer)
   el('sound-error').hidden = true
   transport(true)
   try {
@@ -304,7 +303,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause() }).observe(grid)
 
-function draw(live) {
+function draw(trace, live) {
   const length = trace.length
   const w = screen.width, h = screen.height, mid = h/2
   pen.clearRect(0,0,w,h)
@@ -328,23 +327,14 @@ function draw(live) {
 }
 
 function overview() {
-  qq.prepare(24000)
-  previewLength = Math.round(24000*240/pattern[112])
-  trace.fill(0)
-  for (let i=0; i<previewLength; i+=2048) {
-    const n = Math.min(2048,previewLength-i)
-    qq.render(n)
-    for (let j=0; j<n; j++) {
-      const k = Math.floor((i+j)*trace.length/previewLength)
-      trace[k] = Math.max(trace[k], Math.abs(channels[j]+channels[j+2048])*.5)
-    }
-  }
-  draw(false)
+  clearTimeout(redrawTimer)
+  peaks ??= new Float32Array(qq.memory.buffer, qq.preview(), signal.length)
+  draw(peaks, false)
 }
 function scope() {
   if (reduced.matches) return overview()
-  analyser.getFloatTimeDomainData(trace)
-  draw(true)
+  analyser.getFloatTimeDomainData(signal)
+  draw(signal, true)
   frame = requestAnimationFrame(scope)
 }
 reduced.onchange = () => {
@@ -357,7 +347,7 @@ reduced.onchange = () => {
 new ResizeObserver(([{contentRect}]) => {
   screen.width = Math.round(contentRect.width*devicePixelRatio)
   screen.height = Math.round(contentRect.height*devicePixelRatio)
-  if (!playing || reduced.matches) draw(false)
+  if (!playing || reduced.matches) overview()
 }).observe(screen)
 
 el('wav').onclick = () => {

@@ -4,7 +4,8 @@ import std/bytes
 
 // 7 rows of 16 bytes, followed by tempo, swing, cutoff, echo, level and mute bits.
 mut pattern byte[118]
-mut pcm f32[4096]
+const BLOCK=2048
+mut pcm f32[2*BLOCK]
 
 _row(track uint,line str) uses state:
  assert(line.len==16)
@@ -54,14 +55,14 @@ preset(index word) word uses state mem:
    for i..112: pattern[i]=0
  (&pattern[0] as uint) as word
 
-const NOTES f64[15]=[
+const NOTES f64[_]=[
  43.65353,49.0,55.0,61.73541,65.40639,73.41619,82.40689,
- 87.30706,97.99886,110.0,123.47083,130.81278,146.83238,164.81378,174.61412
+ 87.30706,97.99886,110.0,123.47083
 ]
 const VELOCITY f64[4]=[0.0,0.36,0.73,1.0]
 
 struct Voice:
- level,target,decay,hz,phase,bend f64
+ level,target,decay,phase,bend f64
 
 Voice.tick(attack f64) f64:
  level+=(target-level)*attack
@@ -78,8 +79,8 @@ _wave(phase f64) f64:
 
 struct Synth:
  v Voice[7]
- chord f64[4]
- phase f64[4]
+ bass_step,bell_step,mod_step f64
+ chord_step,phase f64[4]
  rate,dt,remaining,fall,attack,pluck,hiss,previous f64
  step,seed word
 
@@ -101,14 +102,14 @@ prepare(hz word) word uses state mem:
  dt=1.0/rate
  synth=Synth{rate=rate dt=dt step=15 fall=math.exp(-dt/0.019) attack=1-math.exp(-dt/0.00055) pluck=1-math.exp(-dt/0.004)}
  times=[0.107,0.066,0.022,0.048,0.151,0.204,0.114]
- for i..7: synth.v[i].decay=math.exp(-dt/times[i])
+ for i..times.len: synth.v[i].decay=math.exp(-dt/times[i])
  fx=FX{}
  (&pcm[0] as uint) as word
 
 Synth.trigger() uses state:
  step=(step+1)&15
  if step==0: seed=0x519bf5
- for i..7:
+ for i..v.len:
   note=pattern[i*16+step]
   if note==0||pattern[117]&(1<<i)!=0: continue
   if i<4:
@@ -119,11 +120,16 @@ Synth.trigger() uses state:
   else:
    n=math.min_u(note-1,8)
    v[i].target=1.0
-   v[i].hz=NOTES[n]
-   if i==5:
-    for j..4:
+   hz=NOTES[n]
+   if i==4: bass_step=hz*dt
+   elif i==5:
+    for j..chord_step.len:
      index=n+2*j
-     chord[j]=4*NOTES[if index>10: index-7 else: index]
+     tone=4*NOTES[if index>=NOTES.len: index-7 else: index]
+     chord_step[j]=tone*dt*(0.998+0.0014*(j as f64))
+   else:
+    bell_step=8*hz*dt
+    mod_step=8*3.012*hz*dt
 
 Synth.drums() (f64,f64,f64,f64):
  seed=seed*1664525+1013904223
@@ -154,23 +160,23 @@ Synth.drums() (f64,f64,f64,f64):
 Synth.music() (f64,f64,f64,f64):
  b=&v[4]
  gain=b.tick(pluck)
- b.phase=_wrap(b.phase+b.hz*dt)
+ b.phase=_wrap(b.phase+bass_step)
  octave=_wave(_wrap(2*b.phase))
  bass=gain*(0.29*_wave(_wrap(b.phase+0.13*gain*octave))+0.155*octave)
  // A detuned electric piano, with a brighter attack and alternating stereo voices.
  l=0.0
  r=0.0
  env=v[5].tick(pluck)
- for j..4:
-  phase[j]=_wrap(phase[j]+chord[j]*dt*(0.998+0.0014*(j as f64)))
+ for j..chord_step.len:
+  phase[j]=_wrap(phase[j]+chord_step[j])
   p=phase[j]
   overtone=_wave(_wrap(2*p))
   key=env*(0.104*_wave(_wrap(p+0.06*env*overtone))+0.023*overtone)
   if j&1==0: l+=key else: r+=key
  m=&v[6]
  ring=m.tick(attack)
- m.phase=_wrap(m.phase+8*m.hz*dt)
- m.bend=_wrap(m.bend+8*3.012*m.hz*dt)
+ m.phase=_wrap(m.phase+bell_step)
+ m.bend=_wrap(m.bend+mod_step)
  bell=0.16*ring*_wave(_wrap(m.phase+0.157*ring*_wave(m.bend)))
  (bass,l,r,bell)
 
@@ -199,9 +205,16 @@ FX.echo(send_l,send_r,length,slew f64) uses state:
  if cursor==SIZE: cursor=0
  if filled<SIZE: filled++
 
+_bpm() uint uses state: math.clamp_u(pattern[112],64,180)
+
+_prepare_bar(rate word) uint uses state mem:
+ _=prepare(rate)
+ bpm=_bpm()
+ (rate*240+bpm/2)/bpm
+
 /// Advance the clock by a block, keeping fractional sample time between steps.
 render(frames word) word uses state:
- period=synth.rate*15/(math.clamp_u(pattern[112],64,180) as f64)
+ period=synth.rate*15/(_bpm() as f64)
  swing=(math.clamp_u(pattern[113],50,70) as f64)*0.02-1
  bright=(math.min_u(pattern[114],100) as f64)*0.01
  cutoff=1-math.exp(-math.TAU*(155+18300*bright*bright*bright*bright)*synth.dt)
@@ -212,16 +225,16 @@ render(frames word) word uses state:
   fx.wet=send
   fx.tone=cutoff
   fx.level=volume
- for i..7:
+ for i..synth.v.len:
   if pattern[117]&(1<<i)!=0: synth.v[i].target=0
- for n..math.min_u(frames,2048):
+ slew=120*synth.dt
+ for n..math.min_u(frames,BLOCK):
   if synth.remaining<=0:
    synth.trigger()
    synth.remaining+=period*(if synth.step&1==0: 1+swing else: 1-swing)
   synth.remaining-=1
   kick,snare,hat,rim=synth.drums()
   bass,l,r,bell=synth.music()
-  slew=120*synth.dt
   fx.wet+=slew*(send-fx.wet)
   fx.tone+=slew*(cutoff-fx.tone)
   fx.level+=slew*(volume-fx.level)
@@ -235,7 +248,7 @@ render(frames word) word uses state:
   fx.lp_l+=fx.tone*(left-fx.dc_l-fx.lp_l)
   fx.lp_r+=fx.tone*(right-fx.dc_r-fx.lp_r)
   pcm[n]=(_limit(fx.lp_l)*fx.level) as f32
-  pcm[n+2048]=(_limit(fx.lp_r)*fx.level) as f32
+  pcm[n+BLOCK]=(_limit(fx.lp_r)*fx.level) as f32
  synth.step
 
 // Reserve one stereo bar at the slowest tempo. Both audio and UI views stay valid.
@@ -261,24 +274,40 @@ audible() bool uses state:
   if pattern[i]!=0&&pattern[117]&(1<<(i/16))==0: return true
  false
 
+mut peaks f32[BLOCK]
+
+enum Output: warmup envelope pcm16
+
+_render_bar(frames uint,dest Output) uses state:
+ offset=0
+ while offset<frames:
+  count=math.min_u(BLOCK,frames-offset)
+  _=render(count as word)
+  if dest==.envelope:
+   for i..count:
+    k=(offset+i)*peaks.len/frames
+    peaks[k] max=math.abs_f32(pcm[i]+pcm[i+BLOCK])*0.5
+  elif dest==.pcm16:
+   for i..count:
+    for ch..2:
+     sample=pcm[i+BLOCK*ch]
+     bytes.write_u16_le(wav[..],44+4*(offset+i)+2*ch,(math.round(sample*32767) as int) as uint)
+  offset+=count
+
+/// The preview stays valid while a WAV is being rendered.
+preview() word uses state mem:
+ for i..peaks.len: peaks[i]=0
+ if audible():
+  _render_bar(_prepare_bar(24000),.envelope)
+ (&peaks[0] as uint) as word
+
 /// A 48 kHz stereo loop with the delay already ringing. Return zero for silence.
 wave() word uses state mem:
  if !audible(): return 0
- bpm=math.clamp_u(pattern[112],64,180)
- frames=(48000*240+bpm/2)/bpm
+ frames=_prepare_bar(48000)
  _header(frames)
- _=prepare(48000)
- for pass..2:
-  offset=0
-  while offset<frames:
-   count=math.min_u(2048,frames-offset)
-   _=render(count as word)
-   if pass==1:
-    for i..count:
-     for ch..2:
-      sample=pcm[i+2048*ch]
-      bytes.write_u16_le(wav[..],44+4*(offset+i)+2*ch,(math.round(sample*32767) as int) as uint)
-   offset+=count
+ _render_bar(frames,.warmup)
+ _render_bar(frames,.pcm16)
  // Crossfade the first 5 ms with the next downbeat, preserving oscillator phase at the join.
  _=render(256)
  for i..256:
@@ -286,7 +315,7 @@ wave() word uses state mem:
   for ch..2:
    pos=44+4*i+2*ch
    first=(bytes.read_u16_le(wav[..],pos) as i16) as f64
-   next=pcm[i+2048*ch]*32767
+   next=pcm[i+BLOCK*ch]*32767
    bytes.write_u16_le(wav[..],pos,(math.round(first+(next-first)*blend) as int) as uint)
  (&wav[0] as uint) as word
 
@@ -299,13 +328,14 @@ test "swing shifts the offbeat but preserves the eighth note":
  assert(render(1100)==0)
  assert(render(200)==1)
  assert(render(701)==2)
- assert(pcm[0]==0&&pcm[2048]==0)
+ assert(pcm[0]==0&&pcm[BLOCK]==0)
 
-test "the first kick sounds in both channels":
+test "the preview and both channels agree on the first kick":
  _=preset(0)
  _=prepare(48000)
- assert(render(128)==0)
- assert(pcm[100]!=0&&pcm[2148]!=0)
+ _render_bar(128,.envelope)
+ assert(pcm[100]!=0&&pcm[BLOCK+100]!=0)
+ assert(peaks[100*peaks.len/128]>0)
 
 test "one bar of stereo PCM at 120 BPM":
  _header(96000)
@@ -319,4 +349,6 @@ test "an empty or muted pattern has no audio to save":
  pattern[32]=2
  assert(audible())
  pattern[117]=4
- assert(wave()==0)
+ peaks[0]=1
+ _=preview()
+ assert(wave()==0&&peaks[0]==0)

@@ -6,20 +6,21 @@ let selected = 1, contours = false, visible = true, available = true
 let frame = 0, last = 0, width, height, metricsAt, notice, buttonLabel
 const numbers = new Intl.NumberFormat('en-GB',{maximumFractionDigits:0})
 const metres = n => numbers.format(n) + ' m'
-const hint = 'Drag to orbit · Pick land to reroute'
+const guide = el('guide'), hint = guide.textContent, altitude = el('altitude')
 function message(text) {
   clearTimeout(notice)
-  el('guide').textContent = text
-  if (text !== hint) notice = setTimeout(() => el('guide').textContent = hint, 2200)
+  guide.textContent = text
+  if (text !== hint) notice = setTimeout(() => guide.textContent = hint, 2200)
 }
 function transport() {
   const playing = qq.playing(), following = qq.following()
   const label = playing ? 'Pause' : following && qq.progress() < 1 ? 'Resume' : 'Fly route'
-  if (buttonLabel === label && el('guide').hidden === !!following) return
+  if (buttonLabel === label && guide.hidden === !!following) return
   buttonLabel = label
   fly.querySelector('span').textContent = label
   fly.querySelector('path').setAttribute('d', playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 3 17 10 5 17Z')
-  el('guide').hidden = following
+  guide.hidden = compass.hidden = following
+  altitude.title = following ? 'Current elevation' : 'Destination elevation'
   metricsAt = -1
 }
 function toggle() {
@@ -55,21 +56,20 @@ function markers() {
   if (!positions?.length) positions = new Float32Array(qq.memory.buffer,address,2*pins.length)
   for (let i=0; i<pins.length; i++) {
     const pin = pins[i], x = positions[2*i], y = positions[2*i+1]
-    pin.hidden = !x
-    if (!x) continue
+    const hidden = !x
+    if (pin.hidden !== hidden) pin.hidden = hidden
+    if (hidden) continue
     pin.classList.toggle('low', y<49)
     pin.style.transform = 'translate('+x+'px,'+y+'px)'
   }
   if (!flight) compass.style.transform = 'rotate('+qq.heading()+'rad)'
-  compass.hidden = flight
   const at = Math.round(progress*1000)
   if (metricsAt !== at) {
     metricsAt = at
     scrub.value = at
     const elevation = metres(qq.elevation())
-    el('altitude').lastElementChild.textContent = elevation
-    el('altitude').title = flight ? 'Current elevation' : 'Destination elevation'
-    el('altitude').setAttribute('aria-label', el('altitude').title+' '+elevation)
+    altitude.lastElementChild.textContent = elevation
+    altitude.setAttribute('aria-label', altitude.title+' '+elevation)
     scrub.setAttribute('aria-valuetext', Math.round(progress*100)+'%, '+(flight ? elevation : metres(qq.camp())))
   }
 }

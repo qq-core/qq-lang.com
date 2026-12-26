@@ -29,12 +29,13 @@ Pours.touch(kind,id word,x,y,pressure f32):
   f.pending=kind!=web.PTR_CANCEL
   break
 
-Pours.jet(x0,y0,x1,y1,vx,vy,radius,hue f32):
+// Store the stroke origin in UV and its displacement in simulation units.
+Pours.jet(x,y,dx,dy,vx,vy,radius,hue f32):
  k=used
- data[k]=x0
- data[k+1]=y0
- data[k+2]=x1
- data[k+3]=y1
+ data[k]=x
+ data[k+1]=y
+ data[k+2]=dx
+ data[k+3]=dy
  data[k+4]=vx
  data[k+5]=vy
  data[k+6]=radius
@@ -56,7 +57,7 @@ Pours.feed(dt,width,height,size f32,auto bool):
   vx=dx * gain+kick * math.cos_f32(angle)
   vy=dy * gain+kick * math.sin_f32(angle)
   radius=size * (0.65+0.70 * f.pressure)
-  self.jet(f.last_x,f.last_y,f.x,f.y,vx,vy,radius,f.hue)
+  self.jet(f.last_x,f.last_y,dx,dy,vx,vy,radius,f.hue)
   f.last_x=f.x
   f.last_y=f.y
   f.pending=false
@@ -75,15 +76,16 @@ Pours.feed(dt,width,height,size f32,auto bool):
   vx=sign * (1.45+1.2 * math.sin_f32(t * 1.77))
   vy=sign * (2.12 * math.cos_f32(t * 1.14)+0.6 * math.sin_f32(t * 4.12))
   radius=size * (0.86+0.22 * math.cos_f32(t * 1.5))
-  self.jet(x,y,x,y,vx,vy,radius,i as f32)
+  self.jet(x,y,0,0,vx,vy,radius,i as f32)
 
 test "tap, independent capture and cancel":
  p Pours
- p.touch(web.PTR_DOWN,23,0.1,0.2,0.5)
+ p.touch(web.PTR_DOWN,23,0.25,0.25,0.5)
  p.touch(web.PTR_DOWN,94,0.5,0.6,0.5)
- p.touch(web.PTR_UP,23,0.3,0.2,0.0)
- p.feed(0.016,1,1,0.1,true)
- assert(p.used==16&&p.data[2] > p.data[0]&&p.data[7]!=p.data[15])
+ p.touch(web.PTR_UP,23,0.5,0.125,0.0)
+ p.feed(0.016,3,1,0.1,true)
+ assert(p.used==16&&p.data[7]!=p.data[15])
+ assert(p.data[2]==0.75&&p.data[3]==-0.125)
  p.touch(web.PTR_CANCEL,94,0.5,0.6,0.0)
  p.feed(0.016,1,1,0.1,true)
  assert(p.used==0)

@@ -39,11 +39,13 @@ struct Axis: x,y,z f64
 struct Camera:
  yaw,tilt,zoom,aim f64
  right,up Axis
+ dirty bool
 
 /// Project the separation vector through the same axes used by the GPU.
 /// Keep both cores in shot even when the orbit turns edge-on.
 Camera.fit(w,h,x,y,z,t f64,alone bool) f64:
  zoom+=(aim-zoom)*0.27
+ dirty=abs(aim-zoom)>0.001
  az=yaw+0.19*sin(t*0.23)
  el=tilt+0.12*sin(t*0.38)
  roll=if alone: 0.0 else: clamp_f(1.6-w/h,0,1.2)*1.03
@@ -60,10 +62,12 @@ Camera.fit(w,h,x,y,z,t f64,alone bool) f64:
  min_f(sx,sy)*zoom
 
 Camera.orbit(dx,dy f64):
+ dirty=true
  yaw-=dx
  tilt=clamp_f(tilt+dy,-1.56,1.56)
 
 Camera.dolly(factor f64):
+ dirty=true
  aim=clamp_f(aim*factor,0.58,4.6)
 
 test "core orbit conserves angular momentum through the first close pass":
