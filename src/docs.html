@@ -52,6 +52,14 @@ qq std xml</code></pre>
     <summary>Build the compiler</summary>
     <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
     <p>Start with the <a href="contributing.html#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
+    <p>In a current source build, use <code>.{...}</code> where qq knows the record type. An indented block after <code>else:</code> supplies a value when the optional is empty. This prints <code>12</code>.</p>
+    <pre><code>struct Size: w,h uint
+area(s Size) uint: s.w*s.h
+main() uses io:
+ width ?uint=none
+ w=width else:
+  4
+ print_u(area(.{w=w h=3}))</code></pre>
   </details>
   <details id="choose">
     <summary>Try qq on a project</summary>
