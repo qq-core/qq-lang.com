@@ -227,6 +227,7 @@ async function benchmarks(page, origin) {
   assert(command.includes(`GOTOOLCHAIN=${snapshot.versions.Go} taskset -c ${snapshot.method.cpu_affinity[0]} python3 -B bench/apps/run.py --runs ${snapshot.method.runs} --rss --json`))
   assert.match(await page.locator('#method').textContent(),/qq build --release/)
   assert.match(await page.locator('#runners a').getAttribute('href'),/\/bench\/apps\/README\.md#separate-runners$/)
+  await require('./benchmark_pilot.cjs')(page)
   for (const [name,measure] of [['Run time',runtime],['Source tokens',tokens],['Peak memory',p=>count(p.peak_kib)]]) {
     await page.click('#programs [data-show="'+name+'"]')
     const table = page.locator('#programs table:visible')

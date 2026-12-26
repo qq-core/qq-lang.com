@@ -44,6 +44,17 @@
     <p><a href="<!--runners-->">qq-data, qq-rg, qq-http, qq-gzip and qq-hash</a> have their own runners. Run them from the linked source checkout.</p>
   </details>
 </div>
+<h2 id="other-programs">Other programs</h2>
+<div class="folds">
+  <details id="qq-data">
+    <summary>qq-data<small>Streaming CSV and JSON</small></summary>
+    <p>This full-size pilot reads <!--inputRows--> synthetic requests (<!--streamBytes--> MiB), applies a TOML policy and writes JSON and HTML. Every timed run produced the same report bytes.</p>
+    <!--streamingTable-->
+    <p>We ran one session on <!--streamingHost-->. Each program warmed up once, then ran in each of 12 interleaved rounds. Timing includes startup and file input and output with warm file caches. Peak RSS comes from <code>wait4</code> in the timed runs.</p>
+    <p>The qq row uses <code>qq build --release</code> with Clang <code>-O3</code> and release bounds checks. Use <code>RUSTFLAGS='-C link-arg=-fuse-ld=lld'</code> when preparing Rust to reproduce its linker setting. The programs use different parser libraries and safety settings.</p>
+    <p><a href="<!--streamingSource-->">Read the programs and run instructions at <!--streamingRevision--></a> · <a href="qq-data.json" download>Raw samples and build receipts</a>. The recorded executable sizes exclude shared libraries. Go links statically in this run.</p>
+  </details>
+</div>
 <h2 id="agents">Earlier coding agent trials</h2>
 <p>Historical results from <!--agentDate-->. Agents built three tools in qq, Rust, Go and Blood. All <!--programCount--> programs passed.</p>
 <div class="folds agent-trials"><!--agents--></div>

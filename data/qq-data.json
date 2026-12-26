@@ -1,0 +1,468 @@
+{
+  "base_revision": "d3f06a0ce5b467498e909a1daaaa01b53416da64",
+  "tools": {
+    "qq": "qq 0.8.19",
+    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "go": "go version go1.27.5 linux/amd64",
+    "zig": "0.17.1",
+    "blood": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+    "strip": "GNU strip (GNU Binutils for Ubuntu) 2.42",
+    "lld": "Ubuntu LLD 18.1.3 (compatible with GNU linkers)"
+  },
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "qq_sha256": "31d9d58659363ac7638385d52af8f0008bab48fba4fec78f33fff75eb582dca0",
+  "sources": {
+    "../flagship.py": "32ceeb3573082f4f7ba3d6fd329e1067db5b14cb101788c28f43f86d9feccc9a",
+    "../../measure.py": "db7f4c9caeedc2a29adb5816c38e9d8bb9b843b9b843b543dcda6e50bef01984",
+    "../../agent_cost/compare_langs.py": "47a42fad33be89dc87b740faa7a7945c1d1679e73d29cec6c3740ea1d5144ce2",
+    "run.py": "71b1ff3092cc83b1d6f9f86831265c475d425837c2e77079c7922bdbe098ef43",
+    "build.py": "95151acd869972f691628ee70e0548c5306655cf8bdd5c0f026fd10ce474936d",
+    "fixtures.py": "3639b04891afc31547545d0f65379a6fdc0eba41b257fb7ba4293a2821bf8695",
+    "sample.c": "5e38320d2bfd9bf799544d41c2ad6a675ebf42b67dc6b9508e70e7aa5a2e1b7a",
+    "rust/Cargo.toml": "8cd89a4ef4fe9816c399371ad5cc5e3b3315b40a536c88842b99653c6673847e",
+    "rust/Cargo.lock": "f38b3f40dd9be6d8927c75c55bfd6403638788109866eebfe66c6c46d84a089d",
+    "go/go.mod": "a062efbcd64da9037c6ca85fedd857d92ae21f64b10416d00951086e9a39beab",
+    "go/go.sum": "a83c12fcc9a32751ec62e3ade6b26f61176974a9f77072fd2ff657eaef386f76",
+    "blood/package.blood": "0a4d6a1fa73ba8026b0b5616a29a421e2f99d2e73d9eba0dd1cf6535d7440dad",
+    "data.qq": "a2248e10c0123c36d94c4d824ca650a7bc4f0291f8ca1c219f7498f59df9fac4",
+    "data.c": "316cd70ba13389baf10b04d179994aad20ac7169a3c3b1241921c3383662058c",
+    "rust/data.rs": "758f3ad41c7b475add7a59e781d3d4449e7ab60ff9c409bbfc4a492b4e8dd8b5",
+    "go/data.go": "ab7d01890f4af082d9b02271cde8d450ce9d6d240ad7199499cfc864f63b3026",
+    "data.zig": "273700683dfecc0624d6b24952f14fbf74ec18541572a37ddb6a6924c1a79a81",
+    "blood/input.blood": "0e95a0616162f65aa24d8abf1e9b7694742d398b2faac03a80c8fd1420ebad93",
+    "blood/main.blood": "5d31c5259ee3556a4e5a946f602ce8da541eccf893c99e72164afd25362d22a6",
+    "blood/output.blood": "32021821253822c19300779f9ef922ce3063755a1b9ee6b6c1d9d4f2bed32a4c",
+    "blood/policy.blood": "4848e392c90b91d5ce3fa0c29c5b652d418984d8e1f3d86e9ae2485b3954f1e1",
+    "std/*.qq": "76d6a24f14044497f5ae1b0bd99bcb32ba171a05d5dc285fdd4b555c5eb664cf"
+  },
+  "sizes": {
+    "qq": {
+      "loc": 217,
+      "prod_o200k": 2080,
+      "test_o200k": 0,
+      "files": [
+        "data.qq"
+      ],
+      "qq_pretty_prod_o200k": 2287
+    },
+    "c": {
+      "loc": 347,
+      "prod_o200k": 3650,
+      "test_o200k": 0,
+      "files": [
+        "data.c"
+      ]
+    },
+    "rust": {
+      "loc": 335,
+      "prod_o200k": 2638,
+      "test_o200k": 0,
+      "files": [
+        "rust/data.rs"
+      ]
+    },
+    "go": {
+      "loc": 396,
+      "prod_o200k": 3165,
+      "test_o200k": 0,
+      "files": [
+        "go/data.go"
+      ]
+    },
+    "zig": {
+      "loc": 425,
+      "prod_o200k": 3905,
+      "test_o200k": 0,
+      "files": [
+        "data.zig"
+      ]
+    },
+    "blood": {
+      "loc": 378,
+      "prod_o200k": 3394,
+      "test_o200k": 0,
+      "files": [
+        "blood/input.blood",
+        "blood/main.blood",
+        "blood/output.blood",
+        "blood/policy.blood"
+      ]
+    },
+    "shared_fixture_o200k": 3526
+  },
+  "programs": {
+    "qq": {
+      "argv": [
+        "$QQ_BIN",
+        "build",
+        "--release",
+        "$CHECKOUT/bench/apps/data/data.qq",
+        "-o",
+        "$WORK/bin/qq"
+      ],
+      "cwd": "$CHECKOUT",
+      "compile_ns": 2217713277,
+      "built_sha256": "7c6f92816699a6ea8c1c1d5433b9e2483e173932e63a8b651466fc16ff650bd0",
+      "sha256": "70654b5e97dd673318789e240172f1f3bc1e82ccd3e9d6a17abb3a5f2f798c98",
+      "bytes": 88560,
+      "source": "qq"
+    },
+    "c": {
+      "argv": [
+        "clang",
+        "-std=c17",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-DcROUNDS=1",
+        "-DdROUNDS=3",
+        "-O3",
+        "-DNDEBUG",
+        "-flto=thin",
+        "-fuse-ld=lld",
+        "-I",
+        "$WORK/cdeps",
+        "$CHECKOUT/bench/apps/data/data.c",
+        "$WORK/cdeps/yyjson.c",
+        "$WORK/cdeps/tomlc17.c",
+        "$WORK/cdeps/siphash.c",
+        "-lm",
+        "-o",
+        "$WORK/bin/c"
+      ],
+      "cwd": "$WORK",
+      "compile_ns": 3971817565,
+      "built_sha256": "58dfdd6f1201a562d041ef6159f06335a6af4cfeb7b5d2a611d1047464a344cb",
+      "sha256": "73ab57bc0410a0cb21bdd4869efbda76e8d2a413deb28d278385c68d4377026b",
+      "bytes": 168560,
+      "source": "c"
+    },
+    "rust": {
+      "argv": [
+        "cargo",
+        "build",
+        "--frozen",
+        "--release",
+        "--jobs",
+        "2",
+        "--target-dir",
+        "$WORK/target"
+      ],
+      "cwd": "$WORK/rust",
+      "compile_ns": 8661166248,
+      "built_sha256": "083ae8e40e6c60b6e04c8a51466abc90f7a2af7092fc604907cf751965db039a",
+      "sha256": "7656c0609abda4f68e6761c1b01f71bd8d313f8c8c658886401de8bc2676308e",
+      "bytes": 651896,
+      "source": "rust"
+    },
+    "go": {
+      "argv": [
+        "go",
+        "build",
+        "-mod=readonly",
+        "-trimpath",
+        "-buildvcs=false",
+        "-p",
+        "2",
+        "-o",
+        "$WORK/go/data",
+        "data.go"
+      ],
+      "cwd": "$WORK/go",
+      "compile_ns": 5769288514,
+      "built_sha256": "1946195ab7456b519bcafdf722f34f3cc023de8553bfa7f61cee6a91be0abeff",
+      "sha256": "f16e657c981eac525902cb1b1096ab75f0a45880f22946a32a38ce2980c2891b",
+      "bytes": 2996600,
+      "source": "go"
+    },
+    "zig": {
+      "argv": [
+        "zig",
+        "build-exe",
+        "-O",
+        "fast",
+        "-lc",
+        "$CHECKOUT/bench/apps/data/data.zig",
+        "-femit-bin=$WORK/zig-data"
+      ],
+      "cwd": "$WORK",
+      "compile_ns": 15643661122,
+      "built_sha256": "709465e43450d242a5b1e47a5f40f23fca11c438157bf201ac1510d93cd6d64b",
+      "sha256": "6df7c1fbb5def5b9fabd33a435d325e8bc0ea76251d730994b5f1cb9af068d8b",
+      "bytes": 558824,
+      "source": "zig"
+    },
+    "blood": {
+      "argv": [
+        "blood",
+        "--db",
+        "$WORK/blood-db",
+        "build",
+        "--release",
+        "--opt",
+        "3",
+        "-o",
+        "$WORK/bin/blood"
+      ],
+      "cwd": "$WORK/blood",
+      "compile_ns": 663076622,
+      "built_sha256": "e17a2a3740e201b09a01b500bbdbe43911635350206aa5a33ebd2990f5359d60",
+      "sha256": "200c9dd0018af7ef907baee926a1787b91adbb703a6fab2ece2f64ddab512b97",
+      "bytes": 253568,
+      "source": "blood"
+    }
+  },
+  "receipt": {
+    "schema": 1,
+    "compiler": "0.8.19",
+    "target": "native",
+    "release": true,
+    "source_sha256": "c8be5718faf64da16a54ed43832c85fc0da03eef29dd833776f520ed3a4c0884",
+    "artifact_sha256": "7c6f92816699a6ea8c1c1d5433b9e2483e173932e63a8b651466fc16ff650bd0",
+    "artifact_bytes": 92944,
+    "bounds_proved": 221,
+    "bounds_retained": 150,
+    "reachable_trust_count": 55,
+    "reachable_extern_count": 0,
+    "backend_verified": false,
+    "verified_functions": 0,
+    "verified_instructions": 0,
+    "verified_branches": 0,
+    "verified_syscalls": 0,
+    "verified_indirect_calls": 0
+  },
+  "safety": {
+    "ok": true,
+    "unsafe_blocks": 174,
+    "trust_arena": 1,
+    "uses_mem": 64,
+    "uses_mmio": 0,
+    "uses_state": 0,
+    "root_unsafe_blocks": 0,
+    "root_uses_mem": 0,
+    "root_uses_mmio": 0,
+    "root_uses_state": 0,
+    "root_extern": 0,
+    "extern": 0,
+    "axioms": 0,
+    "ownership_errors": 0,
+    "possible_leaks": 0,
+    "unchecked_operations": 1453,
+    "mem_calls": 575,
+    "raw_pointer_ops": 655,
+    "mem_casts": 223,
+    "global_accesses": 0,
+    "proved": 1070,
+    "disproved": 0,
+    "unresolved_obligations": 1080,
+    "root_unresolved_obligations": 3,
+    "std_unresolved_obligations": 1077,
+    "dependency_unresolved_obligations": 0,
+    "assumed": 2,
+    "reachable_trust_count": 55,
+    "reachable_extern_count": 0
+  },
+  "launcher_sha256": "e262c02f30ab30a80d0784bf46b3238ae9714596069ea2faab1a3f916bbaa671",
+  "build_cpus": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+  "controls": [
+    "smoke",
+    "empty",
+    "reordered",
+    "disabled",
+    "bounds",
+    "recovery",
+    "record-cap",
+    "escapes",
+    "bare-cr",
+    "bad-comment",
+    "comment-control",
+    "comment-cr",
+    "negative-zero",
+    "separator",
+    "basic-string",
+    "inline",
+    "nonliteral-flag",
+    "quoted",
+    "range",
+    "boolean",
+    "duplicate",
+    "missing",
+    "extra",
+    "float",
+    "empty_title",
+    "oversize",
+    "header",
+    "mode",
+    "missing-argument",
+    "missing-file"
+  ],
+  "workload": {
+    "rows": 7000000,
+    "seed": 139,
+    "service_pool": 4096,
+    "groups": 4096,
+    "invalid": 32927,
+    "selected": 1930100
+  },
+  "inputs": {
+    "policy.toml": {
+      "bytes": 134,
+      "sha256": "03e5b71f3c43bb227775a47e40a113355128f4b4fd03f137595234885243ed31"
+    },
+    "requests.csv": {
+      "bytes": 180623600,
+      "sha256": "9b3db2a625c269c0b14b9678116d8a0ba0678ae552fc14843010722ae91a6230"
+    },
+    "events.ndjson": {
+      "bytes": 393160280,
+      "sha256": "02d0911d2a81f1a22da074ac4b087f72d7b73010489f4eb8dc2f0303babcb031"
+    },
+    "expected.out": {
+      "bytes": 822503,
+      "sha256": "678e3c3acd2205136e96583e9515f7b6767b21eda932290333758897983e855a"
+    }
+  },
+  "stream_bytes": 573783880,
+  "host": {
+    "model": "Intel(R) Core(TM) i9-14900K",
+    "kernel": "6.8.0-31-generic",
+    "arch": "x86_64",
+    "cpu": 12,
+    "governor": "performance",
+    "siblings": "12-13",
+    "gomaxprocs": 1
+  },
+  "labels": {
+    "qq": "qq",
+    "c": "C17",
+    "rust": "Rust",
+    "go": "Go",
+    "zig": "Zig",
+    "blood": "Blood"
+  },
+  "started_utc": "2026-12-26T16:33:25Z",
+  "warmup": [
+    {"program": "qq", "ns": 673166781, "peak_kib": 2400, "involuntary_switches": 22},
+    {"program": "c", "ns": 772666191, "peak_kib": 2880, "involuntary_switches": 139},
+    {"program": "rust", "ns": 1036385188, "peak_kib": 2880, "involuntary_switches": 17},
+    {"program": "go", "ns": 2028909421, "peak_kib": 8308, "involuntary_switches": 569},
+    {"program": "zig", "ns": 668529345, "peak_kib": 2400, "involuntary_switches": 26},
+    {"program": "blood", "ns": 698036628, "peak_kib": 2400, "involuntary_switches": 25}
+  ],
+  "rounds": [
+    [
+      {"program": "qq", "ns": 719245160, "peak_kib": 2400, "involuntary_switches": 27},
+      {"program": "blood", "ns": 703239045, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "c", "ns": 759951751, "peak_kib": 2880, "involuntary_switches": 139},
+      {"program": "zig", "ns": 654557477, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "rust", "ns": 1034972634, "peak_kib": 2880, "involuntary_switches": 17},
+      {"program": "go", "ns": 2095769266, "peak_kib": 8400, "involuntary_switches": 345}
+    ],
+    [
+      {"program": "c", "ns": 762402831, "peak_kib": 2880, "involuntary_switches": 142},
+      {"program": "qq", "ns": 697529051, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "rust", "ns": 1063840357, "peak_kib": 2880, "involuntary_switches": 18},
+      {"program": "blood", "ns": 743751206, "peak_kib": 2400, "involuntary_switches": 27},
+      {"program": "go", "ns": 2022128181, "peak_kib": 8400, "involuntary_switches": 367},
+      {"program": "zig", "ns": 665936000, "peak_kib": 2400, "involuntary_switches": 26}
+    ],
+    [
+      {"program": "rust", "ns": 1024860103, "peak_kib": 2880, "involuntary_switches": 18},
+      {"program": "c", "ns": 736468352, "peak_kib": 2640, "involuntary_switches": 139},
+      {"program": "go", "ns": 1882453392, "peak_kib": 8400, "involuntary_switches": 496},
+      {"program": "qq", "ns": 653413771, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "zig", "ns": 605562283, "peak_kib": 2400, "involuntary_switches": 27},
+      {"program": "blood", "ns": 680487526, "peak_kib": 2400, "involuntary_switches": 25}
+    ],
+    [
+      {"program": "go", "ns": 2005278512, "peak_kib": 8572, "involuntary_switches": 393},
+      {"program": "rust", "ns": 1005837674, "peak_kib": 2880, "involuntary_switches": 17},
+      {"program": "zig", "ns": 625318416, "peak_kib": 2400, "involuntary_switches": 27},
+      {"program": "c", "ns": 735641653, "peak_kib": 2880, "involuntary_switches": 139},
+      {"program": "blood", "ns": 675439927, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "qq", "ns": 679305083, "peak_kib": 2400, "involuntary_switches": 26}
+    ],
+    [
+      {"program": "zig", "ns": 628998176, "peak_kib": 2400, "involuntary_switches": 27},
+      {"program": "go", "ns": 1995237698, "peak_kib": 9600, "involuntary_switches": 509},
+      {"program": "blood", "ns": 683244930, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "rust", "ns": 1005976011, "peak_kib": 2880, "involuntary_switches": 18},
+      {"program": "qq", "ns": 693617514, "peak_kib": 2400, "involuntary_switches": 24},
+      {"program": "c", "ns": 764052921, "peak_kib": 2640, "involuntary_switches": 125}
+    ],
+    [
+      {"program": "blood", "ns": 715427951, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "zig", "ns": 663578611, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "qq", "ns": 685625090, "peak_kib": 2400, "involuntary_switches": 23},
+      {"program": "go", "ns": 1970084367, "peak_kib": 8400, "involuntary_switches": 273},
+      {"program": "c", "ns": 772153816, "peak_kib": 2640, "involuntary_switches": 139},
+      {"program": "rust", "ns": 992048249, "peak_kib": 2880, "involuntary_switches": 17}
+    ],
+    [
+      {"program": "qq", "ns": 678352589, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "blood", "ns": 680078019, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "c", "ns": 771151873, "peak_kib": 2880, "involuntary_switches": 139},
+      {"program": "zig", "ns": 638826928, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "rust", "ns": 986275143, "peak_kib": 2880, "involuntary_switches": 17},
+      {"program": "go", "ns": 1984833497, "peak_kib": 8616, "involuntary_switches": 390}
+    ],
+    [
+      {"program": "c", "ns": 759551201, "peak_kib": 2880, "involuntary_switches": 142},
+      {"program": "qq", "ns": 699866401, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "rust", "ns": 1018106896, "peak_kib": 2880, "involuntary_switches": 16},
+      {"program": "blood", "ns": 670244690, "peak_kib": 2400, "involuntary_switches": 24},
+      {"program": "go", "ns": 1967235932, "peak_kib": 8344, "involuntary_switches": 739},
+      {"program": "zig", "ns": 634728157, "peak_kib": 2400, "involuntary_switches": 25}
+    ],
+    [
+      {"program": "rust", "ns": 994116145, "peak_kib": 2880, "involuntary_switches": 18},
+      {"program": "c", "ns": 739413853, "peak_kib": 2880, "involuntary_switches": 139},
+      {"program": "go", "ns": 1920785209, "peak_kib": 8160, "involuntary_switches": 383},
+      {"program": "qq", "ns": 639221092, "peak_kib": 2400, "involuntary_switches": 27},
+      {"program": "zig", "ns": 617055636, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "blood", "ns": 631827887, "peak_kib": 2400, "involuntary_switches": 25}
+    ],
+    [
+      {"program": "go", "ns": 1995484951, "peak_kib": 8328, "involuntary_switches": 335},
+      {"program": "rust", "ns": 939421826, "peak_kib": 2880, "involuntary_switches": 17},
+      {"program": "zig", "ns": 602572289, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "c", "ns": 721444395, "peak_kib": 2880, "involuntary_switches": 140},
+      {"program": "blood", "ns": 671427760, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "qq", "ns": 661931145, "peak_kib": 2400, "involuntary_switches": 29}
+    ],
+    [
+      {"program": "zig", "ns": 612630078, "peak_kib": 2400, "involuntary_switches": 28},
+      {"program": "go", "ns": 1929724926, "peak_kib": 8580, "involuntary_switches": 333},
+      {"program": "blood", "ns": 706246648, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "rust", "ns": 1009876413, "peak_kib": 2880, "involuntary_switches": 17},
+      {"program": "qq", "ns": 692347645, "peak_kib": 2400, "involuntary_switches": 24},
+      {"program": "c", "ns": 767168724, "peak_kib": 2640, "involuntary_switches": 139}
+    ],
+    [
+      {"program": "blood", "ns": 703227267, "peak_kib": 2400, "involuntary_switches": 27},
+      {"program": "zig", "ns": 647380740, "peak_kib": 2400, "involuntary_switches": 25},
+      {"program": "qq", "ns": 722664811, "peak_kib": 2400, "involuntary_switches": 26},
+      {"program": "go", "ns": 2093635638, "peak_kib": 8568, "involuntary_switches": 401},
+      {"program": "c", "ns": 778356895, "peak_kib": 2640, "involuntary_switches": 125},
+      {"program": "rust", "ns": 975852571, "peak_kib": 2880, "involuntary_switches": 20}
+    ]
+  ],
+  "summary": {
+    "qq": {"median_ms": 688.9863675, "q1_ms": 674.247228, "q3_ms": 698.1133884999999, "iqr_ms": 23.866160499999978, "mib_s": 794.2144799025008, "peak_kib": 2400},
+    "c": {"median_ms": 761.177291, "q1_ms": 738.67747775, "q3_ms": 768.16451125, "iqr_ms": 29.487033500000052, "mib_s": 718.8902716803802, "peak_kib": 2880},
+    "rust": {"median_ms": 1005.9068425, "q1_ms": 990.6049725, "q3_ms": 1019.7951977499999, "iqr_ms": 29.190225249999912, "mib_s": 543.9896881146086, "peak_kib": 2880},
+    "go": {"median_ms": 1990.0355975, "q1_ms": 1957.8581805000001, "q3_ms": 2009.4909292500001, "iqr_ms": 51.63274875000002, "mib_s": 274.9714378030998, "peak_kib": 9600},
+    "zig": {"median_ms": 631.8631665, "q1_ms": 615.9492465000001, "q3_ms": 649.1749242499999, "iqr_ms": 33.22567774999982, "mib_s": 866.0149515518971, "peak_kib": 2400},
+    "blood": {"median_ms": 681.866228, "q1_ms": 674.43688525, "q3_ms": 703.99094575, "iqr_ms": 29.55406049999999, "mib_s": 802.5077750645333, "peak_kib": 2400}
+  },
+  "full_size": true,
+  "rustflags": [
+    "-C",
+    "link-arg=-fuse-ld=lld"
+  ],
+  "paths": {
+    "$QQ_BIN": "Self-hosted compiler",
+    "$CHECKOUT": "Checkout at base_revision",
+    "$WORK": "Preparation directory"
+  }
+}

@@ -7,6 +7,7 @@ const {download} = require('./icons.cjs')
 const {scoreboard} = require('./scoreboard.cjs')
 const highlight = require('./highlight.js')
 const snapshot = require('../data/results.json')
+const dataPilot = require('../data/qq-data.json')
 const archive = fs.readFileSync(path.join(__dirname,'../data/apps.zip'))
 const {compiler_revision:revision,method,tasks,width,height} = snapshot
 const languages = ['qq','Rust','Go','Python']
@@ -183,6 +184,62 @@ function source(key,update,html,repo) {
   </details>`
 }
 
+function streamingPilot({save,read,repo,html}) {
+  const {base_revision:pin,controls,rounds,warmup,programs,summary,inputs,receipt,safety,host} = dataPilot
+  const labels = {qq:'qq',c:'C17',rust:'Rust',go:'Go',zig:'Zig',blood:'Blood'}
+  const names = Object.keys(labels)
+  assert.deepEqual(dataPilot.labels,labels)
+  assert.deepEqual(Object.keys(programs),names)
+  assert.match(pin,/^[0-9a-f]{40}$/)
+  assert.equal(dataPilot.full_size,true)
+  assert.equal(controls.length,30)
+  assert(positive(dataPilot.workload.rows) && positive(dataPilot.stream_bytes))
+  assert.equal(dataPilot.stream_bytes,inputs['requests.csv'].bytes + inputs['events.ndjson'].bytes)
+  assert(dataPilot.stream_bytes >= 500 * 2**20)
+  assert.match(inputs['expected.out'].sha256,digest)
+  assert.deepEqual(programs.qq.argv,['$QQ_BIN','build','--release','$CHECKOUT/bench/apps/data/data.qq','-o','$WORK/bin/qq'])
+  assert.deepEqual(dataPilot.rustflags,['-C','link-arg=-fuse-ld=lld'])
+  assert(receipt.release && receipt.target === 'native' && positive(receipt.bounds_retained))
+  assert.equal(receipt.artifact_sha256,programs.qq.built_sha256)
+  for (const field of ['root_unsafe_blocks','root_uses_mem','root_extern']) assert.equal(safety[field],0)
+  assert.equal(rounds.length,12)
+  assert.deepEqual(warmup.map(s=>s.program),names)
+  const order = rounds.map(round=>round.map(s=>s.program))
+  for (const round of order) assert.deepEqual(round.toSorted(),names.toSorted())
+  for (const [i,name] of names.entries()) {
+    for (const other of names) {
+      assert.equal(order.filter(round=>round[i]===other).length,2)
+      assert.equal(order.reduce((n,round)=>n+round.filter((s,j)=>s===other && round[j-1]===name).length,0),name===other?0:2)
+    }
+  }
+  const samples = rounds.flat()
+  for (const {ns,peak_kib} of [...warmup,...samples]) {
+    assert(positive(ns) && positive(peak_kib) && peak_kib < 64 * 1024)
+  }
+  const rows = names.map(name=>{
+    const reads = samples.filter(s=>s.program===name)
+    const ns = reads.map(s=>s.ns).toSorted((a,b)=>a-b)
+    const q1 = (ns[2]+3*ns[3])/4, q3 = (3*ns[8]+ns[9])/4
+    const middle = median({ns}), iqr = q3-q1
+    const peak = Math.max(...reads.map(s=>s.peak_kib))
+    for (const [nameOfMeasure,ns] of Object.entries({q1_ms:q1,q3_ms:q3,median_ms:middle,iqr_ms:iqr})) {
+      assert(Math.abs(summary[name][nameOfMeasure]-ns/1e6)<1e-9)
+    }
+    assert.equal(peak,summary[name].peak_kib)
+    return row(labels[name],[ms(middle),ms(iqr),count(peak)])
+  })
+  assert(host.arch === 'x86_64' && Number.isSafeInteger(host.cpu) && host.cpu >= 0)
+  save('qq-data.json',read('data/qq-data.json'))
+  const contents = table(['Program','Median (ms)','IQR (ms)','Peak RSS (KiB)'],rows,'Streaming data pilot')
+  return {
+    streamingTable:'<div class="table-scroll" tabindex="0">'+contents+'</div>',
+    inputRows:count(dataPilot.workload.rows),streamBytes:(dataPilot.stream_bytes/2**20).toFixed(2),
+    streamingHost:html('CPU '+host.cpu+' on '+host.model.replaceAll(/\((R|TM)\)/g,'')+' (Linux x86-64)'),
+    streamingSource:repo+'/blob/'+pin+'/bench/apps/data/README.md#run',
+    streamingRevision:pin.slice(0,8)
+  }
+}
+
 function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}) {
   const report = checkedSources(root,qq,sourceRevision,read)
   const trials = read('data/trials.json')
@@ -210,6 +267,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const command = `GOTOOLCHAIN=${snapshot.versions.Go} taskset -c ${cpu} python3 -B bench/apps/run.py --runs ${method.runs} --rss --json`
   const body = template('benchmarks.html',{
     download,controls:controls('Compare programs by',metrics.map(([label])=>label)),overview:overview(),
+    ...streamingPilot({save,read,repo,html}),
     ...programs,difference,width,height,cells:count(width*height),runs:method.runs,
     checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
     platform:html(platform),command:html(command),
