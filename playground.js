@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler.wasm?v=40d9dc2bdb0d","worker.js":"worker.js?v=c2d7af87d11e","reader.wasm":"reader.wasm?v=7b85e0971845","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=f691175f5568"}
+const browserFiles={"compiler.wasm":"compiler.wasm?v=63eb88ed8103","worker.js":"worker.js?v=c2d7af87d11e","reader.wasm":"reader.wasm?v=7b85e0971845","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=f691175f5568"}
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
 function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
