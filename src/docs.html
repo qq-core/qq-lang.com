@@ -11,7 +11,7 @@
 <h2 id="write">Write and test</h2>
 <p>The <a href="reference.html">language reference</a> and <a href="library.html">library</a> follow the source checkout. Run <code>qq --version</code> to check which compiler you <a href="install.html">installed</a>.</p>
 <p>The <a href="guide.html">cheatsheet</a> covers the syntax, <a href="guide.html#ownership-and-effects">ownership and effects</a>, and the commands you’ll use most. Give your agent <a href="ai.txt">ai.txt</a> for the same notes.</p>
-<p>Run <code>qq lint</code> to check for leaks, unreachable functions and whitespace problems. Use <code>--fix</code> for whitespace and final newlines after a clean recheck.</p>
+<p>Run <code>qq check --compact --warn-leaks examples/logging.qq</code> to check types, effects and safety. Use <code>qq lint</code> to check for leaks, unreachable functions and whitespace problems. Use <code>--fix</code> for whitespace and final newlines after a clean recheck.</p>
 <p>Open the <a href="examples.html#where-did-the-time-go">server log example</a> in <a href="editor.html#try-it">VS Code</a>. Search the workspace for <code>summarize</code> and turn on inlay hints to see the types qq inferred.</p>
 <p>A field such as <code>_count</code> is <a href="reference.html#core-design-principles">private to its file</a>. Reading it from another file gives <code>E113</code>, even in the same package. Put a method beside the struct to expose the value.</p>
 <p>Try the <a href="stability.html#typed-error-payloads-evolving">typed error example</a> with <code>qq sigs --json offset.qq</code>. Both compilers check the payload types. Use bare error tags for code you build, run or test.</p>
