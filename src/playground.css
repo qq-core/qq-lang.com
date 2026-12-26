@@ -1,12 +1,12 @@
 .play{--line:1.56em;--side:18px;--inset:15px;--height:calc(12 * var(--line) + 30px);padding:28px 0 32px;scroll-margin-top:16px}
 .play>*,.pad>*,.terminal>*,.tools,.result>*,.terminal label>*{min-width:0}
-.tools,.choose,.samples,.below,.terminal label,.result,#reset,#open-game{display:flex;align-items:center}
+.tools,.choose,.samples,.below,#reset,#open-game{display:flex;align-items:center}
 .choose{position:relative;gap:clamp(16px,2vw,30px);padding-bottom:13px}
 .choose h2{flex-shrink:0}
 .samples{flex:1;flex-wrap:wrap;gap:5px}
 .samples button{min-height:36px;border-radius:var(--round);padding:5px 15px;color:var(--accent);font-weight:500}
 .samples button:hover{background:var(--tint)}
-.samples [aria-pressed=true]{background:var(--rail);color:var(--heading);font-weight:600}
+.samples [aria-pressed=true]{background:var(--rail);color:var(--heading)}
 #open-game{gap:7px;white-space:nowrap;margin-left:auto}
 #open-game svg{width:22px;height:22px;fill:var(--gold);stroke:#163b36}
 qq-game{display:block;scroll-margin-top:16px}
@@ -31,35 +31,39 @@ qq-game[aria-busy=true]{min-height:370px;border:var(--rule1);background:var(--pa
 #reading:has(>span){white-space:normal}
 #reading>span{display:block;white-space:pre-wrap;min-height:1lh;padding-left:var(--indent);text-indent:calc(-1 * var(--indent))}
 .editor:focus-within,#reading:focus-visible,#input:focus{outline:2px solid var(--focus);outline-offset:-2px}
-.terminal{grid-area:2/1/3/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px;background:var(--tint);border-top:var(--rule1);padding:12px var(--side);font-size:14px}
-.terminal label,.result{gap:12px}
+.terminal{grid-area:2/1/3/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 18px;background:var(--tint);border-top:var(--rule1);padding:12px var(--side);font-size:14px}
+.terminal label,.result{grid-row:1/3;display:grid;grid-template-rows:subgrid}
 .terminal strong{font-weight:600}
+#inputLabel{font-weight:400;color:var(--soft)}
 textarea{border-radius:var(--round)}
-#input,#out{flex:1;font:14px/1.54 var(--mono);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;min-height:22px;max-height:120px}
-#input{background:var(--paper);border:var(--rule1);resize:vertical;min-height:36px;field-sizing:content;padding:7px 10px}
-#run{padding-inline:18px;min-height:38px;min-width:89px;grid-column:2}
+#input,#out{font:14px/1.5 var(--mono);height:calc(3lh + 16px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin}
+#input{background:var(--paper);border:var(--rule1);resize:none;padding:7px 10px}
+#input:disabled{background:transparent}
+#input::placeholder{color:var(--soft);opacity:1}
+#run{grid-area:2/2;align-self:center;width:90px;padding:0}
 #run:focus-visible{outline-color:var(--fill)}
 #run.busy svg{background:currentColor;width:11px;height:11px}
-#out{color:var(--accent)}
+#out{color:var(--accent);padding-block:8px}
 #out.error{color:var(--danger)}
 #out button{text-decoration:underline;text-underline-offset:2px}
-.result{align-items:baseline}
-#stdin[hidden]~.result{grid-area:1/1}
 .below{justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);padding-top:10px}
-.below a{margin-left:4px}
+.below p{display:flex;flex-wrap:wrap;gap:3px 12px}
 .editor.following::after,#reading>span.peer{background:color-mix(in srgb,var(--fill) 14%,transparent);box-shadow:inset 3px 0 var(--fill)}
 .editor.following::after{content:"";position:absolute;z-index:-1;inset:calc(var(--inset) + var(--row)*1lh) 0 auto;height:1lh;pointer-events:none}
 #reading>span.peer{margin-inline:calc(-1 * var(--side));padding-inline:calc(var(--indent) + var(--side)) var(--side)}
 #matched{font:13px var(--mono);color:var(--accent)}
 #matched:empty{display:none}
-@media(min-width:1000px){#run:not(.busy)::after{content:attr(data-shortcut);font:13px/1.1 var(--mono);letter-spacing:-.03em}}
+@media(min-width:1000px){
+  #run{width:130px}
+  #run::after{content:attr(data-shortcut);font:13px/1.1 var(--mono);letter-spacing:-.03em}
+}
 @media(forced-colors:active){#syntax{visibility:hidden}#source{color:CanvasText}}
 body.expanded{overflow:hidden}
 .expanded :is(.skip,.nav,.trail,.safety,.end){visibility:hidden}
 .expanded .play,.expanded .codearea,.expanded .reading{display:flex;flex-direction:column;min-height:0}
 .expanded .play{position:fixed;inset:0;z-index:12;background:var(--page);width:100%;height:100%;padding:24px 3vw;overflow:auto}
 .expanded .choose,.expanded .below,.expanded .terminal,.expanded .tools{flex-shrink:0}
-.expanded .pad{grid-template-rows:1fr auto;flex:1;min-height:min-content}
+.expanded .pad{grid-template-rows:1fr auto;flex:1 0 auto}
 .expanded .editor,.expanded #reading{flex:1;contain:size;min-height:5lh}
 .expanded .below{padding-top:14px}
 .expanded .tools{min-height:45px}
@@ -67,11 +71,8 @@ body.expanded{overflow:hidden}
 @media(max-width:1150px){
   .play{--side:13px}
   .samples button{font-size:15px;padding-inline:12px}
-  .tools,.terminal{gap:10px}
+  .tools,.terminal{column-gap:10px}
   #input,#out{font-size:13px}
-}
-@media(min-width:850px) and (max-width:1050px){
-  .terminal:has(#stdin:not([hidden])){grid-template-columns:minmax(0,3fr) auto minmax(0,2fr)}
 }
 @media(max-width:1050px){
   .choose{gap:14px}
@@ -103,18 +104,16 @@ body.expanded{overflow:hidden}
   .reading{grid-area:3/1;border-top:var(--rule1);border-left:none}
   .tools{gap:12px;min-height:41px}
   .editor,#reading{font-size:14px;height:calc(10 * var(--line) + 26px)}
-  #reading{height:auto;max-height:calc(17 * var(--line) + 26px);padding-block:13px}
+  #reading{padding-block:13px}
   #reading>span{text-wrap:pretty}
   .play{--inset:13px}
   .terminal{grid-template-columns:minmax(0,1fr) auto;padding:12px}
-  .result{grid-column:1/-1}
-  .terminal label{flex-direction:column;align-items:stretch;gap:3px}
-  #run{align-self:end}
+  .result{grid-area:3/1/4/-1;grid-template-columns:auto minmax(0,1fr);column-gap:10px;margin-top:6px}
+  #out{height:3lh;padding:0}
   .below{align-items:start;flex-direction:column;gap:3px}
   #matched{display:none}
   .expanded .pad{grid-template-rows:1fr auto 1fr}
   .expanded .below{padding-top:6px}
-  .expanded #reading,.expanded .editor{max-height:none}
 }
 @media(max-width:650px){
   .play .choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 7px}
@@ -127,17 +126,18 @@ body.expanded{overflow:hidden}
   .editor,#reading{font-size:13px}
 }
 @media(max-width:540px){
+  #status{flex-basis:100%}
   .play{--side:10px}
   .editor,#reading{font-size:clamp(12px,3.34vw,14px)}
   .tools{padding-inline:10px 6px;gap:9px}
   #programName{font-size:13px}
-  .terminal{padding-inline:10px}
-  .result{gap:10px}
+  .terminal,#input{padding-inline:var(--side)}
   #input,#out{font-size:12px}
-  #run{min-width:72px;padding-inline:12px}
+  #run{width:78px}
 }
 @media(max-width:385px){
   .play{--side:6px}
+  #run{width:72px}
   .samples button{font-size:13px}
   #open-game{gap:4px}
   .styles{gap:12px}
@@ -153,4 +153,4 @@ body.expanded{overflow:hidden}
   .terminal{padding-block:8px}
 }
 .solo .play{padding-block:26px}
-.solo:not(.expanded) .play{--height:clamp(280px,100vh - 416px,770px)}
+.solo:not(.expanded) .play{--height:clamp(280px,100vh - 460px,770px)}

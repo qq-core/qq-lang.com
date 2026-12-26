@@ -3,6 +3,7 @@ const {hash} = require('node:crypto')
 const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const assert = require('node:assert/strict')
+const cards = require('./brand/cards.cjs')
 const icons = require('./src/icons.cjs')
 const {build, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
@@ -108,6 +109,19 @@ function save(file, contents) {
     assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
     const description = html(descriptions[slug])
     const title = contents.match(/<title>(.*?)<\/title>/)[1]
+    let image = origin+'share.png?v=summit'
+    let alt = 'qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.'
+    if (route) {
+      assert(Object.hasOwn(cards,slug), 'Missing link preview for '+slug)
+      const png = fs.readFileSync(path.join(__dirname,'brand/cards',slug+'.png'))
+      assert(png.readUInt32BE(16)===1200 && png.readUInt32BE(20)===630, 'Invalid preview size for '+slug)
+      fs.mkdirSync(path.join(site,route), {recursive:true})
+      fs.writeFileSync(path.join(site,route,'share.png'),png)
+      image = origin+route+'share.png?v='+hash('sha256',png).slice(0,12)
+      alt = html(cards[slug].join(' '))
+      file = route+'index.html'
+      contents = contents.replaceAll('href="#', 'href="'+route+'#')
+    }
     contents = contents.replace('<head>', `<head><base href="${route ? '../' : './'}">
 <link rel="canonical" href="${origin}${route}">
 <meta name="description" content="${description}">
@@ -115,16 +129,13 @@ function save(file, contents) {
 <meta property="og:type" content="website">
 <meta property="og:url" content="${origin}${route}">
 <meta property="og:title" content="${title}">
-<meta property="og:image" content="${origin}share.png?v=summit">
+<meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.">
-<meta name="twitter:card" content="summary_large_image">`)
-    if (slug !== 'index') {
-      fs.mkdirSync(path.join(site, slug), {recursive:true})
-      file = slug+'/index.html'
-      contents = contents.replaceAll('href="#', 'href="'+slug+'/#')
-    }
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${alt}">`)
     contents = contents.replace(/(href|action)="([\w-]+)\.html(?=["?#])/g, (_, attr, name) => attr+'="'+(name === 'index' ? './' : name+'/'))
   }
   fs.writeFileSync(path.join(site, file), contents)
@@ -185,7 +196,7 @@ ${tags}</body></html>`)
 const examples = {
   links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
   latency: ['Latency', 'Milliseconds', '8 21 7 16 67 4 12 44 19 97 9 28 10 27 231 3 16 14 11 1230 2 8 19 26 641', 'p50 = 16 ms\np95 = 641 ms\np100 = 1230 ms'],
-  counts: ['Word counts', 'Words separated by spaces', 'Go go qq QQ qq', 'go 2\nqq 3'],
+  counts: ['Word counts', 'Words', 'Go go qq QQ qq', 'go 2\nqq 3'],
   packet: ['Binary packet', 'Hex', '000668656c6c6f21', '6 B -> hello!'],
   fib: ['Fibonacci', '', null, '6765'],
   sum: ['Sum', '', null, '55'],

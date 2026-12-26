@@ -97,7 +97,6 @@
 @media(min-width:761px) and (max-width:1024px){
  .tabs-home:not(.expanded) .play{--height:calc(15 * var(--line) + 32px)}
  .tabs-home:not(.expanded) .play .pad{grid-template-columns:46% minmax(0,1fr)}
- .tabs-home .terminal:has(#stdin:not([hidden])){grid-template-columns:minmax(0,3fr) auto minmax(0,2fr)}
 }
 .tabs-home .switch #sample{appearance:none;padding:6px 32px 6px 12px;line-height:1.3;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 17px) center,calc(100% - 12px) center;background-repeat:no-repeat}
 

@@ -22,9 +22,9 @@
       </div>
     </div>
     <div class="terminal">
-      <label id="stdin"><strong id="inputLabel">HTML</strong><textarea id="input" rows="1" spellcheck="false" autocapitalize="off" maxlength="16384" aria-labelledby="inputLabel"><!--input--></textarea></label>
+      <label><strong>Input<span id="inputLabel"> · HTML</span></strong><textarea id="input" rows="3" spellcheck="false" autocapitalize="off" maxlength="16384"><!--input--></textarea></label>
       <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><!--play--><span>Run</span></button>
-      <div class="result"><strong>Output</strong><pre tabindex="0" id="out" aria-live="polite"><!--output--></pre></div>
+      <div class="result"><strong id="outputLabel">Output</strong><pre tabindex="0" id="out" role="region" aria-labelledby="outputLabel" aria-live="polite"><!--output--></pre></div>
     </div>
     <!--compare-->
     <div class="reading" <!--comparison-->>

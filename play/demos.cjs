@@ -294,6 +294,15 @@ async function lessons(page, origin) {
   await page.locator('article a[href*="example=links"]').first().click()
   const original = await page.inputValue('#source')
   assert.equal(original.trim(),source.trim())
+  // Multiline results and examples without arguments share one console.
+  await page.evaluate(()=>document.fonts.ready)
+  const layout = () => page.locator('#input,#run,#out').evaluateAll(fields =>
+    fields.map(f=>[f.offsetLeft,f.offsetTop,f.offsetWidth,f.offsetHeight]))
+  const initial = await layout()
+  for (const name of ['latency','hello','links']) {
+    await page.click('[data-example='+name+']')
+    assert.deepEqual(await layout(),initial,name)
+  }
   async function execute() {
     await page.click('#run')
     await page.waitForSelector('#run:not(.busy)')

@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1600" role="img" aria-label="Illustrations for qq link previews">
+<style>
+.enamel{fill:#99dfbc;stroke:#182824;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.gold{fill:#ffce5c}.paper{fill:#fff6dd}.green{fill:#55af92}.navy{fill:#203e39}.coral{fill:#f4947b}
+.lines{stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:14}
+</style>
+<defs>
+<path id="spark" fill="#ffce5c" d="M0-22Q4-4 22 0Q4 4 0 22Q-4 4-22 0Q-4-4 0-22Z"/>
+<g id="screen" class="enamel">
+  <rect x="14" y="46" width="452" height="321" rx="26" class="green"/>
+  <rect x="14" y="32" width="452" height="321" rx="26"/>
+  <rect x="34" y="89" width="412" height="244" rx="11" class="navy"/>
+  <g stroke="none"><circle cx="53" cy="61" r="10" class="coral"/><circle cx="85" cy="61" r="10" class="gold"/><circle cx="117" cy="61" r="10" class="paper"/></g>
+</g>
+<g id="ticket" class="enamel">
+  <rect width="480" height="230" rx="18" class="paper"/>
+  <path d="M362 8V222" stroke-dasharray="6 14" stroke-width="5"/>
+  <g font-size="29" font-weight="570" stroke="none" fill="#23594b" text-anchor="middle">
+    <text x="284" y="77" font-size="25">Passenger</text><text x="284" y="151" font-size="38" font-weight="680">Cocoa</text>
+    <text x="419" y="77">Seat</text><text x="419" y="151" font-size="52" font-weight="680">1A</text>
+  </g>
+</g>
+<g id="docs" class="enamel" transform="rotate(-8 240 200)">
+  <rect x="104" y="38" width="282" height="342" rx="37" class="green"/>
+  <rect x="104" y="282" width="267" height="83" rx="31" class="paper"/>
+  <path d="M145 315H365M145 337H365" stroke-width="6" stroke="#cfb584"/>
+  <path d="M104 330V64Q104 22 148 22H378V293H144Q104 293 104 330Z"/>
+  <path d="M153 24V291M198 79H338" stroke-width="9"/>
+  <path d="M230 135L190 175 230 215M306 135L346 175 306 215M283 128L253 222" class="lines" stroke="#174d45"/>
+  <path d="M261 308H318V390L289 367 261 390Z" class="gold" stroke-width="7"/>
+</g>
+<g id="download" class="enamel">
+  <path d="M47 281L105 182H373L433 281V351Q433 376 408 376H72Q47 376 47 351Z" class="green"/>
+  <path d="M48 279H162L188 315H292L318 279H432V351Q432 376 408 376H72Q48 376 48 351Z"/>
+  <path d="M192 30H288V142H365L240 272 115 142H192Z" class="gold"/>
+  <path d="M213 57V161H170M192 187L239 235" class="lines" stroke="#fff0b0" stroke-width="10"/>
+  <circle cx="385" cy="329" r="12" class="navy" stroke="none"/>
+  <use href="#spark" x="98" y="81"/><use href="#spark" x="386" y="43"/>
+</g>
+<g id="install">
+  <use href="#screen"/>
+  <path class="lines" stroke="#99dfbc" d="M78 153L105 180 78 207M137 211H189"/>
+  <path class="lines" stroke="#fff6dd" d="M78 264H274"/>
+  <g class="enamel"><circle cx="380" cy="275" r="91" class="gold"/>
+  <path class="lines" stroke="#16382e" d="M337 273L368 304 424 244"/></g>
+</g>
+<g id="editor">
+  <use href="#screen"/>
+  <path stroke="#11221e" stroke-width="6" d="M127 94V329"/>
+  <g class="lines">
+    <path d="M63 136H99M63 172H91M63 208H99M63 244H83" stroke="#69978a"/>
+    <path d="M165 136H241M202 244H278M165 280H201" stroke="#ffce5c"/>
+    <path d="M272 136H335M201 172H311M240 208H345" stroke="#99dfbc"/>
+    <path d="M362 136H395M341 172H391" stroke="#fff6dd"/>
+  </g>
+  <path class="enamel paper" stroke-width="7" d="M340 215L450 282 402 293 433 349 398 366 369 309 334 342Z"/>
+</g>
+<g id="benchmarks" class="enamel">
+  <path d="M219 12H261V93H219ZM330 100L366 64 398 96 362 132Z" class="green"/>
+  <rect x="192" y="6" width="96" height="36" rx="10" class="gold"/>
+  <circle cx="239" cy="220" r="164"/>
+  <circle cx="239" cy="220" r="130" class="paper"/>
+  <path d="M239 220V96A124 124 0 0 1 350 165Z" class="gold" stroke="none"/>
+  <path d="M239 93V117M113 220H136M342 220H365M239 323V348M150 131L165 146M150 309L165 294M328 309L313 294" stroke="#27644f"/>
+  <path d="M239 220L334 163" stroke-width="15"/>
+  <circle cx="239" cy="220" r="20" class="coral"/>
+  <path class="lines" stroke="#ffce5c" d="M16 154H63M-13 207H42M10 260H57"/>
+</g>
+<g id="tour">
+  <use href="#screen"/>
+  <g stroke-width="23" transform="rotate(-33 240 210)" fill="none">
+    <rect x="91" y="151" width="171" height="118" rx="59" stroke="#ffce5c"/>
+    <rect x="217" y="151" width="171" height="118" rx="59" stroke="#99dfbc"/>
+    <path stroke="#ffce5c" d="M203 151Q262 151 262 210"/>
+  </g>
+  <use href="#spark" x="130" y="164"/><use href="#spark" x="358" y="252"/>
+</g>
+<g id="packages" class="enamel">
+  <path d="M63 110L241 23 419 110V294L241 384 63 294Z" class="gold"/>
+  <path d="M241 198L419 110V294L241 384Z" fill="#d78a48"/>
+  <path d="M63 110L241 23 419 110 241 198Z" fill="#ffdf91"/>
+  <path d="M129 77L193 46 371 134V223L340 219 307 256V165Z" stroke-width="8"/>
+  <path d="M129 77L193 46 371 134 307 165Z" fill="#b9efc8" stroke-width="8"/>
+  <path d="M103 246L162 276M103 273L144 294" stroke-width="11" stroke="#774431"/>
+</g>
+<g id="library" class="enamel">
+  <rect x="46" y="42" width="98" height="310" rx="12"/>
+  <rect x="144" y="85" width="98" height="267" rx="12" class="gold"/>
+  <path d="M50 99H140M50 295H140M148 134H238M148 300H238" stroke-width="9"/>
+  <path d="M95 147V236M193 180V248" stroke="#214f43" stroke-width="16"/>
+  <g transform="rotate(-17 380 333)">
+    <rect x="317" y="29" width="93" height="320" rx="12" class="coral"/>
+    <path d="M321 88H406M321 295H406" stroke-width="9"/>
+    <circle cx="364" cy="153" r="19" class="paper"/>
+  </g>
+  <rect x="14" y="349" width="452" height="33" rx="11" class="green"/>
+</g>
+<g id="reference" class="enamel">
+  <path d="M20 88H460V373Q328 338 240 386Q151 338 20 373Z" class="green"/>
+  <path d="M240 355Q173 305 40 337V62Q171 40 240 85Q309 40 440 62V337Q307 305 240 355Z" class="paper"/>
+  <path d="M240 85V350M85 120H182M284 120H376" stroke="#9e8d70" stroke-width="7"/>
+  <path d="M352 44H405V192L379 165 352 192Z" class="gold" stroke-width="7"/>
+  <path class="lines" stroke="#214f43" d="M167 167Q139 167 139 195T110 223Q139 223 139 251T167 279M307 167Q335 167 335 195T364 223Q335 223 335 251T307 279"/>
+</g>
+<g id="guide" class="enamel" transform="rotate(6 240 200)">
+  <rect x="98" y="41" width="284" height="338" rx="25" class="green"/>
+  <rect x="120" y="66" width="240" height="291" rx="10" class="paper" stroke-width="6"/>
+  <path d="M178 87V40H210C210-6 270-6 270 40H302V87Z" class="gold"/>
+  <g class="lines">
+    <path d="M157 144L171 158 194 129M157 214L171 228 194 199M157 284L171 298 194 269" stroke="#2a8567"/>
+    <path d="M225 146H316M225 216H298M225 286H317" stroke="#31594e"/>
+  </g>
+</g>
+<g id="contributing" class="enamel">
+  <path d="M240 115V195M87 275V195H393V275M240 191V273" class="lines" stroke="#fff6dd"/>
+  <rect x="155" y="20" width="170" height="117" rx="20" class="gold"/>
+  <path d="M217 57L194 80 217 103M263 57L286 80 263 103" fill="none"/>
+  <rect x="23" y="255" width="128" height="105" rx="18"/>
+  <rect x="176" y="255" width="128" height="105" rx="18" class="paper"/>
+  <rect x="329" y="255" width="128" height="105" rx="18" class="coral"/>
+  <path d="M61 307H113M214 307H266M367 307H419"/>
+</g>
+<g id="stability" class="enamel">
+  <path d="M71 91Q161 80 240 16Q319 80 409 91C409 231 371 322 240 388C109 322 71 231 71 91Z"/>
+  <path d="M107 123Q178 102 240 65Q302 102 373 123Q364 282 240 344Q116 282 107 123Z" class="green" stroke-width="7"/>
+  <path d="M163 203L218 257 325 145" class="lines" stroke="#18322b" style="stroke-width:48"/>
+  <path d="M163 203L218 257 325 145" class="lines" stroke="#fff6dd" style="stroke-width:29"/>
+  <use href="#spark" x="53" y="48"/><use href="#spark" x="407" y="306"/>
+</g>
+<g id="flame">
+  <use href="#screen"/>
+  <path fill="#f4947b" d="M53 268H427V312H53ZM53 163H193V207H53Z"/>
+  <path fill="#ffce5c" d="M53 216H273V260H53ZM201 163H273V207H201ZM281 163H365V207H281Z"/>
+  <path fill="#ec8852" d="M281 216H427V260H281ZM53 111H142V155H53Z"/>
+</g>
+<g id="orbit">
+  <circle cx="240" cy="200" r="85" fill="#ffd367"/>
+  <circle cx="240" cy="200" r="66" fill="#ffebae"/>
+  <g fill="none" stroke="#97dbbf" stroke-width="7" transform="rotate(-30 240 200)">
+    <ellipse cx="240" cy="200" rx="239" ry="106"/><ellipse cx="240" cy="200" rx="154" ry="176" transform="rotate(59 240 200)" opacity=".55"/>
+    <circle cx="479" cy="200" r="30" fill="#91dfc1" stroke="#192e29"/><circle cx="40" cy="258" r="21" fill="#f4947b" stroke="#192e29"/>
+  </g>
+  <use href="#spark" x="62" y="70"/><use href="#spark" x="421" y="304"/>
+</g>
+<g id="ui">
+  <use href="#screen"/>
+  <path d="M87 148H393M87 214H393M87 280H393" class="lines" stroke="#94b7a4"/>
+  <g class="enamel" stroke-width="6"><circle cx="204" cy="148" r="25" class="gold"/><circle cx="319" cy="214" r="25"/><circle cx="147" cy="280" r="25" class="coral"/></g>
+</g>
+<g id="wave">
+  <use href="#screen"/>
+  <path stroke="#547c70" stroke-width="3" d="M38 211H442M115 94V328M239 94V328M363 94V328"/>
+  <path class="lines" stroke="#92dfb9" d="M55 211C87 211 84 127 117 127S146 211 179 211 208 295 241 295 270 211 303 211 332 127 365 127 394 211 427 211"/>
+  <circle cx="303" cy="211" r="16" class="gold"/>
+</g>
+</defs>
+<rect width="1920" height="1600" fill="#11221e"/>
+<use href="#docs"/><use href="#download" x="480"/><use href="#install" x="960"/><use href="#editor" x="1440"/>
+<use href="#benchmarks" y="400"/><use href="#tour" x="480" y="400"/><use href="#packages" x="960" y="400"/><use href="#library" x="1440" y="400"/>
+<use href="#reference" y="800"/><use href="#guide" x="480" y="800"/><use href="#contributing" x="960" y="800"/><use href="#stability" x="1440" y="800"/>
+<use href="#flame" y="1200"/><use href="#orbit" x="480" y="1200"/><use href="#ui" x="960" y="1200"/><use href="#wave" x="1440" y="1200"/>
+</svg>

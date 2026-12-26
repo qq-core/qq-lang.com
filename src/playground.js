@@ -277,9 +277,10 @@ function choose(n,reset=false) {
   if(reset||!drafts.has(n))drafts.set(n,{source:p.source,input:p.input,log:{value:p.output}})
   current=drafts.get(n)
   el('programName').textContent=n+'.qq'
-  el('stdin').hidden=p.input===null
+  input.disabled=p.input===null
+  input.placeholder=input.disabled?'No input needed':''
   input.value=current.input??''
-  el('inputLabel').textContent=p.label
+  el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
   if(current.log)show(current.log.value,current.log.error)

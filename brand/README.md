@@ -38,6 +38,14 @@ Use [IBM Plex Sans](ibmplexsans.woff2) for headings, controls and prose. Use [IB
 
 Use the [shared CSS variables](../src/site.css) and [icons](../src/icons.cjs). Keep labels and values legible without relying on colour.
 
-## Link preview
+## Link previews
 
-[share.svg](share.svg) is the self-contained 1200 × 630 master. It includes the mark, artwork and font. Open it in a browser, wait for IBM Plex Sans to load and export the full frame at 1× to [share.png](share.png).
+[share.svg](share.svg) is the self-contained 1200 × 630 master for the homepage. Open it in a browser, wait for IBM Plex Sans to load and export the full frame at 1× to [share.png](share.png).
+
+Other pages use the headings and layout in [cards.cjs](cards.cjs), the [illustrations](scenes.svg) and Cocoa’s SVGs. From the repository root, render the cards with the same Playwright and Chromium paths as the [browser checks](../README.md).
+
+```sh
+node brand/cards.cjs /path/to/playwright /path/to/chromium
+```
+
+The renderer writes standalone SVGs to `tmp/cards/`. Commit the [PNGs](cards/) with any changes to their sources. The site build publishes one image beside each page.
