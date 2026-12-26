@@ -33,13 +33,17 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
       continue
     }
     const sep = row.lastIndexOf(':'), sig = row.slice(0, sep), line = Number(row.slice(sep + 1))
-    const head = sig.split('(', 1)[0].replace(/<[^>]+>/g, '')
+    const head = sig.replace(/^(?:@non_exhaustive (?=enum )|packed (?=struct ))/, '').split('(', 1)[0].replace(/<[^>]+>/g, '')
     const decl = /^(const|type|struct|enum|iface|mut|extern) (?:".*?" )?(\w+)/.exec(head)
     const name = decl ? decl[2] : head
     const kind = decl ? decl[1] : name.includes('.') ? 'method' : 'fn'
     assert.match(name, /^[A-Za-z]\w*(?:\.[A-Za-z]\w*)?$/, row)
-    assert(!names.has(name) && lines[line - 1], row)
-    assert.match(lines[line - 1], new RegExp('\\b' + name.split('.').at(-1) + '\\b'), row)
+    let declaration = lines[line - 1]
+    assert(!names.has(name) && declaration, row)
+    if (kind === 'enum' && /^\s*@non_exhaustive\s*(?:\/\/.*)?$/.test(declaration)) {
+      declaration = lines.slice(line).find(s => !/^\s*(?:\/\/.*)?$/.test(s))
+    }
+    assert.match(declaration ?? '', new RegExp('\\b' + name.split('.').at(-1) + '\\b'), row)
     names.add(name)
     symbols.push({name, kind, sig, doc: doc(lines, line - 1), line})
   }

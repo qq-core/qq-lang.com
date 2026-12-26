@@ -69,7 +69,8 @@ export function run({compiler, source, arg, scfg = false}) {
   }
   let guest, unsigned, stage = 'compiler'
   const trap = code => stop(({
-    1: 'Assertion failed.', 4: 'Explicit trap.', 5: 'Index out of bounds.',
+    1: 'Assertion failed.', 2: 'Precondition failed (req).', 3: 'Postcondition failed (ens).',
+    4: 'Explicit trap.', 5: 'Index out of bounds.', 6: 'Loop invariant failed (inv).',
     16: 'Division by zero.', 17: 'Unhandled error.',
     18: 'Memory limit reached.', 31: 'This operation is unavailable in the playground.',
   })[code] ?? 'Execution stopped by a qq trap.')

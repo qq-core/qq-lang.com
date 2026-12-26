@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const http = require('node:http')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
+const readQueue = require('./reader_queue.cjs')
 const {chromium} = require(process.argv[2] || 'playwright')
 const root = path.resolve(__dirname, '..')
 const server = http.createServer((req, res) => {
@@ -330,6 +331,16 @@ async function lessons(page, origin) {
   assert.equal(await execute(),'Cocoa!')
   await page.fill('#input',packet.slice(0,-2))
   assert.equal(await execute(),'Cocoa')
+
+  const contracts = [
+    ['guard(n int) int req n > 0: n + 1\nmain() int: guard(0)', 'Precondition failed (req).'],
+    ['guard(n int) int ens ret > 0: n + 1\nmain() int: guard(-1)', 'Postcondition failed (ens).'],
+    ['main() int:\n for i..2 inv i == 0: _=i\n 7', 'Loop invariant failed (inv).']
+  ]
+  for (const [program,message] of contracts) {
+    await page.fill('#source',program)
+    assert.equal(await execute(),message)
+  }
 }
 
 // The agent guides can be downloaded separately from the site and checkout.
@@ -383,6 +394,7 @@ async function main() {
     for (const name of ['orbit','ui']) for (const gpu of [false,true]) for (const offline of [false,'http','file']) await run(browser,name,gpu,offline,origin)
     for (const offline of [false,'http','file']) await wave(browser,offline,origin)
     for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
+    await readQueue(browser,origin)
     const page = await browser.newPage({hasTouch:true})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))

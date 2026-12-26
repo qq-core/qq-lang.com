@@ -61,13 +61,21 @@ el('run').dataset.shortcut=/Mac|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctr
 const options = document.querySelectorAll('[data-example]')
 const styles = document.querySelectorAll('[data-style]')
 const languages = ['qq','Python','JavaScript','Go']
-let worker, loading, debounce, deadline, pending, lines = []
+let worker, loading, debounce, pending, queued, lines = []
+function finishRead() {
+  clearTimeout(pending?.deadline)
+  pending = null
+}
+function nextRead() {
+  const id = queued
+  queued = null
+  if (id === revision) project(id)
+}
 function unavailable(id) {
   worker?.terminate()
   worker = null
-  clearTimeout(deadline)
-  deadline = null
-  if (id !== revision) return
+  finishRead()
+  if (id !== revision) return nextRead()
   el('mixed').hidden = true
   reading.textContent = 'Reading paused. Edit the source to try again.'
   lines = []
@@ -92,23 +100,28 @@ async function project(id) {
     loading ??= assets('reader')
     const {bytes,workerURL} = await loading
     if(id !== revision)return
+    // A read has its own deadline. Keep just the latest edit waiting behind it.
+    if (pending) { queued = id; return }
     const first = !worker
     if (first) {
-      worker = new Worker(workerURL)
-      worker.onerror = worker.onmessageerror = () => unavailable(revision)
-      worker.onmessage = ({data}) => {
-        if (data.id !== pending) return
-        clearTimeout(deadline)
-        deadline = null
-        if (data.id !== revision) return
-        if (data.unavailable) unavailable(data.id)
-        else draw(data)
+      const reader = worker = new Worker(workerURL)
+      reader.onerror = reader.onmessageerror = () => {
+        if (worker === reader) unavailable(pending?.id)
+      }
+      reader.onmessage = ({data}) => {
+        if (worker !== reader || !pending || data.id !== pending.id) return
+        if (data.unavailable) return unavailable(data.id)
+        finishRead()
+        if (data.id === revision) draw(data)
+        else nextRead()
       }
     }
-    pending = id
-    deadline ??= setTimeout(() => unavailable(pending), 1500)
+    pending = {id,deadline:setTimeout(() => unavailable(id), 1500)}
     worker.postMessage({id,source:current.source,style,bytes:first ? bytes : undefined})
-  } catch { loading=null; unavailable(id) }
+  } catch {
+    loading = null
+    if (id === revision) unavailable(id)
+  }
 }
 function preview(immediate=false) {
   const id = ++revision
