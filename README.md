@@ -19,7 +19,7 @@ The build checks the SDK version, runs the examples in WebAssembly and checks al
 
 Documentation and library links point to the compiler checkout’s commit. An optional third argument selects a separate checkout for the reading tools. The Learn page and installation guide share the command templates. Both installers come from the compiler checkout under `scripts/`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
-Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
+Each successful build replaces `out/` and `public/`. Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
 
 The [flame graph](https://qq-lang.com/flame/), [orbit lab](https://qq-lang.com/orbit/), [reflected UI](https://qq-lang.com/ui/) and [audio waveform](https://qq-lang.com/wave/) come from the compiler examples. Each HTML file embeds the demo’s Wasm and runtime.
 

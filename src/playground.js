@@ -267,7 +267,7 @@ async function loadGame() {
   game.setAttribute('aria-busy',true)
   game.textContent = 'Loading Dead Shift…'
   try {
-    await load('dead-shift.js?v=8')
+    await load(location.protocol === 'file:' ? 'dead-shift.js' : browserFiles['dead-shift.js'])
     game.focusMode(expanded())
     game.visibility()
   } catch {

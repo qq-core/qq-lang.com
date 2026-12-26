@@ -14,7 +14,7 @@ async function assets(name) {
   const compiler = name === 'compiler'
   const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
   async function download(file) {
-    const response = await fetch(file+'?v=4', {mode:'same-origin'})
+    const response = await fetch(browserFiles[file], {mode:'same-origin'})
     if (!response.ok) throw new Error('Could not load '+file)
     return response
   }

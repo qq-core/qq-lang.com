@@ -59,8 +59,6 @@ const repo = 'https://github.com/' + repository
 const gameRepo = 'https://github.com/qq-core/qq-lang.com/tree/main/dead-shift'
 const origin = 'https://qq-lang.com/'
 const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'utf8')
-const out = path.join(__dirname, 'out')
-const site = path.join(__dirname, 'public')
 const mark = read('brand/qq.svg')
 const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base64')
 
@@ -93,8 +91,12 @@ const descriptions = {
 // Serve /docs/ and /play/ under either a custom domain or a GitHub Pages project.
 // The offline copy keeps explicit filenames so links work when opened from disk.
 const versions = new Map()
+function assetURL(file) {
+  assert(versions.has(file), 'Missing asset '+file)
+  return file+'?v='+versions.get(file)
+}
 function save(file, contents) {
-  if (/\.(css|js|svg)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
+  if (/\.(css|js|svg|wasm)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
   if (file.endsWith('.html')) contents = contents.replace('href="qq.svg"', 'href="'+favicon+'"')
   fs.writeFileSync(path.join(out, file), contents)
   if (file.startsWith('local-')) return
@@ -102,10 +104,7 @@ function save(file, contents) {
     const slug = file.slice(0,-5)
     const route = slug === 'index' ? '' : slug+'/'
     urls.push(origin + route)
-    contents = contents.replace(/(src|href)="([\w-]+\.(?:css|js|svg))"/g, (_,attr,asset) => {
-      assert(versions.has(asset), 'Missing asset '+asset+' on '+slug)
-      return attr+'="'+asset+'?v='+versions.get(asset)+'"'
-    })
+    contents = contents.replace(/(src|href)="([\w-]+\.(?:css|js|svg))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
     assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
     const description = html(descriptions[slug])
     const title = contents.match(/<title>(.*?)<\/title>/)[1]
@@ -202,7 +201,7 @@ async function deadShift() {
   const pane = template('dead-shift/panel.html', {
     ...icons, gameRepo, zombie:art('zombie'), moonPixel:art('moon'), shells:art('shells')
   })
-  const markup = '<link rel="stylesheet" href="site.css"><style>'+read('src/dead-shift/panel.css')+'</style>'+pane
+  const markup = '<link rel="stylesheet" href="'+assetURL('site.css')+'"><style>'+read('src/dead-shift/panel.css')+'</style>'+pane
   // Load the source, editor and player together on the first visit to Dead Shift.
   const script = ['editor','download','player'].map(file => read('src/dead-shift/'+file+'.js')).join('\n')
   const args = [markup, project, gameFiles, bindings].map(arg=>JSON.stringify(arg)).join(',')
@@ -212,9 +211,6 @@ async function deadShift() {
 
 function runtime(compiler, reader) {
   const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
-  const runtime = read('src/runner.js')+'\n'+read('src/runtime.js')
-  save('runtime.js', runtime)
-  save('playground.js', runtime+'\n'+read('src/playground.js'))
   save('prompt.js', `document.getElementById('agent').onclick = () => copy(${JSON.stringify(prompt)},'Agent prompt copied')\n`)
   save('compiler.wasm', compiler)
   save('worker.js', worker)
@@ -230,10 +226,27 @@ function runtime(compiler, reader) {
   save('read-worker.js',script)
   save('reader.wasm',reader)
   save('local-reader.js', `window.localReader={bytes:"${reader.toString('base64')}",worker:${JSON.stringify(script)}}\n`)
+  const lazy = ['compiler.wasm','worker.js','reader.wasm','read-worker.js','dead-shift.js']
+  const files = Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))
+  const runtime = `const browserFiles=${JSON.stringify(files)}\n`+read('src/runner.js')+'\n'+read('src/runtime.js')
+  save('runtime.js',runtime)
+  save('playground.js',runtime+'\n'+read('src/playground.js'))
 }
 
+// Build in isolation so a failed check leaves the last preview usable.
+const tmp = path.join(__dirname,'tmp')
+fs.mkdirSync(tmp,{recursive:true})
+const stage = fs.mkdtempSync(path.join(tmp,'build-'))
+const out = path.join(stage,'out')
+const site = path.join(stage,'public')
 async function main() {
-  for (const dir of [out,site]) fs.mkdirSync(path.join(dir,'skills','qq'),{recursive:true})
+  const outputs = [out,site].map(dir=>[dir,path.join(__dirname,path.basename(dir))])
+  for (const [dir,target] of outputs) {
+    const existing = fs.lstatSync(target,{throwIfNoEntry:false})
+    assert(!existing || (existing.isDirectory() && !fs.existsSync(path.join(target,'.git'))),
+      'Expected a generated directory at '+target)
+    fs.mkdirSync(path.join(dir,'skills','qq'),{recursive:true})
+  }
   for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','ticket.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   save('home.css',['playground','ticket','home','editor'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
@@ -251,8 +264,8 @@ async function main() {
   save('orbit.html',orbit)
   save('ui.html',ui)
   save('wave.html',wave)
-  runtime(compiler,reader)
   await deadShift()
+  runtime(compiler,reader)
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
   const mod = await WebAssembly.compile(compiler)
   const programs = {}
@@ -347,6 +360,15 @@ async function main() {
   checkTree(out)
   const links = checkGitHubLinks(site) + checkGitHubLinks(out)
   assert(links > 0, 'No qq GitHub links checked')
+  for (const [dir,target] of outputs) {
+    if (fs.existsSync(target)) fs.renameSync(target,dir+'.old')
+    try { fs.renameSync(dir,target) }
+    catch (error) {
+      if (fs.existsSync(dir+'.old')) fs.renameSync(dir+'.old',target)
+      throw error
+    }
+  }
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
 }
 main().catch(e => {console.error(e);process.exitCode=1})
+  .finally(()=>fs.rmSync(stage,{recursive:true,force:true}))
