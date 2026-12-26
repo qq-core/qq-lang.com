@@ -23,6 +23,26 @@ for (const button of document.querySelectorAll('.clip button')){
   button.hidden=false
   button.onclick=()=>copy(button.previousElementSibling.textContent,'Copied')
 }
+// Back can recreate the document after its live copy leaves the browser cache.
+const disclosures = [...document.querySelectorAll('article .folds details[id]')]
+if (disclosures.length) {
+  const saved = history.state?.openSections
+  if (Array.isArray(saved)) {
+    const open = new Set(saved)
+    // The script can arrive after someone opens a guide. Keep that guide open.
+    for (const disclosure of disclosures) if (open.has(disclosure.id)) disclosure.open = true
+  }
+  function rememberSections() {
+    const openSections = disclosures.filter(disclosure => disclosure.open).map(disclosure => disclosure.id)
+    const earlier = history.state?.openSections
+    if (!earlier && !openSections.length) return
+    if (earlier?.length === openSections.length && openSections.every((id,i) => earlier[i] === id)) return
+    history.replaceState({...history.state, openSections}, '')
+  }
+  for (const disclosure of disclosures) disclosure.addEventListener('toggle',rememberSections)
+  addEventListener('pagehide',rememberSections)
+  rememberSections()
+}
 function revealSection(){
   const target=document.getElementById(location.hash.slice(1))
   if(!target||target.closest('#modules'))return

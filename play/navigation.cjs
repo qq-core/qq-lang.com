@@ -119,6 +119,56 @@ async function reopenDisclosure(browser, ...urls) {
   console.log('SITE_DISCLOSURE_OK same-fragment keyboard links reopen online and offline sections')
 }
 
+async function docsHistory(browser, origin) {
+  const offline = pathToFileURL(path.join(__dirname,'..','out','docs.html')).href
+  for (const url of [origin+'/docs/',offline]) {
+    const page = await browser.newPage({viewport:{width:375,height:820}})
+    let release = () => {}
+    try {
+      await page.goto(url)
+      const packet = page.locator('#changes')
+      const label = packet.locator('summary')
+      const link = packet.locator('a[href*="bytes.Reader.take_str"]')
+      assert.equal(await link.isVisible(),false)
+      await label.press('Enter')
+      await link.press('Enter')
+      await page.locator('[id="bytes.Reader.take_str"]').waitFor()
+      await page.goBack()
+      assert.equal(page.url(),url)
+      assert.equal(await link.isVisible(),true)
+      // A reload tests the saved state even when Back used the page cache.
+      await page.reload()
+      assert.equal(await link.isVisible(),true)
+      assert.equal(await page.locator('#write').getAttribute('open'),null)
+      async function toggle() {
+        await packet.evaluate(node => {
+          window.guideToggle = new Promise(resolve => node.addEventListener('toggle',resolve,{once:true}))
+        })
+        await label.press('Enter')
+        await page.evaluate(() => window.guideToggle)
+      }
+      await toggle()
+      await page.reload()
+      assert.equal(await link.isVisible(),false)
+
+      if (url !== offline) {
+        const pending = new Promise(resolve => { release = resolve })
+        const script = /\/docs\.js\b/
+        await page.route(script,async route => { await pending; await route.continue() })
+        await Promise.all([page.waitForRequest(script),page.reload({waitUntil:'commit'})])
+        await toggle()
+        assert.equal(await link.isVisible(),true)
+        release()
+        await page.waitForLoadState()
+        assert.equal(await link.isVisible(),true)
+        await page.reload()
+        assert.equal(await link.isVisible(),true)
+      }
+    } finally { release(); await page.close() }
+  }
+  console.log('SITE_DOCS_HISTORY_OK opened guides survive Back and reload online and offline')
+}
+
 module.exports = async (browser, origin) => {
   const page = await browser.newPage()
   const errors = []
@@ -206,5 +256,6 @@ module.exports = async (browser, origin) => {
   await playgroundHistory(browser,origin)
   await require('./dead_shift_draft.cjs')(browser,origin)
   await librarySearch(browser,origin)
+  await docsHistory(browser,origin)
   await reopenDisclosure(browser,origin+'/benchmarks/?versus=Python',pathToFileURL(path.join(__dirname,'..','out','benchmarks.html')).href)
 }
