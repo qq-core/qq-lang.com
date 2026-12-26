@@ -1,6 +1,8 @@
 # [qq-lang.com](https://qq-lang.com)
 
-The playground compiles [qq](https://github.com/qq-core/qq) in your browser. The three reading styles use the same parser and printer as the VS Code extension. Documentation, examples and standard library signatures come from a local qq checkout.
+[qq](https://github.com/qq-core/qq) is a general-purpose language for coding agents. The [homepage](https://qq-lang.com/) lets you compare timings, change a ferry booking, run a program or rebuild Dead Shift in your browser.
+
+[Get started](https://qq-lang.com/learn/) · [Download](https://qq-lang.com/download/) · [Docs](https://qq-lang.com/docs/) · [Playground](https://qq-lang.com/play/) · [Benchmarks](https://qq-lang.com/benchmarks/)
 
 [Dead Shift game source](dead-shift/) · [Brand guide and SVG masters](brand/) · [Compiler and standard library](https://github.com/qq-core/qq)
 
@@ -13,15 +15,13 @@ npm ci --ignore-scripts
 npm run build -- ../qq ../qq/bin/qq
 ```
 
-The build checks the compiler version against `ai.txt` and `llms.txt`, runs the short examples and verifies all three reading styles. It also checks that [Dead Shift](https://qq-lang.com/?example=dead-shift) compiles to the same Wasm in the playground and on the command line, then replays the game. It works in a temporary directory and leaves the compiler checkout alone. Documentation and library links use the checkout’s commit. Release and installer links use the version reported by `qq --version`. An optional third argument selects a separate checkout for the reading tools.
+The build checks the SDK version, runs the examples in WebAssembly and checks all three reading styles with the VS Code reader. It verifies the accepted and rejected paths in the [ticket example](https://qq-lang.com/safety/). It also checks that Dead Shift compiles to the same Wasm in the playground and on the command line, then replays the game.
 
-The browser demos require `web.surface` in that checkout’s `std/web.qq` and its `particle_field.qq` and `web_ui.qq` examples. Use the matching compiler revision. The live site’s source links identify its checkout.
-
-The homepage and install guide share the command templates. Both installers come from the compiler checkout under `scripts/`. Before publishing, check that the corresponding GitHub release contains the four SDK archives, the VS Code extension and `SHA256SUMS.txt`. The download links use the version reported by `qq --version`.
+Documentation and library links point to the compiler checkout’s commit. An optional third argument selects a separate checkout for the reading tools. The Learn page and installation guide share the command templates. Both installers come from the compiler checkout under `scripts/`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
 Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
 
-The flame graph, Orbit lab and reflected UI are built from the repository examples. Orbit lab and the UI use `--release`. Each demo embeds its Wasm and runtime in one HTML page, including the offline copies under `out/`.
+The [flame graph](https://qq-lang.com/flame/), [orbit lab](https://qq-lang.com/orbit/), [reflected UI](https://qq-lang.com/ui/) and [audio waveform](https://qq-lang.com/wave/) come from the compiler examples. Each HTML file embeds the demo’s Wasm and runtime.
 
 To check the generated site, supply a local Playwright package and a Chromium executable. The headless checks cover playground line matching, benchmark links, Canvas2D, WebGPU device recovery, narrow viewports and online and offline routes.
 
@@ -33,23 +33,23 @@ node play/demos.cjs /path/to/playwright /path/to/chromium
 
 [Play Dead Shift](https://qq-lang.com/?example=dead-shift) or [build it offline](dead-shift/README.md). The editor and the ZIP use the same [game files](dead-shift/). The download adds the project license and includes your local edits.
 
-The [playground panel](src/dead-shift/) handles editing, rebuilding and downloads. The [compiler and worker](play/) also run the short examples. The [artwork](brand/dead-shift/) includes the three pixel icons and the frame on Cocoa’s monitor.
+The [playground panel](src/dead-shift/) handles editing, rebuilding and downloads. The [compiler and worker](play/) also run the short examples. The [artwork](brand/dead-shift/) includes the three pixel icons and the courtyard preview.
 
 ## Refresh measured results
 
 The build runs `qq check` on all four qq programs from the compiler checkout. The source panels, `results.json` and `apps.zip` keep the measured bytes. When a qq file changes, `source_updates` records the current code, path, revision and SHA-256 separately. The panel links to that revision. The timing tables show production tokens after `qq fmt --pretty` for qq, using checked-in formatting for the other languages. The panels show full file counts.
 
-The whole-program results come from one run of all four languages. On a quiet Linux machine, run this from the compiler checkout with the matching self-hosted compiler, Clang, Go 1.24+, Rust 2024, Python 3.9+, GNU time, Node.js and `js-tiktoken`. The published run used CPU 13 and Go 1.27.5.
+The whole-program results come from one run of all four languages. On a quiet Linux machine, run this from the compiler checkout with the matching self-hosted compiler, Clang, Go 1.24+, Rust 2024, Python 3.9+, GNU time, Node.js and `js-tiktoken`. The published run used Go 1.27.5.
 
 ```sh
 export QQ_BIN="$PWD/bin/qq"
-GOTOOLCHAIN=go1.27.5 taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json > ../results.json
+GOTOOLCHAIN=go1.27.5 python3 -B bench/apps/run.py --runs 12 --rss --json > ../results.json
 ```
 
 From this directory on the same machine, run `python3 -B collect.py ../qq ../results.json "$(git -C ../qq rev-parse HEAD)"` with the same `QQ_BIN`, then rebuild. Use the full measured compiler revision if the runner lives in a newer checkout. The collector checks the compiler digest, programs, standard library and fixture generator. It recounts source tokens, repeats the application safety checks, rebuilds every compiled program, compares executable digests and checks all four qq build receipts. It regenerates all four inputs and reference answers. Install `js-tiktoken` in the compiler checkout or point `QQ_TIKTOKEN_PATH` at its package directory. The ZIP includes the original programs, runner and fixture generator. It copies the shared Python definitions the runner needs. Review the workload descriptions and replay the ZIP before publishing.
 
-The runner uses `qq build --release`. The HTML extractors handle different subsets of HTML, so the page shows only the qq timing for that job. The raw download includes all four programs.
+The page compares HTTP logs, stack profiles and terrain routing. The raw files also include the HTML extraction task. Its parsers do different work, so it stays out of the comparison.
 
-`data/trials.json` records 15 agent builds across three tasks. The site checks the counts and timings before generating the tables. When adding a task, describe what the agent built, how you tested it and what you measured. Keep source tokens separate from the agent’s input and output.
+`data/trials.json` contains 15 agent builds. The page shows one setup per language on each of three tasks. The download also includes the second qq setup. Keep source tokens separate from tokens the agent used during development.
 
 The site and compiler use the Apache License 2.0. IBM Plex [Sans](brand/ibmplexsans-OFL.txt) and [Mono](brand/ibmplexmono-OFL.txt) use the SIL Open Font License.

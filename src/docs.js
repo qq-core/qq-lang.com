@@ -1,0 +1,58 @@
+// Each index is a sticky column when it fits and a disclosure on narrow screens.
+const rails=document.querySelectorAll('.rail')
+for (const rail of rails) {
+  const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
+  const resize=()=>{rail.open=!small.matches}
+  resize()
+  small.addEventListener('change',resize)
+  rail.addEventListener('toggle',()=>{
+    if(!small.matches||!rail.open)return
+    for(const other of rails)if(other!==rail&&other.querySelector('summary').offsetWidth)other.open=false
+  })
+  rail.addEventListener('click',e=>{
+    if(small.matches&&e.target.closest('a'))rail.open=false
+  })
+  rail.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&small.matches&&rail.open){
+      rail.open=false
+      rail.querySelector('summary').focus()
+    }
+  })
+}
+for (const button of document.querySelectorAll('.clip button')){
+  button.hidden=false
+  button.onclick=()=>copy(button.previousElementSibling.textContent,'Copied')
+}
+function revealSection(){
+  const target=document.getElementById(location.hash.slice(1))
+  if(!target||target.closest('#modules'))return
+  const closed='article details:not([open])'
+  let fold=target.closest(closed)
+  if(!fold)return
+  while(fold){
+    fold.open=true
+    fold=fold.parentElement.closest(closed)
+  }
+  target.scrollIntoView()
+}
+addEventListener('hashchange',revealSection)
+revealSection()
+const sections=Array.from(document.querySelectorAll('.contents a'),link=>({
+  link,heading:document.getElementById(link.hash.slice(1))
+}))
+if(sections.length){
+  let active
+  function markSection(){
+    const last=scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-1
+    const target=last && sections.find(s=>s.link.hash===location.hash && s.heading.getBoundingClientRect().top>=0)
+    const current=target || (last?sections.at(-1):sections.findLast(s=>s.heading.getBoundingClientRect().top<=Math.min(160,innerHeight/4)))
+    if(current===active)return
+    active?.link.removeAttribute('aria-current')
+    current?.link.setAttribute('aria-current','location')
+    active=current
+  }
+  addEventListener('scroll',markSection,{passive:true})
+  addEventListener('hashchange',markSection)
+  addEventListener('resize',markSection)
+  addEventListener('load',markSection)
+}

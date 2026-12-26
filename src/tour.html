@@ -1,0 +1,16 @@
+<h1>Extract links from HTML</h1>
+<p>Open the <a href="play.html?example=links">link extractor</a>, paste this into the HTML field and press <strong>Run</strong>.</p>
+<pre><code>&lt;a href="/docs"&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</code></pre>
+<p>You’ll get <code>Read the docs -&gt; /docs</code>. Remove <code>href="/docs"</code> and run it again. The program skips the link.</p>
+<h2 id="scan">Scan the HTML</h2>
+<pre><code><!--sample--></code></pre>
+<p><code>arg(1)</code> holds the HTML. <a href="library.html#html.parse"><code>html.parse</code></a> reads it in place. Each call to <a href="library.html#html.Page.next"><code>page.next(&amp;pos)</code></a> moves the cursor to the next tag. The loop stops when there are no more tags.</p>
+<p><a href="library.html#html.Page.text"><code>page.text</code></a> reads through nested tags, so the bold words are part of the link text. It reuses the buffer for the next link.</p>
+<h2 id="skip">Handle an empty link</h2>
+<p>If <code>href</code> is missing, <a href="library.html#html.Tag.attr"><code>tag.attr</code></a> returns <code>none</code> and <code>else continue</code> skips the link. An empty <code>href=""</code> still counts as present.</p>
+<p>Try <code>href=""</code> in the HTML. Add this line just below <code>else continue</code> in the program.</p>
+<pre><code id="empty-href">  href=match href { "": "(empty)", _: href }</code></pre>
+<p>Run it again. You’ll get <code>Read the docs -&gt; (empty)</code>.</p>
+<h2 id="checks">Ask the compiler</h2>
+<p>Remove <code>io</code> from the first line and press <strong>Run</strong>. The compiler reports <code>E105</code> at the first call that needs it. Both <code>arg(1)</code> and <code>puts</code> use <code>io</code>. Put it back or press <strong>Reset</strong>.</p>
+<div class="actions"><a href="play.html?example=links">Edit this program</a><a href="guide.html#ownership-and-effects">Ownership and effects</a></div>

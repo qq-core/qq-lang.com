@@ -1,178 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff">
-<title>The qq Programming Language</title>
-<link rel="icon" href="qq.svg" type="image/svg+xml">
-<script src="site.js?v=2"></script>
-<link rel="stylesheet" href="site.css?v=2">
-<link rel="stylesheet" href="home.css?v=6">
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<!--header-->
-<main id="main">
-<section class="intro">
-  <div class="wrap welcome">
-    <div class="summary">
-      <h1>A general-purpose language <em>for <span>coding agents.</span></em></h1>
-      <p>The goal is fewer tokens and less time from edit to tested code.</p>
-      <div class="actions">
-        <a class="button primary" href="#start">Install qq <!--arrow--></a>
-        <button class="button" id="agent"><!--copy--> Copy agent prompt</button>
-      </div>
-    </div>
-    <div class="friend">
-      <img src="terminal.svg" width="480" height="300" alt="Cocoa the quokka pressing Enter at a mint computer">
-      <svg hidden aria-hidden="true" viewBox="98 3 1500 938" width="480" height="300">
-        <defs><clipPath id="display"><path d="M1021 260Q1197 242 1363 260Q1382 262 1384 292Q1393 393 1384 492Q1382 522 1360 523Q1180 537 1023 523Q1003 520 1001 494Q992 398 1001 289Q1003 265 1021 260Z"/></clipPath></defs>
-        <g clip-path="url(#display)">
-          <image x="995" y="247" width="395" height="286" preserveAspectRatio="xMidYMid slice"/>
-          <path d="M1018 331l2-32q1-18 19-19l48-5" stroke="#fff" opacity=".46" stroke-width="11" fill="none" stroke-linecap="round"/>
-        </g>
-      </svg>
-    </div>
+<section class="trail">
+  <div class="trail-scene"><div class="terrain"></div><img class="hiker" src="pack.svg" alt="Cocoa planting the qq flag at the summit"></div>
+  <div class="wrap">
+    <h1>A general-purpose<br>language for<br><em>coding agents.</em></h1>
+    <div class="start-row"><a class="button primary" href="learn.html">Get started <!--arrow--></a><!--agent--></div>
   </div>
 </section>
-<section class="wrap play" id="play" aria-label="qq playground">
-  <div class="choose" role="group" aria-label="Choose an example">
-    <h2>Try qq</h2>
-    <div class="samples">
-      <!--examples-->
-      <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><!--gamepad--> Dead Shift</button>
+<div class="aperture" data-picker="versus">
+  <div class="wrap switch">
+    <div role="tablist" aria-label="Explore qq" class="sections">
+      <button id="tab-speed" role="tab" aria-selected="true" aria-controls="benchmarks">Speed</button>
+      <button id="tab-safe" role="tab" aria-selected="false" aria-controls="how" tabindex="-1">Memory safety</button>
+      <button id="tab-try" role="tab" aria-selected="false" aria-controls="play" tabindex="-1">Playground</button>
+      <button id="tab-game" role="tab" aria-selected="false" aria-controls="play" tabindex="-1"><!--gamepad--> Dead Shift</button>
     </div>
+    <div class="match"><span>Compare with</span><div class="styles" role="group" aria-label="Compare qq with"><!--rivals--></div></div>
+    <select hidden id="sample" aria-label="Example"><!--options--></select>
   </div>
-  <qq-game id="shift" role="region" tabindex="-1" aria-label="Dead Shift playground" hidden></qq-game>
-  <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="learn.html">read the program</a> or <a href="#start">run it locally</a>.</p></noscript>
-  <div class="pad">
-    <div class="codearea">
-      <div class="tools">
-        <strong id="programName">links.qq</strong>
-        <span class="hint">Editable</span>
-        <button id="reset" title="Restore this example and its input"><!--reset--> Reset</button>
-        <button id="copy-code" class="icon" title="Copy qq source" aria-label="Copy qq source"><!--copy--></button>
+  <section class="wrap field" id="benchmarks" role="tabpanel" aria-labelledby="tab-speed">
+    <section class="sample-text pad" aria-label="Excerpt from reports.qq">
+      <div class="file tools">
+        <b>reports.qq</b><!--links-->
+        <button id="copy-report" class="icon" title="Copy full reports.qq" aria-label="Copy full reports.qq"><!--copy--></button>
       </div>
-      <div class="editor">
-        <pre id="syntax" aria-hidden="true"></pre>
-        <textarea id="source" aria-label="qq source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="16384"><!--first--></textarea>
-      </div>
-    </div>
-    <div class="terminal">
-      <label id="stdin"><strong id="inputLabel">HTML</strong><textarea id="input" rows="1" spellcheck="false" autocapitalize="off" maxlength="16384" aria-labelledby="inputLabel"><!--input--></textarea></label>
-      <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><!--play--><span>Run</span></button>
-      <div class="result"><strong>Output</strong><pre tabindex="0" id="out" aria-live="polite"><!--output--></pre></div>
-    </div>
-    <div class="reading">
-      <div class="tools">
-        <span class="hint">Read as</span>
-        <div class="styles" role="group" aria-label="Reading style">
-          <button data-style="1" aria-pressed="true">Python</button>
-          <button data-style="2" aria-pressed="false">JavaScript</button>
-          <button data-style="3" aria-pressed="false">Go</button>
-        </div>
-        <button id="expand" class="icon" title="Open the playground" aria-label="Open the playground"><!--expand--></button>
-      </div>
-      <pre id="reading" role="region" tabindex="0" aria-label="Python style, read only"><!--reading--></pre>
-    </div>
-  </div>
-  <div class="below">
-    <p><span id="status" role="status">Runs in your browser.</span> <a href="#how">How qq checks memory</a></p>
-    <span id="matched"></span>
-    <p id="mixed" hidden>Some lines use the original qq syntax.</p>
-  </div>
-</section>
-<!--overview-->
-<section class="wrap safety" id="how" aria-labelledby="memory">
-  <h2 id="memory">Memory safety</h2>
-  <p><code>guest</code> points to Cocoa’s ferry seat. If Pip takes it, the compiler rejects any later read through <code>guest</code>.</p>
-  <div class="pad" data-result="keep">
-    <div>
-      <div class="tools">
-        <code>main.qq</code>
-        <button id="change-return" class="button" hidden>Remove return</button>
-        <button id="copy-ferry" class="icon" aria-label="Copy ticket printer code" title="Copy main.qq" hidden><!--copy--></button>
-      </div>
-      <pre id="printer"><!--ferry--></pre>
-    </div>
-    <div class="booking">
-      <div class="tools">
-        <div class="styles" role="group" aria-label="Ferry booking" id="booking" hidden>
-          <button value="keep" aria-pressed="true">As booked</button>
-          <button value="cancel" aria-pressed="false">Cocoa cancels</button>
-        </div>
-      </div>
-      <div class="counter">
-        <div class="ticket">
-          <img src="ferry.svg" loading="lazy" alt="" width="182" height="180">
-          <div class="route">
-            <span>Fremantle <!--arrow--></span>
-            <b>Rottnest</b>
-            <small>Passenger</small>
-            <strong id="passenger"><!--guest--></strong>
-          </div>
-          <div class="stub" aria-hidden="true"><small>Seat</small><b>1A</b></div>
-        </div>
-      </div>
-    </div>
-    <div class="verdict" role="status"><span id="finding">Line 7 prints Cocoa’s ticket.</span></div>
-  </div>
-  <details>
-    <summary>How qq checks both paths</summary>
-    <p>qq’s experimental checker builds a safety control-flow graph (SCFG). It checks the cancellation path even when you select “As booked”.</p>
-    <pre id="ferry-log" hidden></pre>
-    <!--checkTicket-->
-  </details>
-</section>
-<div class="details">
-  <section class="wrap columns">
-    <div>
-      <!--chip-->
-      <h2>The compiler</h2>
-      <p>The <a href="<!--tree-->/selfhost/src">qq compiler</a> is written in qq. It builds native binaries and WebAssembly without a garbage collector.</p>
-      <a href="learn.html">Read a program <!--arrow--></a>
-    </div>
-    <div>
-      <!--code-->
-      <h2>What can I build?</h2>
-      <p>Parse a <a href="examples.html#where-did-the-time-go">server log</a>, draw a <a href="flame.html">flame graph</a> in your browser or boot a <a href="<!--blob-->/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
-      <a href="examples.html">See the examples <!--arrow--></a>
-    </div>
-    <div>
-      <!--terminal-->
-      <h2>For coding agents</h2>
-      <p>Your agent can ask qq which tests call a function, what it borrows and where it allocates memory.</p>
-      <a href="agents.html">Agent guide <!--arrow--></a>
-    </div>
+      <template id="report-code"><!--report--></template>
+      <pre tabindex="0"><code><!--excerpt--></code></pre>
+    </section>
+    <section class="compare">
+      <h2>One million HTTP log entries</h2>
+      <div aria-live="polite" aria-atomic="true"><!--comparisons--></div>
+      <p class="ver">Median of <!--runs--> runs · <a href="benchmarks.html">All results <!--arrow--></a></p>
+    </section>
   </section>
+  <!--ticket-->
+  <!--playground-->
 </div>
-<div class="wrap lower">
-  <section id="start">
-    <h2>Install qq <!--version--></h2>
-    <!--setup-->
-    <p class="fine"><a data-install href="install.html">Install guide</a> · <a data-install href="install.html#downloads">Downloads</a> · <a href="contributing.html#build-and-test">Build from source</a></p>
-  </section>
-  <section>
-    <h2>Your first program</h2>
-    <p><span>Expect <code>ok 1</code> from the test, then <code>hello</code>.</span></p>
-    <!--starter-->
-    <p class="fine">Edit <code>src/main.qq</code> and rerun the test.</p>
-  </section>
-</div>
-<section class="wrap limits">
-  <details><summary>What runs in this playground?</summary>
-    <p>The compiler runs locally in WebAssembly. Programs run in a worker without filesystem or network access.</p>
-    <p>Read input with <code>arg(1)</code>. Each run has three seconds and 16 KiB each for source, input and combined output. Available modules include <!--modules-->.</p>
-    <p>On the command line, use <code>qq api std/json</code> for signatures and effects or <code>qq std json</code> for module notes. Browse the <a href="library.html">standard library</a>.</p>
-    <p><a href="<!--gameRepo-->">Dead Shift</a> rebuilds four game files in your browser, up to 64 KiB in total. Its qq renderer uses <code>std/webgl</code>. Download the project to keep your edits.</p>
-  </details>
-</section>
-</main>
-<!--footer-->
-<!--clipboard-->
-<script src="install.js?v=2" defer></script>
-<script src="highlight.js"></script>
-<script src="programs.js"></script>
-<script src="playground.js?v=9"></script>
-</body></html>

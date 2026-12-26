@@ -1,0 +1,38 @@
+<section class="wrap safety" id="how" <!--panel-->>
+<<!--heading--> id="memory">Who gets seat 1A?</<!--heading-->>
+<p>If Pip takes Cocoa’s seat, can the printer still use the name it borrowed?</p>
+<div class="pad" data-result="keep">
+<div class="ticket-code">
+<div class="tools"><code>main.qq</code><button id="copy-ferry" class="icon" aria-label="Copy ticket printer code" title="Copy main.qq" hidden><!--copy--></button>
+<button class="button" id="ticket-action" hidden><span>Give Pip the seat</span> <!--arrow--></button></div>
+<pre id="printer" tabindex="0" aria-label="Ticket printer source"><!--source--></pre></div>
+<div class="booking"><div class="counter">
+        <div class="ticket">
+          <img src="ferry.svg" loading="lazy" alt="" width="182" height="180">
+          <div class="route">
+            <span>Fremantle <!--arrow--></span>
+            <b>Rottnest</b>
+            <small>Passenger</small>
+            <strong id="passenger"><!--guest--></strong>
+          </div>
+          <div class="stub" aria-hidden="true"><small>Seat</small><b>1A</b></div>
+        </div>
+      </div>
+    </div>
+<div class="verdict" role="status"><span id="finding">Line 3 borrows the name with <code>&amp;seat</code>. Line 4 reads it with <code>*name</code>.</span></div>
+</div>
+<details class="borrow-check"><summary>How qq checks the borrow</summary>
+<div class="borrow">
+ <div class="reason">
+ <p>At compile time, qq builds a safety control-flow graph (SCFG). It tracks where <code>name</code> borrows <code>seat</code> and which paths can change <code>seat</code> before the printer reads it.</p>
+ <p id="route-note">Here the printer can read the name without copying it. Nothing changes the booking between <code>&amp;seat</code> and <code>*name</code>.</p>
+ </div>
+ <div class="trace">
+ <!--diagrams-->
+ <button id="early" hidden>Try an early return</button>
+ </div>
+</div>
+<details id="diagnostic" hidden><summary>Compiler output</summary><pre id="ferry-log"></pre></details>
+</details>
+<script type="application/json" id="booking-source"><!--programs--></script>
+</section>

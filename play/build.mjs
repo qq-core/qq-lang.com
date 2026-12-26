@@ -10,7 +10,7 @@ const here = name => new URL(name, import.meta.url)
 export const gameFiles = ['game.qq', 'arena.qq', 'art.qq', 'sound.qq']
 export const modules = ['bytes', 'encoding', 'html', 'iter', 'map', 'map_iter', 'mem', 'owned_map', 'sort', 'str', 'str_float', 'vec']
 
-export function build(repo, qq, view = repo) {
+export function build(repo, qq, view, header, arrow) {
   // All compiler inputs, including the generated SDK module, stay in a temporary tree.
   const stage = mkdtempSync(join(tmpdir(), 'qq-play-'))
   try {
@@ -58,7 +58,10 @@ ${rows.join('\n')}
       const runtime = asset('qq_web.js').replaceAll('./app.wasm', 'data:application/wasm;base64,' + wasm.toString('base64'))
       const page = asset('index.html')
         .replace(/<title>[^<]*<\/title>/, '<title>' + title + ' · qq</title><link rel="icon" href="qq.svg" type="image/svg+xml">')
-        .replace('<body>', '<body><div style="max-width:990px;margin:20px auto 0;padding:0 24px"><a style="color:inherit" href="index.html">← qq</a> &nbsp; <a style="color:inherit" href="' + link + '">Source and build instructions</a></div>')
+        .replace(/<style>[\s\S]*?<\/style>/, '<meta name="theme-color" content="#fffaf0"><script src="site.js"></script><link rel="stylesheet" href="site.css">')
+        .replace('</head>', '<link rel="stylesheet" href="demos.css"></head>')
+        .replace('<body>', () => `<body class="example-app ${file==='graph'?'flame':file}-app">${header}
+          <div class="back"><a href="examples.html">${arrow} Examples</a><a href="${link}">Build instructions ${arrow}</a></div>`)
         .replace('<script type="module" src="./qq_web.js">', () => '<script type="module">' + runtime)
       if (!page.includes('data:application/wasm')) throw Error('Cannot inline the generated WebAssembly module.')
       if (runtime.includes('./app.wasm')) throw Error('Cannot inline every generated WebAssembly URL.')

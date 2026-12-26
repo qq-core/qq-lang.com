@@ -1,0 +1,48 @@
+<section class="wrap play" id="play" <!--panel-->>
+  <div class="choose" role="group" aria-label="Choose an example">
+    <h2>Try qq</h2>
+    <div class="samples">
+      <!--examples-->
+      <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><!--gamepad--> Dead Shift</button>
+    </div>
+  </div>
+  <qq-game id="shift" role="region" tabindex="-1" aria-label="Dead Shift playground" hidden></qq-game>
+  <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="tour.html">read the program</a> or <a href="learn.html">run it locally</a>.</p></noscript>
+  <div class="pad">
+    <div class="codearea">
+      <div class="tools">
+        <strong id="programName">links.qq</strong>
+        <span class="hint">Editable</span>
+        <button id="reset" title="Restore this example and its input"><!--reset--> Reset</button>
+        <button id="copy-code" class="icon" title="Copy qq source" aria-label="Copy qq source"><!--copy--></button>
+      </div>
+      <div class="editor">
+        <pre id="syntax" aria-hidden="true"></pre>
+        <textarea id="source" aria-label="qq source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="16384"><!--first--></textarea>
+      </div>
+    </div>
+    <div class="terminal">
+      <label id="stdin"><strong id="inputLabel">HTML</strong><textarea id="input" rows="1" spellcheck="false" autocapitalize="off" maxlength="16384" aria-labelledby="inputLabel"><!--input--></textarea></label>
+      <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><!--play--><span>Run</span></button>
+      <div class="result"><strong>Output</strong><pre tabindex="0" id="out" aria-live="polite"><!--output--></pre></div>
+    </div>
+    <!--compare-->
+    <div class="reading" <!--comparison-->>
+      <div class="tools">
+        <span class="hint">Read as</span>
+        <div class="styles" role="group" aria-label="Reading style">
+          <button data-style="1" aria-pressed="true">Python</button>
+          <button data-style="2" aria-pressed="false">JavaScript</button>
+          <button data-style="3" aria-pressed="false">Go</button>
+        </div>
+        <button id="expand" class="icon" title="Open the playground" aria-label="Open the playground"><!--expand--></button>
+      </div>
+      <pre id="reading" role="region" tabindex="0" aria-label="Python style, read only"><!--reading--></pre>
+    </div>
+  </div>
+  <div class="below">
+    <p><span id="status" role="status">Runs in your browser.</span> <a href="safety.html">How qq checks memory</a></p>
+    <span id="matched"></span>
+    <p id="mixed" hidden>Some lines use the original qq syntax.</p>
+  </div>
+</section>

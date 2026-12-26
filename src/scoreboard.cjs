@@ -41,85 +41,76 @@ function check(data) {
   }
 }
 
-const htmlText = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const descriptions = {
+  'release-verifier': 'Verify a release containing 300 files. qq and Go used hardware SHA instructions. Rust used scalar SHA-256.',
+  'http-queue': 'Four clients sent 4,000 requests to a job queue. Blood’s build time includes a reported 760-second stall.',
+  'csv-rules': 'Check 50,000 rows against 30 rules and write an HTML report.'
+}
 const number = n => n.toLocaleString('en-GB')
+
+function table(attributes, caption, columns, rows) {
+  const head = columns.map(c=>`<th scope="col">${c}</th>`).join('')
+  const cells = rows.map(([name,...values]) => `<tr><th scope="row">${name}</th>`+
+    values.map(v=>`<td>${typeof v==='number' ? number(v) : v}</td>`).join('')+'</tr>')
+  return `<div class="table-scroll" tabindex="0"><table${attributes}>${caption ? '<caption>'+caption+'</caption>' : ''}
+    <thead><tr>${head}</tr></thead><tbody>${cells.join('')}</tbody></table></div>`
+}
 
 function scoreboard(data) {
   check(data)
-  const {date,versions,method,trials} = data
-  const html = [], text = []
-  function paragraph(s) {
-    html.push('<p>'+htmlText(s)+'</p>')
-    text.push(s,'')
-  }
-  function table(caption, columns, rows) {
-    const cells = rows.map(([name,...values]) => '<tr><th scope="row">'+htmlText(name)+'</th>'+
-      values.map(v => '<td>'+htmlText(typeof v === 'number' ? number(v) : v)+'</td>').join('')+'</tr>')
-    html.push('<div class="table-scroll" tabindex="0"><table><caption>'+htmlText(caption)+'</caption><thead><tr>'+
-      columns.map(c => '<th scope="col">'+htmlText(c)+'</th>').join('')+'</tr></thead><tbody>'+cells.join('')+'</tbody></table></div>')
-    text.push(caption,columns.join('\t'),...rows.map(row => row.join('\t')),'')
-  }
-  function details(title, id) {
-    html.push('<details'+(id ? ' id="'+id+'"' : '')+'><summary>'+htmlText(title)+'</summary>')
-    text.push('### '+title,'')
-  }
-  function builds(caption, arms, column='Language') {
-    table(caption, [column,'Source tokens','Wall (s)','Failed / total commands','Turns','Turns before coding','Input tokens','Output tokens'],
-      arms.map(a => [a.label || labels[a.id],a.sourceTokens,a.wallSeconds,a.failedCommands+' / '+a.commands,a.turns,a.discoveryTurns,a.inputTokens,a.outputTokens]))
-  }
-  function timings(caption, arms, column='Program') {
-    table(caption,[column,'Median (ms)','Min (ms)','Max (ms)'],arms.map(a=>{
-      const [min,median,max] = a.runtimeMs.toSorted((a,b)=>a-b)
-      return [a.label || labels[a.id],median.toFixed(1),min.toFixed(1),max.toFixed(1)]
-    }))
-  }
-  const main = arms => arms.filter(a=>a.id!=='qq_skill')
-  const all = setups.map((id,i) => {
-    const row = {id,label:labels[id]}
+  const {versions,method,trials} = data
+  // The download also includes a second qq setup. Compare one build per language here.
+  const programs = trials.map(t=>t.arms.filter(a=>a.id!=='qq_skill'))
+  const totals = programs[0].map(({id},i)=>{
+    const total = {id}
     for (const k of counts) {
-      row[k] = trials.reduce((sum,t) => sum+t.arms[i][k],0)
-      assert(Number.isSafeInteger(row[k]), 'Invalid total for '+id+' '+k)
+      total[k] = programs.reduce((sum,arms)=>sum+arms[i][k],0)
+      assert(Number.isSafeInteger(total[k]), 'Invalid total for '+id+' '+k)
     }
-    return row
+    return total
   })
-  const totals = main(all)
-  const heading = 'Coding agent trials'
-  html.push('<h2>'+heading+'</h2>')
-  text.push('## '+heading,'')
-  paragraph('We asked coding agents to build a release verifier, an HTTP job queue and a tool that checks CSV rows against TOML rules. We used ai.txt for qq. We also tried the same tasks with SKILL.md and show those runs separately. All 15 submissions passed the reported acceptance and stress tests. There’s only one run per setup.')
-  paragraph(method.scope)
-  html.push('<p class="more-columns">Scroll the tables sideways for turns and agent token counts.</p>')
-  builds('Build totals across three tasks',totals)
-  paragraph(method.sourceTokens+' Input and output come from the agent service. Turns before code are part of the total. The reports omit model and effort settings.')
-  html.push('<p><a href="trials.json" download>Download the trial data (JSON)</a></p>')
-
-  for (const t of trials) {
-    details(t.name,'trial-'+t.id)
-    const deps = t.rustCrates.length ? 'Rust used '+t.rustCrates.join(', ')+'.' : 'All programs used the standard library only.'
-    paragraph(t.task+' qq '+versions.qq+' at '+t.qqCommit+'. '+deps)
-    const programs = main(t.arms)
-    builds(t.name+' · Agent effort',programs)
-    paragraph(t.workload+' Each range covers three runs.')
-    timings(t.name+' · Program runtime',programs)
-    html.push('</details>')
+  const text = [
+    '## Coding agent trials','',
+    'One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.',''
+  ]
+  function plainTable(title, columns, rows) {
+    text.push(title,columns.join('\t'),...rows.map(row=>row.join('\t')),'')
   }
-  details('A second run with SKILL.md','skill-runs')
-  const extra = trials.map(t=>({...t.arms.find(a=>a.id==='qq_skill'),label:t.name}))
-  const total = all.find(a=>a.id==='qq_skill')
-  paragraph('We changed the starting guide for qq. With one run per task, we can’t tell how much difference the guide made.')
-  builds('Agent effort with SKILL.md',[...extra,{...total,label:'Total'}],'Task')
-  timings('Program runtime with SKILL.md',extra,'Task')
-  paragraph('We counted '+number(total.errors)+' diagnostic matches in these three runs.')
-  html.push('</details>')
-  details('How to read these trials')
-  paragraph('The '+date+' trials used qq '+versions.qq+' and Blood '+versions.blood+' at '+versions.bloodCommit+'. The reports omit Rust and Go versions.')
-  for (const k of ['setup','build','agentTokens']) paragraph(method[k])
-  paragraph(method.errors+' A single failed command can produce several matches. This table cannot tell you how many distinct bugs each program had.')
-  table('Diagnostic matches across three tasks', ['Setup','Matches'],totals.map(a => [labels[a.id],a.errors]))
-  paragraph(method.runtime)
-  paragraph(method.provenance)
-  html.push('</details>')
-  return {html:html.join('\n'), text:text.join('\n'), totals, scope:method.scope}
+  function builds(arms, title) {
+    const rows = arms.map(a=>[labels[a.id],a.sourceTokens,a.wallSeconds,a.failedCommands+' / '+a.commands,
+      a.turns,a.discoveryTurns,a.inputTokens,a.outputTokens])
+    const columns = ['Language','Source tokens','Wall (s)','Failed / total commands','Turns','Turns before coding','Input tokens','Output tokens']
+    plainTable(title ? title+' · Agent effort' : 'Build totals across three tasks',columns,rows)
+    // Keep all four languages together on narrow screens.
+    const metrics = columns.slice(1).map((name,i)=>[name==='Wall (s)' ? 'Elapsed time (s)' : name, ...rows.map(row=>row[i+1])])
+    const attrs = title ? '' : ' aria-label="Build totals across three tasks"'
+    return table(' class="effort"'+attrs,title ? 'Agent effort' : '',['Measure',...rows.map(row=>row[0])],metrics)
+  }
+  function timings(arms, title) {
+    const columns = ['Program','Median (ms)','Min (ms)','Max (ms)']
+    const rows = arms.map(a=>{
+      const [min,median,max] = a.runtimeMs.toSorted((a,b)=>a-b)
+      return [labels[a.id],median.toFixed(1),min.toFixed(1),max.toFixed(1)]
+    })
+    plainTable(title+' · Program runtime',columns,rows)
+    return table('','Program runtime',columns,rows)
+  }
+  const html = [`<details id="totals"><summary>Build totals across three tasks</summary>
+    <p>Each agent had one attempt per task. The qq runs used v${versions.qq} and <code>ai.txt</code>. Blood’s total includes a reported 760-second stall.</p>
+    ${builds(totals)}</details>`]
+  text.push(method.sourceTokens+' Input and output come from the agent service. Turns before code are part of the total. The reports omit model and effort settings.','')
+
+  trials.forEach((t,i)=>{
+    const deps = t.rustCrates.length ? 'Rust used '+t.rustCrates.join(', ')+'.' : 'All programs used the standard library only.'
+    text.push('### '+t.name,'',t.task+' qq '+versions.qq+' at '+t.qqCommit+'. '+deps,'')
+    const effort = builds(programs[i],t.name)
+    text.push(t.workload+' Each range covers three runs.','')
+    html.push(`<details id="trial-${t.id}"><summary>${t.name}</summary><p>${descriptions[t.id]}</p>
+      ${effort}
+      ${timings(programs[i],t.name)}
+    </details>`)
+  })
+  return {html:html.join('\n'),text:text.join('\n'),programCount:trials.length*totals.length}
 }
 
 module.exports = {scoreboard}

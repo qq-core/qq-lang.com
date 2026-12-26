@@ -1,7 +1,0 @@
-main() uses io:
-  seat = "Cocoa"
-  guest = &seat
-  if arg(1) == "cancel":
-    seat = "Pip"
-    return puts(seat)
-  puts(*guest)

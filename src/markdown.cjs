@@ -1,6 +1,6 @@
 const fs = require("node:fs")
 const path = require("node:path")
-const { Marked } = require("marked")
+const { Marked, Renderer } = require("marked")
 
 const highlight = require("./highlight.js")
 
@@ -9,11 +9,22 @@ const pages = new Map([
   ["STABILITY.md", "stability"],
   ["CONTRIBUTING.md", "contributing"],
   ["examples/README.md", "examples"],
-  ["bench/links/README.md", "links"],
   ["ai.txt", "guide"],
   ["llms.txt", "agents"],
   ["editors/vscode/README.md", "editor"],
 ])
+
+const short={
+ 'stability-tiers':'Stability tiers','standard-library-module-status':'Library modules',
+ 'exit-code-contract-stable-v07':'Exit codes','cli-json-envelopes':'JSON responses',
+ 'persistent-qq-serve-protocol-stable-v07':'Query protocol','editor-refactoring-evolving':'Editor refactoring',
+ 'diagnostic-code-permanence-stable-v07':'Diagnostic codes','cli-preset-permanence-stable-v07':'CLI presets',
+ 'reserved-vs-contextual-keywords-stable-v07':'Keywords','reproducible-build-contract-stable-v07':'Reproducible builds',
+ 'language--standard-library-evolution-policy':'Version policy','compilers--targets':'Compilers and targets',
+ 'core-design-principles':'Design principles','statements--expressions':'Control flow','builtins--runtime':'Built-ins and runtime',
+ 'ecosystem--package-manager':'Packages','trusted-base--threat-model':'Trust boundaries',
+ 'surface-classification-matrix':'What the tests cover'
+}
 
 function docs(repo, sources, origin, save) {
   const url = (file, hash = "") => {
@@ -46,21 +57,37 @@ function docs(repo, sources, origin, save) {
           if (lang !== 'qq') return false
           return '<pre><code>' + highlight(text) + '</code></pre>'
         },
-        heading({ depth, tokens }) {
+        heading(token) {
+          const { depth, tokens } = token
           const label = this.parser.parseInline(tokens, this.parser.textRenderer)
           const base = label.toLowerCase().replace(/<[^>]+>|[^\p{L}\p{N}_ -]/gu, "").replaceAll(" ", "-")
           let id = base
           for (let i = 1; anchors.has(slug + ".html#" + id); i++) id = base + "-" + i
           anchors.add(slug + ".html#" + id)
+          token.id = id
+          token.label = label
           if (depth === 1) title = label
           if (depth === 2) toc.push({ id, title: label })
-          return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`
+          const name = short[id]
+          const inline = this.parser.parseInline(tokens)
+          const status = inline.match(/ \(<code>[^<]+<\/code>\)$/)?.[0] || ""
+          return `<h${depth} id="${id}">${name ? name + status : inline}</h${depth}>\n`
+        },
+        table(token) {
+          if (slug !== 'stability') return false
+          const names = {'Change Policy':'Change policy', 'Verification Harness':'Verification tests', 'Permanent Expansion':'Full command'}
+          const labels = token.header.map(cell => names[cell.text] || this.parser.parseInline(cell.tokens))
+          let column = 0
+          return Renderer.prototype.table.call(this, token)
+            .replace(/<th>(.*?)<\/th>/g, (_,label) => '<th>'+(names[label] || label)+'</th>')
+            .replaceAll('<td>', () => `<td data-label="${labels[column++ % labels.length].replaceAll('"','&quot;')}">`)
         },
       },
       walkTokens(token) {
         if (token.type !== "link") return
-        if (token.href.startsWith(origin + "benchmarks/#")) {
-          token.href = token.href.replace(origin + "benchmarks/", "benchmarks.html")
+        const page = token.href.startsWith(origin) && /^(install|library|benchmarks)\/(#.*)?$/.exec(token.href.slice(origin.length))
+        if (page) {
+          token.href = page[1] + ".html" + (page[2] || "")
           return
         }
         if (/^(?:[a-z]+:|\/\/)/i.test(token.href)) return
@@ -75,9 +102,29 @@ function docs(repo, sources, origin, save) {
     })
     const text = fs.readFileSync(path.join(repo, file), "utf8")
     const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [Coding agent trials](${origin}benchmarks/#agents)\n` : ""
-    const body = md.parse(text + extra)
     if (file.endsWith(".txt")) saveText(file, text + extra)
-    return { file, slug, title, body, toc }
+    // Keep source sections and code samples available for the interactive guides.
+    const tokens = md.lexer(text + extra)
+    md.walkTokens(tokens, md.defaults.walkTokens)
+    const sections = []
+    for (const token of tokens) {
+      // The JavaScript example shares a heading with the flame graph in examples/README.md.
+      if (slug === 'examples' && token.type === 'paragraph' && token.tokens.some(t=>t.href===sources.blob+'/examples/web_counter.qq')) {
+        sections.push({id:'counter', title:'Call qq from JavaScript', head:'', tokens:[]})
+      }
+      if (token.type === "heading") {
+        const head = md.parser([token])
+        sections.push({ id:token.id, title:token.label, head, tokens:[] })
+        continue
+      }
+      if (!sections.length) sections.push({head:"",tokens:[]})
+      sections.at(-1).tokens.push(token)
+    }
+    const body = sections.map(section => {
+      section.body = md.parser(section.tokens)
+      return section.head + section.body
+    }).join("")
+    return { file, slug, title, body, toc, sections }
   })
   for (const [file, href] of fragments) {
     if (!anchors.has(decodeURI(href))) throw new Error(`Broken link in ${file}: ${href}`)

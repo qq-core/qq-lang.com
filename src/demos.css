@@ -1,0 +1,35 @@
+/* Keep the compiled examples in charge of their canvases and input. */
+.example-app{--limit:840px;padding:0!important}
+.example-app :is(.back,main){width:min(var(--limit),100% - var(--pad) * 2);margin:0 auto!important;font-family:var(--sans)!important;padding:0}
+.example-app .back{display:flex;align-items:center;justify-content:space-between;padding-block:16px 12px}
+.back a{display:inline-flex;align-items:center;min-height:44px;gap:6px;color:var(--accent);font-size:15px;font-weight:550;text-decoration:none}
+.back a:hover{text-decoration:underline}
+.back a:first-child svg{transform:rotate(180deg)}
+.example-app main{flex:none;padding-bottom:32px}
+.example-app main :is(h1,h2){font-size:clamp(28px,3vw,39px);line-height:1.16;margin:0 0 16px}
+.example-app main p{margin-block:12px}
+.example-app main button{background:var(--tint);color:var(--heading);border:var(--rule1);border-radius:var(--round);font-size:15px;min-height:42px}
+.example-app main button:hover{border-color:var(--accent)}
+.example-app main pre{color:var(--soft);font-size:14px;line-height:1.5;margin:16px 0}
+.example-app :is(#particle-field,#wave){display:block;border-radius:var(--round)}
+.wave-app{--limit:680px}
+.wave-app main{padding-inline:0!important}
+.wave-app #play{background:var(--fill);color:var(--inverse);font-weight:550}
+.ui-app{--limit:440px}
+.ui-app main{text-align:center}
+.ui-app main h2{font-size:24px}
+#ui{margin:auto;max-width:100%;height:auto!important;aspect-ratio:4/3}
+#ui~pre{font-size:13px}
+.flame-app{--limit:912px;--page:var(--paper);--panel:var(--paper);--sub:var(--soft);--edge:var(--rule);--accent:var(--fill);--ink:var(--heading)}
+.flame-app .nav{display:block;font:inherit}
+.flame-app .nav button{background:none;color:var(--heading);padding:0}
+.flame-app .nav button:hover{background:var(--rail)}
+.flame-app main header{margin-bottom:14px}
+.flame-app section,.flame-app textarea{border-radius:var(--round)}
+@media(max-width:680px){
+ #orbit-toolbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #orbit-toolbar button{padding-inline:3px!important;font-size:14px}
+ .back a{font-size:14px;gap:4px}
+ .example-app .back{padding-block:7px}
+}
+@media(max-width:350px){.back a{font-size:13px}.back svg{width:15px}}

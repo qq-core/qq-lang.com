@@ -1,17 +1,19 @@
-<h1>Read a qq program</h1>
-<p>Start with <a href="play.html?example=links">the link extractor</a>. Give it this HTML and press Run.</p>
-<pre tabindex="0"><code>&lt;a href="/docs"&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</code></pre>
-<p>You get <code>Read the docs -&gt; /docs</code>. Try deleting <code>href="/docs"</code>. The program skips that link and the playground shows <code>No output</code>.</p>
-<h2 id="scan">Scan the HTML</h2>
-<pre tabindex="0"><code><!--sample--></code></pre>
-<p><code>arg(1)</code> is the text in the input box. <a href="library.html#html.parse"><code>html.parse</code></a> borrows that text. It doesn’t build a tree or copy the whole page.</p>
-<p><a href="library.html#html.Page.next"><code>page.next</code></a> advances <code>pos</code>. The <code>&amp;</code> lets it update the position. <code>while page.next(&amp;pos) as tag:</code> binds each tag and stops at <code>none</code>.</p>
-<h2 id="skip">Skip a missing value</h2>
-<p><a href="library.html#html.Tag.attr"><code>tag.attr</code></a> returns an optional string. <code>else continue</code> handles a missing attribute. An empty <code>href=""</code> still counts as present.</p>
-<p>Try <code>href=""</code>. To make the empty value visible, put <code id="empty-href">href=match href { "": "(empty)", _: href }</code> just below the <code>else continue</code> line, with two spaces at the start. Run it again. You’ll see <code>Read the docs -&gt; (empty)</code>.</p>
-<p>Run <code>qq doc std/html.Tag.attr</code> for the signature and a note about empty attributes. Use <code>qq doc --no-deps std/html</code> for the whole module.</p>
-<p><a href="library.html#html.Page.text"><code>page.text</code></a> reads the label across nested tags. The same buffer gets reused for the next link.</p>
-<h2 id="checks">Ask the compiler</h2>
-<p>Remove <code>io</code> from the first line and run it again. You’ll get <code>E105</code>. Both <code>arg(1)</code> and <code>puts</code> need <code>io</code>. The compiler points to the first call. Put <code>io</code> back or press Reset.</p>
-<p>The second pane shows the same program in a familiar syntax. Switch between Python, JavaScript and Go. The reader uses the qq parser and makes no model calls. Only the qq source compiles and runs.</p>
-<p><a href="play.html?example=links">Edit this program</a> · <a href="guide.html">Language cheatsheet</a> · <a href="agents.html">Try qq with an agent</a></p>
+<section class="learn-banner"><div class="wrap lessons"><div><h1>Get started with qq</h1><div class="start-row"><a class="button primary" href="play.html?example=hello">Try in browser <!--arrow--></a><!--agent--></div></div><img src="book.svg" width="424" height="664" class="reader" alt=""></div></section>
+<div class="wrap lessons course">
+<section class="step" id="start"><h2>1. Install qq</h2><!--setup-->
+<div class="fine"><a href="install.html">Installation guide</a><a href="download.html">Downloads</a><a href="contributing.html#build-and-test">Build from source</a></div>
+</section>
+<section class="step" id="first"><h2>2. Run your first program</h2>
+<p>Create a project and run its test. The interpreter comes with qq.</p>
+<!--starter-->
+<p class="fine">The test passes and the program prints <code>hello</code>.</p>
+</section>
+<aside><h2>Try an example</h2>
+<a class="topic" href="tour.html"><b>Extract links from HTML <!--arrow--></b><span>Read a short program line by line.</span></a>
+<a class="topic" href="safety.html"><b>Memory safety <!--arrow--></b><span>Catch a seat change before the ticket prints.</span></a>
+<a class="topic" href="play.html?example=dead-shift"><b>Play Dead Shift <!--arrow--></b><span>Change a weapon and rebuild the game.</span></a>
+</aside><aside><h2>Build a project</h2>
+<a class="topic" href="editor.html"><b>Set up VS Code <!--arrow--></b><span>Read qq as Python, JavaScript or Go.</span></a>
+<a class="topic" href="packages.html"><b>Write a library <!--arrow--></b><span>Import it from another project.</span></a>
+<a class="topic" href="agents.html"><b>Work with an agent <!--arrow--></b><span>Compare two solutions with the same test.</span></a>
+</aside></div>

@@ -3,22 +3,17 @@ const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 const {createHash} = require('node:crypto')
 const path = require('node:path')
-const {arrow} = require('./icons.cjs')
+const {download} = require('./icons.cjs')
 const {scoreboard} = require('./scoreboard.cjs')
 const highlight = require('./highlight.js')
 const snapshot = require('../data/results.json')
 const archive = fs.readFileSync(path.join(__dirname,'../data/apps.zip'))
 const {compiler_revision:revision,method,tasks,width,height} = snapshot
 const languages = ['qq','Rust','Go','Python']
-const names = {reports:'Requests',stacks:'Stacks',terrain:'Terrain'}
-const jobs = {
-  reports: ['Request report', 'Read a million requests. For each of 128 routes, count requests and server errors, sum the bytes and find p50, p95 and p99 latency. qq sorts integer latencies with a radix hybrid. Rust uses sort_unstable.'],
-  stacks: ['Stack profile', 'Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order. Here and in the request report, qq uses OS-seeded SipHash-1-3 for string keys. Rust uses its default HashMap.'],
-  terrain: ['Terrain routing', 'Find the cheapest route from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost per cell. Each step costs 1 to 9. All four implementations cycle through ten distance buckets. A separate priority queue checks every distance, including the marker for water and unreachable land.'],
-  links: ['HTML catalogue', 'Extract 8,192 links and 16,384 form controls from a generated page and write JSON. The parsers do different work. qq uses std/html, Python uses html.parser, and Go and Rust scan tags themselves. The Rust file also implements JSON escaping and HTTP over TCP. We show only the qq timing here. The download includes all four programs.']
-}
-const keys = Object.keys(jobs)
+const names = {reports:'HTTP logs',stacks:'Stacks',terrain:'Terrain'}
 const comparisons = Object.keys(names)
+// Only three jobs have the same byte-for-byte reference output across languages.
+const keys = [...comparisons,'links']
 const count = n => n.toLocaleString('en-US')
 const production = p => p.qq_pretty_prod_o200k ?? p.prod_o200k
 const hash = text => createHash('sha256').update(text).digest('hex')
@@ -26,7 +21,7 @@ const digest = /^[0-9a-f]{64}$/
 const positive = n => Number.isSafeInteger(n) && n > 0
 const ms = ns => (Math.round(ns/10000)/100).toFixed(2)
 const row = (name,cells) => `<tr><th scope="row">${name}</th>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`
-const table = (head,rows,label) => `<div class="scroll-table"><table aria-label="${label}"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+const table = (head,rows,label) => `<table aria-label="${label}"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
 function median({ns}) {
   const sorted = ns.toSorted((a,b)=>a-b)
   const mid = sorted.length/2
@@ -39,6 +34,8 @@ function measurements() {
   assert.match(method.peak_rss,/^GNU time %M in KiB/)
   assert.equal(method.cpu_affinity.length,1)
   assert(Number.isSafeInteger(method.cpu_affinity[0]) && method.cpu_affinity[0]>=0)
+  assert(positive(width) && positive(height))
+  assert.equal(tasks.terrain.input_bytes,width*height+8)
   assert.equal(method.runs,12)
   assert.equal(method.warmup,1)
   assert.equal(snapshot.target,'native')
@@ -93,131 +90,60 @@ function measurements() {
   }))
 }
 const readings = measurements()
-const sourceSize = languages.map(lang=>{
-  const tokens = comparisons.reduce((sum,key)=>sum+production(tasks[key].programs[lang]),0)
-  return lang+' '+count(tokens)
-}).join(' · ')
-const cpu = method.cpu.replaceAll(/\((R|TM)\)/g,'')
-const platform = [cpu,snapshot.platform,method.os_version,'CPU '+method.cpu_affinity[0]].join(' · ')
-const command = `taskset -c ${method.cpu_affinity[0]} python3 -B bench/apps/run.py --runs ${method.runs} --rss --json`
-const sizes = 'Tokens count production source with o200k_base. We use qq fmt --pretty for qq and the checked-in formatting for Rust, Go and Python. We exclude tests and libraries. We timed the original files.'
-const memory = 'Peak KiB is the maximum resident set size from one extra run per program. We used GNU time and checked each output.'
-const order = 'Each program runs three times in each position. From the last warmup onwards, each follows every other program four times.'
-const flags = 'We used qq build --release. On this machine that selects the native target with Clang at -O3. The runner adds --receipt to record the build and -o to name the executable. Rust used rustc --edition=2024 -F unsafe-code -O with --remap-path-prefix. Go used go build -trimpath. Both remove the checkout path. Python used the interpreter running the benchmark.'
 
-function controls(name,options,style='styles') {
-  const buttons = Object.entries(options).map(([key,label],i)=>
-    `<button data-show="${key}" aria-pressed="${!i}">${label}</button>`).join('')
-  return `<div class="${style}" role="group" aria-label="${name}">${buttons}</div>`
+function controls(name, labels) {
+  const buttons = labels.map((label,i)=>
+    `<button data-show="${label}" aria-pressed="${!i}">${label}</button>`).join('')
+  return `<div class="styles" role="group" aria-label="${name}">${buttons}</div>`
 }
-function overview(html,agents,checkout) {
-  const effort = agents.totals.map(a=>{
-    const tokens = a.inputTokens+a.outputTokens
-    assert(positive(tokens))
-    return row(a.label,[count(tokens),a.failedCommands+' / '+a.commands,count(a.wallSeconds)])
-  })
-  const difference = (n,less) => Math.abs(n)+'% '+(n>0 ? less : 'more')
-  const work = {
-    reports:'Summarise a million HTTP requests by route.',
-    stacks:'Build a profile from 200,000 stack samples.',
-    terrain:`Find the cheapest paths on a ${width} × ${height} map.`
-  }
-  const panels = comparisons.map((key,i)=>{
-    const [qq,rust] = readings[key]
-    const time = Math.round(100*(1-median(qq)/median(rust)))
-    const tokens = Math.round(100*(1-production(qq)/production(rust)))
-    const elapsed = time ? `${difference(time,'less')} time` : 'about the same time'
-    const size = tokens ? `${difference(tokens,'fewer')} source tokens` : 'about the same number of source tokens'
-    const rows = readings[key].map((p,j)=>{
-      const label = j===0 ? languages[j] : `<a href="benchmarks.html?versus=${languages[j]}#${key}">${languages[j]}</a>`
-      return row(label,[ms(median(p)),count(p.peak_kib),count(production(p))])
-    })
-    return `<div data-panel="${key}"${i?' hidden':''}>
-      <h3>${work[key]}</h3>
-      ${table(['Language','Time (ms)','Peak memory (KiB)','Source tokens'],rows,jobs[key][0])}
-      <p>Compared with Rust, the qq version ran in <b>${elapsed}</b> with <b>${size}</b>.</p>
-      <a href="benchmarks.html#${key}">Source and timings ${arrow}</a>
-    </div>`
+
+const metrics = [
+  ['Run time','Time (ms)',median,ms,`Median of ${method.runs} runs · `],
+  ['Source tokens','Tokens',production,count],
+  ['Peak memory','Peak (KiB)',p=>p.peak_kib,count]
+]
+
+function overview() {
+  const links = comparisons.map(key=>`<a href="#${key}">${names[key]}</a>`)
+  return metrics.map(([label,unit,value,format,note=''],i)=>{
+    const maximum = comparisons.map(key=>Math.max(...readings[key].map(value)))
+    const rows = languages.map(lang=>row(lang,comparisons.map((key,j)=>{
+      const n = value(tasks[key].programs[lang])
+      return `<span style="--w:${(100*n/maximum[j]).toFixed(2)}%">${format(n)}</span>`
+    })))
+    return `<div data-panel="${label}"${i?' hidden':''}>
+      ${table([unit,...links],rows,label+' by program. Lower is better.')}
+      <p>${note}Lower is better</p></div>`
   }).join('')
-  return `<section class="wrap overview" id="benchmarks" aria-labelledby="measures" data-picker="job">
-    <div class="choose">
-      <h2 id="measures">How fast is qq?</h2>
-      ${controls('Choose a program',names,'samples')}
-    </div>
-    <div class="summit">
-      <div class="speeds" aria-live="polite" aria-atomic="true">${panels}</div>
-      <div class="peak" aria-hidden="true">
-        <img src="summit.svg" width="510" height="270" loading="lazy" alt="">
-        <img src="explorer.svg" width="424" height="356" loading="lazy" alt="">
-      </div>
-    </div>
-    <p>${html(snapshot.versions.qq)} · ${html(cpu)} · ${html(snapshot.platform)}. Median of ${method.runs} runs with identical output.</p>
-    <details class="method">
-      <summary>How we measured</summary>
-      <p>We built the qq programs with <code>qq build --release</code> at <a href="${checkout}">${revision.slice(0,7)}</a>. After one warmup, we timed each program from startup to exit, including file I/O. We measured peak memory separately.</p>
-      <p>${sizes}</p>
-    </details>
-    <details class="effort">
-      <summary>Agent time and token use</summary>
-      <p>Agents built a release verifier, an HTTP job queue and a CSV checker. Totals include all retries. The qq agent used <code>ai.txt</code>. ${html(agents.scope)}</p>
-      ${table(['Language','Input + output tokens','Failed / total commands','Wall time (s)'],effort,'Agent effort across three tasks')}
-      <p><a href="benchmarks.html#agents">Full trials</a> · <a href="benchmarks.html#skill-runs">qq with SKILL.md</a></p>
-    </details>
-    <div class="bench-links"><a id="all-results" href="benchmarks.html">All benchmarks ${arrow}</a></div>
-  </section>`
 }
 
-function summary() {
-  const rows = languages.map((label,i)=>row(label,comparisons.map(key=>ms(median(readings[key][i])))))
-  return table(['Program',...comparisons.map(k=>`<a href="#${k}">${names[k]}</a>`)],rows,'Median wall time in milliseconds')
-}
-function publishedRows(key) {
-  return key==='links' ? readings[key].slice(0,1) : readings[key]
-}
 function times(key) {
-  const programs = publishedRows(key)
+  const programs = readings[key]
   const end = Math.max(...programs.flatMap(p=>p.ns))
+  const pos = n=>(100*n/end).toFixed(3)+'%'
   const rows = programs.map((sample,i)=>{
-    const {ns,peak_kib}=sample
-    const pos=n=>(100*n/end).toFixed(3)+'%'
-    const marks=ns.map(n=>`<circle cx="${pos(n)}" cy="10" r="2.6"/>`).join('')
-    const plot=`<svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="${pos(median(sample))}" height="6" y="7"/>${marks}</svg>`
+    const {ns,peak_kib} = sample
+    const marks = ns.map(n=>`<circle cx="${pos(n)}" cy="10" r="2.6"/>`).join('')
+    const plot = `<svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="${pos(median(sample))}" height="6" y="7"/>${marks}</svg>`
     return row(languages[i],[`<b>${ms(median(sample))}</b>`,plot,ms(Math.min(...ns))+'–'+ms(Math.max(...ns)),count(peak_kib),count(production(sample))])
   })
-  return table(['Program','Median (ms)',method.runs+' runs','Range (ms)','Peak KiB','Tokens'],rows,jobs[key][0])
+  const head = ['Language','Median (ms)',method.runs+' runs','Range (ms)','Peak KiB','Tokens']
+  return `<div class="table-scroll" tabindex="0">${table(head,rows,names[key])}</div>`
 }
-function forAgents(versions,checkout,origin,agents) {
+
+function forAgents(origin, agents) {
   const lines = [
-    '# Whole programs',
-    '',
-    method.date+' · '+platform,
-    versions,
-    '[Compiler and standard library]('+checkout+')',
-    flags,
-    '',
-    'One interleaved run. Each median covers '+method.runs+' fresh processes after one warmup. '+order,
-    'Times include startup, file I/O and exit. They exclude builds, fixture generation and verification. All inputs are synthetic. Close results can switch order.',
-    'The raw data have 16 result rows with 12 timings each. For 15 rows, the standard deviation was less than 5% of the mean. Go terrain had a 6.66% coefficient of variation, with a 12-run range of 5.788 to 7.199 ms.',
-    memory,sizes,
-    'Lines and full_tokens cover the original files, including comments and tests.',
-    '',
-    'Production tokens across requests, stacks and terrain · '+sourceSize,
+    `# ${snapshot.versions.qq} benchmarks · ${method.runs} runs`,'',
+    'Median run time in ms. Peak memory in KiB from a separate run. The comparison counts o200k_base tokens after qq fmt --pretty for qq and on the original files for the other languages. Full file counts use the original source for all four.','',
     'job\tprogram\tlines\tfull_tokens\tmedian_ms\tmin_ms\tmax_ms\tpeak_kib\tprod_o200k\ttest_o200k\tqq_pretty_prod_o200k'
   ]
-  for (const name of keys) {
-    publishedRows(name).forEach((p,i)=>{
+  for (const name of comparisons) {
+    readings[name].forEach((p,i)=>{
       lines.push([name,languages[i],p.lines,p.o200k,ms(median(p)),ms(Math.min(...p.ns)),ms(Math.max(...p.ns)),
         p.peak_kib,p.prod_o200k,p.test_o200k,p.qq_pretty_prod_o200k ?? ''].join('\t'))
     })
   }
-  lines.push('',...keys.map(name=>name+' — '+jobs[name][1]),'',
-    'The HTML programs return equal parsed JSON. Go and Python serialize some values differently, so the runner checks each verified output byte for byte. The other three jobs match the reference byte for byte.',
-    'The source panels, results.json and apps.zip show the measured files. The source_updates object holds newer qq files separately. Each qq build receipt covers the executable and the source with its imports.',
-    'Unpack apps.zip on Linux x86-64 or AArch64 with GNU time. Pick an available CPU. On Apple Silicon macOS omit taskset and --rss. Set QQ_BIN to the absolute path of the matching qq executable and QQ_STD to the corresponding std folder. For source counts install Node.js and set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. Run this from the extracted folder.',
-    '',command,'',
-    `[Raw samples and source](${origin}results.json) · [Runner and programs](${origin}apps.zip) · [Agent guide](${origin}llms.txt)`,
-    '',`[qq-data, qq-http, qq-rg, qq-gzip and qq-hash](${origin}benchmarks/#runners) have separate Linux runners. The times and ZIP above cover only the four measured programs.`,
-    '',agents.text,`[Agent trial data (JSON)](${origin}trials.json)`,'')
+  lines.push('',agents.text,origin+'results.json',origin+'trials.json',origin+'apps.zip','')
   return lines.join('\n')
 }
 
@@ -241,51 +167,49 @@ function source(key,update,html,repo) {
   const program = snapshot.sources[key]
   const file = lang=>{
     const p = tasks[key].programs[lang]
-    const tests = p.test_o200k ? ` · ${count(p.prod_o200k)} production tokens · ${count(p.test_o200k)} test tokens` : ''
     const code = lang==='qq' ? highlight(program.qq) : html(program[lang])
-    return `<p class="file-size">${count(p.lines)} lines · ${count(p.o200k)} tokens${tests}</p><pre tabindex="0"><code>${code}</code></pre>`
+    return `<p class="file-size">${count(p.lines)} lines · ${count(p.o200k)} tokens</p><pre tabindex="0"><code>${code}</code></pre>`
   }
-  const blocks=languages.slice(1).map(lang=>
-    `<div data-panel="${lang}" ${lang==='Rust'?'':'hidden'}>${file(lang)}</div>`)
-  const current = update ? ` <a href="${repo}/blob/${update.revision}/${update.file}">See the current qq version</a>.` : ''
-  return `<details class="program-source"><summary>Read the source</summary>
-    <p>These are the original files and their full token counts.${current}</p>
+  const others = languages.slice(1)
+  const blocks = others.map((lang,i)=>
+    `<div data-panel="${lang}"${i?' hidden':''}>${file(lang)}</div>`).join('')
+  const current = update ? `<p><a href="${repo}/blob/${html(update.revision)}/${update.file}">See the current qq version</a></p>` : ''
+  return `<details class="program-source"><summary>Compare source code</summary>
+    ${current}
     <div class="side-by-side">
       <div><div class="code-name">qq</div>${file('qq')}</div>
-      <div data-picker="versus">${controls('Compare qq with',{Rust:'Rust',Go:'Go',Python:'Python'})}${blocks.join('')}</div>
+      <div data-picker="versus">${controls('Compare qq with',others)}${blocks}</div>
     </div>
   </details>`
 }
 
-function benchmarks({save,read,html,template,header,footer,repo,origin,sourceRevision,root,qq}) {
+function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}) {
   const report = checkedSources(root,qq,sourceRevision,read)
   const trials = read('data/trials.json')
   const agents = scoreboard(JSON.parse(trials))
   save('trials.json',trials)
   save('results.json',JSON.stringify(report,null,2)+'\n')
   save('apps.zip',archive)
-  const bytes=fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
+  const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
   save('benchmarks.css',read('src/benchmarks.css'))
-  const sections = keys.map(name=>{
-    const [title,desc]=jobs[name]
-    const task=tasks[name]
-    return `<section class="workload" id="${name}">
-      <h2>${title}</h2><p>${desc}</p>
-      ${times(name)}
-      <div class="volume">${count(task.input_bytes)} bytes in · ${name==='links'?'24,576 records checked':count(task.output_bytes)+' bytes checked'}</div>
-      ${source(name,report.source_updates[name],html,repo)}
-    </section>`
-  }).join('')
-  const versions = Object.entries(snapshot.versions).map(([lang,v])=>lang==='Python'?'Python '+v:v).join(' · ')
-  const checkout = repo+'/tree/'+revision
-  save('benchmarks.txt',forAgents(versions,checkout,origin,agents))
-  save('benchmarks.html',template('benchmarks.html',{
-    header,footer,sections,sourceSize,sizes,memory,summary:summary(),agents:agents.html,width,height,
-    runners:repo+'/blob/'+sourceRevision+'/bench/apps',
-    versions:html(versions),checkout,revision:revision.slice(0,7),order,command:html(command),flags:html(flags),
-    platform:html(platform),date:method.date,runs:method.runs
+  save('benchmarks.txt',forAgents(origin,agents))
+
+  const scores = Object.fromEntries(languages.map(lang=>{
+    const p = tasks.reports.programs[lang]
+    return [lang,{ms:median(p)/1e6,tokens:production(p)}]
   }))
-  return overview(html,agents,checkout)
+  const percent = Math.round(100*(1-scores.qq.ms/scores.Rust.ms))
+  const difference = percent ? `<strong>${Math.abs(percent)}% ${percent>0?'less':'more'} time</strong> than Rust` : 'about the same time as Rust'
+  const programs = Object.fromEntries(comparisons.map(key=>[
+    key,times(key)+source(key,report.source_updates[key],html,repo)
+  ]))
+  const body = template('benchmarks.html',{
+    download,controls:controls('Compare programs by',metrics.map(([label])=>label)),overview:overview(),
+    ...programs,difference,width,height,cells:count(width*height),runs:method.runs,
+    checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
+    agents:agents.html,programCount:agents.programCount
+  })
+  return {body,scores}
 }
 module.exports = benchmarks

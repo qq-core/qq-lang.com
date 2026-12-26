@@ -1,40 +1,77 @@
-const labels={docs:'Overview',install:'Install',learn:'First program',guide:'Cheatsheet',packages:'Packages',examples:'Examples',editor:'VS Code',contributing:'Build and test',reference:'Language reference',library:'Standard library',stability:'Stability',benchmarks:'Benchmarks',links:'HTML extraction',agents:'For agents'}
-function render(pages, {header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo}){
-  const nav=Object.entries(labels)
-  for(const {file,slug,title,body,toc} of pages){
-    const name=slug==='agents'?'For agents':title||labels[slug]
-    const docs=nav.map(([s,t])=>`<a href="${s}.html"${slug===s?' aria-current="page"':''}>${t}</a>`).join('')
-    const contents=toc.map(h=>`<a href="#${html(h.id)}">${html(h.title)}</a>`).join('')
-    const raw={guide:'ai.txt'}[slug]
-    const agents=slug==='agents' ? `<a class="file-link" href="ai.txt">ai.txt ${icons.external}</a><a class="file-link" href="llms.txt">llms.txt ${icons.external}</a><a class="file-link" href="skills/qq/SKILL.md">skills/qq/SKILL.md ${icons.external}</a><a class="file-link" href="guide.html">qq guide std</a>` : ''
-    const aside=`<aside><div class="kicker">qq ${version}</div>${docs}${raw?`<a class="file-link" href="${raw}">${raw} ${icons.external}</a>`:''}${agents}</aside>`
-    let clean=body.replaceAll('<table>','<div tabindex="0" class="scroll-table"><table>').replaceAll('</table>','</table></div>').replaceAll('<pre>','<pre tabindex="0">')
+const fs = require('node:fs')
+const guides = require('./guides.cjs')
+const {chevron,copy} = require('./icons.cjs')
+
+const chapters = {
+  'Getting started': {docs:'Overview',install:'Installation',editor:'VS Code',agents:'For agents'},
+  'Guides': {tour:'Extract links',examples:'Examples',packages:'Packages',contributing:'Build from source'},
+  'Reference': {guide:'Cheatsheet',library:'Standard library',reference:'Language reference',stability:'What’s stable',benchmarks:'Benchmarks'}
+}
+const titles = Object.assign({}, ...Object.values(chapters), {
+  docs:'Documentation', editor:'qq for VS Code', tour:'Extract links from HTML', guide:'Language cheatsheet'
+})
+const wide = new Set(['docs','library','benchmarks'])
+const directory = new Set(['docs','examples','editor','guide','agents'])
+const short = {
+  'write-and-test-a-program':'Write and test', 'expressions-and-control-flow':'Control flow',
+  'find-code-and-check-changes':'Inspect changes'
+}
+
+function rail(cls,title,body) {
+  return `<details class="rail ${cls}" open><summary>${title} ${chevron}</summary><div role="navigation" aria-label="${title}">${body}</div></details>`
+}
+
+function navigation(slug,body) {
+  const groups = Object.entries(chapters).map(([label,links]) => {
+    const pages = Object.entries(links).map(([key,title]) =>
+      `<a href="${key}.html"${slug===key?' aria-current="page"':''}>${title}</a>`)
+    return `<section><h2>${label}</h2>${pages.join('')}</section>`
+  })
+  const browse = rail('chapters','Browse docs',groups.join(''))
+  const links = Array.from(body.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g), ([,id,title]) => {
+    const name = short[id] || title.replace(/ \(<code>.*?<\/code>\)$/,'').replace(/<[^>]+>/g,'')
+    return `<a href="#${id}">${name}</a>`
+  })
+  const contents = wide.has(slug) ? '' : rail('contents','On this page','<h2>On this page</h2>'+links.join(''))
+  return `<div class="rails">${browse}${contents}</div>`
+}
+
+function render(pages, options) {
+  const {header,footer,version,revision,repo,html,save,clipboard} = options
+  const nav = header.replace('href="docs.html"', 'href="docs.html" aria-current="true"')
+  for (const asset of ['docs.css','docs.js','directory.css']) save(asset, fs.readFileSync(__dirname+'/'+asset))
+  for (const page of pages) {
+    const {file,slug} = page
+    const name = titles[slug] || page.title
+    const benchmarks = slug === 'benchmarks'
+    let body = guides[slug] ? guides[slug](page, options) : page.body
+    if (!benchmarks) {
+      body = body.replaceAll('<table>', '<div tabindex="0" class="scroll-table"><table>')
+        .replaceAll('</table>', '</table></div>').replaceAll('\n</code></pre>', '</code></pre>')
+    }
+    body = body.replace(/<pre(?: tabindex="0")?>([\s\S]*?)<\/pre>/g, (_,code) =>
+      `<div class="clip"><pre tabindex="0">${code}</pre><button aria-label="Copy code" title="Copy code" hidden>${copy}</button></div>`)
     // The checkout can be ahead of the downloadable SDK.
     if (revision !== version && (file || slug === 'library')) {
       const source = ref => file ? `${repo}/blob/${ref}/${file}` : `${repo}/tree/${ref}/std`
-      const note = `<p class="edition">From <a href="${source(revision)}">qq ${revision.slice(0,7)}</a> · <a href="${source(version)}">${version} release source</a></p>`
-      clean = clean.replace('</h1>', '$&' + note)
+      const note = `<p class="edition">Source · <a href="${source(revision)}">qq ${revision.slice(0,7)}</a> · <a href="${source(version)}">${version} release</a></p>`
+      if (slug === 'reference' || slug === 'stability') body = body.replace('</h1>', '</h1>'+note)
+      else body += note
     }
-    if(slug==='editor') clean=clean.replace('</h1>', `$&<p>${vsix} · ${checksums}</p>`)
-    if(slug==='examples') {
-      clean=clean.replace('</h1>', `$&<p><a href="play.html?example=dead-shift">Play Dead Shift</a>. Edit a weapon, rebuild the game in your browser or read the WebGL renderer in qq. <a href="${gameRepo}">Source and build instructions</a></p>`)
-      clean=clean.replace('id="draw-a-flame-graph-in-the-browser">Draw a flame graph in the browser</h2>', '$&<p><a href="flame.html">Try the live flame graph</a></p>')
-      clean=clean.replace('id="move-96-bodies-under-gravity">Move 96 bodies under gravity</h2>', '$&<p><a href="orbit.html">Try Orbit lab</a></p>')
-      clean=clean.replace('id="edit-controls-generated-from-types">Edit controls generated from types</h2>', '$&<p><a href="ui.html">Try the reflected UI</a></p>')
-      clean=clean.replace('id="plot-a-sound-wave">Plot a sound wave</h2>', '$&<p><a href="wave.html">Hear A4 and see its samples</a></p>')
-    }
-    save(slug+'.html',`<!doctype html>
+    const styles = directory.has(slug) ? '<link rel="stylesheet" href="directory.css">' :
+      benchmarks ? '<link rel="stylesheet" href="benchmarks.css">' : ''
+    const dialog = body.includes('class="clip"') || slug === 'install' || slug === 'agents' ? clipboard : ''
+    save(slug+'.html', `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>${html(name)}${/\bqq\b/.test(name)?'':' · qq'}</title>
-<link rel="icon" href="qq.svg" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>${header}
-<main class="wrap docs">
-<details><summary>Documentation ${icons.chevron}</summary>${aside}</details>
-${aside}<article id="main" tabindex="-1">${clean}</article>
-<aside class="contents">${toc.length?'<div class="kicker">On this page</div>'+contents:''}</aside>
-</main>${footer}</body></html>`)
+<link rel="icon" href="qq.svg" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css">${styles}</head>
+<body><a class="skip" href="#main">Skip to content</a>${nav}
+<main class="wrap docs${wide.has(slug)?' wide':''} ${slug}-page${benchmarks?' measures':''}">
+${navigation(slug,body)}
+<article id="main" tabindex="-1">${body}</article>
+</main>${footer}${dialog}<script src="docs.js"></script>${benchmarks?'<script src="terrain.js" async></script>':''}
+</body></html>`)
   }
-  save('docs.css',require('node:fs').readFileSync(__dirname+'/docs.css'))
 }
-module.exports={render}
+module.exports = {render}

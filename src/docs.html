@@ -1,36 +1,60 @@
-<h1>qq documentation</h1>
-<p>Start with <a href="learn.html">a ten-line link extractor</a>. Run it in your browser, break it and see what the compiler catches.</p>
-<h2 id="changes">What can I try in <!--version-->?</h2>
-<p>Open the <a href="play.html?example=packet">binary packet</a>. Enter <code id="packet-input">0005436f636f6121</code> in the Hex box and press Run. You’ll get <code>5 B -&gt; Cocoa</code>. What happened to the last byte?</p>
-<p>The first two bytes, <code>0005</code>, say the body is five bytes long. <a href="library.html#bytes.Reader.take_str"><code>r.take_str(n)</code></a> borrows the next five bytes as a string. Replace the last line with these two, keeping one space at the start of each line.</p>
-<pre><code id="packet-tail"> suffix=r.take_str(1) !short: ""
+<div class="doc-top"><h1>Documentation</h1><a class="text-link" href="learn.html">Get started <!--arrow--></a></div>
+<form role="search" aria-label="Standard library" action="library.html">
+  <input type="search" name="q" aria-label="Module or function" placeholder="Find a module or function" autocapitalize="off" spellcheck="false">
+  <button class="button primary">Search library</button>
+</form>
+<div class="reference-links">
+  <section><h2>Language</h2>
+    <div class="link-list">
+      <a href="guide.html"><span>Syntax cheatsheet</span><!--arrow--></a>
+      <a href="guide.html#ownership-and-effects"><span>Ownership and effects</span><!--arrow--></a>
+      <a href="reference.html"><span>Language reference</span><!--arrow--></a>
+      <a href="reference.html#compilers--targets"><span>Supported targets</span><!--arrow--></a>
+    </div>
+  </section>
+  <section><h2>For agents</h2>
+    <div class="link-list">
+      <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
+      <a href="ai.txt"><span>Syntax and commands</span><code>ai.txt</code></a>
+      <a href="skills/qq/SKILL.md"><span>Editing and testing</span><code>SKILL.md</code></a>
+      <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
+    </div>
+  </section>
+</div>
+<h2>Guides</h2>
+<div class="folds">
+  <details id="changes">
+    <summary>Read a binary packet</summary>
+    <p>Open the <a href="play.html?example=packet">packet reader</a>. Paste <code id="packet-input">0005436f636f6121</code> into the Hex box and press <strong>Run</strong>. You’ll see <code>5 B -&gt; Cocoa</code>. Where did the last byte go?</p>
+    <p>The first two bytes say to read five. <a href="library.html#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of those five bytes and leaves the cursor just before <code>21</code>, an exclamation mark.</p>
+    <p>Replace the final line with these two and run it again.</p>
+    <pre><code id="packet-tail"> suffix=r.take_str(1) !short: ""
  puts(f"{body}{suffix}")</code></pre>
-<p>Run it again. You’ll get <code>Cocoa!</code>. The first string is still valid after the reader moves on to the exclamation mark. Remove the final <code>21</code> and you’ll get <code>Cocoa</code>.</p>
-<p>In a terminal, try <code>qq doc std/bytes.Reader.take_str</code> for just this method, <code>qq api std/http std/json</code> for short public API cards or <code>qq std bytes</code> for the whole module.</p>
-<p><a href="<!--release-->"><!--version--> release notes</a> · <a href="<!--tag-->/.github/SECURITY.md">Security policy</a> · <a href="guide.html#ownership-and-effects">Borrowing a view</a></p>
-<h2 id="write">Write and test</h2>
-<p>The <a href="reference.html">language reference</a> and <a href="library.html">library</a> follow the source checkout. Run <code>qq --version</code> to check which compiler you <a href="install.html">installed</a>.</p>
-<p>The <a href="guide.html">cheatsheet</a> covers the syntax, <a href="guide.html#ownership-and-effects">ownership and effects</a>, and the commands you’ll use most. Give your agent <a href="ai.txt">ai.txt</a> for the same notes.</p>
-<p>Run <code>qq check --compact --warn-leaks examples/logging.qq</code> to check types, effects and safety. Use <code>qq lint</code> to check for leaks, unreachable functions and whitespace problems. Use <code>--fix</code> for whitespace and final newlines after a clean recheck.</p>
-<p>Open the <a href="examples.html#where-did-the-time-go">server log example</a> in <a href="editor.html#try-it">VS Code</a>. Search the workspace for <code>summarize</code> and turn on inlay hints to see the types qq inferred.</p>
-<p>A field such as <code>_count</code> is <a href="reference.html#core-design-principles">private to its file</a>. Reading it from another file gives <code>E113</code>, even in the same package. Put a method beside the struct to expose the value.</p>
-<p>Try the <a href="stability.html#typed-error-payloads-evolving">typed error example</a> with <code>qq sigs --json offset.qq</code>. Both compilers check the payload types. Use bare error tags for code you build, run or test.</p>
-<p>The <a href="library.html#signal"><code>std/signal</code></a> module handles termination requests on supported executables. A signal can wake POSIX waits so a process can shut down cleanly.</p>
-<h2 id="lookup">Look something up</h2>
-<p>Search the <a href="library.html">standard library</a> by module or function. Use <code>qq find --all read</code> to list every matching public name, signature and doc. Pass quoted phrases to narrow the search.</p>
-<p>Use <code>qq api --all std/xml</code> for every public signature or <code>qq doc std/xml.Scanner</code> to see a type’s methods. <a href="library.html#xml.normalize_text"><code>xml.normalize_text</code></a> normalizes XML line endings and decodes entities. <a href="library.html#xml.unescape_attr"><code>xml.unescape_attr</code></a> applies attribute-value normalization.</p>
-<p>In the <a href="reference.html">language reference</a> you’ll find <a href="reference.html#types">types</a>, <a href="reference.html#declarations">declarations</a>, <a href="reference.html#statements--expressions">control flow</a> and <a href="reference.html#builtins--runtime">built-ins</a>.</p>
-<p>Check the <a href="stability.html#standard-library-module-status">module stability table</a> before choosing an API. For HTTPS, <a href="library.html#http_tls"><code>std/http_tls</code></a> uses TLS 1.3 with WebPKI checks. <a href="library.html#tls_net"><code>std/tls_net</code></a> also supports pinned raw Ed25519 keys. With a nonempty <code>server_pk</code>, raw-key <code>dial</code> verifies the pin but does not check hostnames or certificate chains. An empty <code>server_pk</code> disables server authentication.</p>
-<h2 id="source">Try a source build</h2>
-<p>Use the <a href="contributing.html#build-and-test">compiler and library from the same checkout</a>. Run these commands from the repository root.</p>
-<p>Try <code>qq run examples/logging.qq</code>. The <a href="<!--tag-->/examples/logging.qq">example</a> writes one event to a <a href="library.html#log.Sink"><code>log.Sink</code></a> and reads it back. You’ll see <code>info=1</code> and <code>invalid=0</code>. The timestamp is now in Unix milliseconds. If the clock is unavailable, it’s <code>-1</code>. Call <a href="library.html#log.set_level"><code>log.set_level(log.WARN)</code></a> to change the atomic process-wide threshold.</p>
-<p>Run <code>qq test tests/qq/shared_chan.qq</code>. The <a href="<!--tag-->/tests/qq/shared_chan.qq">channel test</a> wraps a capacity-two <a href="library.html#sync.Chan"><code>sync.Chan&lt;str.Buf&gt;</code></a> in <a href="library.html#par.Shared"><code>par.Shared</code></a> and gives a clone to a worker. The worker sends two buffers and calls <a href="library.html#sync.Chan.shutdown"><code>shutdown()</code></a>. After joining it, the test drains both buffers and updates a shared byte count under <a href="library.html#par.SharedLock.lock"><code>SharedLock</code></a>.</p>
-<p>Run <code>qq test --workspace</code> to test the root package and all declared members. Pass <code>-g</code> to <code>qq build</code> for debug information and function symbols on Linux x86-64, ARM64 and RISC-V. A failed check reports the reason and up to 64 frames. Each frame shows the function name, file and line. Bounds errors also show the index and length.</p>
-<p>Next, <a href="examples.html#cancel-a-worker">cancel workers with a shared flag</a> or <a href="examples.html#compress-a-multipart-upload">compress a multipart upload</a>.</p>
-<p>The <a href="examples.html#compress-a-multipart-upload">qq-gzip example</a> can verify gzip members as a stream with <code>qq run bench/apps/gzip/main.qq -- -t FILE.gz MAX_BYTES</code>. It checks member checksums without retaining the full decoded output. For compression, run <code>qq run bench/apps/gzip/main.qq -- INPUT OUTPUT.gz [LEVEL]</code>. The available levels are 1, 6 and 9, with 6 as the default.</p>
-<h2 id="choose">Try it on a project</h2>
-<p>Check <a href="reference.html#compilers--targets">platform support</a> and <a href="stability.html#surface-classification-matrix">what’s stable</a>. The <a href="agents.html">agent guide</a> shows how to compare two implementations on your own code.</p>
-<p><a href="packages.html">Make a library and import it</a> from another project. Review the <a href="packages.html#permissions">permissions</a> before adding a dependency. Run <code>qq pkg-verify --json</code> to check your lockfile and cached packages.</p>
-<p>Compare <a href="benchmarks.html">times and source code</a> for qq, Rust, Go and Python or run the <a href="links.html#results">HTML catalogue</a> locally. The <a href="benchmarks.html#agents">coding agent trials</a> list source tokens, failed commands and elapsed time for 15 agent builds.</p>
-<p>Run <code>qq bench --json -- COMMAND</code> to time a process. Its p95 uses the nearest-rank method, reported as <code>"p95_method":"nearest_rank"</code>.</p>
-<p>For a larger job, try <a href="benchmarks.html#runners">qq-data, qq-http, qq-rg, qq-gzip or qq-hash</a> on Linux x86-64.</p>
+    <p>Now it prints <code>Cocoa!</code>. The first view still works after you read the next byte.</p>
+  </details>
+  <details id="write">
+    <summary>Write and test a program</summary>
+    <p>Save the <a href="guide.html#write-and-test-a-program">sample parser</a> as <code>sample.qq</code>. Its test checks that <code>db=17</code> gives you the name <code>db</code> and a time of 17 milliseconds.</p>
+    <pre><code>qq test -t interp sample.qq
+qq run -t interp sample.qq</code></pre>
+    <p>Try changing the expected time to 18. The test should fail and point to the assertion.</p>
+  </details>
+  <details id="lookup">
+    <summary>Look up a function</summary>
+    <p>Search by name in the <a href="library.html">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Quote a phrase to narrow the search. Use <code>--all</code> to see every match.</p>
+    <pre><code>qq find "read line"
+qq find --all read</code></pre>
+    <p>Use <code>qq doc --compact std/bytes</code> for a short list of signatures, <code>qq doc std/bytes.Reader.take_str</code> for one method or <code>qq std bytes</code> for the whole module.</p>
+    <p>For XML, run <code>qq doc --compact --all std/xml</code> to see every public signature or <code>qq doc std/xml.Scanner</code> for the scanner’s methods. <a href="library.html#xml.normalize_text"><code>xml.normalize_text</code></a> normalizes line endings and decodes entities. <a href="library.html#xml.unescape_attr"><code>xml.unescape_attr</code></a> applies XML attribute-value normalization.</p>
+  </details>
+  <details id="source">
+    <summary>Build the compiler</summary>
+    <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
+    <p>Start with the <a href="contributing.html#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
+  </details>
+  <details id="choose">
+    <summary>Try qq on a project</summary>
+    <p>Pick one small part of your project with a good test. Ask <a href="agents.html">your agent</a> to port it to qq. Run the same test on both versions.</p>
+    <p>Check <a href="stability.html#standard-library-module-status">which APIs are stable</a>. For a larger comparison, see the <a href="benchmarks.html">benchmarks and source</a>.</p>
+  </details>
+</div>

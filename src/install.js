@@ -4,11 +4,11 @@
   const buttons = [...setup.querySelectorAll('[data-os]')]
   const ci = document.getElementById('ci')
   const code = document.getElementById('commands')
-  const snippets = [...document.querySelectorAll('#starter,#check-ticket,#update-commands code')].map(el => [el, el.firstChild.data])
+  const snippets = [...document.querySelectorAll('#starter,#update-commands code')].map(el => [el, el.firstChild.data])
   const agentLink = document.getElementById('agent-install')
-  const guide = document.querySelector('nav [data-install]')
-  const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
   const base = document.querySelector('base')
+  const guide = new URL(base ? 'install/' : 'install.html', document.baseURI)
+  const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
   const platform = (navigator.userAgentData?.platform || navigator.platform).toLowerCase()
   const mobile = /Android|iPad|iPhone|iPod/.test(navigator.userAgent) || (platform.startsWith('mac') && navigator.maxTouchPoints > 1)
   const labels = {macos:'macOS · Apple Silicon',linux:'Linux · x86-64 or ARM64',windows:'Windows x64 · PowerShell'}
@@ -40,12 +40,6 @@
           else url.searchParams.delete(key)
         }
         history.replaceState(null,'',url)
-        // The playground loads its workers and examples from the site root.
-        if (!agentLink) {
-          const home = new URL(base.href)
-          home.search = url.search
-          base.href = home
-        }
       } else history.replaceState({setup:choice.toString()},'')
     }
     if (agentLink) {

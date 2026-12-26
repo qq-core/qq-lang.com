@@ -1,9 +1,10 @@
 const fs = require('node:fs')
+const {hash} = require('node:crypto')
 const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const icons = require('./src/icons.cjs')
-const {build, modules, gameFiles} = require('./play/build.mjs')
+const {build, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
@@ -11,7 +12,7 @@ const {checkGitHubLinks} = require('./src/github_links.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
 // comes from the compiler checkout and some files bypass save().
-const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[b]randex|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[m]3[ab]|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_sub)?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
+const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[s]cfg3|[m]odern|[m]ir|[b]randex|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[m]3[ab]|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_sub)?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
 const splitRow = /\bqq(?:\s*\(\s*|\s+)(?:direct\b|native\b|c11(?:\s*\+\s*clang)?\b)|\bqq['’]s?\s+(?:direct|native|c11)\b|\bqq[-_](?:direct|native|targets)\b|\bdirectMs\b|--target\s+both\b|\b(?:direct|native)\s+(?:and|vs\.?|versus)\s+(?:native|c11|clang)\b|\bboth\s+qq\s+(?:builds?|backends?)\b/i
 const ignored = new Set(['.git','.proof','node_modules','out','public','logs','proof','tmp','__pycache__','.DS_Store'])
 function checkCopy(file, text) {
@@ -31,7 +32,7 @@ function checkCopy(file, text) {
 function checkTree(dir, source = false) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
     const name = entry.name
-    if (source && (dir === __dirname && ignored.has(name) || name.startsWith('.env'))) continue
+    if (source && (dir === __dirname && ignored.has(name) || name === '.DS_Store' || name.startsWith('.env'))) continue
     const file = path.join(dir,name)
     const relative = path.relative(__dirname,file)
     checkCopy(relative,name)
@@ -65,12 +66,15 @@ const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base6
 
 const urls = []
 const descriptions = {
-  index: 'qq is a general-purpose programming language for coding agents. Try qq in your browser and compare source size, agent effort and runtime.',
+  index: 'A general-purpose language for coding agents. Try qq in your browser, see what the compiler checks and compare run times and source tokens.',
   play: 'Edit and run qq examples in your browser. Read the same program in a Python, JavaScript or Go style as you type.',
   docs: 'Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.',
   packages: 'Create a qq library, use it from an app, share it through Git and check the lockfile offline.',
   install: 'Install qq on macOS, Linux or Windows. Pin the compiler and standard library for an agent or CI job, check for updates or download the release archives.',
-  learn: 'Walk through a ten-line qq program. Extract links from HTML, handle a missing attribute and see what the compiler checks.',
+  learn: 'Try qq in your browser or install it and run your first test on macOS, Linux or Windows.',
+  download: 'Download the qq compiler, standard library, language server and VS Code extension.',
+  safety: 'Change a ferry booking to see when the qq compiler will let you reuse a borrowed name.',
+  tour: 'Walk through a ten-line qq program. Extract links from HTML, handle a missing attribute and see what the compiler checks.',
   library: 'Search the qq standard library by module, type or function. Follow a signature back to its definition.',
   guide: 'A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.',
   agents: 'Try qq on a task from your own project. Check platform support, run the same tests and count the edits and retries.',
@@ -79,8 +83,7 @@ const descriptions = {
   reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
   stability: 'Check which qq features and compiler interfaces are stable, evolving or experimental before choosing a toolchain.',
   contributing: 'Build and test the qq compiler and standard library from source, starting with the Rust bootstrap compiler.',
-  benchmarks: 'Compare qq with Rust, Go and Python on real programs. See the code size, time and token counts for 15 coding agent runs.',
-  links: 'Run the HTML catalogue and loopback HTTP tests with qq, Rust, Go and Python. See what each extractor handles.',
+  benchmarks: 'Compare run time, source tokens and peak memory for qq, Rust, Go and Python. Read the programs and run them yourself.',
   flame: 'Paste folded stack samples into a flame graph written in qq. Inspect each frame in your browser using WebAssembly.',
   orbit: 'Move 96 bodies under gravity in a qq WebAssembly app. Try three presets, drag to attract bodies and watch the energy drift.',
   ui: 'Edit nested settings with controls generated from qq types. This WebAssembly app renders with WebGPU or Canvas2D.',
@@ -89,7 +92,9 @@ const descriptions = {
 
 // Serve /docs/ and /play/ under either a custom domain or a GitHub Pages project.
 // The offline copy keeps explicit filenames so links work when opened from disk.
+const versions = new Map()
 function save(file, contents) {
+  if (/\.(css|js|svg)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
   if (file.endsWith('.html')) contents = contents.replace('href="qq.svg"', 'href="'+favicon+'"')
   fs.writeFileSync(path.join(out, file), contents)
   if (file.startsWith('local-')) return
@@ -97,6 +102,10 @@ function save(file, contents) {
     const slug = file.slice(0,-5)
     const route = slug === 'index' ? '' : slug+'/'
     urls.push(origin + route)
+    contents = contents.replace(/(src|href)="([\w-]+\.(?:css|js|svg))"/g, (_,attr,asset) => {
+      assert(versions.has(asset), 'Missing asset '+asset+' on '+slug)
+      return attr+'="'+asset+'?v='+versions.get(asset)+'"'
+    })
     assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
     const description = html(descriptions[slug])
     const title = contents.match(/<title>(.*?)<\/title>/)[1]
@@ -107,17 +116,17 @@ function save(file, contents) {
 <meta property="og:type" content="website">
 <meta property="og:url" content="${origin}${route}">
 <meta property="og:title" content="${title}">
-<meta property="og:image" content="${origin}share.png?v=workbench">
+<meta property="og:image" content="${origin}share.png?v=summit">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka presses Enter at a mint computer.">
+<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.">
 <meta name="twitter:card" content="summary_large_image">`)
     if (slug !== 'index') {
       fs.mkdirSync(path.join(site, slug), {recursive:true})
       file = slug+'/index.html'
       if (slug !== 'play') contents = contents.replaceAll('href="#', 'href="'+slug+'/#')
     }
-    contents = contents.replace(/href="([\w-]+)\.html(?=["?#])/g, (_, name) => 'href="'+(name === 'index' ? './' : name+'/'))
+    contents = contents.replace(/(href|action)="([\w-]+)\.html(?=["?#])/g, (_, attr, name) => attr+'="'+(name === 'index' ? './' : name+'/'))
   }
   fs.writeFileSync(path.join(site, file), contents)
 }
@@ -144,7 +153,35 @@ const sourceLinks = {
 }
 const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')
 const header = template('nav.html',{...icons,repo,logo,version})
-const footer = `<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="index.html" aria-label="qq home">${logo}</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor.html">VS Code</a><a href="stability.html">Stability</a><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">Brand</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>`
+const footer = `<footer class="end"><div class="wrap">
+  <a class="end-mark" href="index.html" aria-label="qq home">${logo}</a>
+  <div class="credit">© 2026 The qq contributors</div>
+  <div class="end-links"><a href="examples.html">Examples</a><a href="agents.html">For agents</a><a href="editor.html">VS Code</a></div>
+  <img src="wave.svg" width="51" height="44" alt="">
+</div></footer>`
+const clipboard = template('clipboard.html',icons)
+const agent = `<button class="button" id="agent">${icons.copy} Copy agent prompt</button>`
+const prompt = 'Read https://qq-lang.com/llms.txt. Use the linked ai.txt as needed. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?'
+
+function page(slug, title, cls, body, scripts, style='home') {
+  const tags = scripts.map(name => `<script src="${name}.js"></script>`).join('')
+  save(slug+'.html', `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffaf0">
+<title>${title}</title>
+<link rel="icon" href="qq.svg" type="image/svg+xml">
+<script src="site.js"></script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="${style}.css">
+</head>
+<body class="${cls}"><a class="skip" href="#main">Skip to content</a>${header}
+<main id="main">${body}</main>
+${footer}${tags ? clipboard : ''}
+${tags}</body></html>`)
+}
 
 const examples = {
   links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
@@ -175,7 +212,10 @@ async function deadShift() {
 
 function runtime(compiler, reader) {
   const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
-  save('playground.js', ['runner','playground','ferry'].map(name=>read('src/'+name+'.js')).join('\n'))
+  const runtime = read('src/runner.js')+'\n'+read('src/runtime.js')
+  save('runtime.js', runtime)
+  save('playground.js', runtime+'\n'+read('src/playground.js'))
+  save('prompt.js', `document.getElementById('agent').onclick = () => copy(${JSON.stringify(prompt)},'Agent prompt copied')\n`)
   save('compiler.wasm', compiler)
   save('worker.js', worker)
   // Offline previews cannot fetch file URLs. Load the fallback only on first use.
@@ -194,17 +234,19 @@ function runtime(compiler, reader) {
 
 async function main() {
   for (const dir of [out,site]) fs.mkdirSync(path.join(dir,'skills','qq'),{recursive:true})
-  for(const file of ['site.css','home.css','site.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
+  for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','ticket.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
+  save('home.css',['playground','ticket','home','editor'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
-  for(const file of ['wave.svg','quokka.svg','terminal.svg','tracks.svg','summit.svg','explorer.svg','ferry.svg']) save(file,read('brand/'+file))
+  for (const file of ['wave','quokka','pack','book','ferry','alpine']) save(file+'.svg',read('brand/'+file+'.svg'))
+  save('alpine-night.svg',require('./brand/night.cjs')(read('brand/alpine.svg')))
   save('sans.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexsans.woff2')))
   save('sans-OFL.txt',read('brand/ibmplexsans-OFL.txt'))
   save('mono.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexmono.woff2')))
   save('OFL.txt',read('brand/ibmplexmono-OFL.txt'))
   save('LICENSE.txt',read('LICENSE'))
 
-  const {compiler, reader, flame, orbit, ui, wave} = build(root, qq, view)
+  const {compiler, reader, flame, orbit, ui, wave} = build(root, qq, view, header, icons.arrow)
   save('flame.html',flame)
   save('orbit.html',orbit)
   save('ui.html',ui)
@@ -230,17 +272,18 @@ async function main() {
   }
   save('programs.js','const programs='+JSON.stringify(programs)+'\n')
   const p = programs.links
-  const overview = require('./src/benchmarks.cjs')({save,read,html,template,header,footer,repo,origin,sourceRevision:revision,root,qq})
+  const {body,scores} = require('./src/benchmarks.cjs')({save,read,html,template,repo,origin,sourceRevision:revision,root,qq})
   for (const file of ['install.sh','install.ps1']) save(file,read('scripts/'+file,root))
   const assets = repo+'/releases/download/'+version
   const vsix = `<a href="${assets}/qq-${version}.vsix">Download qq-${version}.vsix</a>`
   const checksums = `<a href="${assets}/SHA256SUMS.txt">Checksums</a>`
-  const downloads = [
+  const files = [
     ['macOS','Apple Silicon','aarch64-macos.tar.gz'],
     ['Linux','x86-64','x86_64-linux.tar.gz'],
     ['Linux','ARM64','aarch64-linux.tar.gz'],
     ['Windows','x86-64','x86_64-windows.zip']
-  ].map(([os,cpu,file]) => {
+  ]
+  const downloads = files.map(([os,cpu,file]) => {
     const format = file.slice(file.indexOf('.'))
     const label = `${format} for ${os} ${cpu}, qq ${version}`
     return `<tr><td>${os}</td><td>${cpu}</td><td><a href="${assets}/qq-${version}-${file}" aria-label="${label}">${format}</a></td></tr>`
@@ -250,43 +293,56 @@ async function main() {
   const setup = template('setup.html',{number,commands})
   const starter = shell('starter','first program commands','Terminal',
     'qq init hello\ncd hello\nqq t -t interp\nqq run -t interp -- hello')
-  const clipboard = template('clipboard.html',icons)
   const highlight = require('./src/highlight.js')
-  const ferry = read('src/ferry.qq').trimEnd()
-  const ride = (source,arg) => run({compiler:mod,source,arg,scfg:true})
-  const ticket = ride(ferry,'keep')
-  assert.equal(ticket.stdout,'Cocoa\n')
-  assert.equal(ride(ferry,'cancel').stdout,'Pip\n')
-  const invalid = ride(ferry.replace('return ',''),'keep')
-  assert(!invalid.ok && !invalid.stdout)
-  assert.match(invalid.stderr,/main\.qq:7:\d+: error\[E130\]/)
-  const main = template('index.html',{...icons,...sourceLinks,gameRepo,overview,footer,version,setup,starter,clipboard,
-    header:header.replace('href="benchmarks.html"','href="#benchmarks"'),
-    ferry:highlight(ferry), guest:html(ticket.stdout.trim()),
-    checkTicket:shell('check-ticket','safety check command','Check locally','qq check --safety-cfg-cutover main.qq'),
-    examples:buttons.join(''), first:html(p.source), input:html(p.input), output:html(p.output),
-    reading:html(p.views[0].text), modules:modules.map(m => '<code>'+m+'</code>').join(', ')
-  }).replaceAll('href="index.html#','href="#')
-  save('index.html', main)
-  save('play.html', main.replace('The qq Programming Language</title>', 'Playground · qq</title>'))
+  const booking = require('./src/booking.cjs')
+  const ticket = booking.render({run,compiler:mod,template,highlight})
+  const playground = home => template('playground.html', {
+    ...icons,examples:buttons.join(''),first:html(p.source),input:html(p.input),output:html(p.output),
+    reading:html(p.views[0].text),
+    panel:home?'hidden role="tabpanel" aria-labelledby="tab-try"':'aria-label="qq playground"',
+    comparison:home?'id="comparison"':'',
+    compare:home?'<button id="compare" aria-expanded="false" aria-controls="comparison">Read as Python, JS or Go</button>':''
+  })
+  const scripts = ['highlight','programs','playground']
+  const home = template('index.html',{
+    ...icons,...require('./src/home.cjs').report(scores,html),agent,playground:playground(true),ticket:ticket(true),
+    options:Object.entries(examples).map(([name,[title]])=>`<option value="${name}">${title}</option>`).join('')
+  })
+  page('index','The qq Programming Language','tabs-home',home,[...scripts,'prompt','ticket','tabs'])
+  page('play','Playground · qq','solo',playground(false),scripts)
+  page('safety','Memory safety · qq','memory-page',ticket(false)+
+    '<div class="wrap next-read"><a href="learn.html">Back to Learn</a> · <a href="guide.html#ownership-and-effects">Ownership and effects</a></div>',
+    ['highlight','runtime','ticket'])
+  page('learn','Get started with qq','first-visit',template('learn.html',{...icons,agent,setup,starter}),['install','prompt'],'welcome')
+  const packages = files.map(([os,cpu,file])=>[os,cpu,`${assets}/qq-${version}-${file}`])
+  packages.push(['VS Code','Extension',`${assets}/qq-${version}.vsix`])
+  const transfers = Object.entries(Object.groupBy(packages,([os])=>os)).map(([os,items])=>{
+    const links = items.map(([,label,url])=>`<a href="${url}">${icons.download} ${label}</a>`)
+    return `<section class="transfer"><h3>${os}</h3><div>${links.join('')}</div></section>`
+  }).join('\n')
+  const release = repo+'/releases/tag/'+version
+  page('download','Download qq '+version,'downloads',
+    template('download.html',{...icons,version,transfers,checksums,release,repo}),[],'welcome')
   const pages = docs(root, sourceLinks, origin, save)
-  for (const slug of ['docs','learn','install','packages']) {
+  pages.push({slug:'benchmarks',body,title:'Benchmarks'})
+  for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
-      sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,
+      ...icons,sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
-      tag:sourceLinks.blob, release:repo+'/releases/tag/'+version
+      tag:sourceLinks.blob,release
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
-    const toc = [...body.matchAll(/<h2 id="([^"]+)">([^<]+)/g)].map(([,id,title])=>({id,title}))
-    pages.push({slug,title,body:slug === 'install' ? body+clipboard : body,toc})
+    pages.push({slug,title,body})
   }
   // Source line numbers belong to the checkout that supplied the signatures.
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
-  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo})
+  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,agent,prompt,programs})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')
+  fs.writeFileSync(path.join(site,'CNAME'),new URL(origin).hostname+'\n')
+  fs.writeFileSync(path.join(site,'.nojekyll'),'')
   checkTree(site)
   checkTree(out)
   const links = checkGitHubLinks(site) + checkGitHubLinks(out)

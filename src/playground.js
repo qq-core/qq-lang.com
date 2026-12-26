@@ -1,56 +1,7 @@
-const el = id => document.getElementById(id)
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
-let name, current, running, runtime, style = 1, revision = 0
-const agents = 'Read https://qq-lang.com/llms.txt. Use the linked ai.txt as needed. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?'
-el('agent').onclick = () => copy(agents,'Agent prompt copied')
+let name, current, running, style = 1, revision = 0
 el('copy-code').onclick = () => copy(source.value,'Code copied')
-function load(src) {
-  return new Promise((resolve,reject) => {
-    const s = document.createElement('script')
-    s.onload = resolve
-    s.onerror = reject
-    s.src = src
-    document.head.append(s)
-  })
-}
-async function assets(name) {
-  const compiler = name === 'compiler'
-  const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
-  async function download(file) {
-    const response = await fetch(compiler ? file+'?v=3' : file, {mode:'same-origin'})
-    if (!response.ok) throw new Error('Could not load '+file)
-    return response
-  }
-  async function binary() {
-    const response = await download(name+'.wasm')
-    if (compiler && WebAssembly.compileStreaming && response.headers.get('content-type') === 'application/wasm') {
-      return WebAssembly.compileStreaming(response)
-    }
-    return compile(await response.arrayBuffer())
-  }
-
-  let script, data
-  if (location.protocol === 'file:') {
-    const key = compiler ? 'localCompiler' : 'localReader'
-    if (!window[key]) await load('local-'+name+'.js')
-    script = new Blob([window[key].worker],{type:'text/javascript'})
-    data = compile(decodeBytes(window[key].bytes))
-  } else {
-    // Finish both downloads before starting the worker's execution timer.
-    script = download(compiler ? 'worker.js' : 'read-worker.js').then(r=>r.blob())
-    data = binary()
-  }
-  const [blob,wasm] = await Promise.all([script,data])
-  const workerURL = URL.createObjectURL(blob)
-  return compiler ? {workerURL, wasm} : {workerURL, bytes:wasm}
-}
-
-async function runProgram(text, options) {
-  runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
-  const {wasm,workerURL} = await runtime
-  return runQQ(wasm,text,{...options,workerURL})
-}
 
 // Compiler columns count UTF-8 bytes. Textarea positions use UTF-16.
 function sourceOffset(text,row,col) {
@@ -175,8 +126,12 @@ function preview(immediate=false) {
 }
 
 // Keep every output row mapped to the same qq line, even when a style expands it.
-const syntax = el('syntax')
-let matched = 0
+const syntax = el('syntax'), editor = syntax.parentElement
+let matched = 0, lineCount = 0
+function scrollSource() {
+  editor.style.setProperty('--shift', -source.scrollTop + 'px')
+  syntax.style.setProperty('--pan', source.scrollLeft + 'px')
+}
 function matchLine(row) {
   if (row === matched) return
   matched = row
@@ -187,8 +142,8 @@ function matchLine(row) {
     rows[i].classList.add('peer')
     hits.push(i+1)
   }
-  syntax.classList.toggle('following',!!hits.length)
-  if (hits.length) syntax.style.setProperty('--row',row-1)
+  editor.classList.toggle('following',!!hits.length)
+  if (hits.length) editor.style.setProperty('--row',row-1)
   const status = el('matched')
   status.textContent = ''
   if (!hits.length || !el('mixed').hidden) return
@@ -201,8 +156,8 @@ function caret() {
   matchLine(document.activeElement===source ? source.value.slice(0,pos).split('\n').length : 0)
 }
 source.onfocus = source.onblur = source.onselectionchange = caret
-source.onpointerleave = reading.onpointerleave = caret
-source.onpointermove = event => {
+editor.onpointerleave = reading.onpointerleave = caret
+editor.onpointermove = event => {
   if (event.pointerType!=='mouse' || !lines.length) return
   const css = getComputedStyle(source)
   const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop - parseFloat(css.paddingTop)
@@ -218,7 +173,7 @@ reading.onpointerover = event => {
 const moved = new WeakMap()
 function align(from) {
   const forward = from === source, top = from.scrollTop
-  if (forward) syntax.style.transform = 'translate('+ -source.scrollLeft +'px,'+ -top +'px)'
+  if (forward) scrollSource()
   if (!lines.length || moved.get(from) === top) return
   const to = forward ? reading : source, rows = reading.children
   if (!rows.length || to.scrollHeight === to.clientHeight) return
@@ -246,6 +201,13 @@ function align(from) {
 source.onscroll = () => align(source)
 reading.onscroll = () => align(reading)
 function paint(immediate = false) {
+  const count = current.source.split('\n').length
+  if (lineCount !== count) {
+    editor.dataset.lines = Array.from({length:count}, (_,i) => i+1).join('\n')
+    editor.style.setProperty('--digits',String(count).length)
+    lineCount = count
+  }
+  scrollSource()
   syntax.innerHTML = highlight(current.source)+'\n'
   preview(immediate)
 }
@@ -275,126 +237,140 @@ function choose(n,reset=false) {
   const p=programs[n]
   if(reset||!drafts.has(n))drafts.set(n,{source:p.source,input:p.input,log:{value:p.output}})
   current=drafts.get(n)
-  selectExample(false)
   el('programName').textContent=n+'.qq'
   el('stdin').hidden=p.input===null
   input.value=current.input??''
   el('inputLabel').textContent=p.label
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
-  syntax.style.transform=''
   if(current.log)show(current.log.value,current.log.error)
   else show('Run to see the result.')
   status('Runs in your browser')
   paint(true)
 }
-const game = el('shift'), opener = el('open-game')
+
+const play = el('play'), game = el('shift'), openGame = el('open-game')
+const sample = el('sample') // The home page also has a picker beside the tabs.
 const expanded = () => document.body.classList.contains('expanded')
+const expandIcon = el('expand').innerHTML
+const closeIcon = el('clipboard').querySelector('button').innerHTML
+const pageTitle = document.title
+const base = document.querySelector('base')
+const home = new URL('./',document.baseURI)
+const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
+
+function revealGame() {
+  if (!game.hidden && !expanded()) (play.closest('.aperture') || play).scrollIntoView()
+}
+async function loadGame() {
+  if (game.hasAttribute('aria-busy')) return
+  game.setAttribute('aria-busy',true)
+  game.textContent = 'Loading Dead Shift…'
+  try {
+    await load('dead-shift.js?v=8')
+    game.focusMode(expanded())
+    game.visibility()
+  } catch {
+    game.innerHTML = 'Could not load Dead Shift. <button>Try again</button>'
+    game.querySelector('button').onclick = loadGame
+  } finally {
+    game.removeAttribute('aria-busy')
+  }
+  revealGame()
+}
 function selectExample(on) {
   for (const b of options) b.setAttribute('aria-pressed',!on && b.dataset.example===name)
-  if (game.hidden !== on) return
+  if (sample) sample.value = name
+  if (game.hidden === !on) return
   if (on && running) { idle(); status('Stopped') }
   game.hidden = !on
-  el('play').querySelector('.pad').hidden = el('play').querySelector('.below').hidden = on
-  opener.setAttribute('aria-pressed',on)
-  opener.title = on ? 'Back to '+name+'.qq' : 'Play Dead Shift here'
-  const display = document.querySelector('.friend svg')
-  display.toggleAttribute('hidden',!on)
-  const image = display.querySelector('image')
-  if (on && !image.hasAttribute('href')) image.setAttribute('href','court.jpg')
-  if (on && !game.shadowRoot && !game.hasAttribute('aria-busy')) {
-    game.setAttribute('aria-busy',true)
-    game.textContent='Loading Dead Shift…'
-    load('dead-shift.js?v=6').then(()=>{
-      game.focusMode(expanded())
-      game.visibility()
-    }).catch(()=>{
-      game.innerHTML='Could not load Dead Shift. <button>Try again</button>'
-      game.querySelector('button').onclick=()=>{selectExample(false);selectExample(true)}
-    }).finally(()=>game.removeAttribute('aria-busy'))
+  play.querySelector('.pad').hidden = play.querySelector('.below').hidden = on
+  openGame.setAttribute('aria-pressed',on)
+  openGame.title = on ? 'Back to '+name+'.qq' : 'Play Dead Shift here'
+  if (on && !game.shadowRoot) loadGame()
+  else {
+    game.visibility?.()
+    if (on) revealGame()
   }
-  game.visibility?.()
-  if (on) requestAnimationFrame(()=>{
-    const r=game.getBoundingClientRect()
-    if (r.bottom>innerHeight+6 && r.top>innerHeight*.25 && !game.hidden) {
-      scrollBy(0,Math.min(r.bottom-innerHeight+16,Math.max(0,el('play').getBoundingClientRect().top)))
-    }
-  })
 }
-opener.onclick=()=>{
-  selectExample(game.hidden)
-  address(expanded())
-}
-el('reset').onclick=()=>choose(name,true)
-for (const b of options) b.onclick = () => {
-  if (name !== b.dataset.example) choose(b.dataset.example)
-  else selectExample(false)
-  address(expanded())
-}
-for(const b of styles)b.onclick=()=>{style=Number(b.dataset.style);preview(true)}
-const home = document.querySelector('.brand').href
-const playground = el('play-link').href
-const base = document.querySelector('base')
-function address(on, push = false) {
+
+// Keep both editors in this document when expanding. Back and Forward retain their drafts.
+function address(view, on, push=false) {
   if (!base) return
-  const currentURL = new URL(location.href)
-  const example = game.hidden ? name : 'dead-shift'
-  if (example === 'links') currentURL.searchParams.delete('example')
-  else currentURL.searchParams.set('example',example)
-  const query = currentURL.search
-  // Keep fragment links in the current document, including its unsaved drafts.
-  base.href = home + query
-  const url = (on ? playground : home) + query
-  history[push ? 'pushState' : 'replaceState'](null, '', url)
-}
-function expand(on, navigate = true) {
-  if (navigate) address(on, on)
-  document.title = on ? 'Playground · qq' : 'The qq Programming Language'
-  document.body.classList.toggle('expanded',on)
-  const action=on?'Close the playground':'Open the playground'
-  el('expand').title=action
-  el('expand').setAttribute('aria-label',action)
-  el('expand').innerHTML=on ? closeIcon : expandIcon
-  game.focusMode?.(on)
-  if(!game.hidden)game.focus({preventScroll:true})
-  else if(on)source.focus({preventScroll:true})
-  else el('expand').focus()
-}
-const expandIcon=el('expand').innerHTML, closeIcon=el('clipboard').querySelector('button').innerHTML
-el('expand').onclick=()=>expand(!expanded())
-el('play-link').onclick = e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-  e.preventDefault()
-  expand(true)
-}
-function restore() {
   const url = new URL(location.href)
-  if (base) base.href = url.pathname === new URL(playground).pathname ? home + url.search : url.href
-  const preset = url.searchParams.get('example')
-  if (base || !name) {
-    const showGame = preset === 'dead-shift'
-    const next = showGame && name ? name : Object.hasOwn(programs,preset) ? preset : 'links'
-    if (next !== name) choose(next)
-    selectExample(showGame)
+  // A relative base would move the worker and compiler URLs when switching to /play/.
+  base.href = home.href
+  url.pathname = sample && !on ? home.pathname : playground.pathname
+  url.hash = ''
+  url.searchParams.delete('view')
+  url.searchParams.delete('example')
+  if (view === 'safe') url.searchParams.set('view','memory')
+  if (view === 'game') url.searchParams.set('example','dead-shift')
+  if (view === 'try' && (name !== 'links' || (sample && !on))) url.searchParams.set('example',name)
+  history[push ? 'pushState' : 'replaceState']({expanded:on},'',url)
+}
+function expand(on, navigate=true) {
+  if (navigate) address(game.hidden ? 'try' : 'game',on,on)
+  document.title = on ? 'Playground · qq' : pageTitle
+  document.body.classList.toggle('expanded',on)
+  const button = el('expand')
+  button.title = on ? 'Close the playground' : 'Open the playground'
+  button.setAttribute('aria-label',button.title)
+  button.innerHTML = on ? closeIcon : expandIcon
+  game.focusMode?.(on)
+  if (play.hidden) return
+  if (!game.hidden) game.focus({preventScroll:true})
+  else if (on) source.focus({preventScroll:true})
+  else button.focus()
+}
+el('expand').onclick = () => expand(!expanded())
+el('reset').onclick = () => choose(name,true)
+for (const b of styles) b.onclick = () => { style=Number(b.dataset.style); preview(true) }
+
+function startPlayground(selectTab) {
+  function showView(view, example=name) {
+    selectTab?.(view)
+    if (example !== name) choose(example)
+    selectExample(view === 'game')
   }
-  const open = url.hash ? url.hash === '#play' : url.pathname === new URL(playground).pathname
-  if (open !== expanded()) expand(open, false)
+  function visit(view, example) {
+    showView(view, example)
+    address(view, expanded())
+  }
+  openGame.onclick = () => visit(game.hidden ? 'game' : 'try')
+  for (const b of options) b.onclick = () => visit('try',b.dataset.example)
+  if (sample) sample.onchange = () => visit('try',sample.value)
+
+  function restore() {
+    const url = new URL(location.href)
+    const preset = url.searchParams.get('example')
+    const topic = url.hash.slice(1) || url.searchParams.get('view')
+    const example = Object.hasOwn(programs,preset) ? preset : name || 'links'
+    const on = sample ? url.pathname === playground.pathname : history.state?.expanded === true
+    let view = 'try'
+    if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'
+    else if (sample && !on && (topic === 'how' || topic === 'memory')) view = 'safe'
+    else if (sample && !on && topic !== 'play' && !preset) view = 'speed'
+    showView(view,example)
+    if (on !== expanded()) expand(on,false)
+  }
+  window.addEventListener('popstate',restore)
+  window.addEventListener('hashchange',restore)
+  restore()
+  return visit
 }
-window.onpopstate = restore
-el('play').querySelector('a[href="#how"]').onclick = () => {
-  if (expanded()) expand(false)
-}
+if (!sample) startPlayground()
+
 document.addEventListener('keydown',e=>{
   if(el('clipboard').open || e.defaultPrevented)return
   if(e.key==='Escape'){
     if(!game.hidden && game.collapseSource?.())return
     if(expanded())expand(false)
   }
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&el('play').contains(e.target)){
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&play.contains(e.target)){
     e.preventDefault()
     if(e.repeat)return
     if(game.hidden)run()
     else game.rebuild?.()
   }
 })
-restore()

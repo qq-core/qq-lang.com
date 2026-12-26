@@ -33,6 +33,7 @@ function reveal() {
   section.open = true
   target.scrollIntoView()
 }
+filter.value = new URLSearchParams(location.search).get('q') || ''
 filter.oninput = search
 window.addEventListener('hashchange',reveal)
 search()
