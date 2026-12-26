@@ -15,7 +15,7 @@ npm ci --ignore-scripts
 npm run build -- ../qq ../qq/bin/qq
 ```
 
-The build checks the SDK version, runs the examples in WebAssembly and checks all three reading styles with the VS Code reader. It verifies the accepted and rejected paths in the [ticket example](https://qq-lang.com/safety/). It also checks that Dead Shift compiles to the same Wasm in the playground and on the command line, then replays the game.
+The build checks the SDK version, runs the examples in WebAssembly and checks all three reading styles with the VS Code reader. It verifies the accepted and rejected paths in the [ticket example](https://qq-lang.com/safety/). It checks that the Dead Shift command-line build matches the playground build byte for byte after applying the playground’s 32 MiB memory cap. It then replays the game.
 
 Documentation and library links point to the compiler checkout’s commit. An optional third argument selects a separate checkout for the reading tools. The Learn page and installation guide share the command templates. Both installers come from the compiler checkout under `scripts/`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
