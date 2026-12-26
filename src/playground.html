@@ -12,17 +12,17 @@
     <div class="codearea">
       <div class="tools">
         <strong id="programName">links.qq</strong>
-        <span class="hint">Editable</span>
+        <span class="hint" id="source-hint">Loading editor…</span>
         <button id="reset" title="Restore this example and its input"><!--reset--> Reset</button>
         <button id="copy-code" class="icon" title="Copy qq source" aria-label="Copy qq source"><!--copy--></button>
       </div>
       <div class="editor">
         <pre id="syntax" aria-hidden="true"></pre>
-        <textarea id="source" aria-label="qq source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="16384"><!--first--></textarea>
+        <textarea id="source" readonly aria-label="qq source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="16384"><!--first--></textarea>
       </div>
     </div>
     <div class="terminal">
-      <label><strong>Input<span id="inputLabel"> · HTML</span></strong><textarea id="input" rows="3" spellcheck="false" autocapitalize="off" maxlength="16384"><!--input--></textarea></label>
+      <label><strong>Input<span id="inputLabel"> · HTML</span></strong><textarea id="input" readonly rows="3" spellcheck="false" autocapitalize="off" maxlength="16384"><!--input--></textarea></label>
       <div class="result"><strong id="outputLabel">Output</strong><pre tabindex="0" id="out" role="region" aria-labelledby="outputLabel" aria-live="polite"><!--output--></pre></div>
       <div class="execution"><span id="status" role="status">Runs in your browser.</span><button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><!--play--><span>Run</span></button></div>
     </div>

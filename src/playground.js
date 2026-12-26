@@ -473,6 +473,9 @@ function startPlayground(selectTab) {
   window.addEventListener('popstate',restore)
   window.addEventListener('hashchange',restore)
   restore()
+  source.readOnly = input.readOnly = false
+  const hint = el('source-hint')
+  if (hint) hint.textContent = 'Editable'
   return visit
 }
 if (!sample) startPlayground()

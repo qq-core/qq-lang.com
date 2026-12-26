@@ -138,7 +138,25 @@ async function checkDraft(page, examples) {
   assert.equal(await source.inputValue(),packet,'Reset removed a different example draft')
 }
 
+async function checkStartup(browser, origin) {
+  const page = await browser.newPage()
+  let start
+  const wait = new Promise(resolve => { start = resolve })
+  await page.route('**/playground.js*', async route => { await wait; await route.continue() })
+  try {
+    const source = page.locator('#source'), input = page.locator('#input')
+    await page.goto(origin+'/play/', {waitUntil:'commit'})
+    assert.equal(await source.isEditable(), false)
+    assert.equal(await input.isEditable(), false)
+    start()
+    await page.waitForLoadState('domcontentloaded')
+    assert.equal(await source.isEditable(), true)
+    assert.equal(await input.isEditable(), true)
+  } finally { start(); await page.close() }
+}
+
 module.exports = async (browser, origin) => {
+  await checkStartup(browser, origin)
   const editions = [
     origin+'/examples/',
     origin+'/offline/examples.html',
