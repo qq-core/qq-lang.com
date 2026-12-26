@@ -25,7 +25,10 @@ function search() {
   document.getElementById('matches').textContent = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
 }
 function libraryTarget() {
-  const target = document.getElementById(location.hash.slice(1))
+  let id
+  try { id = decodeURIComponent(location.hash.slice(1)) }
+  catch { return null }
+  const target = document.getElementById(id)
   return target?.closest('#modules details') ? target : null
 }
 function restore() {

@@ -15,7 +15,7 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg
       stop()
       resolve(value)
     }
-    const fail = stderr => finish({ok: false, stdout: '', stderr, result: null})
+    const fail = stderr => finish({ok: false, stdout: '', stderr, output: stderr, result: null})
     if (signal?.aborted) return abort()
     if (Array.isArray(source)) {
       if (source.length !== 4 || source.some(s => typeof s !== 'string' || s.length > 65536)) {

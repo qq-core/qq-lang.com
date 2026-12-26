@@ -63,8 +63,12 @@ async function librarySearch(browser, origin) {
     assert.equal(await filter.inputValue(),xml)
     assert.equal(await row('xml.normalize_text').isVisible(),true)
 
-    await page.evaluate(()=>{location.hash='bytes.Reader.take_str'})
+    await page.evaluate(()=>{location.hash='bytes%2EReader%2Etake_str'})
     await row('bytes.Reader.take_str').waitFor({state:'visible'})
+    assert.equal(await filter.inputValue(),'')
+    await page.reload()
+    await row('bytes.Reader.take_str').waitFor({state:'visible'})
+    assert.equal(await filter.inputValue(),'')
     await filter.fill(take)
     assert.equal(await page.evaluate(()=>location.hash),'')
     await page.goBack()
@@ -76,6 +80,11 @@ async function librarySearch(browser, origin) {
     await filter.fill('')
     assert.equal(await query(),null)
 
+    const malformed = new URL('/library/',origin)
+    malformed.searchParams.set('q',xml)
+    malformed.hash = 'bytes%2'
+    await page.goto(malformed.href)
+    assert.equal(await filter.inputValue(),xml)
     await page.goto(pathToFileURL(path.join(__dirname,'..','out','library.html')).href)
     await filter.fill(xml)
     assert.equal(await query(),xml)

@@ -47,7 +47,7 @@ async function run() {
     el('run').querySelector('span').textContent='Stop'
     const result=await runProgram(current.source,{arg:current.input??undefined,signal})
     if(signal.aborted)return
-    const log=[result.stdout.trimEnd(),result.stderr.trimEnd(),result.result].filter(Boolean).join('\n')
+    const log=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
     show(log,!result.ok)
     status(result.ok?'Ran in this browser':'Check the output')
     current.log={value:log,error:!result.ok}

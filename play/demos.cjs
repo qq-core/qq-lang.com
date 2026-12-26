@@ -338,6 +338,9 @@ async function lessons(page, origin) {
   await page.fill('#input',packet.slice(0,-2))
   assert.equal(await execute(),'Cocoa')
 
+  await page.fill('#source','main() int uses io:\n eputs("first")\n puts("second")\n eputs("third")\n 7')
+  assert.equal(await execute(),'first\nsecond\nthird\n7')
+
   const contracts = [
     ['guard(n int) int req n > 0: n + 1\nmain() int: guard(0)', 'Precondition failed (req).'],
     ['guard(n int) int ens ret > 0: n + 1\nmain() int: guard(-1)', 'Postcondition failed (ens).'],
