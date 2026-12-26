@@ -69,11 +69,15 @@ function decodeBytes(s) {
       const initial=query.get(picker.dataset.picker)
       if (initial) buttons.find(b=>b.dataset.show===initial)?.click()
     }
-    if (query.has('versus')) {
-      // A fragment link under <base> would otherwise reload the default comparison.
-      for (const link of document.querySelectorAll('.measures a[href*="#"]')) {
-        if (link.pathname===location.pathname) link.search=location.search
+    if (location.search) {
+      // Keep the page query on fragment links resolved through <base>.
+      for (const link of document.querySelectorAll('.contents a[href*="#"],.measures a[href*="#"]')) {
+        if (link.origin===location.origin && link.pathname===location.pathname && !link.search) {
+          link.search=location.search
+        }
       }
+    }
+    if (query.has('versus')) {
       const target=document.getElementById(location.hash.slice(1))
       const source=target?.querySelector(':scope > .program-source')
       if (source) source.open=true

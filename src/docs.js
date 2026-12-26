@@ -36,6 +36,12 @@ function revealSection(){
   target.scrollIntoView()
 }
 addEventListener('hashchange',revealSection)
+// Following the current fragment does not fire hashchange.
+addEventListener('click',e=>{
+  if(!location.hash||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+  const link=e.target.closest?.('a[href]:not([download])')
+  if(link?.href===location.href&&(!link.target||link.target==='_self'))revealSection()
+})
 revealSection()
 
 // The terrain map is only used inside its benchmark panel.

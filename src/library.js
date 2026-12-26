@@ -49,4 +49,6 @@ filter.oninput = () => {
 }
 window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',restore)
-restore()
+// The search box can receive input while this script is loading.
+if (Object.hasOwn(filter.dataset,'edited')) filter.oninput()
+else restore()

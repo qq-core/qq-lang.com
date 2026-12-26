@@ -67,10 +67,6 @@ ${rows.join('\n')}
       if (runtime.includes('./app.wasm')) throw Error('Cannot inline every generated WebAssembly URL.')
       return page
     }
-    const flame = demo('graph', 'examples/flamegraph/main.qq', 'Flame graph', 'examples.html#draw-a-flame-graph-in-the-browser')
-    const orbit = demo('orbit', 'examples/particle_field.qq', 'Orbit lab', 'examples.html#move-96-bodies-under-gravity', true)
-    const ui = demo('ui', 'examples/web_ui.qq', 'Reflected UI', 'examples.html#edit-controls-generated-from-types', true)
-    const wave = demo('wave', 'examples/web_wave.qq', 'A4 waveform', 'examples.html#plot-a-sound-wave', true)
     const compiler = compile(stage,'play')
     // The site and a downloaded project must compile the same game.
     const cwd = fileURLToPath(here('../dead-shift/'))
@@ -84,6 +80,10 @@ ${rows.join('\n')}
     assert(Buffer.from(game.bytes).equals(boundMemory(readFileSync(binary),512)), 'Dead Shift differs from the command-line build')
     writeFileSync(binary,game.bytes)
     execFileSync(process.execPath,['test.mjs',binary],{cwd,stdio:'inherit'})
+    const flame = demo('graph', 'examples/flamegraph/main.qq', 'Flame graph', 'examples.html#draw-a-flame-graph-in-the-browser')
+    const orbit = demo('orbit', 'examples/particle_field.qq', 'Orbit lab', 'examples.html#move-96-bodies-under-gravity', true)
+    const ui = demo('ui', 'examples/web_ui.qq', 'Reflected UI', 'examples.html#edit-controls-generated-from-types', true)
+    const wave = demo('wave', 'examples/web_wave.qq', 'A4 waveform', 'examples.html#plot-a-sound-wave', true)
     return {compiler, reader:compile(view,'view'), flame, orbit, ui, wave}
   } finally {
     rmSync(stage, {recursive: true, force: true})

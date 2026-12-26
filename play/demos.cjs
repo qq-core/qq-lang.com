@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const http = require('node:http')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
+const flame = require('./flame.cjs')
 const navigation = require('./navigation.cjs')
 const readQueue = require('./reader_queue.cjs')
 const {chromium} = require(process.argv[2] || 'playwright')
@@ -19,6 +20,8 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(file))
 })
 
+const checkDeviceRecovery = require('./gpu_loss.cjs')
+
 async function run(browser, name, gpu, offline, origin) {
   const page = await browser.newPage({viewport:{width:1024,height:1080}})
   const errors = []
@@ -28,7 +31,15 @@ async function run(browser, name, gpu, offline, origin) {
     window.siteCopies = 0
     if (gpu) {
       const request = GPUAdapter.prototype.requestDevice
-      GPUAdapter.prototype.requestDevice = async function(...a) { const d = await request.apply(this,a); siteDevices.push(d); return d }
+      GPUAdapter.prototype.requestDevice = async function(...args) {
+        if (window.siteDeviceGate) {
+          window.siteReplacementRequested = true
+          await window.siteDeviceGate
+        }
+        const device = await request.apply(this,args)
+        siteDevices.push(device)
+        return device
+      }
     } else Object.defineProperty(navigator,'gpu',{value:undefined})
     const drawImage = CanvasRenderingContext2D.prototype.drawImage
     CanvasRenderingContext2D.prototype.drawImage = function(...a) { siteCopies++; return drawImage.apply(this,a) }
@@ -67,25 +78,7 @@ async function run(browser, name, gpu, offline, origin) {
     await gesture()
     assert.notEqual(await page.locator(status).textContent(),before)
   }
-  if (gpu) {
-    await page.evaluate(async () => { window.oldDevice = siteDevices.at(-1); oldDevice.destroy(); await oldDevice.lost })
-    if (name === 'orbit') await page.locator('#step').click()
-    else {
-      // A single callback renders fallback and starts asynchronous reacquisition.
-      await page.locator(id).evaluate(e => e.dispatchEvent(new PointerEvent('pointermove',{pointerId:1,isPrimary:true,clientX:e.getBoundingClientRect().x+20,clientY:e.getBoundingClientRect().y+20})))
-    }
-    assert.equal(await mode(),'canvas2d')
-    await page.waitForFunction(() => siteDevices.length > 1)
-    // Pipeline preparation follows requestDevice completion.
-    await page.waitForFunction(selector => {
-      const e = document.querySelector(selector)
-      e.dispatchEvent(new PointerEvent('pointermove',{pointerId:1,isPrimary:true,clientX:e.getBoundingClientRect().x+20,clientY:e.getBoundingClientRect().y+20}))
-      if (selector === '#particle-field') document.getElementById('step').click()
-      const s = document.getElementById(selector === '#ui' ? 'status' : 'orbit-status')
-      return s.dataset.backend === 'webgpu' || /webgpu/.test(s.textContent)
-    }, id)
-    assert.equal(await mode(),'webgpu')
-  }
+  if (gpu) await checkDeviceRecovery(page,name,id,mode)
   assert(await page.locator(id).evaluate(e => e === original && savedChildren.every((c,i) => c === [...e.querySelectorAll('*')][i])))
   assert.equal(await page.evaluate(() => siteCopies),0)
   assert.deepEqual(errors,[])
@@ -409,6 +402,7 @@ async function main() {
     for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
     await readQueue(browser,origin)
     await navigation(browser,origin)
+    await flame(browser,origin)
     const page = await browser.newPage({hasTouch:true})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))

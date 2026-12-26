@@ -77,6 +77,7 @@ export function run({compiler, source, arg, scfg = false}) {
   function instance(mod, env) {
     for (const entry of WebAssembly.Module.imports(mod)) {
       if (entry.module !== 'env' || entry.kind !== 'function' || !Object.hasOwn(env, entry.name)) {
+        if (stage === 'compiler') stop(`Unsupported playground compiler import ${entry.module}.${entry.name} (${entry.kind}).`)
         stop('The playground supports terminal output and arg(1) only.')
       }
     }

@@ -10,7 +10,38 @@ async function skip(page) {
   assert.equal(page.url(),url)
 }
 
+async function earlyLibrarySearch(browser, ...urls) {
+  const prior = 'std/xml.normalize_text', typed = 'std/bytes.Reader.take'
+  for (const base of urls) for (const clear of [false,true]) {
+    const url = new URL(base)
+    url.searchParams.set('q',prior)
+    if (!clear) url.hash = 'xml.normalize_text'
+    const page = await browser.newPage()
+    let release
+    const pending = new Promise(resolve => { release = resolve })
+    try {
+      await page.route(/\/library\.js\b/,async route => { await pending; await route.continue() })
+      await page.goto(url.href,{waitUntil:'commit'})
+      const filter = page.locator('#filter')
+      await filter.fill(typed)
+      if (clear) await filter.fill('')
+      assert.equal(await filter.inputValue(),clear?'':typed)
+      assert.equal(await page.locator('#matches').textContent(),'')
+      release()
+      await page.waitForLoadState()
+      assert.equal(await filter.inputValue(),clear?'':typed)
+      assert.equal(new URL(page.url()).searchParams.get('q'),clear?null:typed)
+      assert.equal(new URL(page.url()).hash,'')
+      assert.equal(await page.locator(':focus').getAttribute('id'),'filter')
+      if (clear) assert.match(await page.locator('#matches').textContent(),/^\d+ modules$/)
+      else assert(await page.locator('[id="bytes.Reader.take"]').isVisible())
+    } finally { release(); await page.close() }
+  }
+  console.log('SITE_LIBRARY_START_OK early typing and clearing survive hosted and downloaded startup')
+}
+
 async function librarySearch(browser, origin) {
+  await earlyLibrarySearch(browser,origin+'/library/',pathToFileURL(path.join(__dirname,'..','out','library.html')).href)
   const page = await browser.newPage({viewport:{width:320,height:900}})
   const errors = []
   page.on('pageerror',error=>errors.push(error.message))
@@ -55,6 +86,29 @@ async function librarySearch(browser, origin) {
   } finally { await page.close() }
 }
 
+async function reopenDisclosure(browser, ...urls) {
+  for (const url of urls) {
+    const page = await browser.newPage()
+    try {
+      await page.goto(url)
+      const reports = page.locator('#reports')
+      const link = page.locator('#programs a[href$="#reports"]:visible')
+      const summary = reports.locator(':scope > summary')
+      async function opened() {
+        await page.locator('#reports[open]').waitFor({timeout:3000})
+        assert.equal(page.url(),url+'#reports')
+      }
+      await link.press('Enter')
+      await opened()
+      await summary.press('Enter')
+      await page.locator('#reports:not([open])').waitFor()
+      await link.press('Enter')
+      await opened()
+    } finally { await page.close() }
+  }
+  console.log('SITE_DISCLOSURE_OK same-fragment keyboard links reopen online and offline sections')
+}
+
 module.exports = async (browser, origin) => {
   const page = await browser.newPage()
   const errors = []
@@ -78,6 +132,29 @@ module.exports = async (browser, origin) => {
     await skip(page)
     assert.equal(await source.inputValue(),packet)
   }
+  const editorPages = [origin+'/editor/',pathToFileURL(path.join(__dirname,'..','out','editor.html')).href]
+  for (const base of editorPages) {
+    const url = base+'?style=Go', hash = '#read-beside-the-source'
+    const editor = await browser.newPage()
+    try {
+      await editor.goto(url)
+      await editor.evaluate(()=>{window.editorNavigationProbe=true})
+      const picker = editor.locator('[data-picker="style"]')
+      async function samePage(fragment) {
+        assert.equal(editor.url(),url+fragment)
+        assert.equal(await picker.locator('[aria-pressed="true"]').getAttribute('data-show'),'Go')
+        assert.equal(await editor.evaluate(()=>window.editorNavigationProbe),true)
+      }
+      const link = editor.locator('.contents a[href$="'+hash+'"]')
+      await Promise.all([editor.waitForURL(next=>next.hash===hash),link.press('Enter')])
+      await samePage(hash)
+      await editor.goBack()
+      await samePage('')
+      await editor.goForward()
+      await samePage(hash)
+    } finally { await editor.close() }
+  }
+  console.log('SITE_EDITOR_SECTION_OK contents links preserve the reading style and document')
   await page.goto(origin+'/benchmarks/?versus=python')
   await skip(page)
   assert.deepEqual(errors,[])
@@ -117,4 +194,5 @@ module.exports = async (browser, origin) => {
     console.log('SITE_OFFLINE_NAV_OK home and playground retain drafts')
   } finally { await offline.close() }
   await librarySearch(browser,origin)
+  await reopenDisclosure(browser,origin+'/benchmarks/?versus=Python',pathToFileURL(path.join(__dirname,'..','out','benchmarks.html')).href)
 }
