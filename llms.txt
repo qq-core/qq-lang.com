@@ -1,6 +1,6 @@
 # qq v0.8.20
 
-> qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. It is experimental. See [stability](https://raw.githubusercontent.com/qq-core/qq/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/STABILITY.md). [Source](https://github.com/qq-core/qq) · [Apache-2.0](https://qq-lang.com/LICENSE.txt)
+> qq is a general-purpose programming language for coding agents. The goal is to get to tested code in less time, with fewer tokens. It is experimental. See [stability](https://raw.githubusercontent.com/qq-core/qq/3a239e21b8c9624553d4d95d5c748e117eb7e916/STABILITY.md). [Source](https://github.com/qq-core/qq) · [Apache-2.0](https://qq-lang.com/LICENSE.txt)
 
 ## Install
 
@@ -18,13 +18,13 @@ test "read a length-prefixed payload":
  assert(payload("\x00\x02ok")?=="ok")
 ```
 
-Save as `frame.qq`. Run `qq test -t interp frame.qq` and `qq ownership payload --json frame.qq`. The result borrows from `packet`. Check `return_from`. See [frames.qq](https://raw.githubusercontent.com/qq-core/qq/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/examples/frames.qq).
+Save as `frame.qq`. Run `qq test -t interp frame.qq` and `qq ownership payload --json frame.qq`. The result borrows from `packet`. Check `return_from`. See [frames.qq](https://raw.githubusercontent.com/qq-core/qq/3a239e21b8c9624553d4d95d5c748e117eb7e916/examples/frames.qq).
 
 ## Find APIs and verify
 
 Use `qq doc --compact std/bytes` for compact signatures and effects, `qq guide std bytes crypto` for common patterns, `qq std bytes` for full module docs and `qq doc std/bytes.Reader.take_str` for one method. `qq find "read line"` searches names and notes.
 
-Use `qq check --warn-leaks --dead FILE`, `qq test -t interp --strict-borrows FILE` and `qq d FILE`. Run the same acceptance tests when comparing another language. See [benchmarks](https://raw.githubusercontent.com/qq-core/qq/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/bench/README.md).
+Use `qq check --warn-leaks --dead FILE`, `qq test -t interp --strict-borrows FILE` and `qq d FILE`. Run the same acceptance tests when comparing another language. See [benchmarks](https://raw.githubusercontent.com/qq-core/qq/3a239e21b8c9624553d4d95d5c748e117eb7e916/bench/README.md).
 
 For packages, use `qq sync --locked --json` with an existing lockfile and cache. Use `qq sync --json` to resolve and fill the cache.
 
@@ -32,6 +32,6 @@ For packages, use `qq sync --locked --json` with an existing lockfile and cache.
 
 Version 0.8.20 added `let ... else`, `.{...}` inferred records, `qq test --doc`, multi-symbol `qq doc`, `c_sources` and `pkg_config_headers` C linking, one-shot dynamic-Huffman gzip, macOS duplicate-fd polling and Windows Selfhost CI. See the [release notes](https://github.com/qq-core/qq/releases/tag/v0.8.20).
 
-[Cheatsheet](https://qq-lang.com/ai.txt) covers syntax and effects. [Skill](https://qq-lang.com/skills/qq/SKILL.md) covers editing and testing. [Language rules](https://raw.githubusercontent.com/qq-core/qq/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/SPEC.md) and [module stability](https://raw.githubusercontent.com/qq-core/qq/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/STABILITY.md) describe current contracts.
+[Cheatsheet](https://qq-lang.com/ai.txt) covers syntax and effects. [Skill](https://qq-lang.com/skills/qq/SKILL.md) covers editing and testing. [Language rules](https://raw.githubusercontent.com/qq-core/qq/3a239e21b8c9624553d4d95d5c748e117eb7e916/SPEC.md) and [module stability](https://raw.githubusercontent.com/qq-core/qq/3a239e21b8c9624553d4d95d5c748e117eb7e916/STABILITY.md) describe current contracts.
 
 [Whole programs and agent effort in plain text](https://qq-lang.com/benchmarks.txt) · [Coding agent trials](https://qq-lang.com/benchmarks/#agents)

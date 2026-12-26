@@ -85,14 +85,14 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
     <div class="clip"><pre tabindex="0"><code>qq find "read line"
 qq std xml</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Use <code>qq doc --compact std/bytes</code> for a quick overview, <code>qq doc std/bytes.Reader.take_str</code> for one method or <code>qq std bytes</code> for signatures and notes.</p>
-    <p>With a <a href="contributing/#build-and-test">current source build</a>, <code>qq find --all read</code> shows every match. Compact output for large modules lists names. Run <code>qq doc --compact --all std/xml</code> for signatures and effects or <code>qq doc std/xml.Scanner</code> for a type and its methods. To look up more than one symbol, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
-    <p>The source library also includes <a href="library/#xml.normalize_text"><code>xml.normalize_text</code></a> to normalise line endings and decode entities, and <a href="library/#xml.unescape_attr"><code>xml.unescape_attr</code></a> to normalise XML attribute values.</p>
+    <p><code>qq find --all read</code> shows every match. Compact output for large modules lists names. Run <code>qq doc --compact --all std/fs</code> for signatures and effects or <code>qq doc std/xml.Scanner</code> for a type and its methods. To look up more than one symbol, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
+    <p><a href="library/#xml.normalize_text"><code>xml.normalize_text</code></a> normalises line endings and decodes entities. <a href="library/#xml.unescape_attr"><code>xml.unescape_attr</code></a> normalises XML attribute values.</p>
   </details>
   <details id="source">
     <summary>Build the compiler</summary>
     <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
     <p>Start with the <a href="contributing/#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
-    <p>In a current source build, use <code>.{...}</code> where qq knows the record type. An indented block after <code>else:</code> supplies a value when the optional is empty. This prints <code>12</code>.</p>
+    <p>Use <code>.{...}</code> where qq knows the record type. An indented block after <code>else:</code> supplies a value when the optional is empty. This prints <code>12</code>.</p>
     <div class="clip"><pre tabindex="0"><code>struct Size: w,h uint
 area(s Size) uint: s.w*s.h
 main() uses io:
