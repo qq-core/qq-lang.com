@@ -14,11 +14,10 @@ new IntersectionObserver(([entry]) => {
   visibility()
 }).observe(canvas)
 
-new ResizeObserver(([entry]) => {
-  const scale = Math.min(2, devicePixelRatio)
-  const {width, height} = entry.contentRect
+observeCanvasSize(canvas, (width, height, ratio) => {
+  const scale = Math.min(2, ratio)
   qq.resize(Math.round(width * scale), Math.round(height * scale), +matchMedia('(pointer:coarse)').matches)
-}).observe(canvas)
+})
 
 canvas.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey) event.stopImmediatePropagation()

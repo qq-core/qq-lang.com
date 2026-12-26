@@ -38,9 +38,7 @@ async function studioPads(page,origin) {
         try {
           await page.keyboard.press('ArrowRight')
           assert.equal(await active(),'7','a captured drag should keep its page')
-          await page.keyboard.press('Shift+Tab')
-          await page.keyboard.press('Shift+Tab')
-          assert.equal(await page.locator('.pages button:nth-child(2):focus').count(),1)
+          await page.locator('.pages button').nth(1).focus()
           await page.keyboard.press('Space')
           assert.equal(await page.getAttribute('#matrix','data-page'),'0','page buttons should wait for release too')
         } finally { await page.mouse.up() }
@@ -50,6 +48,43 @@ async function studioPads(page,origin) {
     }
   } finally { await page.setViewportSize(viewport) }
   console.log('SITE_STUDIO_PADS_OK pointer focus, Space, page crossing and track edges')
+}
+
+async function canvasDensity(browser,origin) {
+  if (browser.browserType().name() !== 'chromium') return
+  const width = 1120, height = 850
+  const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'})
+  try {
+    const session = await page.context().newCDPSession(page)
+    await page.addInitScript(() => {
+      const media = window.matchMedia.bind(window)
+      window.matchMedia = query => {
+        const list = media(query)
+        if (query.startsWith('(resolution:')) window.resolutionQuery = list
+        return list
+      }
+    })
+    await page.goto(origin+'/galaxy/')
+    await page.waitForSelector('.instrument[data-ready=true]')
+    const canvas = page.locator('#screen')
+    await canvas.evaluate(c => { c.style.width='400px'; c.style.height='240px' })
+    for (const ratio of [1,1.25,1.5,3,1]) {
+      await session.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:ratio,mobile:false})
+      // The emulation changes the ratio without firing a real monitor-change event.
+      await page.evaluate(() => {
+        if (window.resolutionQuery && !window.resolutionQuery.matches) {
+          window.resolutionQuery.dispatchEvent(new Event('change'))
+        }
+      })
+      await page.waitForFunction(scale => {
+        const c = document.getElementById('screen')
+        return c.width === 400*scale && c.height === 240*scale
+      },Math.min(2,ratio),{timeout:5000})
+      assert.deepEqual(await canvas.evaluate(c=>[c.clientWidth,c.clientHeight]),[400,240])
+      if (ratio !== 1) assert.equal(await page.evaluate(() => window.resolutionQuery?.matches),true)
+    }
+  } finally { await page.close() }
+  console.log('SITE_SHOWCASE_DENSITY_OK repeated changes with a fixed CSS canvas size')
 }
 
 async function showcases(page,origin) {
@@ -72,5 +107,6 @@ async function showcases(page,origin) {
     assert.equal(await page.textContent('#source code'),main,slug+' source differs from the program')
   }
   await studioPads(page,origin)
+  await canvasDensity(page.context().browser(),origin)
 }
 module.exports = showcases

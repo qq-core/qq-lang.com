@@ -13,7 +13,7 @@ function project(slug) {
     if (slug === 'rings' || slug === 'galaxy') files.push('gesture.qq')
     files.push('passes.qq','view.js')
   }
-  return [...files,'base.css','build.cjs','qq.toml']
+  return ['size.js',...files,'base.css','build.cjs','qq.toml']
 }
 
 // Compile the browser bundle once. Embedding it keeps every demo playable from disk.

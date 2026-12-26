@@ -172,6 +172,6 @@ canvas.addEventListener('webglcontextrestored', () => {
 if (!qq.init()) throw Error('The mountain view could not start. Check that WebGL 2 is available.')
 document.addEventListener('visibilitychange', () => {last=0; request()})
 new IntersectionObserver(([entry]) => {visible=entry.isIntersecting; last=0; request()}).observe(canvas)
-new ResizeObserver(resize).observe(canvas)
+observeCanvasSize(canvas, resize)
 profile()
 resize()

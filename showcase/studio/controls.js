@@ -344,11 +344,11 @@ reduced.onchange = () => {
     scope()
   }
 }
-new ResizeObserver(([{contentRect}]) => {
-  screen.width = Math.round(contentRect.width*devicePixelRatio)
-  screen.height = Math.round(contentRect.height*devicePixelRatio)
+observeCanvasSize(screen, (width, height, ratio) => {
+  screen.width = Math.round(width*ratio)
+  screen.height = Math.round(height*ratio)
   if (!playing || reduced.matches) overview()
-}).observe(screen)
+})
 
 el('wav').onclick = () => {
   const offset = qq.wave()
