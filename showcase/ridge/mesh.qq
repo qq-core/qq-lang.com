@@ -3,6 +3,8 @@ import std/math: abs_f32,clamp_f32,max_f32,min_f32
 import std/math3d: Vec3
 import terrain: alt,hash,noise,point,N,COUNT,CAMP
 
+STRIP=8
+
 struct Mesh:
  vertices Vec<f32>
  indices Vec<word>
@@ -22,8 +24,7 @@ Mesh._tri(a,b,c word) uses alloc:
  indices.push(c)
 
 Mesh._quad(a,b,c,d word) uses alloc:
- _tri(a,c,b)
- _tri(b,c,d)
+ indices.extend_slice([a,c,b,b,c,d])
 
 Mesh._terrain() uses alloc state:
  for i..COUNT:
@@ -35,9 +36,13 @@ Mesh._terrain() uses alloc state:
   a=clamp_f32(1-occlusion*0.16,0.6,1.08)
   b=noise(p.x*0.116,p.z*0.09)+0.4*noise(p.z*0.35,p.x*0.35)
   _vertex(p,0,a,b)
-  if i%N<N-1&&i/N<N-1:
-   j=i as word
-   _quad(j,j+1,j+N,j+N+1)
+ // Narrow strips keep shared vertices in the post-transform cache.
+ assert((N-1)%STRIP==0)
+ for strip..(N-1)/STRIP:
+  for row..N-1:
+   for x..STRIP:
+    j=(row*N+strip*STRIP+x) as word
+    _quad(j,j+1,j+N,j+N+1)
 
 Mesh._crown(p Vec3,h,r,shade,hue f32) uses alloc:
  j=(vertices.len/6) as word
@@ -104,7 +109,8 @@ Mesh._lake() uses alloc state:
   _quad(j,j+1,j+2,j+3)
 
 build() Mesh uses state alloc:
- m=Mesh{vec.with_cap<f32>(1150000),vec.with_cap<word>(690000),0}
+ // Reserve another vertex and triangle per grid point for trees and water.
+ m=Mesh{vec.with_cap<f32>(COUNT*12),vec.with_cap<word>(COUNT*9),0}
  m._terrain()
  m._forest()
  m._tent(point(CAMP).add(Vec3{-1.4,0,0}),0.91)

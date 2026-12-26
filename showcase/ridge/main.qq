@@ -202,10 +202,34 @@ destination(id word,x,y f32) word uses state io alloc:
  _bind_route()
  1
 
-marker(id,axis word) f32 uses state:
- if id==5: return view.project(traveller,axis)
- i=if id<3: summits[id] elif id==3: terrain.CAMP else: goal
- view.project(terrain.point(i),axis)
+/// Place the destination first. The browser reads six (x,y) pairs in CSS
+/// pixels. Zero x hides labels that overlap the controls or another summit.
+mut _pins f32[12]
+
+_crowded(x,y f32) bool uses state:
+ for i..5:
+  if _pins[2*i]!=0&&math.abs_f32(x-_pins[2*i])<78&&math.abs_f32(y-_pins[2*i+1])<42: return true
+ false
+
+markers(selected word,w,h f32) word uses state mem:
+ for i..6: _pins[2*i]=0
+ if camera.following:
+  x,y=view.project(traveller,w,h)
+  if 7<=x<=w-7&&7<=y<=h-7:
+   _pins[10]=x
+   _pins[11]=y
+ else:
+  for rank,id in [selected,0,1,2,3]:
+   if rank>0&&id==selected: continue
+   cell=if id<3: summits[id] elif id==3: terrain.CAMP else: goal
+   x,y=view.project(terrain.point(cell),w,h)
+   edge f32=if id==3: 26 else: 40
+   if x<edge||x>w-edge||y<9||y>h-9: continue
+   if x<102&&y<105||x>w-80&&y<258: continue
+   if x<286&&y>h-44||_crowded(x,y): continue
+   _pins[2*id]=x
+   _pins[2*id+1]=y
+ (&_pins[0] as uint) as word
 
 elevation() f32 uses state: 980+60*(if camera.following: traveller.y else: terrain.alt(goal))
 camp() f32 uses state: 980+60*terrain.alt(terrain.CAMP)
@@ -239,12 +263,12 @@ render(dt f32,reduced bool,contours i32) bool uses io state:
  g.copy_tex_sub_image_2d(gl.TEXTURE_2D,0,0,0,0,0,w,h)
  g.viewport(0,0,width as i32,height as i32)
  g.clear(gl.DEPTH_BUFFER_BIT)
- g.disable(gl.DEPTH_TEST)
- g.uniform1i(u.pass,0)
- g.draw_arrays(gl.TRIANGLES,0,3)
- g.enable(gl.DEPTH_TEST)
  g.uniform1i(u.pass,1)
  g.draw_elements(gl.TRIANGLES,elements,gl.UNSIGNED_INT,0)
+ // The sky lies at the far plane. Reject it behind the mountains.
+ g.depth_func(gl.LEQUAL)
+ g.uniform1i(u.pass,0)
+ g.draw_arrays(gl.TRIANGLES,0,3)
  g.bind_vertex_array(ribbon)
  g.enable(gl.BLEND)
  g.depth_mask(false)

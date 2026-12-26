@@ -1,5 +1,6 @@
 /// Ink tank. The browser reports display size, motion preference and visibility.
 import std/web
+import frames: Canvas
 import std/math
 import gpu
 import pours
@@ -7,92 +8,72 @@ import tank
 
 mut _tank tank.Tank
 mut _pours pours.Pours
-mut _width word
-mut _height word
+mut _screen Canvas
 mut _quality uint=3
-mut _ready bool
-mut _visible bool
 mut _paused bool
 mut _automatic bool=true
-mut _scheduled bool
 mut _stroke bool
 mut _mode f32
 mut _size f32=0.058
 mut _curl f32=10.0
-mut _last f64
 mut _elapsed f64
 mut _samples uint
 
-_fail(reason str):
- _ready=false
- web.set_text(web.by_id("startup-error"),reason)
-
-_request():
- if _scheduled||!_visible||!_ready||_width==0: return
- _scheduled=true
- web.request_frame(_frame)
-
 _fit():
- if !_tank.fit(_width,_height,_quality):
-  _fail("The graphics device could not allocate the fluid grids.")
+ if !_tank.fit(_screen.width,_screen.height,_quality):
+  _screen.status("The graphics device could not allocate the fluid grids.")
   return
  _elapsed=0
  _samples=0
- _last=0
+ _screen.last=0
 
 _reset():
- if !_ready||_width==0: return
+ if !_screen.ready||_screen.width==0: return
  _pours=pours.Pours{}
  _tank.reset()
  _tank.paint(_mode)
- if !gpu.ok(): _fail("Unable to draw the ink.")
- _last=0
- _request()
+ if !gpu.ok(): _screen.status("Unable to draw the ink.")
+ _screen.last=0
+ _screen.wake(_frame)
 
 _start():
  if !gpu.open(web.by_id("screen"),_lost,_start):
-  _fail("Ink tank needs WebGL 2 with floating-point render targets.")
+  _screen.status("Ink tank needs WebGL 2 with floating-point render targets.")
   return
- _tank=tank.create() else return _fail("This device could not compile the ink shaders.")
- _ready=true
- web.set_text(web.by_id("startup-error"),"")
- if _width > 0:
+ _tank=tank.create() else return _screen.status("This device could not compile the ink shaders.")
+ _screen.status()
+ if _screen.width > 0:
   _fit()
   _reset()
 
-_lost():
- _fail("Graphics paused. Waiting for the device to reconnect.")
+_lost(): _screen.lost()
 
 resize(w,h word) uses io state:
- if w < 32||h < 32||(_width==w&&_height==h): return
- first=_width==0
- _width=w
- _height=h
- if !_ready: return
+ if w < 32||h < 32||(_screen.width==w&&_screen.height==h): return
+ first=_screen.width==0
+ _screen.width=w
+ _screen.height=h
+ if !_screen.ready: return
  _fit()
- if !_ready: return
+ if !_screen.ready: return
  if first: _reset()
  else: _tank.paint(_mode)
 
-visible(on word) uses io state:
- _visible=on!=0
- _last=0
- if _visible: _request()
+visible(on word) uses io state: _screen.show(on,_frame)
 
 motion(reduce word) uses io state:
  _paused=reduce!=0
- _last=0
+ _screen.last=0
  web.set_text(web.by_id("pause"),if _paused: "Play" else: "Pause")
- _request()
+ _screen.wake(_frame)
 
 _pause():
  motion(if _paused: 0 else: 1)
 
 _frame(now f64):
- _scheduled=false
- if !_ready||!_visible||(_paused&&!_stroke): return
- ms=if _last==0||_paused: 16.667 else: now - _last
- _last=now
+ ms=_screen.tick(now) else return
+ if _paused&&!_stroke: return
+ if ms==0||_paused: ms=16.667
  if !_paused&&_quality > 0:
   // Ignore single hitches. Resize before drawing so the canvas never flashes clear.
   _samples+=1
@@ -101,7 +82,7 @@ _frame(now f64):
    if _elapsed > 25.0 * (_samples as f64):
     _quality-=1
     _fit()
-    if !_ready: return
+    if !_screen.ready: return
    _elapsed=0
    _samples=0
  dt=math.clamp_f32((ms * 0.001) as f32,0.004,0.034)
@@ -109,15 +90,15 @@ _frame(now f64):
  _tank.step(dt,_pours.time,_curl,_pours.data[.._pours.used])
  _tank.paint(_mode)
  _stroke=false
- if !_paused: _request()
+ if !_paused: _screen.wake(_frame)
 
 _pointer(kind,id word,x,y,pressure,tilt_x,tilt_y f64):
- if !_ready||_width==0: return
+ if !_screen.ready||_screen.width==0: return
  u=(x/(_tank.screen.w as f64)) as f32
  v=1.0 - (y/(_tank.screen.h as f64)) as f32
  _pours.touch(kind,id,u,v,pressure as f32)
  _stroke=true
- _request()
+ _screen.wake(_frame)
 
 _key(code word):
  if code==32 {_pause();return}
@@ -127,7 +108,7 @@ _key(code word):
  _pours.touch(web.PTR_DOWN,0,0.5,0.5,0.5)
  _pours.touch(web.PTR_UP,0,0.5+dx,0.5+dy,0.5)
  _stroke=true
- _request()
+ _screen.wake(_frame)
 
 _toggle():
  _automatic=!_automatic
@@ -137,7 +118,7 @@ _style(choice word):
  _mode=choice as f32
  for i,name in ["silk","glow","sumi"]:
   web.set_attr(web.by_id(name),"aria-pressed",if i==choice: "true" else: "false")
- if _ready&&_width > 0: _tank.paint(_mode)
+ if _screen.ready&&_screen.width > 0: _tank.paint(_mode)
 
 _brush(s str):
  n=str.parse_u64(s) !_: return

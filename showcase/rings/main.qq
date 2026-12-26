@@ -1,5 +1,6 @@
 /// Ring flight. Bake two lookup textures, then trace one camera ray per pixel.
 import std/web
+import frames: Canvas
 import std/math
 import gesture: Track
 import passes
@@ -22,7 +23,7 @@ mut world Pass
 mut grains Pass
 mut width word
 mut height word
-mut ready bool
+mut screen Canvas
 mut noise byte[256*256*4]
 mut lanes byte[rings.WIDTH*4]
 
@@ -97,7 +98,7 @@ _draw(w,h word,dt,clock f32) bool:
  f=camera.pose().frame((w as f32)/(h as f32))
  world.bind(f)
  g.draw_arrays(gl.TRIANGLES,0,3)
- if f.eye.y> -0.38&&f.eye.y<0.38&&f.eye.length()<2.85:
+ if f.sees_ice(h):
   g.clear(gl.DEPTH_BUFFER_BIT)
   g.enable(gl.DEPTH_TEST)
   g.enable(gl.BLEND)
@@ -109,29 +110,20 @@ _draw(w,h word,dt,clock f32) bool:
  camera.blend<1
 
 struct Player:
- width,height,samples word
- scale,last,elapsed f64
- visible,reduced,playing,queued bool
+ samples word
+ scale,elapsed f64
+ reduced,playing bool
  touch Track
 
 mut player=Player{scale=1}
 
-_fail():
- ready=false
- web.set_text(web.by_id("startup-error"),"Ring flight needs WebGL 2. Check hardware acceleration in your browser.")
-
-_request():
- if player.queued||!ready||!player.visible||player.width==0: return
- player.queued=true
- web.request_frame(_next)
+_fail(): screen.status("Ring flight needs WebGL 2. Check hardware acceleration in your browser.")
 
 _next(now f64):
- player.queued=false
- if !ready||!player.visible: return
- w=player.width as f64
- h=player.height as f64
+ ms=screen.tick(now) else return
+ w=screen.width as f64
+ h=screen.height as f64
  scale=math.min_f(1,math.sqrt(1780000/(w*h)))*player.scale
- ms=if player.last>0: math.max_f(0,now-player.last) else: 0.0
  step=(math.min_f(ms,80)*0.001) as f32
  moving=_draw((w*scale+0.5) as word,(h*scale+0.5) as word,step,if player.playing: step else: 0)
  if player.playing&&ms>0:
@@ -142,27 +134,22 @@ _next(now f64):
    elif player.elapsed<500: player.scale=math.min_f(1,player.scale*1.08)
    player.elapsed=0
    player.samples=0
- if player.playing||moving:
-  player.last=now
-  _request()
- else: player.last=0
+ if player.playing||moving: screen.wake(_next)
+ else: screen.last=0
 
 resize(w,h word) uses io state:
  if w<1||h<1: return
- player.width=w
- player.height=h
- _request()
+ screen.width=w
+ screen.height=h
+ screen.wake(_next)
 
-visible(on word) uses io state:
- player.visible=on!=0
- player.last=0
- _request()
+visible(on word) uses io state: screen.show(on,_next)
 
 _play(on bool):
  player.playing=on
- player.last=0
+ screen.last=0
  web.set_text(web.by_id("play"),if on: "Pause" else: "Play")
- _request()
+ screen.wake(_next)
 
 motion(reduce word) uses io state:
  player.reduced=reduce!=0
@@ -172,22 +159,22 @@ _choose(pass word):
  camera.cut(pass as i32,player.reduced)
  for i,id in ["flyby","dive","eclipse"]:
   web.set_attr(web.by_id(id),"aria-pressed",if i==pass: "true" else: "false")
- _request()
+ screen.wake(_next)
 
 _reset():
  _choose(0)
  camera=flight.Camera{blend=1}
 
 _contact(kind,id word,x,y,pressure,tx,ty f64):
- if !ready||width==0: return
+ if !screen.ready||width==0: return
  if m=player.touch.update(kind,id,x,y):
   unit=2.4/math.min_f(width as f64,height as f64)
   camera.drag((-m.dx*unit) as f32,(m.dy*unit) as f32,-math.ln_f32(m.scale as f32))
-  _request()
+  screen.wake(_next)
 
 zoom(factor f32) uses io state:
  camera.drag(0,0,-math.ln_f32(factor))
- _request()
+ screen.wake(_next)
 
 _key(code word):
  match code:
@@ -201,20 +188,17 @@ _key(code word):
   189,109,173,45: zoom(0.88)
   82: _reset()
   _: return
- _request()
+ screen.wake(_next)
 
 _lost():
- ready=false
  player.touch=Track{}
- web.set_text(web.by_id("startup-error"),"Graphics paused. Waiting for the device to reconnect.")
+ screen.lost()
 
 _restore():
  width=0
  _setup() !_: return _fail()
- ready=true
- player.last=0
- web.set_text(web.by_id("startup-error"),"")
- _request()
+ screen.status()
+ screen.wake(_next)
 
 main() uses io state alloc:
  canvas=web.by_id("screen")

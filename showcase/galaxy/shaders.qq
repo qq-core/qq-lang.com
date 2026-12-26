@@ -5,12 +5,11 @@ precision highp float;
 precision highp int;
 layout(location=0) in vec4 position;
 layout(location=1) in vec4 velocity;
-uniform vec4 pair, model, grab, extent;
-uniform vec3 right, up;
+uniform vec4 pair, model, extent;
+uniform vec3 right, up, grab;
 out vec4 nextPosition;
 out vec4 nextVelocity;
 flat out vec4 light;
-flat out float flare;
 
 mat2 rot(float a){
   float c=cos(a), s=sin(a);
@@ -84,7 +83,7 @@ void seed(out vec4 p,out vec4 v){
   // One 24-bit RGB value in the spare position lane. A square root preserves dim stars.
   vec3 rgb=round(sqrt(min(vec3(1.),base))*255.);
   p=vec4(x+side*pair.xyz,dot(rgb,vec3(1.,256.,65536.)));
-  v=vec4(dx+side*grab.xyz,1.04+1.04*b*b+4.*rare);
+  v=vec4(dx+side*grab,1.04+1.04*b*b+4.*rare);
 }
 vec3 gravity(vec3 d,float m,float soft){
   float q=inversesqrt(dot(d,d)+soft);
@@ -112,22 +111,20 @@ void main(){
   float size=v.w*extent.z*perspective;
   gl_PointSize=clamp(size,1.,32.);
   vec3 base=vec3((uvec3(uint(p.w))>>uvec3(0,8,16))&255u)*(1./255.);
-  light=vec4(base*base*(extent.w*min(1.,size*size)),1.);
-  flare=smoothstep(2.,6.,v.w);
+  light=vec4(base*base*(extent.w*min(1.,size*size)),smoothstep(2.,6.,v.w));
 }
 "
 
 const PHOTON=r"#version 300 es
 precision highp float;
 flat in vec4 light;
-flat in float flare;
 out vec4 rgba;
 void main(){
   vec2 d=gl_PointCoord*2.-1.;
   float r=dot(d,d);
   float power=max(0.,1.-r);
   power*=power;
-  float sharp=mix(power,power*power*power*power,flare);
+  float sharp=mix(power,power*power*power*power,light.a);
   rgba=vec4(light.rgb*sharp,1.);
 }
 "
@@ -136,7 +133,8 @@ const LENS=r"#version 300 es
 precision highp float;
 in vec2 uv;
 uniform sampler2D field;
-uniform vec4 frame, pointer;
+uniform vec4 frame;
+uniform vec3 pointer;
 out vec4 color;
 vec2 rand(vec2 p){
   vec3 r=fract(p.xyx*vec3(.1031,.1030,.0973));

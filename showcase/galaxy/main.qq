@@ -2,6 +2,7 @@
 /// both sources in a WebGL vertex shader and leaves its next state on the GPU.
 import std/math: clamp_f,max_f
 import std/web
+import frames: Canvas
 import std/webgl: Context,Texture,Program,Uniform,Framebuffer,Buffer,VertexArray
 import std/webgl_const as gl
 import dynamics: Camera,Pair,SECONDARY,MASS,SOFT2
@@ -27,11 +28,12 @@ struct Render:
 
 mut sky Render
 struct Clock:
- width,height,count,frames word
- speed,budget,last,elapsed f64
- visible,ready,queued,paused bool
+ count,frames word
+ speed,budget,elapsed f64
+ paused bool
 
 mut clock Clock
+mut screen Canvas
 
 _programs(use s *Render) bool:
  particles=link(g,STARS,PHOTON,"nextPosition\0nextVelocity")
@@ -119,22 +121,25 @@ Render.draw(step f64) uses io:
  if seeds:
   reserve(active)
   g.uniform4f(model,SECONDARY as f32,MASS as f32,SOFT2 as f32,mode as f32)
-  g.uniform4f(grab,cores.vx as f32,cores.vy as f32,cores.vz as f32,0)
+  g.uniform3f(grab,cores.vx as f32,cores.vy as f32,cores.vz as f32)
  else:
-  g.uniform4f(grab,((px-0.5)*w/pixels) as f32,((py-0.5)*h/pixels) as f32,pull as f32,0)
+  g.uniform3f(grab,((px-0.5)*w/pixels) as f32,((py-0.5)*h/pixels) as f32,pull as f32)
  radiance=(if hdr: 1.0 else: 0.42)*262144.0/(count as f64)
  g.uniform4f(extent,(size/w) as f32,(size/h) as f32,(pixels/179.0) as f32,radiance as f32)
  // Interleaved position and velocity. WebGL forbids reading the target buffer.
  g.enable(gl.BLEND)
  g.bind_vertex_array(vao[active])
- active=1-active
- // Shrink only the write side so the next frame keeps the surviving orbits.
- reserve(active)
- g.bind_buffer_base(gl.TRANSFORM_FEEDBACK_BUFFER,0,buf[active])
- g.begin_transform_feedback(gl.POINTS)
+ // A paused camera move only needs a draw, leaving both buffers untouched.
+ advance=seeds||dt>0
+ if advance:
+  active=1-active
+  reserve(active)
+  g.bind_buffer_base(gl.TRANSFORM_FEEDBACK_BUFFER,0,buf[active])
+  g.begin_transform_feedback(gl.POINTS)
  g.draw_arrays(gl.POINTS,0,count as i32)
- g.end_transform_feedback()
- g.bind_buffer_base(gl.TRANSFORM_FEEDBACK_BUFFER,0,Buffer{})
+ if advance:
+  g.end_transform_feedback()
+  g.bind_buffer_base(gl.TRANSFORM_FEEDBACK_BUFFER,0,Buffer{})
  g.bind_vertex_array(VertexArray{})
  g.disable(gl.BLEND)
  seeds=false
@@ -142,33 +147,24 @@ Render.draw(step f64) uses io:
  g.generate_mipmap(gl.TEXTURE_2D)
  g.use_program(lens)
  g.uniform4f(frame,w as f32,h as f32,time as f32,if hdr: 1.0 else: 2.38)
- g.uniform4f(pointer,px as f32,py as f32,pull as f32,0)
+ g.uniform3f(pointer,px as f32,py as f32,pull as f32)
  g.draw_arrays(gl.TRIANGLES,0,3)
 
 _contact(kind,id word,x,y,pressure,tx,ty f64):
- if sky.width==0||!clock.ready: return
+ if sky.width==0||!screen.ready: return
  if m=sky.touch.update(kind,id,x,y):
   if m.scale!=1: sky.camera.dolly(m.scale)
   elif sky.rotate: sky.camera.orbit(m.dx*4/(sky.width as f64),-m.dy*3/(sky.height as f64))
- _wake()
-
-_wake():
- if !clock.ready||!clock.visible||clock.queued||sky.width==0: return
- clock.queued=true
- web.request_frame(_next)
-
-_stop(reason str):
- clock.ready=false
- web.set_text(web.by_id("startup-error"),reason)
+ screen.wake(_next)
 
 /// Keep the same orbits as the load changes. Every prefix samples both discs.
 _fit():
- if !clock.ready||clock.width==0: return
- s=math.min_f(1.0,math.sqrt(clock.budget/(clock.width as f64)/(clock.height as f64)))
- w=max_f(64.0,(clock.width as f64)*s+0.5) as word
- h=max_f(64.0,(clock.height as f64)*s+0.5) as word
+ if !screen.ready||screen.width==0: return
+ s=math.min_f(1.0,math.sqrt(clock.budget/(screen.width as f64)/(screen.height as f64)))
+ w=max_f(64.0,(screen.width as f64)*s+0.5) as word
+ h=max_f(64.0,(screen.height as f64)*s+0.5) as word
  if sky.width!=w||sky.height!=h:
-  if !_target(&sky,w,h): return _stop("Unable to allocate the star field.")
+  if !_target(&sky,w,h): return screen.status("Unable to allocate the star field.")
  if sky.count!=clock.count:
   sky.count=clock.count
   label=match sky.count:
@@ -182,10 +178,7 @@ _fit():
   web.set_text(web.by_id("tracers"),label)
 
 _next(now f64):
- clock.queued=false
- if !clock.ready||!clock.visible: return
- ms=if clock.last>0: now-clock.last else: 0.0
- clock.last=now
+ ms=screen.tick(now) else return
  if !clock.paused&&ms>0:
   clock.frames++
   clock.elapsed+=ms
@@ -195,42 +188,39 @@ _next(now f64):
     clock.count/=2
     clock.budget*=0.64
     _fit()
-    if !clock.ready: return
+    if !screen.ready: return
    text byte[20]
    web.set_text(web.by_id("rate"),str.fmt_u64((fps+0.5) as uint,text))
    clock.frames=0
    clock.elapsed=0
  sky.draw(if clock.paused: 0.0 else: ms*0.00029*clock.speed)
- if !clock.paused||math.abs(sky.camera.aim-sky.camera.zoom)>0.001: _wake()
+ if !clock.paused||math.abs(sky.camera.aim-sky.camera.zoom)>0.001: screen.wake(_next)
 
 resize(w,h,coarse word) uses io state:
  if w<1||h<1: return
  if clock.count==0:
   clock.count=if coarse!=0: 262144 else: 1048576
   clock.budget=if coarse!=0: 1100000.0 else: 2700000.0
- clock.width=w
- clock.height=h
+ screen.width=w
+ screen.height=h
  _fit()
- _wake()
+ screen.wake(_next)
 
-visible(on word) uses io state:
- clock.visible=on!=0
- clock.last=0
- _wake()
+visible(on word) uses io state: screen.show(on,_next)
 
 motion(reduce word) uses io state:
  clock.paused=reduce!=0
- clock.last=0
+ screen.last=0
  web.set_text(web.by_id("action"),if clock.paused: "Play" else: "Pause")
  web.set_attr(web.by_id("symbol"),"d",if clock.paused: "M3 1l12 7-12 7z" else: "M3 2h3v12H3zm7 0h3v12h-3z")
  web.set_text(web.by_id("rate"),"")
- _wake()
+ screen.wake(_next)
 
 rate(n f64) uses state: clock.speed=clamp_f(n,0.1,3.0)
 
 zoom(factor f64) uses state io:
  sky.camera.dolly(factor)
- _wake()
+ screen.wake(_next)
 
 _choose(id str,on bool):
  web.set_attr(web.by_id(id),"aria-pressed",if on: "true" else: "false")
@@ -238,14 +228,14 @@ _choose(id str,on bool):
 _scene(n word):
  for i,id in ["collision","flyby","spiral"]: _choose(id,i==n)
  sky.start(n)
- _wake()
+ screen.wake(_next)
 
 _turn(on bool):
  sky.rotate=on
  _choose("pull",!on)
  _choose("rotate",on)
  web.set_text(web.by_id("gesture"),if on: "Drag to rotate" else: "Drag to pull stars")
- _wake()
+ screen.wake(_next)
 
 _pause(): motion(if clock.paused: 0 else: 1)
 
@@ -261,24 +251,22 @@ _key(code word):
   189,109,173,45: zoom(0.86)
   82: _scene(sky.mode)
   _: return
- _wake()
+ screen.wake(_next)
 
 _resume():
  sky=Render{g=sky.g mode=sky.mode rotate=sky.rotate}
- if !_programs(&sky): return _stop("This device could not compile the star shaders.")
- clock.ready=true
- clock.last=0
- web.set_text(web.by_id("startup-error"),"")
+ if !_programs(&sky): return screen.status("This device could not compile the star shaders.")
+ screen.status()
  sky.start(sky.mode)
  _fit()
- _wake()
+ screen.wake(_next)
 
 main() uses state io alloc:
  cv=web.by_id("screen")
  sky.g=webgl.open_with(cv,webgl.Options{})
- if !sky.g.valid(): return _stop("Galaxy collision needs WebGL 2. Check hardware acceleration in your browser.")
+ if !sky.g.valid(): return screen.status("Galaxy collision needs WebGL 2. Check hardware acceleration in your browser.")
  clock.speed=1.0
- sky.g.on_lost(||_stop("Graphics paused. Waiting for the device to reconnect."))
+ sky.g.on_lost(||screen.lost())
  sky.g.on_restored(_resume)
  web.on_pointer_multi(cv,_contact)
  web.on_keydown(cv,_key)

@@ -9,7 +9,7 @@ function project(slug) {
     .filter(f=>/\.(?:qq|js|html|css|txt)$/.test(f))
     .map(f=>slug+'/'+f)
   if (slug !== 'studio') {
-    if (slug !== 'ridge') files.unshift('watch.js')
+    if (slug !== 'ridge') files.unshift('frames.qq','watch.js')
     if (slug === 'rings' || slug === 'galaxy') files.push('gesture.qq')
     files.push('passes.qq','view.js')
   }

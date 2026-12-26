@@ -63,6 +63,14 @@ Shot.frame(aspect f32) Frame:
  forward=forward.scaled(math.cos_f32(lift)).add(right.cross(forward).scaled(math.sin_f32(lift)))
  Frame{outward.scaled(radius),forward,right,right.cross(forward),field}
 
+/// Skip the sector when the top or bottom of the view clips all nearby ice.
+Frame.sees_ice(height word) bool:
+ y=math.abs_f32(eye.y)
+ if y>=0.38||eye.dot(eye)>=2.85*2.85: return false
+ // Project the 0.32 range onto the clip plane. Add 0.08 for layer height, 0.005 for shard radius and a pixel margin.
+ m=math.max_f32(0,math.abs_f32(up.y)-lens*math.abs_f32(forward.y))
+ return y<0.085+0.32*(math.sqrt_f32(1-m*m/(1+lens*lens))+lens/(height as f32))
+
 test "all three passes stay above the cloud deck, including during cuts":
  c=Camera{blend=1}
  for n..3:
@@ -82,3 +90,8 @@ test "camera changes take at most half a turn":
  c.drag(31,0,0)
  c.cut(2,false)
  assert(math.abs(c.start.yaw-_track(2,0).yaw)<=math.PI)
+
+test "the flyby clears the ice but the dive crosses it":
+ assert(!_track(0,30).frame(1.78).sees_ice(576))
+ assert(_track(0,30).frame(0.6).sees_ice(640))
+ assert(_track(1,8).frame(1.78).sees_ice(576))

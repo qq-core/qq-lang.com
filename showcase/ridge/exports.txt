@@ -1,1 +1,1 @@
-init resize orbit toggle seek playing following progress heading destination marker elevation camp distance ascent render
+init resize orbit toggle seek playing following progress heading destination markers elevation camp distance ascent render

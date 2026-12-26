@@ -1,0 +1,33 @@
+/// The browser supplies visibility and dimensions. Each canvas has at most one frame pending.
+import std/web
+import std/math
+
+struct Canvas:
+ width,height word
+ ready,visible,queued bool
+ last f64
+
+Canvas.wake(draw fn(f64)) uses io:
+ if queued||!visible||!ready||width==0: return
+ queued=true
+ web.request_frame(draw)
+
+Canvas.show(on word,draw fn(f64)) uses io:
+ visible=on!=0
+ last=0
+ wake(draw)
+
+Canvas.tick(now f64) ?f64:
+ queued=false
+ if !ready||!visible: return none
+ elapsed=if last==0: 0.0 else: math.max_f(0,now-last)
+ last=now
+ elapsed
+
+Canvas.status(reason str="") uses io:
+ ready=reason.len==0
+ last=0
+ web.set_text(web.by_id("startup-error"),reason)
+
+Canvas.lost() uses io:
+ status("Graphics paused. Waiting for the device to reconnect.")

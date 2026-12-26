@@ -48,19 +48,17 @@ function reset() {
   el('lines').setAttribute('aria-pressed', false)
   choose(1)
 }
+let positions
 function markers() {
   const flight = !!qq.following(), progress = qq.progress()
+  const address = qq.markers(selected,width,height)
+  if (!positions?.length) positions = new Float32Array(qq.memory.buffer,address,2*pins.length)
   for (let i=0; i<pins.length; i++) {
-    const pin = pins[i]
-    if ((i===4 && selected!==4) || (i===5)!==flight) {
-      pin.hidden = true
-      continue
-    }
-    const x = width*qq.marker(i,0), y = height*qq.marker(i,1)
-    const inset = i===5 ? 7 : i===3 ? 26 : 40
-    pin.hidden = x<inset || x>width-inset || y<9 || y>height-inset || (x>width-68 && y<240)
+    const pin = pins[i], x = positions[2*i], y = positions[2*i+1]
+    pin.hidden = !x
+    if (!x) continue
     pin.classList.toggle('low', y<49)
-    if (!pin.hidden) pin.style.transform = 'translate('+x+'px,'+y+'px)'
+    pin.style.transform = 'translate('+x+'px,'+y+'px)'
   }
   if (!flight) compass.style.transform = 'rotate('+qq.heading()+'rad)'
   compass.hidden = flight
@@ -135,6 +133,7 @@ canvas.onpointerup = e => {
 canvas.onpointercancel = canvas.onlostpointercapture = e => contacts.delete(e.pointerId)
 const zoom = factor => orbit(0,0,1/factor)
 canvas.onkeydown = e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
   switch (e.key) {
     case 'ArrowLeft': orbit(.17,0); break
     case 'ArrowRight': orbit(-.17,0); break
