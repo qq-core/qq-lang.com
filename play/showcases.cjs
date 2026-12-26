@@ -1,0 +1,76 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const {pathToFileURL} = require('node:url')
+const root = path.resolve(__dirname,'..')
+
+async function studioPads(page,origin) {
+  const viewport = page.viewportSize()
+  try {
+    for (const width of [1024,375]) {
+      await page.setViewportSize({width,height:900})
+      await page.goto(width === 1024 ? origin+'/studio/' : pathToFileURL(path.join(root,'out','studio.html')).href)
+      await page.waitForSelector('.instrument[data-ready=true]')
+      const pad = i => page.locator('.pad[data-index="'+i+'"]')
+      const active = () => page.evaluate(() => document.activeElement.dataset.index)
+      const state = () => pad(5).getAttribute('aria-pressed')
+      const before = await state()
+      await pad(5).click()
+      assert.notEqual(await state(),before,'the press should edit the pad')
+      assert.equal(await active(),'5','focus should follow the pressed pad')
+      assert.equal(await pad(5).getAttribute('tabindex'),'0')
+      await page.keyboard.press('Space')
+      assert.equal(await state(),before,'Space should edit the same pad')
+      for (let i=6; i<=15; i++) {
+        await page.keyboard.press('ArrowRight')
+        assert.equal(await active(),String(i),'Right should advance a step, including across pages')
+      }
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await active(),'15','Right should stay in the same track')
+      await page.keyboard.press('ArrowDown')
+      assert.equal(await active(),'31','Down should keep the same step in the next track')
+      if (width === 375) {
+        await page.locator('.pages button').first().click()
+        await pad(7).scrollIntoViewIfNeeded()
+        const box = await pad(7).boundingBox()
+        await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+        await page.mouse.down()
+        try {
+          await page.keyboard.press('ArrowRight')
+          assert.equal(await active(),'7','a captured drag should keep its page')
+          await page.keyboard.press('Shift+Tab')
+          await page.keyboard.press('Shift+Tab')
+          assert.equal(await page.locator('.pages button:nth-child(2):focus').count(),1)
+          await page.keyboard.press('Space')
+          assert.equal(await page.getAttribute('#matrix','data-page'),'0','page buttons should wait for release too')
+        } finally { await page.mouse.up() }
+        await page.keyboard.press('Space')
+        assert.equal(await page.getAttribute('#matrix','data-page'),'1')
+      }
+    }
+  } finally { await page.setViewportSize(viewport) }
+  console.log('SITE_STUDIO_PADS_OK pointer focus, Space, page crossing and track edges')
+}
+
+async function showcases(page,origin) {
+  for (const slug of Object.keys(require('../showcase/catalog.cjs'))) {
+    await page.goto(origin+'/'+slug+'/')
+    await page.waitForSelector('.instrument[data-ready=true]')
+    assert.equal(await page.textContent('#startup-error'),'',slug)
+    if (['galaxy','rings','ridge'].includes(slug)) {
+      const scrolls = await page.$eval('#screen',canvas=>{
+        const wheel = () => canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:40,cancelable:true}))
+        const pageScroll = wheel()
+        canvas.focus()
+        return [pageScroll,wheel()]
+      })
+      assert.deepEqual(scrolls,[true,false],slug+' should only take wheel input after focus')
+    }
+    await page.click('#source summary')
+    await page.waitForSelector('#source code:not(:empty)')
+    const main = fs.readFileSync(path.join(root,'showcase',slug,'main.qq'),'utf8')
+    assert.equal(await page.textContent('#source code'),main,slug+' source differs from the program')
+  }
+  await studioPads(page,origin)
+}
+module.exports = showcases

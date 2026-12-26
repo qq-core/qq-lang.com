@@ -34,6 +34,7 @@ function showStep(step) {
 }
 
 function selectPad(i) {
+  if (drag) return
   const page = (i >> 3) & 1
   grid.dataset.page = page
   pages.forEach((p,j) => p.setAttribute('aria-pressed', j === page))
@@ -151,6 +152,8 @@ grid.onpointerdown = e => {
   if (drag || !Number.isInteger(i) || e.button !== 0) return
   e.preventDefault()
   e.target.setPointerCapture(e.pointerId)
+  selectPad(i)
+  e.target.focus({preventScroll:true})
   e.target.classList.add('drag')
   drag = {i, last:i, pointer:e.pointerId, x:e.clientX, y:e.clientY, hit:pattern[i] || defaultHit(i), ink:pattern[i] ? 0 : defaultHit(i)}
 }
@@ -178,13 +181,15 @@ grid.onlostpointercapture = grid.onpointerup = grid.onpointercancel = e => {
   drag = null
 }
 grid.onkeydown = e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return
   const i = Number(e.target.dataset.index)
   const amount = {ArrowUp:-16,ArrowDown:16,ArrowLeft:-1,ArrowRight:1}[e.key]
   if (!Number.isInteger(i) || !amount) return
   e.preventDefault()
+  if (drag) return
   if (e.shiftKey && Math.abs(amount) === 16) return edit(i, Math.max(1,(pattern[i] || defaultHit(i)) - amount/16))
   const j = i+amount
-  if (!pads[j]) return
+  if (!pads[j] || (Math.abs(amount) === 1 && (i >> 4) !== (j >> 4))) return
   selectPad(j)
   pads[j].focus()
 }
