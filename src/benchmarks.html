@@ -35,7 +35,7 @@
     <pre tabindex="0"><code>export QQ_BIN=/path/to/qq/bin/qq
 <!--command--></code></pre>
     <p class="fine"><!--platform-->. Pick an available CPU on another Linux host. On Apple Silicon macOS, omit <code>taskset</code> and <code>--rss</code>.</p>
-    <p>We used <code>qq build --release</code> with the default Linux target and Clang <code>-O3</code>. We report the median of <!--runs--> runs after one warmup. Each sample includes startup, file I/O and exit. Peak memory comes from a separate run.</p>
+    <p>The qq row uses <code>qq build --release</code> with the default Linux target. We report the median of <!--runs--> runs after one warmup. Each sample includes startup, file I/O and exit. Peak memory comes from a separate run.</p>
     <p>The three jobs above match the reference byte for byte in every language. The raw samples also include HTML extraction, where the runner checks the decoded JSON.</p>
     <p>We count production source with <code>o200k_base</code> after <code>qq fmt --pretty</code> for qq. The other languages use checked-in formatting. Source panels show the full counts for the original files.</p>
   </details>
@@ -51,8 +51,8 @@
     <p>This full-size pilot reads <!--inputRows--> synthetic requests (<!--streamBytes--> MiB), applies a TOML policy and writes JSON and HTML. Every timed run produced the same report bytes.</p>
     <!--streamingTable-->
     <p>We ran one session on <!--streamingHost-->. Each program warmed up once, then ran in each of 12 interleaved rounds. Timing includes startup and file input and output with warm file caches. Peak RSS comes from <code>wait4</code> in the timed runs.</p>
-    <p>The qq row uses <code>qq build --release</code> with Clang <code>-O3</code> and release bounds checks. Use <code>RUSTFLAGS='-C link-arg=-fuse-ld=lld'</code> when preparing Rust to reproduce its linker setting. The programs use different parser libraries and safety settings.</p>
-    <p><a href="<!--streamingSource-->">Read the programs and run instructions at <!--streamingRevision--></a> · <a href="qq-data.json" download>Raw samples and build receipts</a>. The recorded executable sizes exclude shared libraries. Go links statically in this run.</p>
+    <p>The qq row uses the default <code>qq build --release</code> command with release bounds checks. The C17 row uses Clang <code>-O3</code>. Use <code>RUSTFLAGS='-C link-arg=-fuse-ld=lld'</code> when preparing Rust to reproduce its linker setting. The programs use different parser libraries and safety settings.</p>
+    <p><a href="<!--streamingSource-->">Read the programs and run instructions at <!--streamingRevision--></a> · <a href="qq-data.json" download>Raw samples and build receipts</a>. Recorded sizes are for stripped executables only and exclude shared libraries. Go links statically in this run.</p>
   </details>
 </div>
 <h2 id="agents">Earlier coding agent trials</h2>
