@@ -91,7 +91,7 @@ units = ["trust"]</code></pre><button aria-label="Copy code" title="Copy code" h
 members = ["apps/app", "libs/units"]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Run <code>qq sync</code> from the root to resolve the workspace and write its <code>qq.lock</code>. Run <code>qq test --workspace</code> to test all declared members.</p>
 <h2 id="native-links">Link native code</h2>
-<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. The <a href="https://github.com/qq-core/qq/blob/3a239e21b8c9624553d4d95d5c748e117eb7e916/examples/sqlite/README.md">SQLite example</a> declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
+<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. The <a href="https://github.com/qq-core/qq/blob/6151fe66b29fedfd679be02a9f8524db8f90c205/examples/sqlite/README.md">SQLite example</a> declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
 <p>To bundle C code with a package, list its source files in <code>c_sources</code> and its header directories in <code>include_dirs</code>. Both paths are relative to the package that declares them.</p>
 <div class="clip"><pre tabindex="0"><code>[link]
 c_sources = ["src/bridge.c"]
