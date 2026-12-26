@@ -204,10 +204,15 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const programs = Object.fromEntries(comparisons.map(key=>[
     key,times(key)+source(key,report.source_updates[key],html,repo)
   ]))
+  const cpu = method.cpu_affinity[0]
+  const platform = [method.cpu.replaceAll(/\((R|TM)\)/g,''),snapshot.platform,'CPU '+cpu].join(' · ')
+  const command = `GOTOOLCHAIN=${snapshot.versions.Go} taskset -c ${cpu} python3 -B bench/apps/run.py --runs ${method.runs} --rss --json`
   const body = template('benchmarks.html',{
     download,controls:controls('Compare programs by',metrics.map(([label])=>label)),overview:overview(),
     ...programs,difference,width,height,cells:count(width*height),runs:method.runs,
     checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
+    platform:html(platform),command:html(command),
+    runners:repo+'/blob/'+sourceRevision+'/bench/apps/README.md#separate-runners',
     agents:agents.html,programCount:agents.programCount
   })
   return {body,scores}

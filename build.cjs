@@ -123,7 +123,7 @@ function save(file, contents) {
     if (slug !== 'index') {
       fs.mkdirSync(path.join(site, slug), {recursive:true})
       file = slug+'/index.html'
-      if (slug !== 'play') contents = contents.replaceAll('href="#', 'href="'+slug+'/#')
+      contents = contents.replaceAll('href="#', 'href="'+slug+'/#')
     }
     contents = contents.replace(/(href|action)="([\w-]+)\.html(?=["?#])/g, (_, attr, name) => attr+'="'+(name === 'index' ? './' : name+'/'))
   }
@@ -177,7 +177,7 @@ function page(slug, title, cls, body, scripts, style='home') {
 <link rel="stylesheet" href="${style}.css">
 </head>
 <body class="${cls}"><a class="skip" href="#main">Skip to content</a>${header}
-<main id="main">${body}</main>
+<main id="main" tabindex="-1">${body}</main>
 ${footer}${tags ? clipboard : ''}
 ${tags}</body></html>`)
 }

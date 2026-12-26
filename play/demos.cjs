@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const http = require('node:http')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
+const navigation = require('./navigation.cjs')
 const readQueue = require('./reader_queue.cjs')
 const {chromium} = require(process.argv[2] || 'playwright')
 const root = path.resolve(__dirname, '..')
@@ -234,6 +235,10 @@ async function benchmarks(page, origin) {
   await page.waitForSelector('#reports .program-source [data-panel=Python]')
   assert.equal(await page.locator('#method a[href*="/tree/"]').getAttribute('href'),
     'https://github.com/qq-core/qq/tree/'+snapshot.compiler_revision)
+  const command = await page.locator('#method pre code').textContent()
+  assert(command.includes(`GOTOOLCHAIN=${snapshot.versions.Go} taskset -c ${snapshot.method.cpu_affinity[0]} python3 -B bench/apps/run.py --runs ${snapshot.method.runs} --rss --json`))
+  assert.match(await page.locator('#method').textContent(),/qq build --release/)
+  assert.match(await page.locator('#runners a').getAttribute('href'),/\/bench\/apps\/README\.md#separate-runners$/)
   for (const [name,measure] of [['Run time',runtime],['Source tokens',tokens],['Peak memory',p=>count(p.peak_kib)]]) {
     await page.click('#programs [data-show="'+name+'"]')
     const table = page.locator('#programs table:visible')
@@ -395,6 +400,7 @@ async function main() {
     for (const offline of [false,'http','file']) await wave(browser,offline,origin)
     for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
     await readQueue(browser,origin)
+    await navigation(browser,origin)
     const page = await browser.newPage({hasTouch:true})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))

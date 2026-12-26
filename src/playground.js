@@ -358,13 +358,13 @@ function startPlayground(selectTab) {
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
     const topic = url.hash.slice(1) || url.searchParams.get('view')
-    const example = Object.hasOwn(programs,preset) ? preset : name || 'links'
     const on = sample ? url.pathname === playground.pathname : history.state?.expanded === true
     let view = 'try'
     if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'
     else if (sample && !on && (topic === 'how' || topic === 'memory')) view = 'safe'
     else if (sample && !on && topic !== 'play' && !preset) view = 'speed'
-    showView(view,example)
+    const fallback = view === 'try' ? 'links' : name || 'links'
+    showView(view,Object.hasOwn(programs,preset) ? preset : fallback)
     if (on !== expanded()) expand(on,false)
   }
   window.addEventListener('popstate',restore)

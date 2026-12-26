@@ -31,9 +31,17 @@
   </details>
   <details id="method">
     <summary>Run locally</summary>
-    <p id="runners">Unpack the <a href="apps.zip" download>source ZIP</a>, install the dependencies in the README and run this command from the extracted folder.</p>
-    <pre tabindex="0"><code>QQ_BIN="$HOME/.qq/bin/qq" python3 -B bench/apps/run.py --runs <!--runs--></code></pre>
-    <p>We used <a href="<!--checkout-->"><!--version--> at <!--revision--></a>.</p>
+    <p>Unpack the <a href="apps.zip" download>source ZIP</a> and install the dependencies in its README. Set <code>QQ_BIN</code> to the compiler built from <a href="<!--checkout-->"><!--version--> at <!--revision--></a>.</p>
+    <pre tabindex="0"><code>export QQ_BIN=/path/to/qq/bin/qq
+<!--command--></code></pre>
+    <p class="fine"><!--platform-->. Pick an available CPU on another Linux host. On Apple Silicon macOS, omit <code>taskset</code> and <code>--rss</code>.</p>
+    <p>We used <code>qq build --release</code> with the default Linux target and Clang <code>-O3</code>. We report the median of <!--runs--> runs after one warmup. Each sample includes startup, file I/O and exit. Peak memory comes from a separate run.</p>
+    <p>The three jobs above match the reference byte for byte in every language. The raw samples also include HTML extraction, where the runner checks the decoded JSON.</p>
+    <p>We count production source with <code>o200k_base</code> after <code>qq fmt --pretty</code> for qq. The other languages use checked-in formatting. Source panels show the full counts for the original files.</p>
+  </details>
+  <details id="runners">
+    <summary>More programs to try</summary>
+    <p><a href="<!--runners-->">qq-data, qq-rg, qq-http, qq-gzip and qq-hash</a> have their own runners. Run them from the linked source checkout.</p>
   </details>
 </div>
 <h2 id="agents">Coding agent trials</h2>

@@ -23,6 +23,13 @@ function decodeBytes(s) {
   refresh()
   system.addEventListener('change', refresh)
   document.addEventListener('DOMContentLoaded', () => {
+    const skip = document.querySelector('.skip'), main = document.getElementById('main')
+    if (skip && main) skip.onclick = event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      event.preventDefault()
+      main.focus({preventScroll:true})
+      main.scrollIntoView()
+    }
     document.getElementById('theme').onclick = () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
       mode = next === preferred() ? null : next
