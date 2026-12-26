@@ -1,0 +1,18 @@
+main() uses io alloc:
+  scan(arg(1), 250) !badint:
+    puts("Expected /path status ms")
+
+!scan(s str, limit uint) uses io alloc:
+  errors = 0
+  slow = 0
+  for line in str.lines(s):
+    if line.len == 0: continue
+    fields = str.split(line, " ")
+    path = fields.next() ?? ""
+    status = fields.next_u64()?
+    ms = fields.next_u64()?
+    if 500 <= status < 600: errors++
+    if ms > limit:
+      slow++
+      puts(f"{path} took {ms} ms")
+  puts(f"Slow: {slow}   5xx: {errors}")

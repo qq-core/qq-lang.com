@@ -19,20 +19,23 @@
         </div>
       </div>
     </div>
-<div class="verdict" role="status"><span id="finding">Line 3 borrows the name with <code>&amp;seat</code>. Line 4 reads it with <code>*name</code>.</span></div>
+<div class="verdict">
+  <span role="status" id="finding">Line 3 borrows <code>seat</code>. Line 4 reads Cocoa’s name through <code>*name</code>.</span>
+  <button id="diagnostic" aria-controls="ferry-log" aria-expanded="false" hidden>Compiler output</button>
 </div>
-<details class="borrow-check"><summary>How qq checks the borrow</summary>
+<pre id="ferry-log" hidden></pre>
+</div>
 <div class="borrow">
- <div class="reason">
- <p>At compile time, qq builds a safety control-flow graph (SCFG). It tracks where <code>name</code> borrows <code>seat</code> and which paths can change <code>seat</code> before the printer reads it.</p>
- <p id="route-note">Here the printer can read the name without copying it. Nothing changes the booking between <code>&amp;seat</code> and <code>*name</code>.</p>
- </div>
- <div class="trace">
- <!--diagrams-->
- <button id="early" hidden>Try an early return</button>
- </div>
+  <div class="reason">
+    <<!--subheading--> id="graph-title">How qq checks memory</<!--subheading-->>
+    <p>qq builds a safety control-flow graph (SCFG) for each function. The compiler tracks who owns each value through branches and loops. It works back from each read to see where a borrow must stay valid.</p>
+    <p>When a buffer goes out of scope, qq frees it, even on an early return or error. Move the buffer and its new owner takes over.</p>
+  </div>
+  <div class="trace">
+    <!--diagrams-->
+    <p id="route-note">The printer reads directly from <code>seat</code>. If the booking can change before that read, qq rejects the program at compile time.</p>
+    <button id="early" hidden>Try an early return</button>
+  </div>
 </div>
-<details id="diagnostic" hidden><summary>Compiler output</summary><pre id="ferry-log"></pre></details>
-</details>
 <script type="application/json" id="booking-source"><!--programs--></script>
 </section>

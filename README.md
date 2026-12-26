@@ -1,6 +1,6 @@
 # [qq-lang.com](https://qq-lang.com)
 
-[qq](https://github.com/qq-core/qq) is a general-purpose language for coding agents. The [homepage](https://qq-lang.com/) lets you compare timings, change a ferry booking, run a program or rebuild Dead Shift in your browser.
+[qq](https://github.com/qq-core/qq) is a general-purpose language for coding agents. Try the [HTTP log example](https://qq-lang.com/play/?example=requests) in your browser. Change the threshold from 250 to 100 and run it again to see which requests took longer than 100 ms.
 
 [Get started](https://qq-lang.com/learn/) · [Download](https://qq-lang.com/download/) · [Docs](https://qq-lang.com/docs/) · [Playground](https://qq-lang.com/play/) · [Benchmarks](https://qq-lang.com/benchmarks/)
 

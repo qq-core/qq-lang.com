@@ -20,7 +20,7 @@ const diagrams={
  keep:'<code>"Cocoa"</code>'+step+borrow+step+read,
  rejected:borrow+merge+read,
  moved:merge+borrow+step+read,
- early:borrow+paths+`<div><div>${step}${read}</div><div>${step}<code>return</code></div></div>`
+ early:borrow+paths+`<div class="branches">${step}${read}${step}<code>return</code></div>`
 }
 
 function render({run,compiler,template,highlight}) {
@@ -44,7 +44,7 @@ function render({run,compiler,template,highlight}) {
     ...require('./icons.cjs'),diagrams:paths,guest:'Cocoa',
     source:highlight(programs.keep).split('\n').map(l=>'<span>'+l+'</span>').join('\n'),
     programs:JSON.stringify(programs).replaceAll('<','\\u003c'),
-    heading:home?'h2':'h1',
+    heading:home?'h2':'h1',subheading:home?'h3':'h2',
     panel:home?'hidden role="tabpanel" aria-labelledby="tab-safe"':'aria-labelledby="memory"'
   })
 }

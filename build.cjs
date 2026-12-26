@@ -97,7 +97,7 @@ function assetURL(file) {
   return file+'?v='+versions.get(file)
 }
 function save(file, contents) {
-  if (/\.(css|js|svg|wasm)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
+  if (/\.(css|js|svg|png|wasm)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
   if (file.endsWith('.html')) contents = contents.replace('href="qq.svg"', 'href="'+favicon+'"')
   fs.writeFileSync(path.join(out, file), contents)
   if (file.startsWith('local-')) return
@@ -105,7 +105,7 @@ function save(file, contents) {
     const slug = file.slice(0,-5)
     const route = slug === 'index' ? '' : slug+'/'
     urls.push(origin + route)
-    contents = contents.replace(/(data-src|src|href)="([\w-]+\.(?:css|js|svg))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
+    contents = contents.replace(/(data-src|src|href)="([\w-]+\.(?:css|js|svg|png))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
     assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
     const description = html(descriptions[slug])
     const title = contents.match(/<title>(.*?)<\/title>/)[1]
@@ -195,11 +195,11 @@ ${tags}</body></html>`)
 
 const examples = {
   links: ['Extract links', 'HTML', '<a href="/docs">Read <b>the docs</b></a>', 'Read the docs -> /docs'],
+  requests: ['HTTP logs', 'Path, status, ms', '/docs 200 18\n/search 200 163\n/checkout 503 842', '/checkout took 842 ms\nSlow: 1   5xx: 1'],
   latency: ['Latency', 'Milliseconds', '8 21 7 16 67 4 12 44 19 97 9 28 10 27 231 3 16 14 11 1230 2 8 19 26 641', 'p50 = 16 ms\np95 = 641 ms\np100 = 1230 ms'],
   counts: ['Word counts', 'Words', 'Go go qq QQ qq', 'go 2\nqq 3'],
   packet: ['Binary packet', 'Hex', '000668656c6c6f21', '6 B -> hello!'],
   fib: ['Fibonacci', '', null, '6765'],
-  sum: ['Sum', '', null, '55'],
   hello: ['Hello, world', '', null, 'hello from qq']
 }
 
@@ -276,9 +276,10 @@ async function main() {
     fs.mkdirSync(path.join(dir,'skills','qq'),{recursive:true})
   }
   for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','ticket.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
-  save('home.css',['playground','ticket','home','editor'].map(name=>read('src/'+name+'.css')).join('\n'))
+  save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
+  for (const name of ['orbit','route','flame']) save(name+'.png',fs.readFileSync(path.join(__dirname,'brand/examples',name+'.png')))
   for (const file of ['wave','quokka','pack','book','ferry','alpine']) save(file+'.svg',read('brand/'+file+'.svg'))
   save('alpine-night.svg',require('./brand/night.cjs')(read('brand/alpine.svg')))
   save('sans.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexsans.woff2')))

@@ -41,7 +41,27 @@ function revealSourceRange(start, end) {
     offset = next
   }
 }
-function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
+function status(message,timing) {
+  const box=el('status')
+  if (!timing) {
+    box.removeAttribute('title')
+    box.textContent=message.endsWith('…') ? message : message + '.'
+    return
+  }
+  const time=ms=>{
+    const value=document.createElement('b')
+    const us=Math.round(ms*1000)
+    if (!us) {
+      value.textContent='—'
+      value.title='The browser clock did not advance during this step.'
+      value.setAttribute('aria-label',value.title)
+    } else value.textContent=us<1000 ? us+' µs' : Math.round(us/100)/10+' ms'
+    return value
+  }
+  box.title='Compile includes building and loading the WebAssembly program. Run includes initialization and execution. Both exclude downloading the compiler.'
+  box.replaceChildren('Compile ',time(timing.compile),' · Run ',time(timing.run))
+}
+
 function show(value, error = false, byteColumns = true) {
   output.textContent = value || 'No output'
   output.classList.toggle('error',error)
@@ -82,8 +102,8 @@ async function run() {
     if(signal.aborted)return
     const log=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
     show(log,!result.ok,result.byteColumns)
-    status(result.ok?'Ran in this browser':'Check the output')
-    current.log={value:log,error:!result.ok,byteColumns:result.byteColumns}
+    current.log={value:log,error:!result.ok,byteColumns:result.byteColumns,timing:result.timing}
+    status(result.ok?'Ran in this browser':'Check the output',result.ok && result.timing)
   } catch (e) {
     if(!signal.aborted){show('Could not load the qq compiler. Press Run to retry.',true);status('Unavailable')}
   } finally { if(running===task)idle() }
@@ -123,6 +143,7 @@ function draw(view) {
     const indent = line.match(/^\s*/)[0].replaceAll('\t','    ').length
     return '<span style="--indent:'+Math.min(indent+3,16)+'ch">'+line+'</span>'
   }).join('\n')
+  reading.style.setProperty('--digits',String(reading.childElementCount).length)
   el('mixed').hidden = !view.mixed
   reading.scrollLeft = 0
   align(source)
@@ -206,7 +227,7 @@ editor.onpointerleave = reading.onpointerleave = caret
 editor.onpointermove = event => {
   if (event.pointerType!=='mouse' || !lines.length) return
   const css = getComputedStyle(source)
-  const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop - parseFloat(css.paddingTop)
+  const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop
   matchLine(1+Math.floor(y/parseFloat(css.lineHeight)))
 }
 reading.onpointerover = event => {
@@ -292,7 +313,7 @@ function choose(n,reset=false) {
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
   if(current.log)show(current.log.value,current.log.error,current.log.byteColumns)
   else show('Run to see the result.')
-  status('Runs in your browser')
+  status(current.log?.error?'Check the output':current.log?'Runs in your browser':'Edited locally',current.log?.timing)
   paint(true)
 }
 
@@ -410,7 +431,7 @@ function startPlayground(selectTab) {
     }
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
-    const topic = url.hash.slice(1) || url.searchParams.get('view')
+    const topic = url.searchParams.get('view') || url.hash.slice(1)
     const on = sample && base ? url.pathname === playground.pathname : history.state?.expanded === true
     let view = 'try'
     if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'

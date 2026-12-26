@@ -20,16 +20,21 @@
  font:var(--scale)/var(--line) var(--mono);margin:0;padding:var(--inset) 0;white-space:pre-wrap
 }
 .loc,#printer>span{display:inline-block;vertical-align:top;width:100%;padding-inline:0 var(--side)}
-.loc::before,#printer>span::before,.editor::before{
+#printer,#reading{counter-reset:line}
+:is(#printer,#reading)>span::before{counter-increment:line;content:counter(line);content:counter(line) / ""}
+.loc::before,:is(#printer,#reading)>span::before,.editor::before{
  display:inline-block;vertical-align:baseline;font:inherit;text-align:right;box-sizing:border-box;
  color:var(--soft);width:calc(var(--gutter) + var(--side));padding-right:calc(var(--side) + 4px);margin:0;user-select:none
 }
 .loc::before{content:attr(data-line);content:attr(data-line) / ""}
-.editor{isolation:isolate;--shift:0px;--rail-width:calc(var(--side) + max(var(--gutter),9px + var(--digits,2) * 1ch))}
+.editor{isolation:isolate;--shift:0px}
+.editor,#reading{--rail-width:calc(var(--side) + max(var(--gutter),9px + var(--digits,2) * 1ch))}
 .editor::before,.editor.following::after{transform:translateY(var(--shift))}
+.editor::before,#reading>span::before{
+ position:absolute;pointer-events:none;top:0;left:0;width:var(--rail-width);text-indent:0
+}
 .editor::before{
- content:attr(data-lines);content:attr(data-lines) / "";white-space:pre;
- position:absolute;pointer-events:none;top:var(--inset);left:0;width:var(--rail-width)
+ content:attr(data-lines);content:attr(data-lines) / "";white-space:pre
 }
 .editor #syntax,.editor #source{left:var(--rail-width);padding-left:0}
 .editor #source{width:calc(100% - var(--rail-width))}
@@ -37,14 +42,11 @@
  --pan:0px;min-width:calc(100% - var(--rail-width));
  transform:translate(calc(-1 * var(--pan)),var(--shift));clip-path:inset(0 0 0 var(--pan))
 }
-.play .editor,.play #reading,.tabs-home:not(.expanded) .play :is(.editor,#reading){font-size:var(--scale)}
 @media(max-width:1150px){
  :is(.sample-text,.play,.safety){--side:12px;--gutter:26px}
 }
 @media(min-width:761px) and (max-width:980px){
  .play{--scale:clamp(12.1px,1.52vw,13px)}
- .editor{--rail-width:var(--side)}
- .editor::before{display:none}
 }
 @media(max-width:540px),(min-width:761px) and (max-width:875px){
  :is(.sample-text,.play,.safety){--side:10px}
@@ -57,8 +59,10 @@
 }
 @media(max-width:435px){
  .play{--scale:clamp(11.25px,3.38vw,13px)}
- .editor{--rail-width:var(--side)}
- .editor::before{display:none}
+}
+@media(max-width:435px),(min-width:761px) and (max-width:980px){
+ .editor,#reading{--rail-width:var(--side)}
+ .editor::before,#reading>span::before{display:none}
 }
 @media(max-width:375px){
  .play{--side:6px}

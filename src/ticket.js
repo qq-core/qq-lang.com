@@ -1,22 +1,22 @@
 (()=>{
  const printer=el('printer'),action=el('ticket-action'),label=action.querySelector('span')
  const panel=printer.closest('.pad'),finding=el('finding'),diagnostic=el('diagnostic')
- const early=el('early'),note=el('route-note')
+ const early=el('early'),note=el('route-note'),log=el('ferry-log')
  const programs=JSON.parse(el('booking-source').textContent)
  const steps={
   keep:{next:'rejected',action:label.textContent,verdict:finding.innerHTML,why:note.innerHTML},
   rejected:{next:'moved',action:'Borrow after the change',line:6,
-   verdict:'Line 6 can’t use the name borrowed on line 3 because line 5 may have changed it.',
-   why:'When the paths rejoin, the borrow must still be valid on both. Only Pip’s branch changes the seat, but that’s enough to stop compilation.'},
+   verdict:'Line 5 can change <code>seat</code> before line 6 reads it through <code>name</code>.',
+   why:'Both branches reach <code>*name</code>. Only one changes <code>seat</code>, but the read has to be valid on both.'},
   moved:{
-   verdict:'Line 5 borrows the name after the seat change, so the printer reads “Pip”.',
-   why:'Both paths reach the borrow after the booking is final. Nothing can change the name before the print call.'},
+   verdict:'Line 5 borrows the name after the booking changes. The printer gets Pip’s name.',
+   why:'The branches now meet before <code>&amp;seat</code>. Whichever passenger gets the seat, the printer reads the final booking.'},
   early:{alternate:'continued',toggle:'Remove return',
    verdict:'Line 6 prints Pip’s ticket and returns. Only Cocoa’s booking can reach line 7.',
-   why:'The write still happens after the borrow. This time the branch that writes to <code>seat</code> exits before <code>*name</code>, so the read is valid.'},
+   why:'Pip can take the seat because <code>return</code> ends that path before the printer reads <code>*name</code>.'},
   continued:{toggle:'Restore return',line:7,
-   verdict:'Without return, the printer can reach line 7 with an invalid reference.',
-   why:'Printing Pip’s ticket doesn’t end the function. The branch now rejoins the path to <code>*name</code> after changing <code>seat</code>.'}
+   verdict:'Line 7 can now read the old borrow after line 5 changes the booking.',
+   why:'Without <code>return</code>, both paths reach <code>*name</code>. Pip’s path has already changed <code>seat</code>.'}
  }
  let state=steps.keep
  async function show(next){
@@ -38,14 +38,19 @@
   panel.dataset.result=path
   for(const flow of document.querySelectorAll('.flow[data-path]'))flow.hidden=flow.dataset.path!==path
   el('passenger').textContent=v.line?'—':result.stdout.trim()
-  el('ferry-log').textContent=v.line?result.stderr.trim():''
+  log.textContent=v.line?result.stderr.trim():''
   diagnostic.hidden=!v.line
-  diagnostic.open=false
+  log.hidden=true
+  diagnostic.setAttribute('aria-expanded','false')
   finding.innerHTML=(v.line?'<b>E130</b> · ':'')+v.verdict
   note.innerHTML=v.why
   label.textContent=v.action||'Start over'
   action.classList.toggle('restart',!v.next)
   early.textContent=v.toggle||'Try an early return'
+ }
+ diagnostic.onclick=()=>{
+  log.hidden=!log.hidden
+  diagnostic.setAttribute('aria-expanded',!log.hidden)
  }
  action.onclick=()=>show(state.next||'keep')
  early.onclick=()=>show(state.alternate||'early')

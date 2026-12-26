@@ -22,6 +22,8 @@ Keep the face, paws and props in view. Cocoa’s fur is `#895742` and the outlin
 
 The [ferry](ferry.svg) appears on the ticket in the [memory safety example](https://qq-lang.com/safety/). [Dead Shift](../dead-shift/) uses the [courtyard](dead-shift/court.jpg) and three pixel icons for [mint zombies](dead-shift/zombie.svg), [moon gravity](dead-shift/moon.svg) and [rapid fire](dead-shift/shells.svg).
 
+The [Built with qq thumbnails](examples/) show the orbit simulation, terrain route and flame graph from the [live examples](https://qq-lang.com/?example=links).
+
 ## Type and colour
 
 Use [IBM Plex Sans](ibmplexsans.woff2) for headings, controls and prose. Use [IBM Plex Mono](ibmplexmono.woff2) for code, commands and versions. Keep the [Sans](ibmplexsans-OFL.txt) and [Mono](ibmplexmono-OFL.txt) licences with the fonts.
