@@ -27,11 +27,12 @@ _compile(files const []str) int:
  ctx.files.push(ast.File{=path =src})
  toks=lex.lex_vec(&ctx,0,src)
  if ctx.errs!=0: return 1
- _=prs.parse_module(&ctx,if game: "game" else: "main",0,toks)
+ scratch=prs.scratch_new()
+ _=prs.parse_module_with(&ctx,if game: "game" else: "main",0,&toks,&scratch)
  if ctx.errs!=0: return 1
  for d in ctx.decls:
   if !game&&d.kind==ast.DK_EXTERN {io.eprintln("External functions are unavailable in the playground.");return 1}
- if !play_std.load(&ctx,files): return 1
+ if !play_std.load(&ctx,files,scratch.prelude): return 1
  // The ferry example asks for a separate, check-only SCFG pass.
  if !game&&trust { _scfg() }!=0:
   sm=chk.check_ex(&ctx,false,false,false,0,safety_cfg_cutover=true)

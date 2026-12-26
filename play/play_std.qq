@@ -9,10 +9,10 @@ _request(files const []str,seen *map.StrMap,queue *Vec<str>,name str) uint uses 
  queue.len
 
 /// Resolve explicit and implicit imports from the bundled sources only.
-load(ctx *Ctx,files const []str) bool uses alloc mem io:
+load(ctx *Ctx,files const []str,root_prelude byte) bool uses alloc mem io:
  seen=map.str_new();queue=vec.new<str>();refs=vec.new<str>()
  marks=map.str_new();miss=map.str_new()
- pe=0;pt=0;first=peer_refs.Start{}
+ pe=0;first=peer_refs.Start{}
  toks=vec.new<tok.Tok>();ind=vec.new<uint>();scratch=prs.scratch_new()
  while true:
   m=ctx.mods[ctx.mods.len-1]
@@ -26,7 +26,7 @@ load(ctx *Ctx,files const []str) bool uses alloc mem io:
     err_code(ctx,"E108",m.file,imp.line,imp.col,msg)
     return false
    ctx.imports[m.imp_s+i].target=target
-  prelude=imports.collect_prelude_refs(ctx,m,pe,pt)
+  prelude=imports.collect_prelude_refs(ctx,m,if ctx.mods.len==1: root_prelude else: scratch.prelude)
   if (prelude&1)!=0: _=_request(files,&seen,&queue,"vec")
   if (prelude&2)!=0: _=_request(files,&seen,&queue,"str")
   refs.clear()
@@ -35,7 +35,7 @@ load(ctx *Ctx,files const []str) bool uses alloc mem io:
   peer_refs.prune(&ra,m,first)
   for name in refs: _=_request(files,&seen,&queue,name)
   if ctx.mods.len>queue.len: return true
-  pe=ctx.exprs.len;pt=ctx.tys.len;first=peer_refs.start(ctx)
+  pe=ctx.exprs.len;first=peer_refs.start(ctx)
   name=queue[ctx.mods.len-1]
   fi=ctx.files.len
   lib=play_std_sources.local(name)==0
