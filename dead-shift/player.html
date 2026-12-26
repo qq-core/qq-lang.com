@@ -235,7 +235,7 @@ let pixels=1920*1080,slow=0,area=pixels
 // This factory runs beside the game or on the page. Only the fixed renderer
 // receives browser bindings. The editable module has a separate instance and ABI.
 function openRenderer(canvas,module,notify){
- let parts,gl
+ let parts,gl,pollTimer
  const state={out(message){throw Error(message||'The scene shader failed to compile.')}}
  const imports=createWebImports(worker_doc(canvas),state)
  imports.env.upload_parts=usage=>gl.bufferData(gl.ARRAY_BUFFER,parts,usage)
@@ -251,8 +251,20 @@ function openRenderer(canvas,module,notify){
   try{r.main();notify({restored:true})}
   catch(e){notify({error:e.message||'Cannot restore the scene.'})}
  })
+ // Pace the animated title and the game alike, on the page or in a worker.
+ function poll(){
+  if(!gl.isContextLost()&&r.busy(0))pollTimer=setTimeout(poll,1)
+  else notify({calls:[]})
+ }
  return {
-  view:r.view,present:r.present,resize:r.resize,busy:r.busy,
+  view:r.view,resize:r.resize,
+  cancel(){clearTimeout(pollTimer)},
+  present(electric){
+   r.present(electric)
+   if(!r.busy(1))return false
+   pollTimer=setTimeout(poll,1)
+   return true
+  },
   submit(pass,bytes,n){
    // The game reuses this range for its next batch. Upload synchronously.
    parts=bytes
@@ -547,10 +559,6 @@ function runGame(){
   transfer.push(copy.buffer)
   return copy
  }
- function poll(){
-  if(!paused&&renderer.busy(0))setTimeout(poll,1)
-  else self.postMessage({calls:[]})
- }
  const env=Object.assign(Object.create(null),{
   sin,cos,atan2,
   trap(n){throw Error('qq trap '+n)},
@@ -588,13 +596,18 @@ function runGame(){
    if(data.canvas){
     // A queued frame may arrive after WebGL invalidates all object handles.
     renderer=openRenderer(data.canvas,data.module,d=>{
-     paused=!!d.lost
+     if(d.lost||d.restored)paused=!!d.lost
      self.postMessage(d)
     })
     self.postMessage({active:true})
     return
    }
-   if(data.resize){if(!paused)renderer.resize(...data.resize);return}
+   if(data.resize){
+    if(!paused)renderer.resize(...data.resize)
+    self.postMessage({calls:[]})
+    return
+   }
+   let busy=false
    calls=[];transfer=[];count=0
    if(data.code){
     const mod=new WebAssembly.Module(data.code)
@@ -609,13 +622,11 @@ function runGame(){
     if(input?.buffer!==game.memory.buffer)input=new Float32Array(game.memory.buffer,keys,data.length)
     input.set(data)
     tick()
-    if(!paused)renderer?.present(electric)
+    if(!paused&&renderer)busy=renderer.present(electric)
     emit('present',electric)
    }
    // Deliver the HUD immediately, even when the GPU needs more time.
-   const busy=renderer&&!paused&&data[1]&&renderer.busy(1)
    self.postMessage({calls,rebuilt:data.rebuild,busy},transfer)
-   if(busy)setTimeout(poll,1)
   }catch(error){
    if(data.canvas)self.postMessage({active:false})
    else self.postMessage({error:error.message||'Cannot draw the scene.'})
@@ -623,15 +634,19 @@ function runGame(){
  }
 }
 
-let worker,renderer,timer,waiting=false,redraw=false,ready=false
-let lost=false,rebuildPending=false,firstFrame=true
+let worker,renderer,waiting,redraw=false,ready=false
+let lost=false,rebuildPending=false,firstFrame=true,pendingSize
 const input=new Float32Array(14)
+function waitForGraphics(data){
+ if(data)worker.postMessage(data)
+ waiting=setTimeout(()=>fail(Error('Graphics stopped responding.')),10000)
+}
 function send(data,transfer){
- waiting=true
  worker.postMessage(data,transfer)
- timer=setTimeout(()=>fail(Error('The game stopped responding. Check for a loop.')),3000)
+ waiting=setTimeout(()=>fail(Error('The game stopped responding. Check for a loop.')),3000)
 }
 function attach(glyphs){
+ if(!ready&&parent!==window)parent.postMessage({game:'drawing'},'*')
  font=Array.from(glyphs,Number)
  logo()
  for(const c of document.querySelectorAll('[data-type]'))label(c,c.textContent,undefined,c.id?2:3)
@@ -642,8 +657,6 @@ function startDrawing(){
  action.disabled=false
  $('note').textContent=''
  size()
- // An offscreen iframe can suspend animation frames before the first draw.
- if(state==='title'){send(input);schedule()}
 }
 function view(...args){
  sensitivity=1/args[11]
@@ -652,7 +665,7 @@ function view(...args){
 const draw={view,attach,hud,stock,sound,samples,
  submit:(...args)=>renderer.submit(...args),
  present(electric){
-  if(renderer)renderer.present(electric)
+  if(renderer?.present(electric))waitForGraphics()
   if(firstFrame){
    firstFrame=false
    if(renderer)signalReady()
@@ -661,7 +674,7 @@ const draw={view,attach,hud,stock,sound,samples,
  }
 }
 function signalReady(){
- if(ready||lost||rebuildPending||action.disabled)return
+ if(ready||firstFrame||lost||rebuildPending||action.disabled)return
  ready=true
  if(parent!==window)parent.postMessage({game:'ready'},'*')
 }
@@ -676,6 +689,7 @@ function syncCanvas(){
  }))
 }
 function receive(data){
+ if(!worker)return
  try{
   if(data.error)throw Error(data.error)
   if(data.lost){
@@ -690,7 +704,9 @@ function receive(data){
    lost=false
    rebuildPending=true
   }else{
-   if(!data.busy){clearTimeout(timer);waiting=false}
+   clearTimeout(waiting)
+   waiting=undefined
+   if(data.busy)waitForGraphics()
    for(const [name,...args] of data.calls){
     if((lost||rebuildPending)&&(name==='submit'||name==='present'||name==='view'))continue
     draw[name](...args)
@@ -700,8 +716,9 @@ function receive(data){
   }
   if(rebuildPending&&!waiting){
    rebuildPending=false
-   send({rebuild:true})
-  }else if(redraw&&!waiting)still()
+   // Restoring the scene also uploads its geometry to the new context.
+   waitForGraphics({rebuild:true})
+  }else resumeDrawing()
  }catch(e){fail(e)}
 }
 
@@ -736,6 +753,7 @@ async function launch({code,gpu}){
    }
   }
   if(!worker){
+   if(parent!==window)parent.postMessage({game:'graphics'},'*')
    renderer=openRenderer(screen,module,receive)
    worker=new Worker(url)
   }
@@ -744,14 +762,19 @@ async function launch({code,gpu}){
   worker.onmessage=e=>receive(e.data)
   screen.oncontextmenu=touch.oncontextmenu=e=>e.preventDefault()
   addEventListener('resize',size)
+  if(parent!==window)parent.postMessage({game:'loading'},'*')
   send({code},[code.buffer])
  }catch(e){URL.revokeObjectURL(url);throw e}
 }
 function size(){
  if(action.disabled)return
- // A hidden embed still needs a complete framebuffer for its first draw.
  let width=innerWidth,height=innerHeight
- if(!width||!height){width=320;height=180}
+ // Keep the framebuffer when the expanded editor collapses the player.
+ // A hidden embed still needs a complete framebuffer for its first draw.
+ if(width<=1||height<=1){
+  if(!firstFrame)return
+  width=320;height=180
+ }
  const k=Math.min(devicePixelRatio||1,1080/height,1920/width,Math.sqrt(pixels/(width*height)))
  const w=Math.max(1,Math.round(width*k)),h=Math.max(1,Math.round(height*k))
  area=w*h
@@ -759,21 +782,35 @@ function size(){
  overlay.width=Math.round(width*u)
  overlay.height=Math.round(height*u)
  input[8]=width/height
- const resize=[w,h,pixels>520000]
- if(renderer)renderer.resize(...resize)
- else worker.postMessage({resize})
+ pendingSize=[w,h,pixels>520000]
  painted.length=0
- still()
+ redraw=true
+ resumeDrawing()
 }
-
-function still(){
- redraw=false
- if(state==='playing'||state==='title'||action.disabled)return
- if(waiting){redraw=true;return}
- input.fill(0,0,8)
- input.fill(0,9)
- input[1]=reset?0:2
- send(input)
+function resumeDrawing(){
+ if(waiting||action.disabled||lost||resting&&!firstFrame)return
+ // Keep only the latest size. Do not time a game tick behind a canvas resize.
+ if(pendingSize){
+  const resize=pendingSize
+  pendingSize=null
+  if(!renderer){
+   waitForGraphics({resize})
+   return
+  }
+  renderer.resize(...resize)
+ }
+ if(redraw){
+  redraw=false
+  // An offscreen iframe can suspend animation frames before the first draw.
+  if(firstFrame&&state==='title')send(input)
+  else if(state!=='playing'&&state!=='title'){
+   input.fill(0,0,8)
+   input.fill(0,9)
+   input[1]=reset?0:2
+   send(input)
+  }
+ }
+ if(state==='playing'||state==='title')schedule()
 }
 let last=0,scheduled=false
 let dx=0,dy=0,shoot=false,tap=false,reload=false,jumpTap=false
@@ -786,14 +823,14 @@ addEventListener('message',e=>{
  if(e.source!==parent||typeof e.data?.pauseDemo!=='boolean')return
  resting=e.data.pauseDemo
  if(resting)stop()
- else if(state==='title'||state==='playing')schedule()
+ else resumeDrawing()
 })
 function schedule(){
- if(!resting&&!scheduled){scheduled=true;requestAnimationFrame(frame)}
+ if(!waiting&&!resting&&!scheduled){scheduled=true;requestAnimationFrame(frame)}
 }
 function frame(ms){
  scheduled=false
- if(action.disabled||state!=='playing'&&state!=='title')return
+ if(resting||action.disabled||state!=='playing'&&state!=='title')return
  if(!waiting&&(state==='playing'||ms-last>=33)){
   const elapsed=Math.max(0,ms-last)
   // A worker can deliver frames in bursts. Count time over budget, capped per stall.
@@ -803,6 +840,7 @@ function frame(ms){
     slow=0
     pixels=Math.max(128000,area*.56)
     size()
+    if(waiting)return
    }
   }
   const dt=Math.min(.08,elapsed/1000)
@@ -1085,8 +1123,10 @@ function fail(e){
  action.disabled=menu.hidden=true
  $('err').hidden=false
  $('err').textContent=e.message
- clearTimeout(timer)
+ clearTimeout(waiting)
+ renderer?.cancel()
  worker?.terminate()
+ worker=null
  if(parent!==window)parent.postMessage({game:'error',error:e.message},'*')
  else console.error(e)
 }

@@ -126,7 +126,7 @@ async function narrow(browser, name, width, gpu, origin) {
 }
 
 // Check what reaches the game when the frame gets touch events without pointer events.
-async function touchDrag(page,frame) {
+async function touchDrag(page,gamePanel,frame) {
   const game=await frame.contentFrame()
   // Start can arrive before the parent sees the scrolled-in frame.
   const pause=pauseDemo=>frame.evaluate((f,pauseDemo)=>f.contentWindow.postMessage({pauseDemo},'*'),pauseDemo)
@@ -139,20 +139,27 @@ async function touchDrag(page,frame) {
     for (const type of ['pointerdown','pointermove','pointerup','pointercancel']) {
       addEventListener(type,e=>e.stopImmediatePropagation(),true)
     }
-  })
-  // Only the sandboxed game has an opaque origin on the HTTP page.
-  const player=page.workers().findLast(w=>w.url().startsWith('blob:null/'))
-  const controls=(strafe,fire)=>player.evaluate(([x,f])=>new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error(`Missing strafe=${x} fire=${f}`)),3000)
-    function check({data}){
-      const direction=data[3]<-.9 ? -1 : data[3]
-      if(direction!==x||data[6]!==f)return
-      clearTimeout(timer)
-      removeEventListener('message',check)
-      resolve()
+    // Follow the replacement frame's worker and record inputs it has drawn.
+    const post = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function(data,...args) {
+      if (data instanceof Float32Array) {
+        const pair = [data[3]<-.9 ? -1 : data[3],data[6]]
+        this.addEventListener('message',e=>{
+          if (e.data.calls?.some(([name])=>name==='present')) window.touchTick=pair
+        },{once:true})
+      }
+      return post.call(this,data,...args)
     }
-    addEventListener('message',check)
-  }),[strafe,fire])
+  })
+  async function controls(strafe,fire) {
+    try {
+      await game.waitForFunction(([x,f])=>window.touchTick?.[0]===x&&window.touchTick[1]===f,
+        [strafe,fire],{polling:50,timeout:30_000})
+    } catch (cause) {
+      const diagnostic = await gamePanel.locator('#diagnostic').textContent({timeout:1000}).catch(()=>null)
+      throw new Error(`Missing strafe=${strafe} fire=${fire}${diagnostic ? ' · '+diagnostic : ''}`,{cause})
+    }
+  }
   const stick=game.locator('#stick'), atRest=await stick.boundingBox()
   const area=await game.locator('#screen').boundingBox()
   const fire=await game.locator('#shoot').boundingBox()
@@ -173,6 +180,7 @@ async function touchDrag(page,frame) {
   assert.deepEqual(await stick.boundingBox(),atRest)
   await cdp.detach()
   await game.locator('#hold').tap()
+  console.log('SITE_DEAD_SHIFT_TOUCH_OK strafe, fire and release reached the live game')
 }
 
 async function downloads(page, origin) {
@@ -461,24 +469,15 @@ async function main() {
     await page.setViewportSize({width:932,height:430})
     await page.tap('#tab-game')
     const game = page.locator('qq-game')
-    const ready = game.locator('#status[data-state=ready]'), rebuild = game.locator('#rebuild')
-    await ready.waitFor()
+    await game.locator('#status[data-state=ready]').waitFor()
     // The renderer is browsable, but only the game goes to the in-browser compiler.
     await game.getByRole('tab',{name:'renderer.qq'}).click()
     assert(!await game.locator('.sheet:visible textarea').isEditable())
     const present = game.locator('#outline option').filter({hasText:'present()'})
     await game.locator('#outline').selectOption({label:await present.textContent()})
     assert.match(await game.locator('.sheet:visible .hit').innerText(),/^present\(/)
-    // Rotation into the stacked layout must release the source-only pause.
-    await game.locator('#stretch').tap()
-    await page.setViewportSize({width:390,height:844})
-    await game.locator('#stretch[aria-pressed=false]').waitFor({state:'attached'})
-    // Editing below the canvas can leave the entire player above the viewport.
-    await rebuild.evaluate(button=>button.scrollIntoView({block:'start'}))
-    await rebuild.tap()
-    await ready.waitFor()
-    const frame = await game.locator('iframe').elementHandle()
-    await touchDrag(page,frame)
+    const frame = await require('./game_rotation.cjs')(page,game)
+    await touchDrag(page,game,frame)
     await require('./game_build.cjs')(page,game,frame)
     await page.click('#tab-try')
     assert.equal(await page.textContent('#out'),'Cocoa')

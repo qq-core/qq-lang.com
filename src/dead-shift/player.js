@@ -1,5 +1,6 @@
 let timer, task, pending, player, current, buildInfo
 let seen=true
+const startupPhases=['graphics','loading','drawing']
 
 $('focus').onclick=()=>expand(!expanded())
 host.focusMode=on=>{
@@ -8,16 +9,23 @@ host.focusMode=on=>{
   button.setAttribute('aria-label',button.title=on?'Exit expanded view':'Expand playground')
   host.toggleAttribute('zoom',on)
 }
+function clearStartupTimer(){
+  clearTimeout(timer)
+  timer=undefined
+}
+function watchStartup(progress=false){
+  if(progress)clearStartupTimer()
+  if(pending&&!document.hidden&&!host.hidden&&timer===undefined){
+    timer=setTimeout(()=>failBuild('The player did not start. Check WebGL 2 support and the game loop.'),10000)
+  }
+}
 function visibility(){
   const hidden=document.hidden||host.hidden
   const pauseDemo=hidden||!seen||$('workbench').classList.contains('wide')
   player?.contentWindow?.postMessage({pauseDemo},'*')
-  clearTimeout(timer)
-  if(hidden)return
-  if(pending){
-    if(!pending.isConnected)$('player').append(pending)
-    timer=setTimeout(()=>failBuild('The player did not start. Check WebGL 2 support and the game loop.'),10000)
-  }
+  if(hidden){clearStartupTimer();return}
+  if(pending&&!pending.isConnected)$('player').append(pending)
+  watchStartup()
 }
 host.visibility=visibility
 document.addEventListener('visibilitychange',visibility)
@@ -34,7 +42,7 @@ if(window.IntersectionObserver){
 }
 
 function finish(){
-  clearTimeout(timer)
+  clearStartupTimer()
   building=false
   $('rebuild').disabled=false
   $('workbench').setAttribute('aria-busy',false)
@@ -88,6 +96,14 @@ window.addEventListener('message',e=>{
     const code=pending.code
     pending.code=null
     e.source.postMessage({code,gpu},'*',[code.buffer])
+    watchStartup(true)
+    return
+  }
+  const stage=startupPhases.indexOf(e.data.game)+1
+  if(!pending.code&&stage>pending.stage){
+    // Allow each startup stage time to finish. Repeated messages do not extend it.
+    pending.stage=stage
+    watchStartup(true)
     return
   }
   if(e.data.game==='error'){failBuild(e.data.error);return}
@@ -107,7 +123,7 @@ window.addEventListener('message',e=>{
 const frameSource=playerHTML(project['player.html'],bindings)
 async function build(){
   cancelBuild()
-  clearTimeout(timer)
+  clearStartupTimer()
   host.collapseSource()
   $('error').hidden=true
   $('workbench').setAttribute('aria-busy',true)
@@ -132,6 +148,7 @@ async function build(){
     pending.allowFullscreen=true
     pending.tabIndex=-1
     pending.code=bytes
+    pending.stage=0
     pending.srcdoc=frameSource
     markStatus('','Starting game…')
     visibility()
