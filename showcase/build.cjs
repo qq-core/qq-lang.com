@@ -26,8 +26,11 @@ function compile(slug, qq, root) {
   const exports = read(slug+'/exports.txt').trim().split(/\s+/)
   const args = ['build','--release','--verify-output','-t',web?'web':'wasm32',...exports.flatMap(name=>['--export',name])]
   try {
-    const env = root ? {...process.env,QQ_STD:path.join(root,'std')} : process.env
-    execFileSync(qq,[...args,'-o',dest,'main.qq'],{cwd,stdio:'inherit',env})
+    // Compiler paths are given from the command directory. Bare names use PATH.
+    const compiler = qq === path.basename(qq) ? qq : path.resolve(qq)
+    const std = root ? path.join(root,'std') : process.env.QQ_STD
+    const env = std ? {...process.env,QQ_STD:path.resolve(std)} : process.env
+    execFileSync(compiler,[...args,'-o',dest,'main.qq'],{cwd,stdio:'inherit',env})
     const bytes = fs.readFileSync(web ? path.join(dest,'app.wasm') : dest)
     const mod = new WebAssembly.Module(bytes)
     const symbols = new Set(WebAssembly.Module.exports(mod).map(s=>s.name))
