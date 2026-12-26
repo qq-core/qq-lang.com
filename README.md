@@ -49,14 +49,14 @@ export GOTOOLCHAIN=go1.27.5
 taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json > ../results.json
 ```
 
-Keep `QQ_BIN` and `GOTOOLCHAIN` set. From the compiler checkout, enter the adjacent `qq-lang.com` checkout and run the collector with the full compiler revision used for the measurement. If the compiler checkout changed after measurement, replace the final argument with the full revision that produced the run.
+Keep `QQ_BIN` and `GOTOOLCHAIN` set. From the compiler checkout, enter the adjacent `qq-lang.com` checkout and run the collector with the full compiler revision used for the measurement. If you updated the checkout after measurement, pass the revision from the run. Keep the measured programs, runner and shared code unchanged.
 
 ```sh
 cd ../qq-lang.com
 python3 -B collect.py ../qq ../results.json "$(git -C ../qq rev-parse HEAD)"
 ```
 
-The collector checks the compiler digest, programs, standard library and fixture generator. It recounts source tokens, repeats the application safety checks, rebuilds every compiled program, compares executable digests and checks all four qq build receipts. It regenerates all four inputs and reference answers. Install `js-tiktoken` in the compiler checkout or point `QQ_TIKTOKEN_PATH` at its package directory. The ZIP includes the original programs, runner and fixture generator. It copies the shared Python definitions the runner needs. Review the workload descriptions and replay the ZIP before publishing.
+The collector checks the compiler digest and matches the programs, standard library, fixture generator, runner and the Python helpers used by the ZIP against that revision. It recounts source tokens, repeats the application safety checks, rebuilds every compiled program, compares executable digests and checks all four qq build receipts. It regenerates all four inputs and reference answers. Install `js-tiktoken` in the compiler checkout or point `QQ_TIKTOKEN_PATH` at its package directory. The ZIP includes the original programs, runner and fixture generator. It copies the shared Python definitions the runner needs. Review the workload descriptions and replay the ZIP before publishing.
 
 The page compares HTTP logs, stack profiles and terrain routing. The raw files also include the HTML extraction task. Its parsers do different work, so it stays out of the comparison.
 

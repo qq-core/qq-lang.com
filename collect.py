@@ -12,6 +12,37 @@ import zipfile
 from pathlib import Path
 from urllib.parse import urljoin
 
+
+# Copy intact definitions for the whole-program runner. The other suites need files outside the ZIP.
+def helpers(file, text, *names):
+    body = ast.parse(text).body
+    keep = set(names)
+    parts = []
+    for node in body:
+        if isinstance(node, ast.FunctionDef):
+            name = node.name
+        elif isinstance(node, ast.Assign):
+            name = getattr(node.targets[0], "id", None)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            parts.append(ast.get_source_segment(text, node))
+            continue
+        else:
+            continue
+        if name in keep:
+            keep.remove(name)
+            parts.append("\n" + ast.get_source_segment(text, node))
+    assert not keep, (file, keep)
+    return ("\n".join(parts) + "\n").encode()
+
+
+def pinned_helpers(path, *names):
+    current = helpers(path, (root / path).read_text(encoding="utf-8"), *names)
+    text = subprocess.check_output(["git", "show", f"{compiler_revision}:{path}"],
+                                   cwd=root, encoding="utf-8")
+    assert current == helpers(path, text, *names), f"Use the {path} definitions from the measured run."
+    return current
+
+
 data = Path(__file__).resolve().parent / "data"
 if not __debug__:
     sys.exit("Run without -O so verification stays enabled.")
@@ -37,12 +68,16 @@ assert all(result["versions"].values()) and result["cpu"] and result["os_version
 assert re.fullmatch(r"\d{4}-\d\d-\d\d", result["date"])
 assert len(result["cpu_affinity"]) == 1 and type(result["cpu_affinity"][0]) is int and result["cpu_affinity"][0] >= 0
 paths = source_paths(TASKS)
-files = [apps / "fixtures.py", *(p for group in paths.values() for p in group.values())]
+files = [apps / "fixtures.py", *(p for group in paths.values() for p in group.values()), apps / "run.py"]
 
-# Pin the measured sources and fixture generator, even when the runner is newer.
+# Pin the measured sources, fixture generator and runner.
 subprocess.run(["git", "diff", "--exit-code", "--quiet", compiler_revision, "--",
                 "std", "selfhost/src", *(f.relative_to(root) for f in files)], cwd=root, check=True)
-files.append(apps / "run.py")
+helper_names = {
+    "bench/measure.py": ("ROOT", "RUN_A64", "require_tools", "run", "round_orders"),
+    "bench/agent_cost/compare_langs.py": ("ROOT", "resolve_tiktoken", "tokenize_batch", "split_qq_tests"),
+}
+archived_helpers = {path: pinned_helpers(path, *names) for path, names in helper_names.items()}
 metrics = source_metrics(paths, qq, env)
 sources = {}
 for name, task in result["tasks"].items():
@@ -118,29 +153,6 @@ def guide_link(match):
     return f"]({href})"
 
 
-# Copy intact definitions for the whole-program runner. The other suites need files outside the ZIP.
-def helpers(file, *names):
-    text = file.read_text(encoding="utf-8")
-    body = ast.parse(text).body
-    keep = set(names)
-    parts = []
-    for node in body:
-        if isinstance(node, ast.FunctionDef):
-            name = node.name
-        elif isinstance(node, ast.Assign):
-            name = getattr(node.targets[0], "id", None)
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            parts.append(ast.get_source_segment(text, node))
-            continue
-        else:
-            continue
-        if name in keep:
-            keep.remove(name)
-            parts.append("\n" + ast.get_source_segment(text, node))
-    assert not keep, (file, keep)
-    return ("\n".join(parts) + "\n").encode()
-
-
 with zipfile.ZipFile(data / "apps.zip", "w") as archive:
     def write(name, contents):
         info = zipfile.ZipInfo(name)
@@ -160,9 +172,8 @@ with zipfile.ZipFile(data / "apps.zip", "w") as archive:
     title, body = guide.split("\n\n", 1)
     setup = f"We used {result['versions']['qq']} at [revision {compiler_revision[:7]}](https://github.com/qq-core/qq/tree/{compiler_revision}). The programs and runner are complete. The ZIP includes the parts of `measure.py` and `compare_langs.py` they use. Adjust `QQ_BIN` below to point to the matching compiler. Set `QQ_STD` to the absolute path of its `std` folder if you keep the library elsewhere."
     write("README.md", f"{title}\n\n{setup}\n\n{body}".encode())
-    write("bench/measure.py", helpers(apps.parent / "measure.py", "ROOT", "RUN_A64", "require_tools", "run", "round_orders"))
-    write("bench/agent_cost/compare_langs.py", helpers(apps.parent / "agent_cost/compare_langs.py",
-                                                     "ROOT", "resolve_tiktoken", "tokenize_batch", "split_qq_tests"))
+    for path, contents in archived_helpers.items():
+        write(path, contents)
     for file in [root / "LICENSE", *files]:
         write(file.relative_to(root).as_posix(), file.read_bytes())
 
