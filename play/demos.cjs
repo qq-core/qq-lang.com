@@ -211,6 +211,9 @@ async function downloads(page, origin) {
 }
 
 async function benchmarks(page, origin) {
+  let terrainRequests = 0
+  const countTerrain = r => { if (new URL(r.url()).pathname.endsWith('/terrain.js')) terrainRequests++ }
+  page.on('request',countTerrain)
   const snapshot = JSON.parse(fs.readFileSync(path.join(root,'public/results.json'),'utf8'))
   const labels = ['qq','Rust','Go','Python']
   const jobs = ['reports','stacks','terrain']
@@ -252,8 +255,12 @@ async function benchmarks(page, origin) {
     assert.equal(await section.locator('circle').count(),labels.length*snapshot.method.runs)
     assert.deepEqual(await section.locator('.side-by-side pre code').allTextContents(),labels.map(lang=>snapshot.sources[job][lang]))
   }
+  await page.waitForLoadState('load')
+  assert.equal(terrainRequests,0)
   await page.locator('#programs a[href$="#terrain"]:visible').click()
   await page.waitForSelector('#terrain-map')
+  assert.equal(terrainRequests,1)
+  page.off('request',countTerrain)
   await page.locator('#terrain-map').press('ArrowUp')
   assert((await page.textContent('#route')).startsWith('('+(snapshot.width-1)+', '+(snapshot.height-2)+')'))
   const trials = JSON.parse(fs.readFileSync(path.join(root,'public/trials.json'),'utf8')).trials

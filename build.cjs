@@ -104,7 +104,7 @@ function save(file, contents) {
     const slug = file.slice(0,-5)
     const route = slug === 'index' ? '' : slug+'/'
     urls.push(origin + route)
-    contents = contents.replace(/(src|href)="([\w-]+\.(?:css|js|svg))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
+    contents = contents.replace(/(data-src|src|href)="([\w-]+\.(?:css|js|svg))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
     assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
     const description = html(descriptions[slug])
     const title = contents.match(/<title>(.*?)<\/title>/)[1]

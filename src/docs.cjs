@@ -70,7 +70,7 @@ function render(pages, options) {
 <main class="wrap docs${wide.has(slug)?' wide':''} ${slug}-page${benchmarks?' measures':''}">
 ${navigation(slug,body)}
 <article id="main" tabindex="-1">${body}</article>
-</main>${footer}${dialog}<script src="docs.js" async></script>${benchmarks?'<script src="terrain.js" async></script>':''}
+</main>${footer}${dialog}<script src="docs.js" async></script>
 </body></html>`)
   }
 }

@@ -37,6 +37,25 @@ function revealSection(){
 }
 addEventListener('hashchange',revealSection)
 revealSection()
+
+// The terrain map is only used inside its benchmark panel.
+const terrain=document.getElementById('terrain')
+if(terrain?.dataset.src && window.DecompressionStream){
+  function loadTerrain(){
+    if(!terrain.open)return
+    terrain.removeEventListener('toggle',loadTerrain)
+    const script=document.createElement('script')
+    script.src=terrain.dataset.src
+    script.onerror=()=>{
+      script.remove()
+      terrain.addEventListener('toggle',loadTerrain)
+    }
+    document.head.append(script)
+  }
+  terrain.addEventListener('toggle',loadTerrain)
+  loadTerrain()
+}
+
 const sections=Array.from(document.querySelectorAll('.contents a'),link=>({
   link,heading:document.getElementById(link.hash.slice(1))
 }))

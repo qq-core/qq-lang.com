@@ -309,11 +309,12 @@ function selectExample(on) {
 
 // Keep both editors in this document when expanding. Back and Forward retain their drafts.
 function address(view, on, push=false) {
-  if (!base) return
   const url = new URL(location.href)
-  // A relative base would move the worker and compiler URLs when switching to /play/.
-  base.href = home.href
-  url.pathname = sample && !on ? home.pathname : playground.pathname
+  if (base) {
+    // A relative base would move the worker and compiler URLs when switching to /play/.
+    base.href = home.href
+    url.pathname = sample && !on ? home.pathname : playground.pathname
+  }
   url.hash = ''
   url.searchParams.delete('view')
   url.searchParams.delete('example')
@@ -358,7 +359,7 @@ function startPlayground(selectTab) {
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
     const topic = url.hash.slice(1) || url.searchParams.get('view')
-    const on = sample ? url.pathname === playground.pathname : history.state?.expanded === true
+    const on = sample && base ? url.pathname === playground.pathname : history.state?.expanded === true
     let view = 'try'
     if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'
     else if (sample && !on && (topic === 'how' || topic === 'memory')) view = 'safe'
