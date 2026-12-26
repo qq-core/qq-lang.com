@@ -28,7 +28,6 @@
   @media(max-height:640px){
     .tabs-home:has(:is(#tab-safe,#tab-try)[aria-selected=true]) .nav{position:relative}
     .tabs-home{--nav:0px;--projects:0px}
-    .projects{display:none}
   }
   @media(max-height:520px){
     .tabs-home:not(.expanded) .play{--line:1.42em;--height:clamp(3lh,100svh - 269px,12lh);--inset:6px}

@@ -372,6 +372,15 @@ async function showcases(page,origin) {
     await page.goto(origin+'/'+slug+'/')
     await page.waitForSelector('.instrument[data-ready=true]')
     assert.equal(await page.textContent('#startup-error'),'',slug)
+    if (['galaxy','rings','ridge'].includes(slug)) {
+      const scrolls = await page.$eval('#screen',canvas=>{
+        const wheel = () => canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:40,cancelable:true}))
+        const pageScroll = wheel()
+        canvas.focus()
+        return [pageScroll,wheel()]
+      })
+      assert.deepEqual(scrolls,[true,false],slug+' should only take wheel input after focus')
+    }
     await page.click('#source summary')
     await page.waitForSelector('#source code:not(:empty)')
     const main = fs.readFileSync(path.join(root,'showcase',slug,'main.qq'),'utf8')

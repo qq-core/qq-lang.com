@@ -185,8 +185,8 @@ _contact(kind,id word,x,y,pressure,tx,ty f64):
   camera.drag((-m.dx*unit) as f32,(m.dy*unit) as f32,-math.ln_f32(m.scale as f32))
   _request()
 
-zoom(step f32) uses io state:
- camera.drag(0,0,step)
+zoom(factor f32) uses io state:
+ camera.drag(0,0,-math.ln_f32(factor))
  _request()
 
 _key(code word):
@@ -197,8 +197,8 @@ _key(code word):
   39: camera.drag(0.09,0,0)
   40: camera.drag(0,-0.06,0)
   49,50,51: _choose(code-49)
-  187,107,61,43: zoom(-0.12)
-  189,109,173,45: zoom(0.12)
+  187,107,61,43: zoom(1.14)
+  189,109,173,45: zoom(0.88)
   82: _reset()
   _: return
  _request()

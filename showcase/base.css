@@ -1,7 +1,7 @@
 .showcase-app{display:flex;flex-direction:column;min-height:100svh}
 .showcase-app main{flex:1}
 .showcase-app .intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0 17px}
-.intro h1{font-size:clamp(26px,3vw,38px)}
+.intro h1{font-size:clamp(min(6.6vw,26px),3vw,38px)}
 .intro a,.intro button{display:inline-flex;align-items:center;min-height:42px;gap:6px;color:var(--accent);font-weight:550;text-decoration:none}
 .intro a:hover,.intro button:hover{text-decoration:underline;text-underline-offset:4px}
 .instrument{

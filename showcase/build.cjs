@@ -8,10 +8,12 @@ function project(slug) {
   const files = fs.readdirSync(path.join(__dirname,slug))
     .filter(f=>/\.(?:qq|js|html|css|txt)$/.test(f))
     .map(f=>slug+'/'+f)
-  if (slug !== 'studio') files.push('passes.qq')
-  if (slug === 'rings' || slug === 'galaxy') files.push('gesture.qq')
-  if (slug !== 'studio' && slug !== 'ridge') files.push('watch.js')
-  return [...files,'view.js','base.css','build.cjs','qq.toml']
+  if (slug !== 'studio') {
+    if (slug !== 'ridge') files.unshift('watch.js')
+    if (slug === 'rings' || slug === 'galaxy') files.push('gesture.qq')
+    files.push('passes.qq','view.js')
+  }
+  return [...files,'base.css','build.cjs','qq.toml']
 }
 
 // Compile the browser bundle once. Embedding it keeps every demo playable from disk.
@@ -38,15 +40,14 @@ function compile(slug, qq, root) {
         .replaceAll("'./app.wasm'",'appURL') : ''
     const setup = web ? 'const {instance} = await (ready ?? boot())' :
       `const binary = Uint8Array.from(atob("${payload}"),ch=>ch.charCodeAt(0))
-const {instance} = await WebAssembly.instantiate(binary,{env:{trap() {throw Error('The audio engine stopped.')}}})
+const {instance,module} = await WebAssembly.instantiate(binary,{env:{trap() {throw Error('The audio engine stopped.')}}})
 instance.exports.__qq_init?.()
 instance.exports.main()`
     const script = `${glue}
 async function startDemo(){
 ${setup}
 const qq = instance.exports
-${files.includes('watch.js')?read('watch.js'):''}
-${files.includes(slug+'/controls.js')?read(slug+'/controls.js'):''}
+${files.filter(f=>f.endsWith('.js')).map(read).join('\n')}
 }
 startDemo().then(()=>document.querySelector('.instrument').dataset.ready='true',error=>{
   console.error(error)
@@ -61,7 +62,7 @@ startDemo().then(()=>document.querySelector('.instrument').dataset.ready='true',
 
 function instrument({panel,script}) {
   return `<div class="instrument">${panel}<p id="startup-error" role="alert"></p></div>
-<script>${read('view.js')}</script><script type="module">${script}</script>`
+<script type="module">${script}</script>`
 }
 
 if (require.main === module) {

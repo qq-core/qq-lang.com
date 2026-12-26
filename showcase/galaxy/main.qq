@@ -17,7 +17,8 @@ struct Render:
  image Framebuffer
  buf Buffer[2]
  vao VertexArray[2]
- active,mode,count,allocated,width,height word
+ active,mode,count,width,height word
+ allocated word[2]
  seeds,hdr,rotate bool
  time f64
  cores Pair
@@ -79,16 +80,12 @@ _target(use s *Render,w,h word) bool:
  height=h
  g.get_error()==gl.NO_ERROR
 
-Render.set_count(n word) uses io:
- if count==n: return
- if n>count: seeds=true
- count=n
- if n>allocated:
-  for i..2:
-   g.bind_buffer(gl.ARRAY_BUFFER,buf[i])
-   g.buffer_data_size(gl.ARRAY_BUFFER,32*n,gl.DYNAMIC_COPY)
-  g.bind_buffer(gl.ARRAY_BUFFER,Buffer{})
-  allocated=n
+Render.reserve(i word) uses io:
+ if allocated[i]==count: return
+ g.bind_buffer(gl.ARRAY_BUFFER,buf[i])
+ g.buffer_data_size(gl.ARRAY_BUFFER,32*count,gl.DYNAMIC_COPY)
+ g.bind_buffer(gl.ARRAY_BUFFER,Buffer{})
+ allocated[i]=count
 
 Render.start(next word):
  mode=next
@@ -120,6 +117,7 @@ Render.draw(step f64) uses io:
  g.uniform3f(right,a.x as f32,a.y as f32,a.z as f32)
  g.uniform3f(up,b.x as f32,b.y as f32,b.z as f32)
  if seeds:
+  reserve(active)
   g.uniform4f(model,SECONDARY as f32,MASS as f32,SOFT2 as f32,mode as f32)
   g.uniform4f(grab,cores.vx as f32,cores.vy as f32,cores.vz as f32,0)
  else:
@@ -130,6 +128,8 @@ Render.draw(step f64) uses io:
  g.enable(gl.BLEND)
  g.bind_vertex_array(vao[active])
  active=1-active
+ // Shrink only the write side so the next frame keeps the surviving orbits.
+ reserve(active)
  g.bind_buffer_base(gl.TRANSFORM_FEEDBACK_BUFFER,0,buf[active])
  g.begin_transform_feedback(gl.POINTS)
  g.draw_arrays(gl.POINTS,0,count as i32)
@@ -170,7 +170,7 @@ _fit():
  if sky.width!=w||sky.height!=h:
   if !_target(&sky,w,h): return _stop("Unable to allocate the star field.")
  if sky.count!=clock.count:
-  sky.set_count(clock.count)
+  sky.count=clock.count
   label=match sky.count:
    1048576: "1,048,576"
    524288: "524,288"
@@ -257,8 +257,8 @@ _key(code word):
   39: sky.camera.orbit(0.12,0)
   40: sky.camera.orbit(0,-0.12)
   49,50,51: _scene(code-49)
-  187,107,61: zoom(1.16)
-  189,109,173: zoom(0.86)
+  187,107,61,43: zoom(1.16)
+  189,109,173,45: zoom(0.86)
   82: _scene(sky.mode)
   _: return
  _wake()

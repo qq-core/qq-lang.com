@@ -1,6 +1,6 @@
 const el = id => document.getElementById(id)
 const grid = el('matrix'), chooser = el('pattern'), play = el('play')
-const pattern = new Uint8Array(qq.memory.buffer, qq.preset(0), 118)
+const score = new Uint8Array(qq.memory.buffer, qq.preset(0), 118)
 const channels = new Float32Array(qq.memory.buffer, qq.prepare(24000), 4096)
 const knobs = ['tempo', 'swing', 'filter', 'echo', 'volume'].map(el)
 const tuning = el('tuning')
@@ -17,11 +17,11 @@ const tracks = [
 ]
 const chord = ['FΔ','G7','Am7','Bø','CΔ','Dm7','Em7','FΔ','G7']
 const note = ['F','G','A','B','C','D','E','F','G']
-const pads = [], rows = [], marks = [], saved = []
-let scene = 0, selected = 0, current = -1, drag
+const pads = [], rows = [], marks = [], saved = [score.slice()]
+let pattern = saved[0], selected = 0, current = -1, drag
 let context, node, analyser, gain, ready, playing = false, suspendTimer, redrawTimer, frame
 let previewLength = 0
-const preview = new Float32Array(90000), trace = new Float32Array(2048)
+const trace = new Float32Array(2048)
 const screen = el('screen'), pen = screen.getContext('2d')
 
 function showStep(step) {
@@ -33,12 +33,13 @@ function showStep(step) {
   current = step
 }
 
-function showPage(index) {
-  grid.dataset.page = index
-  pages.forEach((p,i) => p.setAttribute('aria-pressed', i === index))
+function selectPad(i) {
+  const page = (i >> 3) & 1
+  grid.dataset.page = page
+  pages.forEach((p,j) => p.setAttribute('aria-pressed', j === page))
   pads[selected].tabIndex = -1
-  selected = (selected & ~8) | index << 3
-  pads[selected].tabIndex = 0
+  selected = i
+  pads[i].tabIndex = 0
 }
 
 function display(i) {
@@ -67,7 +68,9 @@ function displayKnob(input, i) {
 }
 
 function update() {
-  node?.port.postMessage(pattern.slice())
+  // Sending a Wasm view would clone its entire memory.
+  score.set(pattern)
+  node?.port.postMessage(pattern)
   el('wav').disabled = !qq.audible()
   if (!previewLength) return overview()
   if (!playing || reduced.matches) {
@@ -78,12 +81,12 @@ function update() {
 
 function load(reset) {
   const volume = pattern[116]
-  if (!reset) {
-    saved[scene] = pattern.slice()
-    scene = chooser.selectedIndex
+  const scene = chooser.selectedIndex
+  if (reset || !saved[scene]) {
+    qq.preset(scene)
+    saved[scene] = score.slice()
   }
-  if (!reset && saved[scene]) pattern.set(saved[scene])
-  else qq.preset(scene)
+  pattern = saved[scene]
   pattern[116] = volume
   pads.forEach((_,i) => display(i))
   rows.forEach((button,i) => button.setAttribute('aria-pressed', !!(pattern[117] & 1<<i)))
@@ -119,7 +122,6 @@ tracks.forEach(([name, path], row) => {
     pad.className = 'pad'
     pad.tabIndex = -1
     pad.dataset.index = i
-    pad.onclick = e => { if (!e.detail) edit(i, pattern[i] ? 0 : defaultHit(i)) }
     line.append(pad)
     pads.push(pad)
   }
@@ -127,14 +129,22 @@ tracks.forEach(([name, path], row) => {
 })
 
 function defaultHit(i) { return i < 64 ? 2 : 3 }
-function edit(i, value) {
-  value = Math.max(0, Math.min(i < 64 ? 3 : 9, value))
-  if (value === pattern[i]) return
-  pattern[i] = value
-  display(i)
-  update()
+function edit(from, value, to=from) {
+  value = Math.max(0, Math.min(from < 64 ? 3 : 9, value))
+  let changed = false
+  for (let i=Math.min(from,to); i<=Math.max(from,to); i++) {
+    if (pattern[i] === value) continue
+    pattern[i] = value
+    display(i)
+    changed = true
+  }
+  if (changed) update()
 }
 
+grid.onclick = e => {
+  const i = Number(e.target.dataset.index)
+  if (!e.detail && Number.isInteger(i)) edit(i, pattern[i] ? 0 : defaultHit(i))
+}
 grid.oncontextmenu = e => { if (e.target.matches('.pad')) e.preventDefault() }
 grid.onpointerdown = e => {
   const i = Number(e.target.dataset.index)
@@ -156,7 +166,7 @@ grid.onpointermove = e => {
   if (drag.mode === 'paint') {
     const target = Number(document.elementFromPoint(e.clientX, drag.y)?.dataset.index)
     if (!Number.isInteger(target) || (target>>4) !== (drag.i>>4)) return
-    for (let j=Math.min(target,drag.last); j<=Math.max(target,drag.last); j++) edit(j, drag.ink)
+    edit(drag.last, drag.ink, target)
     drag.last = target
   }
 }
@@ -175,9 +185,7 @@ grid.onkeydown = e => {
   if (e.shiftKey && Math.abs(amount) === 16) return edit(i, Math.max(1,(pattern[i] || defaultHit(i)) - amount/16))
   const j = i+amount
   if (!pads[j]) return
-  pads[selected].tabIndex = -1
-  selected = j
-  showPage((j>>3)&1)
+  selectPad(j)
   pads[j].focus()
 }
 knobs.forEach((input,i) => {
@@ -187,7 +195,7 @@ knobs.forEach((input,i) => {
     update()
   }
 })
-pages.forEach((button,i) => button.onclick = () => showPage(i))
+pages.forEach((button,i) => button.onclick = () => selectPad((selected & ~8) | i << 3))
 chooser.onchange = () => load(false)
 el('reset').onclick = () => load(true)
 el('rewind').onclick = () => { node?.port.postMessage(null); showStep(-1) }
@@ -195,17 +203,16 @@ el('rewind').onclick = () => { node?.port.postMessage(null); showStep(-1) }
 // A second instance runs on the browser's audio rendering thread.
 function register() {
   registerProcessor('studio', class extends AudioWorkletProcessor {
-    constructor({processorOptions}) {
+    constructor({processorOptions:{module, pattern}}) {
       super()
-      const module = new WebAssembly.Module(processorOptions.binary)
       const q = new WebAssembly.Instance(module, {env:{trap(){throw Error('Studio engine stopped')}}}).exports
       q.__qq_init?.()
       q.main()
       this.qq = q
       this.step = -1
       this.offset = q.prepare(sampleRate)
-      const score = new Uint8Array(q.memory.buffer, q.preset(3), 118)
-      score.set(processorOptions.pattern)
+      const score = new Uint8Array(q.memory.buffer, q.preset(3), pattern.length)
+      score.set(pattern)
       this.port.onmessage = ({data}) => {
         if (data) score.set(data)
         else { q.prepare(sampleRate); this.step = -1 }
@@ -232,7 +239,7 @@ async function connect(ctx) {
   gain = ctx.createGain()
   gain.gain.value = 0
   node = new AudioWorkletNode(ctx, 'studio', {
-    numberOfInputs:0, numberOfOutputs:1, outputChannelCount:[2], processorOptions:{binary, pattern:pattern.slice()}
+    numberOfInputs:0, outputChannelCount:[2], processorOptions:{module, pattern}
   })
   node.port.onmessage = e => { if (playing) showStep(e.data) }
   node.onprocessorerror = soundError
@@ -278,7 +285,6 @@ play.onclick = async () => {
     }
     await Promise.all([context.resume(), ready])
     if (!playing) return
-    node.port.postMessage(pattern.slice())
     gain.gain.setTargetAtTime(1, context.currentTime, .003)
     cancelAnimationFrame(frame)
     scope()
@@ -293,20 +299,21 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause() }).observe(grid)
 
-function draw(signal, length, live) {
+function draw(live) {
+  const length = trace.length
   const w = screen.width, h = screen.height, mid = h/2
   pen.clearRect(0,0,w,h)
   pen.strokeStyle = '#9ce9d0'
   pen.lineWidth = Math.max(1, devicePixelRatio)
   pen.beginPath()
   if (live) {
-    for (let x=0; x<w; x++) pen.lineTo(x, mid - signal[Math.floor(x*length/w)]*h*.8)
+    for (let x=0; x<w; x++) pen.lineTo(x, mid - trace[Math.floor(x*length/w)]*h*.8)
   } else {
     const stride = Math.max(2,Math.round(2.6*devicePixelRatio))
     for (let x=0; x<w; x+=stride) {
       let peak = 0
       const end = Math.min(length,Math.floor((x+stride)*length/w))
-      for (let i=Math.floor(x*length/w); i<end; i++) peak = Math.max(peak,Math.abs(signal[i]))
+      for (let i=Math.floor(x*length/w); i<end; i++) peak = Math.max(peak,trace[i])
       const y = Math.max(.5,Math.min(mid, peak*h*.92))
       pen.moveTo(x,mid-y)
       pen.lineTo(x,mid+y)
@@ -318,17 +325,21 @@ function draw(signal, length, live) {
 function overview() {
   qq.prepare(24000)
   previewLength = Math.round(24000*240/pattern[112])
+  trace.fill(0)
   for (let i=0; i<previewLength; i+=2048) {
     const n = Math.min(2048,previewLength-i)
     qq.render(n)
-    for (let j=0; j<n; j++) preview[i+j] = (channels[j]+channels[2048+j])*.5
+    for (let j=0; j<n; j++) {
+      const k = Math.floor((i+j)*trace.length/previewLength)
+      trace[k] = Math.max(trace[k], Math.abs(channels[j]+channels[j+2048])*.5)
+    }
   }
-  draw(preview, previewLength, false)
+  draw(false)
 }
 function scope() {
   if (reduced.matches) return overview()
   analyser.getFloatTimeDomainData(trace)
-  draw(trace, trace.length, true)
+  draw(true)
   frame = requestAnimationFrame(scope)
 }
 reduced.onchange = () => {
@@ -341,7 +352,7 @@ reduced.onchange = () => {
 new ResizeObserver(([{contentRect}]) => {
   screen.width = Math.round(contentRect.width*devicePixelRatio)
   screen.height = Math.round(contentRect.height*devicePixelRatio)
-  if (!playing || reduced.matches) draw(preview, previewLength, false)
+  if (!playing || reduced.matches) draw(false)
 }).observe(screen)
 
 el('wav').onclick = () => {
@@ -351,10 +362,10 @@ el('wav').onclick = () => {
   const wav = new Uint8Array(qq.memory.buffer, offset, size)
   const save = document.createElement('a')
   save.href = URL.createObjectURL(new Blob([wav], {type:'audio/wav'}))
-  save.download = 'qq-'+chooser.options[scene].text.toLowerCase().replace(' ','-')+'-'+pattern[112]+'bpm.wav'
+  save.download = 'qq-'+chooser.selectedOptions[0].text.toLowerCase().replace(' ','-')+'-'+pattern[112]+'bpm.wav'
   save.click()
   setTimeout(() => URL.revokeObjectURL(save.href), 30000)
 }
 
-showPage(0)
-load(true)
+selectPad(0)
+load(false)

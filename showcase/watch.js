@@ -1,5 +1,6 @@
 // Feed browser state to the qq frame loop. No animation clock runs off screen.
 const canvas = document.getElementById('screen')
+const zoom = qq.zoom
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const motion = () => qq.motion(+reduced.matches)
 reduced.addEventListener('change', motion)

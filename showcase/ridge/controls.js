@@ -133,11 +133,7 @@ canvas.onpointerup = e => {
   }
 }
 canvas.onpointercancel = canvas.onlostpointercapture = e => contacts.delete(e.pointerId)
-canvas.addEventListener('wheel',e => {
-  e.preventDefault()
-  const spin = e.deltaY*(e.deltaMode ? .05 : .0016)
-  orbit(0,0,Math.exp(Math.max(-.55,Math.min(.55,spin))))
-},{passive:false})
+const zoom = factor => orbit(0,0,1/factor)
 canvas.onkeydown = e => {
   switch (e.key) {
     case 'ArrowLeft': orbit(.17,0); break

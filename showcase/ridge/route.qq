@@ -24,7 +24,7 @@ build() uses state alloc:
  for i..COUNT: _cost[i]=1e20
  frontier=collections.heap_with_cap<Visit>(1024,_less)
  _cost[CAMP]=0
- frontier.push(.{0,CAMP})
+ frontier.push(Visit{0,CAMP})
  while current=frontier.pop():
   i=current.cell
   if current.cost>_cost[i]: continue
@@ -46,7 +46,7 @@ build() uses state alloc:
    if total>=_cost[j]: continue
    _cost[j]=total
    _from[j]=i
-   frontier.push(.{total,j})
+   frontier.push(Visit{total,j})
 
 _append(p Vec3):
  if steps>0:

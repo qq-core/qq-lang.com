@@ -5,6 +5,7 @@ import std/webgl
 import std/webgl_const as gl
 
 mut _g webgl.Context
+mut _unit word
 
 struct Pass:
  code webgl.Program
@@ -35,6 +36,7 @@ vec2 texel(sampler2D t){ return 1. / vec2(textureSize(t, 0)); }
 open(canvas web.El,lost,restored fn()) bool uses io state:
  _g=webgl.open_with(canvas,webgl.Options{power_preference=gl.HIGH_PERFORMANCE})
  if !_g.valid()||!passes.triangles(_g): return false
+ _unit=0
  _g.on_lost(lost)
  _g.on_restored(restored)
  _g.get_extension("EXT_color_buffer_float")||_g.get_extension("EXT_color_buffer_half_float")
@@ -44,10 +46,9 @@ compile(source str) ?Pass uses io state alloc:
  frag.push(source)
  p=passes.link(_g,passes.VERTEX,frag)
  if !p.valid(): return none
- for i,name in ["a","b"]:
-  u=_g.get_uniform_location(p,name)
-  if u.valid(): _g.uniform1i(u,i as i32)
- .{p,_g.get_uniform_location(p,"info"),_g.get_uniform_location(p,"jets[0]"),_g.get_uniform_location(p,"count")}
+ second=_g.get_uniform_location(p,"b")
+ if second.valid(): _g.uniform1i(second,1)
+ Pass{p,_g.get_uniform_location(p,"info"),_g.get_uniform_location(p,"jets[0]"),_g.get_uniform_location(p,"count")}
 
 screen(w,h i32) ?Target uses io state:
  if !_g.resize(w as word,h as word): return none
@@ -61,7 +62,6 @@ Target.fit(width,height i32,format word,copy bool=false) bool uses io state:
  _g.bind_texture(gl.TEXTURE_2D,t)
  _g.tex_storage_2d(gl.TEXTURE_2D,1,format,width,height)
  _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
- _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR as i32)
  _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE as i32)
  _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE as i32)
  _g.bind_framebuffer(gl.FRAMEBUFFER,f)
@@ -89,7 +89,9 @@ Target.clear() uses io state:
  _g.clear(gl.COLOR_BUFFER_BIT)
 
 bind(unit word,t Target) uses io state:
- _g.active_texture(gl.TEXTURE0+unit)
+ if _unit!=unit:
+  _g.active_texture(gl.TEXTURE0+unit)
+  _unit=unit
  _g.bind_texture(gl.TEXTURE_2D,t.image)
 
 Pass.start() uses io state: _g.use_program(code)
@@ -101,20 +103,16 @@ Pass.inputs(data const []f32) uses io state:
 Pass.params(x,y,z,w f32) uses io state:
  _g.uniform4f(info,x,y,z,w)
 
-draw(dst Target) uses io state:
- _g.viewport(0,0,dst.w,dst.h)
- _draw(dst.fb)
+Target.viewport() uses io state: _g.viewport(0,0,w,h)
 
-_draw(fb webgl.Framebuffer):
+Target.draw() uses io state:
  _g.bind_framebuffer(gl.FRAMEBUFFER,fb)
  _g.draw_arrays(gl.TRIANGLES,0,3)
 
 Pair.iterate(iterations uint) uses io state:
- _g.active_texture(gl.TEXTURE0)
- _g.viewport(0,0,back.w,back.h)
  for _..iterations:
-  _g.bind_texture(gl.TEXTURE_2D,front.image)
-  _draw(back.fb)
+  bind(0,front)
+  back.draw()
   swap()
 
 ok() bool uses io state: _g.get_error()==gl.NO_ERROR
