@@ -1,0 +1,64 @@
+.docs-page form,.link-list a{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.docs-page form{margin-top:22px;gap:10px}
+.docs-page input{flex:1}
+.docs-page form button{min-height:44px}
+.reference-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+.docs-page article h2{margin-bottom:8px}
+.link-list a{min-height:46px;font-size:16px;font-weight:550;border-bottom:var(--rule1);padding:10px 0;text-decoration:none}
+.link-list a:hover span,.docs article summary:hover{text-decoration:underline}
+.link-list a>code{background:none;color:var(--soft);font-size:13px;font-weight:400;padding:0}
+.agents-page .link-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.prompt{padding:18px 22px 20px;margin-top:18px;background:var(--tint);border-radius:var(--round);font-size:16px}
+.prompt p{margin:0 0 16px}
+.paired{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:var(--round);border:var(--rule1);overflow:hidden}
+.paired>div+div{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;border-left:var(--rule1)}
+.paired [data-panel]{grid-area:2/1}
+/* Keep the tallest translation in the layout when switching views. */
+.paired [data-panel][hidden]{display:block!important;visibility:hidden}
+.pane-head{display:flex;align-items:center;background:var(--tint);padding-inline:14px;font-size:14px;min-height:44px;border-bottom:var(--rule1)}
+.pane-head code{font:14px var(--mono);padding:0}
+.pane-head.styles{gap:18px;align-items:stretch}
+.paired pre{font:14px/1.6 var(--mono);padding:13px 14px;tab-size:2;white-space:pre-wrap}
+.paired pre code{font:inherit}
+.demos{border-top:var(--rule1)}
+.demo{display:flex;align-items:center;gap:14px;border-bottom:var(--rule1)}
+.demo a:first-child{display:flex;align-items:center;flex:1;gap:18px;padding:13px 0;text-decoration:none}
+.demo a:first-child svg{width:42px;height:36px}
+.demo:first-child svg:first-child{fill:var(--gold);stroke:#163b36}
+.demo b{font-weight:600}
+.demo small{display:block;color:var(--soft);font-size:15px;margin-top:1px}
+.demo .text-link{font-size:15px;min-height:44px;gap:4px}
+.demo a:hover b,.demo .text-link:hover span{text-decoration:underline}
+.demo .text-link:hover{text-decoration:none}
+@media(min-width:1121px) and (max-width:1180px),(min-width:791px) and (max-width:910px){
+ .paired pre{font-size:13px}
+ .pane-head.styles{gap:12px}
+ .agents-page .link-list{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+ .reference-links{column-gap:22px}
+ .link-list a{font-size:15px;gap:8px}
+ .link-list a>code{font-size:12px}
+}
+@media(max-width:680px){
+ .reference-links,.agents-page .link-list,.paired{grid-template-columns:1fr;gap:0}
+ .paired>div+div{border:0;border-top:var(--rule1)}
+ .docs-page form{gap:8px}
+ .docs-page form button,.doc-top a{font-size:14px}
+ .docs-page form button{padding-inline:12px}
+ .link-list a{font-size:16px}
+ .link-list a>code{font-size:13px}
+ .prompt{padding:15px 16px 16px}
+ .demo{gap:10px}
+ .demo a:first-child{gap:12px}
+ .demo a:first-child svg{width:34px}
+ .demo small{font-size:14px}
+ .demo .text-link{font-size:14px;gap:0}
+}
+@media(max-width:470px){
+ .paired pre{font-size:13px;padding:12px}
+ .docs-page form{display:grid;grid-template-columns:minmax(0,1fr)}
+ .docs-page form input{width:100%}
+ .docs .actions{gap:12px}
+ .docs .actions .button{padding-inline:12px;font-size:14px}
+}

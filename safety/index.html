@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<link rel="canonical" href="https://qq-lang.com/safety/">
+<meta name="description" content="Change a ferry booking to see when the qq compiler will let you reuse a borrowed name.">
+<meta property="og:description" content="Change a ferry booking to see when the qq compiler will let you reuse a borrowed name.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qq-lang.com/safety/">
+<meta property="og:title" content="Memory safety · qq">
+<meta property="og:image" content="https://qq-lang.com/share.png?v=summit">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.">
+<meta name="twitter:card" content="summary_large_image">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffaf0">
+<title>Memory safety · qq</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
+<script src="site.js?v=607451a1d8d6"></script>
+<link rel="stylesheet" href="site.css?v=44aeba9a313f">
+<link rel="stylesheet" href="home.css?v=6f13962c7f02">
+</head>
+<body class="memory-page"><a class="skip" href="safety/#main">Skip to content</a><header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.19</code></span>
+    <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+    <nav id="navbar" aria-label="Main">
+      <a href="learn/">Learn</a>
+      <a href="docs/">Docs</a>
+      <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </nav>
+    <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.8 7.8 0 0 0 10 10Z"/></svg></button>
+  </div>
+</header>
+
+<main id="main"><section class="wrap safety" id="how" aria-labelledby="memory">
+<h1 id="memory">Who gets seat 1A?</h1>
+<p>If Pip takes Cocoa’s seat, can the printer still use the name it borrowed?</p>
+<div class="pad" data-result="keep">
+<div class="ticket-code">
+<div class="tools"><code>main.qq</code><button id="copy-ferry" class="icon" aria-label="Copy ticket printer code" title="Copy main.qq" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
+<button class="button" id="ticket-action" hidden><span>Give Pip the seat</span> <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+<pre id="printer" tabindex="0" aria-label="Ticket printer source"><span><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:</span>
+<span>  seat = <span class="str">"Cocoa"</span></span>
+<span>  name = &amp;seat</span>
+<span>  <span class="fn">puts</span>(*name)</span></pre></div>
+<div class="booking"><div class="counter">
+        <div class="ticket">
+          <img src="ferry.svg?v=7f60587b5f15" loading="lazy" alt="" width="182" height="180">
+          <div class="route">
+            <span>Fremantle <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+            <b>Rottnest</b>
+            <small>Passenger</small>
+            <strong id="passenger">Cocoa</strong>
+          </div>
+          <div class="stub" aria-hidden="true"><small>Seat</small><b>1A</b></div>
+        </div>
+      </div>
+    </div>
+<div class="verdict" role="status"><span id="finding">Line 3 borrows the name with <code>&amp;seat</code>. Line 4 reads it with <code>*name</code>.</span></div>
+</div>
+<details class="borrow-check"><summary>How qq checks the borrow</summary>
+<div class="borrow">
+ <div class="reason">
+ <p>At compile time, qq builds a safety control-flow graph (SCFG). It tracks where <code>name</code> borrows <code>seat</code> and which paths can change <code>seat</code> before the printer reads it.</p>
+ <p id="route-note">Here the printer can read the name without copying it. Nothing changes the booking between <code>&amp;seat</code> and <code>*name</code>.</p>
+ </div>
+ <div class="trace">
+ <div class="flow" data-path="keep" aria-hidden="true"><code>"Cocoa"</code><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="rejected" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code class="use">*name</code></div><div class="flow" data-path="moved" aria-hidden="true" hidden><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="early" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><div><div><i></i><code class="use">*name</code></div><div><i></i><code>return</code></div></div></div>
+ <button id="early" hidden>Try an early return</button>
+ </div>
+</div>
+<details id="diagnostic" hidden><summary>Compiler output</summary><pre id="ferry-log"></pre></details>
+</details>
+<script type="application/json" id="booking-source">{"keep":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  puts(*name)","rejected":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n  puts(*name)","moved":"main() uses io:\n  seat = \"Cocoa\"\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n  name = &seat\n  puts(*name)","early":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n    return puts(seat)\n  puts(*name)","continued":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n    puts(seat)\n  puts(*name)"}</script>
+</section>
+<div class="wrap next-read"><a href="learn/">Back to Learn</a> · <a href="guide/#ownership-and-effects">Ownership and effects</a></div></main>
+<footer class="end"><div class="wrap">
+  <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <path fill="currentColor" fill-rule="evenodd" d="
+    M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
+    M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
+    M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
+</svg>
+</a>
+  <div class="credit">© 2026 The qq contributors</div>
+  <div class="end-links"><a href="examples/">Examples</a><a href="agents/">For agents</a><a href="editor/">VS Code</a></div>
+  <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
+</div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
+<div class="toast" role="status" id="message" hidden></div>
+
+<script src="highlight.js?v=c42c09c57868"></script><script src="runtime.js?v=6500c3efbf5e"></script><script src="ticket.js?v=1d8fef8911cc"></script></body></html>

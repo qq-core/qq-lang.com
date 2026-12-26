@@ -2,28 +2,19 @@
 <html lang="en">
 <head><base href="../">
 <link rel="canonical" href="https://qq-lang.com/benchmarks/">
-<meta name="description" content="Compare qq with Rust, Go and Python on real programs. See the code size, time and token counts for 15 coding agent runs.">
-<meta property="og:description" content="Compare qq with Rust, Go and Python on real programs. See the code size, time and token counts for 15 coding agent runs.">
+<meta name="description" content="Compare run time, source tokens and peak memory for qq, Rust, Go and Python. Read the programs and run them yourself.">
+<meta property="og:description" content="Compare run time, source tokens and peak memory for qq, Rust, Go and Python. Read the programs and run them yourself.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/benchmarks/">
 <meta property="og:title" content="Benchmarks · qq">
-<meta property="og:image" content="https://qq-lang.com/share.png?v=workbench">
+<meta property="og:image" content="https://qq-lang.com/share.png?v=summit">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka presses Enter at a mint computer.">
-<meta name="twitter:card" content="summary_large_image">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff">
+<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.">
+<meta name="twitter:card" content="summary_large_image"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Benchmarks · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
-<script src="site.js"></script>
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="benchmarks.css?v=4">
-</head>
-<body>
-<a class="skip" href="benchmarks/#main">Skip to content</a>
-<header class="nav">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=607451a1d8d6"></script><link rel="stylesheet" href="site.css?v=44aeba9a313f"><link rel="stylesheet" href="docs.css?v=3283cbad5d7a"><link rel="stylesheet" href="benchmarks.css?v=deac8609bfd2"></head>
+<body><a class="skip" href="benchmarks/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
@@ -32,55 +23,41 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <a class="release" href="stability/#surface-classification-matrix" title="What’s stable" aria-label="qq v0.8.19 · What’s stable">v0.8.19</a>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.19</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
-      <a data-install href="install/">Install</a>
       <a href="learn/">Learn</a>
-      <a href="docs/">Docs</a>
-      <a href="examples/">Examples</a>
-      <a href="play/" id="play-link">Playground</a>
-      <a href="benchmarks/">Benchmarks</a>
-      <a href="agents/">For agents</a>
+      <a href="docs/" aria-current="true">Docs</a>
       <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </nav>
     <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.8 7.8 0 0 0 10 10Z"/></svg></button>
   </div>
 </header>
 
-<main class="wrap measures" id="main">
-  <h1>Benchmarks</h1>
-  <div role="navigation" aria-label="Measurements" class="bench-nav"><a href="benchmarks/#programs">Whole programs</a><a href="benchmarks/#agents">Agent trials</a><a href="benchmarks/#method">Run them yourself</a><a href="benchmarks/#runners">More programs</a></div>
-  <div class="bench-top" id="programs">
-    <div>
-      <h2>Median time in milliseconds</h2>
-      <p>We ran the same three jobs in qq, Rust, Go and Python on one machine. We built each qq program with <code>qq build --release</code>.</p>
-      <div class="scroll-table"><table aria-label="Median wall time in milliseconds"><thead><tr><th scope="col">Program</th><th scope="col"><a href="benchmarks/#reports">Requests</a></th><th scope="col"><a href="benchmarks/#stacks">Stacks</a></th><th scope="col"><a href="benchmarks/#terrain">Terrain</a></th></tr></thead><tbody><tr><th scope="row">qq</th><td>55.82</td><td>27.66</td><td>5.59</td></tr><tr><th scope="row">Rust</th><td>96.18</td><td>29.93</td><td>6.36</td></tr><tr><th scope="row">Go</th><td>124.25</td><td>28.20</td><td>6.05</td></tr><tr><th scope="row">Python</th><td>547.61</td><td>147.44</td><td>83.82</td></tr></tbody></table></div>
-      <p class="fine">2026-12-25 · Intel Core i9-14900K · Linux x86_64 · 6.8.0-31-generic · CPU 13<br>One warmup, then 12 runs each. Times include startup, file I/O and exit. Small differences can change order on another run.</p>
-      <p><a href="benchmarks/#links">HTML extractors</a> · <a href="results.json" download>Raw samples</a> · <a href="apps.zip" download>Source ZIP</a> · <a href="benchmarks.txt">Plain text</a></p>
-    </div>
-    <figure id="map">
-      <canvas id="terrain-map" width="768" height="512" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
-      <figcaption>
-        <output id="route">The terrain benchmark covers 393,216 cells.</output>
-        <span id="route-help" hidden>Pick a destination or use the arrow keys.</span>
-      </figcaption>
-    </figure>
+<main class="wrap docs wide benchmarks-page measures">
+<div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">VS Code</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="guide/">Cheatsheet</a><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/" aria-current="page">Benchmarks</a></section></div></details></div>
+<article id="main" tabindex="-1"><div class="doc-top"><h1>Benchmarks</h1><a class="text-link" href="apps.zip" download><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Source ZIP</a></div>
+<div id="programs">
+  <div class="score" id="size" data-picker="metric">
+    <div class="styles" role="group" aria-label="Compare programs by"><button data-show="Run time" aria-pressed="true">Run time</button><button data-show="Source tokens" aria-pressed="false">Source tokens</button><button data-show="Peak memory" aria-pressed="false">Peak memory</button></div>
+    <div class="scores" aria-live="polite"><div data-panel="Run time">
+      <table aria-label="Run time by program. Lower is better."><thead><tr><th scope="col">Time (ms)</th><th scope="col"><a href="benchmarks/#reports">HTTP logs</a></th><th scope="col"><a href="benchmarks/#stacks">Stacks</a></th><th scope="col"><a href="benchmarks/#terrain">Terrain</a></th></tr></thead><tbody><tr><th scope="row">qq</th><td><span style="--w:10.19%">55.82</span></td><td><span style="--w:18.76%">27.66</span></td><td><span style="--w:6.67%">5.59</span></td></tr><tr><th scope="row">Rust</th><td><span style="--w:17.56%">96.18</span></td><td><span style="--w:20.30%">29.93</span></td><td><span style="--w:7.59%">6.36</span></td></tr><tr><th scope="row">Go</th><td><span style="--w:22.69%">124.25</span></td><td><span style="--w:19.13%">28.20</span></td><td><span style="--w:7.22%">6.05</span></td></tr><tr><th scope="row">Python</th><td><span style="--w:100.00%">547.61</span></td><td><span style="--w:100.00%">147.44</span></td><td><span style="--w:100.00%">83.82</span></td></tr></tbody></table>
+      <p>Median of 12 runs · Lower is better</p></div><div data-panel="Source tokens" hidden>
+      <table aria-label="Source tokens by program. Lower is better."><thead><tr><th scope="col">Tokens</th><th scope="col"><a href="benchmarks/#reports">HTTP logs</a></th><th scope="col"><a href="benchmarks/#stacks">Stacks</a></th><th scope="col"><a href="benchmarks/#terrain">Terrain</a></th></tr></thead><tbody><tr><th scope="row">qq</th><td><span style="--w:56.38%">212</span></td><td><span style="--w:60.36%">204</span></td><td><span style="--w:78.25%">475</span></td></tr><tr><th scope="row">Rust</th><td><span style="--w:78.72%">296</span></td><td><span style="--w:84.02%">284</span></td><td><span style="--w:100.00%">607</span></td></tr><tr><th scope="row">Go</th><td><span style="--w:100.00%">376</span></td><td><span style="--w:100.00%">338</span></td><td><span style="--w:98.19%">596</span></td></tr><tr><th scope="row">Python</th><td><span style="--w:58.78%">221</span></td><td><span style="--w:42.60%">144</span></td><td><span style="--w:78.91%">479</span></td></tr></tbody></table>
+      <p>Lower is better</p></div><div data-panel="Peak memory" hidden>
+      <table aria-label="Peak memory by program. Lower is better."><thead><tr><th scope="col">Peak (KiB)</th><th scope="col"><a href="benchmarks/#reports">HTTP logs</a></th><th scope="col"><a href="benchmarks/#stacks">Stacks</a></th><th scope="col"><a href="benchmarks/#terrain">Terrain</a></th></tr></thead><tbody><tr><th scope="row">qq</th><td><span style="--w:64.36%">42,480</span></td><td><span style="--w:64.40%">14,684</span></td><td><span style="--w:27.12%">3,840</span></td></tr><tr><th scope="row">Rust</th><td><span style="--w:65.09%">42,960</span></td><td><span style="--w:62.11%">14,160</span></td><td><span style="--w:28.81%">4,080</span></td></tr><tr><th scope="row">Go</th><td><span style="--w:100.00%">66,000</span></td><td><span style="--w:100.00%">22,800</span></td><td><span style="--w:28.81%">4,080</span></td></tr><tr><th scope="row">Python</th><td><span style="--w:82.55%">54,480</span></td><td><span style="--w:61.05%">13,920</span></td><td><span style="--w:100.00%">14,160</span></td></tr></tbody></table>
+      <p>Lower is better</p></div></div>
   </div>
-  <div class="key" id="size">
-    <p><strong>Production tokens across requests, stacks and terrain</strong><br>qq 891 · Rust 1,187 · Go 1,310 · Python 844</p>
-    <p>Tokens count production source with o200k_base. We use qq fmt --pretty for qq and the checked-in formatting for Rust, Go and Python. We exclude tests and libraries. We timed the original files. Open each source panel for the original counts. The <a href="benchmarks/#agents">agent trials</a> record build turns, failed commands and wall time.</p>
-    <p>Peak KiB is the maximum resident set size from one extra run per program. We used GNU time and checked each output.</p>
-    <p class="plot-key">Each dot is one run. The bar ends at the median. Each job has its own scale.</p>
-  </div>
-  <section class="workload" id="reports">
-      <h2>Request report</h2><p>Read a million requests. For each of 128 routes, count requests and server errors, sum the bytes and find p50, p95 and p99 latency. qq sorts integer latencies with a radix hybrid. Rust uses sort_unstable.</p>
-      <div class="scroll-table"><table aria-label="Request report"><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>55.82</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.894%" height="6" y="7"/><circle cx="9.192%" cy="10" r="2.6"/><circle cx="9.477%" cy="10" r="2.6"/><circle cx="9.847%" cy="10" r="2.6"/><circle cx="9.910%" cy="10" r="2.6"/><circle cx="9.826%" cy="10" r="2.6"/><circle cx="9.879%" cy="10" r="2.6"/><circle cx="9.760%" cy="10" r="2.6"/><circle cx="10.055%" cy="10" r="2.6"/><circle cx="9.917%" cy="10" r="2.6"/><circle cx="10.032%" cy="10" r="2.6"/><circle cx="10.112%" cy="10" r="2.6"/><circle cx="10.369%" cy="10" r="2.6"/></svg></td><td>51.86–58.50</td><td>42,480</td><td>212</td></tr><tr><th scope="row">Rust</th><td><b>96.18</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="17.049%" height="6" y="7"/><circle cx="16.318%" cy="10" r="2.6"/><circle cx="16.419%" cy="10" r="2.6"/><circle cx="16.846%" cy="10" r="2.6"/><circle cx="17.474%" cy="10" r="2.6"/><circle cx="16.870%" cy="10" r="2.6"/><circle cx="17.039%" cy="10" r="2.6"/><circle cx="16.756%" cy="10" r="2.6"/><circle cx="17.174%" cy="10" r="2.6"/><circle cx="17.686%" cy="10" r="2.6"/><circle cx="17.059%" cy="10" r="2.6"/><circle cx="17.670%" cy="10" r="2.6"/><circle cx="17.679%" cy="10" r="2.6"/></svg></td><td>92.06–99.78</td><td>42,960</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>124.25</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="22.025%" height="6" y="7"/><circle cx="21.329%" cy="10" r="2.6"/><circle cx="21.065%" cy="10" r="2.6"/><circle cx="22.265%" cy="10" r="2.6"/><circle cx="22.061%" cy="10" r="2.6"/><circle cx="21.989%" cy="10" r="2.6"/><circle cx="21.549%" cy="10" r="2.6"/><circle cx="21.405%" cy="10" r="2.6"/><circle cx="22.455%" cy="10" r="2.6"/><circle cx="22.310%" cy="10" r="2.6"/><circle cx="21.948%" cy="10" r="2.6"/><circle cx="22.402%" cy="10" r="2.6"/><circle cx="22.214%" cy="10" r="2.6"/></svg></td><td>118.84–126.68</td><td>66,000</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>547.61</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="97.069%" height="6" y="7"/><circle cx="92.310%" cy="10" r="2.6"/><circle cx="93.819%" cy="10" r="2.6"/><circle cx="98.448%" cy="10" r="2.6"/><circle cx="96.890%" cy="10" r="2.6"/><circle cx="96.455%" cy="10" r="2.6"/><circle cx="97.310%" cy="10" r="2.6"/><circle cx="97.247%" cy="10" r="2.6"/><circle cx="98.868%" cy="10" r="2.6"/><circle cx="96.760%" cy="10" r="2.6"/><circle cx="97.406%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="96.533%" cy="10" r="2.6"/></svg></td><td>520.76–564.15</td><td>54,480</td><td>221</td></tr></tbody></table></div>
-      <div class="volume">32,644,772 bytes in · 6,851 bytes checked</div>
-      <details class="program-source"><summary>Read the source</summary>
-    <p>These are the original files and their full token counts.</p>
+</div>
+<h2 id="programs-and-source">Programs and source</h2>
+<div class="folds">
+  <details id="reports" class="workload">
+    <summary>HTTP logs<small>1,000,000 requests</small></summary>
+    <p>Count server errors and bytes sent per route, then calculate latency percentiles. qq took <strong>42% less time</strong> than Rust.</p>
+    <div class="table-scroll" tabindex="0"><table aria-label="HTTP logs"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>55.82</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.894%" height="6" y="7"/><circle cx="9.192%" cy="10" r="2.6"/><circle cx="9.477%" cy="10" r="2.6"/><circle cx="9.847%" cy="10" r="2.6"/><circle cx="9.910%" cy="10" r="2.6"/><circle cx="9.826%" cy="10" r="2.6"/><circle cx="9.879%" cy="10" r="2.6"/><circle cx="9.760%" cy="10" r="2.6"/><circle cx="10.055%" cy="10" r="2.6"/><circle cx="9.917%" cy="10" r="2.6"/><circle cx="10.032%" cy="10" r="2.6"/><circle cx="10.112%" cy="10" r="2.6"/><circle cx="10.369%" cy="10" r="2.6"/></svg></td><td>51.86–58.50</td><td>42,480</td><td>212</td></tr><tr><th scope="row">Rust</th><td><b>96.18</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="17.049%" height="6" y="7"/><circle cx="16.318%" cy="10" r="2.6"/><circle cx="16.419%" cy="10" r="2.6"/><circle cx="16.846%" cy="10" r="2.6"/><circle cx="17.474%" cy="10" r="2.6"/><circle cx="16.870%" cy="10" r="2.6"/><circle cx="17.039%" cy="10" r="2.6"/><circle cx="16.756%" cy="10" r="2.6"/><circle cx="17.174%" cy="10" r="2.6"/><circle cx="17.686%" cy="10" r="2.6"/><circle cx="17.059%" cy="10" r="2.6"/><circle cx="17.670%" cy="10" r="2.6"/><circle cx="17.679%" cy="10" r="2.6"/></svg></td><td>92.06–99.78</td><td>42,960</td><td>296</td></tr><tr><th scope="row">Go</th><td><b>124.25</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="22.025%" height="6" y="7"/><circle cx="21.329%" cy="10" r="2.6"/><circle cx="21.065%" cy="10" r="2.6"/><circle cx="22.265%" cy="10" r="2.6"/><circle cx="22.061%" cy="10" r="2.6"/><circle cx="21.989%" cy="10" r="2.6"/><circle cx="21.549%" cy="10" r="2.6"/><circle cx="21.405%" cy="10" r="2.6"/><circle cx="22.455%" cy="10" r="2.6"/><circle cx="22.310%" cy="10" r="2.6"/><circle cx="21.948%" cy="10" r="2.6"/><circle cx="22.402%" cy="10" r="2.6"/><circle cx="22.214%" cy="10" r="2.6"/></svg></td><td>118.84–126.68</td><td>66,000</td><td>376</td></tr><tr><th scope="row">Python</th><td><b>547.61</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="97.069%" height="6" y="7"/><circle cx="92.310%" cy="10" r="2.6"/><circle cx="93.819%" cy="10" r="2.6"/><circle cx="98.448%" cy="10" r="2.6"/><circle cx="96.890%" cy="10" r="2.6"/><circle cx="96.455%" cy="10" r="2.6"/><circle cx="97.310%" cy="10" r="2.6"/><circle cx="97.247%" cy="10" r="2.6"/><circle cx="98.868%" cy="10" r="2.6"/><circle cx="96.760%" cy="10" r="2.6"/><circle cx="97.406%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="96.533%" cy="10" r="2.6"/></svg></td><td>520.76–564.15</td><td>54,480</td><td>221</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
+    
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">21 lines · 204 tokens</p><pre tabindex="0"><code><span class="kw">struct</span> Report: errors, total <span class="kw">uint</span>, times <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;
+      <div><div class="code-name">qq</div><p class="file-size">21 lines · 204 tokens</p><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Report: errors, total <span class="kw">uint</span>, times <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;
 
 Report.<span class="fn">pct</span>(p <span class="kw">uint</span>) <span class="kw">uint</span>: times[(times.len * p - <span class="num">1</span>) / <span class="num">100</span>]
 
@@ -101,8 +78,8 @@ Report.<span class="fn">print</span>(route <span class="kw">str</span>) <span cl
  rows = reports.<span class="fn">into_entries</span>()
  rows.<span class="fn">sort_by_key</span>(|a| a.<span class="num">0</span>)
  <span class="kw">for</span> route, r <span class="kw">in</span> rows.<span class="fn">into_iter</span>(): r.<span class="fn">print</span>(route)
-</code></pre></div>
-      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><p class="file-size">40 lines · 296 tokens</p><pre tabindex="0"><code>use std::{collections::HashMap, env, fs};
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div>
+      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><p class="file-size">40 lines · 296 tokens</p><div class="clip"><pre tabindex="0"><code>use std::{collections::HashMap, env, fs};
 
 #[derive(Default)]
 struct Report {
@@ -142,7 +119,7 @@ fn main() {
         );
     }
 }
-</code></pre></div><div data-panel="Go" hidden><p class="file-size">57 lines · 376 tokens</p><pre tabindex="0"><code>package main
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go" hidden><p class="file-size">57 lines · 376 tokens</p><div class="clip"><pre tabindex="0"><code>package main
 
 import (
 	&quot;bytes&quot;
@@ -199,7 +176,7 @@ func main() {
 		fmt.Printf(&quot;%s\t%d\t%d\t%d\t%d\t%d\t%d\n&quot;, route, n, r.errors, r.total, percentile(50), percentile(95), percentile(99))
 	}
 }
-</code></pre></div><div data-panel="Python" hidden><p class="file-size">32 lines · 221 tokens</p><pre tabindex="0"><code>import sys
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python" hidden><p class="file-size">32 lines · 221 tokens</p><div class="clip"><pre tabindex="0"><code>import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -231,17 +208,17 @@ def main():
 
 if __name__ == &quot;__main__&quot;:
     main()
-</code></pre></div></div>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div></div>
     </div>
   </details>
-    </section><section class="workload" id="stacks">
-      <h2>Stack profile</h2><p>Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order. Here and in the request report, qq uses OS-seeded SipHash-1-3 for string keys. Rust uses its default HashMap.</p>
-      <div class="scroll-table"><table aria-label="Stack profile"><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>27.66</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="17.900%" height="6" y="7"/><circle cx="17.783%" cy="10" r="2.6"/><circle cx="18.769%" cy="10" r="2.6"/><circle cx="18.865%" cy="10" r="2.6"/><circle cx="18.227%" cy="10" r="2.6"/><circle cx="17.751%" cy="10" r="2.6"/><circle cx="18.090%" cy="10" r="2.6"/><circle cx="17.569%" cy="10" r="2.6"/><circle cx="17.824%" cy="10" r="2.6"/><circle cx="18.017%" cy="10" r="2.6"/><circle cx="16.989%" cy="10" r="2.6"/><circle cx="16.458%" cy="10" r="2.6"/><circle cx="17.976%" cy="10" r="2.6"/></svg></td><td>25.43–29.15</td><td>14,684</td><td>204</td></tr><tr><th scope="row">Rust</th><td><b>29.93</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="19.371%" height="6" y="7"/><circle cx="20.005%" cy="10" r="2.6"/><circle cx="20.133%" cy="10" r="2.6"/><circle cx="21.567%" cy="10" r="2.6"/><circle cx="19.382%" cy="10" r="2.6"/><circle cx="19.360%" cy="10" r="2.6"/><circle cx="19.522%" cy="10" r="2.6"/><circle cx="20.666%" cy="10" r="2.6"/><circle cx="18.730%" cy="10" r="2.6"/><circle cx="19.049%" cy="10" r="2.6"/><circle cx="19.046%" cy="10" r="2.6"/><circle cx="18.857%" cy="10" r="2.6"/><circle cx="19.327%" cy="10" r="2.6"/></svg></td><td>28.94–33.32</td><td>14,160</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>28.20</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="18.252%" height="6" y="7"/><circle cx="17.974%" cy="10" r="2.6"/><circle cx="19.328%" cy="10" r="2.6"/><circle cx="18.519%" cy="10" r="2.6"/><circle cx="18.539%" cy="10" r="2.6"/><circle cx="18.382%" cy="10" r="2.6"/><circle cx="18.121%" cy="10" r="2.6"/><circle cx="17.800%" cy="10" r="2.6"/><circle cx="17.494%" cy="10" r="2.6"/><circle cx="19.786%" cy="10" r="2.6"/><circle cx="19.107%" cy="10" r="2.6"/><circle cx="16.776%" cy="10" r="2.6"/><circle cx="17.175%" cy="10" r="2.6"/></svg></td><td>25.92–30.57</td><td>22,800</td><td>338</td></tr><tr><th scope="row">Python</th><td><b>147.44</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="95.422%" height="6" y="7"/><circle cx="97.352%" cy="10" r="2.6"/><circle cx="97.871%" cy="10" r="2.6"/><circle cx="97.668%" cy="10" r="2.6"/><circle cx="95.221%" cy="10" r="2.6"/><circle cx="95.456%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="95.388%" cy="10" r="2.6"/><circle cx="93.103%" cy="10" r="2.6"/><circle cx="94.056%" cy="10" r="2.6"/><circle cx="97.484%" cy="10" r="2.6"/><circle cx="92.802%" cy="10" r="2.6"/><circle cx="93.791%" cy="10" r="2.6"/></svg></td><td>143.39–154.51</td><td>13,920</td><td>144</td></tr></tbody></table></div>
-      <div class="volume">10,527,455 bytes in · 1,184,450 bytes checked</div>
-      <details class="program-source"><summary>Read the source</summary>
-    <p>These are the original files and their full token counts.</p>
+  </details>
+  <details id="stacks" class="workload">
+    <summary>Stack profiles<small>200,000 samples</small></summary>
+    <p>Combine matching call stacks and count how often each one appears.</p>
+    <div class="table-scroll" tabindex="0"><table aria-label="Stacks"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>27.66</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="17.900%" height="6" y="7"/><circle cx="17.783%" cy="10" r="2.6"/><circle cx="18.769%" cy="10" r="2.6"/><circle cx="18.865%" cy="10" r="2.6"/><circle cx="18.227%" cy="10" r="2.6"/><circle cx="17.751%" cy="10" r="2.6"/><circle cx="18.090%" cy="10" r="2.6"/><circle cx="17.569%" cy="10" r="2.6"/><circle cx="17.824%" cy="10" r="2.6"/><circle cx="18.017%" cy="10" r="2.6"/><circle cx="16.989%" cy="10" r="2.6"/><circle cx="16.458%" cy="10" r="2.6"/><circle cx="17.976%" cy="10" r="2.6"/></svg></td><td>25.43–29.15</td><td>14,684</td><td>204</td></tr><tr><th scope="row">Rust</th><td><b>29.93</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="19.371%" height="6" y="7"/><circle cx="20.005%" cy="10" r="2.6"/><circle cx="20.133%" cy="10" r="2.6"/><circle cx="21.567%" cy="10" r="2.6"/><circle cx="19.382%" cy="10" r="2.6"/><circle cx="19.360%" cy="10" r="2.6"/><circle cx="19.522%" cy="10" r="2.6"/><circle cx="20.666%" cy="10" r="2.6"/><circle cx="18.730%" cy="10" r="2.6"/><circle cx="19.049%" cy="10" r="2.6"/><circle cx="19.046%" cy="10" r="2.6"/><circle cx="18.857%" cy="10" r="2.6"/><circle cx="19.327%" cy="10" r="2.6"/></svg></td><td>28.94–33.32</td><td>14,160</td><td>284</td></tr><tr><th scope="row">Go</th><td><b>28.20</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="18.252%" height="6" y="7"/><circle cx="17.974%" cy="10" r="2.6"/><circle cx="19.328%" cy="10" r="2.6"/><circle cx="18.519%" cy="10" r="2.6"/><circle cx="18.539%" cy="10" r="2.6"/><circle cx="18.382%" cy="10" r="2.6"/><circle cx="18.121%" cy="10" r="2.6"/><circle cx="17.800%" cy="10" r="2.6"/><circle cx="17.494%" cy="10" r="2.6"/><circle cx="19.786%" cy="10" r="2.6"/><circle cx="19.107%" cy="10" r="2.6"/><circle cx="16.776%" cy="10" r="2.6"/><circle cx="17.175%" cy="10" r="2.6"/></svg></td><td>25.92–30.57</td><td>22,800</td><td>338</td></tr><tr><th scope="row">Python</th><td><b>147.44</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="95.422%" height="6" y="7"/><circle cx="97.352%" cy="10" r="2.6"/><circle cx="97.871%" cy="10" r="2.6"/><circle cx="97.668%" cy="10" r="2.6"/><circle cx="95.221%" cy="10" r="2.6"/><circle cx="95.456%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="95.388%" cy="10" r="2.6"/><circle cx="93.103%" cy="10" r="2.6"/><circle cx="94.056%" cy="10" r="2.6"/><circle cx="97.484%" cy="10" r="2.6"/><circle cx="92.802%" cy="10" r="2.6"/><circle cx="93.791%" cy="10" r="2.6"/></svg></td><td>143.39–154.51</td><td>13,920</td><td>144</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
+    
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">21 lines · 193 tokens</p><pre tabindex="0"><code><span class="fn">main</span>()!open|read|badint <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
+      <div><div class="code-name">qq</div><p class="file-size">21 lines · 193 tokens</p><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>()!open|read|badint <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
  input = fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?
  own = map.new&lt;<span class="kw">str</span>, <span class="kw">uint</span>&gt;()
  <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):
@@ -262,8 +239,8 @@ if __name__ == &quot;__main__&quot;:
  <span class="kw">for</span> path, samples <span class="kw">in</span> rows.<span class="fn">into_iter</span>():
   out.<span class="fn">push</span>(<span class="str">f"{path}\t{samples}\t{own.get(path) ?? 0}\n"</span>)
  <span class="kw">io</span>.<span class="fn">print</span>(out.<span class="fn">as_str</span>())
-</code></pre></div>
-      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><p class="file-size">31 lines · 284 tokens</p><pre tabindex="0"><code>use std::collections::HashMap;
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div>
+      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><p class="file-size">31 lines · 284 tokens</p><div class="clip"><pre tabindex="0"><code>use std::collections::HashMap;
 use std::io::{self, BufWriter, Write};
 use std::{env, fs};
 
@@ -294,7 +271,7 @@ fn main() -&gt; io::Result&lt;()&gt; {
     }
     out.flush()
 }
-</code></pre></div><div data-panel="Go" hidden><p class="file-size">54 lines · 338 tokens</p><pre tabindex="0"><code>package main
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go" hidden><p class="file-size">54 lines · 338 tokens</p><div class="clip"><pre tabindex="0"><code>package main
 
 import (
 	&quot;bufio&quot;
@@ -348,7 +325,7 @@ func main() {
 		panic(err)
 	}
 }
-</code></pre></div><div data-panel="Python" hidden><p class="file-size">19 lines · 144 tokens</p><pre tabindex="0"><code>import sys
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python" hidden><p class="file-size">19 lines · 144 tokens</p><div class="clip"><pre tabindex="0"><code>import sys
 from collections import Counter
 
 own = Counter()
@@ -367,17 +344,24 @@ for path, samples in own.items():
 sys.stdout.buffer.writelines(
     b&quot;%s\t%d\t%d\n&quot; % (path, total[path], own[path]) for path in sorted(total)
 )
-</code></pre></div></div>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div></div>
     </div>
   </details>
-    </section><section class="workload" id="terrain">
-      <h2>Terrain routing</h2><p>Find the cheapest route from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost per cell. Each step costs 1 to 9. All four implementations cycle through ten distance buckets. A separate priority queue checks every distance, including the marker for water and unreachable land.</p>
-      <div class="scroll-table"><table aria-label="Terrain routing"><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>5.59</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.342%" height="6" y="7"/><circle cx="6.207%" cy="10" r="2.6"/><circle cx="6.231%" cy="10" r="2.6"/><circle cx="6.602%" cy="10" r="2.6"/><circle cx="6.354%" cy="10" r="2.6"/><circle cx="6.222%" cy="10" r="2.6"/><circle cx="6.056%" cy="10" r="2.6"/><circle cx="6.326%" cy="10" r="2.6"/><circle cx="6.397%" cy="10" r="2.6"/><circle cx="6.343%" cy="10" r="2.6"/><circle cx="6.378%" cy="10" r="2.6"/><circle cx="6.396%" cy="10" r="2.6"/><circle cx="6.341%" cy="10" r="2.6"/></svg></td><td>5.34–5.82</td><td>3,840</td><td>475</td></tr><tr><th scope="row">Rust</th><td><b>6.36</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.213%" height="6" y="7"/><circle cx="7.240%" cy="10" r="2.6"/><circle cx="7.229%" cy="10" r="2.6"/><circle cx="7.143%" cy="10" r="2.6"/><circle cx="7.021%" cy="10" r="2.6"/><circle cx="7.242%" cy="10" r="2.6"/><circle cx="7.197%" cy="10" r="2.6"/><circle cx="7.343%" cy="10" r="2.6"/><circle cx="7.143%" cy="10" r="2.6"/><circle cx="7.024%" cy="10" r="2.6"/><circle cx="7.309%" cy="10" r="2.6"/><circle cx="7.288%" cy="10" r="2.6"/><circle cx="7.160%" cy="10" r="2.6"/></svg></td><td>6.19–6.48</td><td>4,080</td><td>607</td></tr><tr><th scope="row">Go</th><td><b>6.05</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.859%" height="6" y="7"/><circle cx="7.084%" cy="10" r="2.6"/><circle cx="6.563%" cy="10" r="2.6"/><circle cx="6.867%" cy="10" r="2.6"/><circle cx="6.851%" cy="10" r="2.6"/><circle cx="6.701%" cy="10" r="2.6"/><circle cx="7.025%" cy="10" r="2.6"/><circle cx="6.745%" cy="10" r="2.6"/><circle cx="6.749%" cy="10" r="2.6"/><circle cx="6.711%" cy="10" r="2.6"/><circle cx="8.163%" cy="10" r="2.6"/><circle cx="7.864%" cy="10" r="2.6"/><circle cx="6.977%" cy="10" r="2.6"/></svg></td><td>5.79–7.20</td><td>4,080</td><td>596</td></tr><tr><th scope="row">Python</th><td><b>83.82</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="95.044%" height="6" y="7"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="95.309%" cy="10" r="2.6"/><circle cx="94.696%" cy="10" r="2.6"/><circle cx="94.279%" cy="10" r="2.6"/><circle cx="95.844%" cy="10" r="2.6"/><circle cx="95.078%" cy="10" r="2.6"/><circle cx="96.504%" cy="10" r="2.6"/><circle cx="96.723%" cy="10" r="2.6"/><circle cx="95.011%" cy="10" r="2.6"/><circle cx="94.201%" cy="10" r="2.6"/><circle cx="94.080%" cy="10" r="2.6"/><circle cx="93.783%" cy="10" r="2.6"/></svg></td><td>82.71–88.19</td><td>14,160</td><td>479</td></tr></tbody></table></div>
-      <div class="volume">393,224 bytes in · 1,572,864 bytes checked</div>
-      <details class="program-source"><summary>Read the source</summary>
-    <p>These are the original files and their full token counts.</p>
+  </details>
+  <details id="terrain" class="workload">
+    <summary>Terrain routing<small>393,216 cells</small></summary>
+    <figure id="map">
+      <canvas id="terrain-map" width="768" height="512" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
+      <figcaption>
+        <p>Find the cheapest path from the top left to every reachable cell. Each step costs 1 to 9. Water blocks the way.</p>
+        <output id="route">The terrain benchmark covers 393,216 cells.</output>
+        <span id="route-help" hidden>Pick a destination or use the arrow keys.</span>
+      </figcaption>
+    </figure>
+    <div class="table-scroll" tabindex="0"><table aria-label="Terrain"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>5.59</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.342%" height="6" y="7"/><circle cx="6.207%" cy="10" r="2.6"/><circle cx="6.231%" cy="10" r="2.6"/><circle cx="6.602%" cy="10" r="2.6"/><circle cx="6.354%" cy="10" r="2.6"/><circle cx="6.222%" cy="10" r="2.6"/><circle cx="6.056%" cy="10" r="2.6"/><circle cx="6.326%" cy="10" r="2.6"/><circle cx="6.397%" cy="10" r="2.6"/><circle cx="6.343%" cy="10" r="2.6"/><circle cx="6.378%" cy="10" r="2.6"/><circle cx="6.396%" cy="10" r="2.6"/><circle cx="6.341%" cy="10" r="2.6"/></svg></td><td>5.34–5.82</td><td>3,840</td><td>475</td></tr><tr><th scope="row">Rust</th><td><b>6.36</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="7.213%" height="6" y="7"/><circle cx="7.240%" cy="10" r="2.6"/><circle cx="7.229%" cy="10" r="2.6"/><circle cx="7.143%" cy="10" r="2.6"/><circle cx="7.021%" cy="10" r="2.6"/><circle cx="7.242%" cy="10" r="2.6"/><circle cx="7.197%" cy="10" r="2.6"/><circle cx="7.343%" cy="10" r="2.6"/><circle cx="7.143%" cy="10" r="2.6"/><circle cx="7.024%" cy="10" r="2.6"/><circle cx="7.309%" cy="10" r="2.6"/><circle cx="7.288%" cy="10" r="2.6"/><circle cx="7.160%" cy="10" r="2.6"/></svg></td><td>6.19–6.48</td><td>4,080</td><td>607</td></tr><tr><th scope="row">Go</th><td><b>6.05</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="6.859%" height="6" y="7"/><circle cx="7.084%" cy="10" r="2.6"/><circle cx="6.563%" cy="10" r="2.6"/><circle cx="6.867%" cy="10" r="2.6"/><circle cx="6.851%" cy="10" r="2.6"/><circle cx="6.701%" cy="10" r="2.6"/><circle cx="7.025%" cy="10" r="2.6"/><circle cx="6.745%" cy="10" r="2.6"/><circle cx="6.749%" cy="10" r="2.6"/><circle cx="6.711%" cy="10" r="2.6"/><circle cx="8.163%" cy="10" r="2.6"/><circle cx="7.864%" cy="10" r="2.6"/><circle cx="6.977%" cy="10" r="2.6"/></svg></td><td>5.79–7.20</td><td>4,080</td><td>596</td></tr><tr><th scope="row">Python</th><td><b>83.82</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="95.044%" height="6" y="7"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="95.309%" cy="10" r="2.6"/><circle cx="94.696%" cy="10" r="2.6"/><circle cx="94.279%" cy="10" r="2.6"/><circle cx="95.844%" cy="10" r="2.6"/><circle cx="95.078%" cy="10" r="2.6"/><circle cx="96.504%" cy="10" r="2.6"/><circle cx="96.723%" cy="10" r="2.6"/><circle cx="95.011%" cy="10" r="2.6"/><circle cx="94.201%" cy="10" r="2.6"/><circle cx="94.080%" cy="10" r="2.6"/><circle cx="93.783%" cy="10" r="2.6"/></svg></td><td>82.71–88.19</td><td>14,160</td><td>479</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
+    
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">43 lines · 421 tokens</p><pre tabindex="0"><code><span class="com">// The pending costs lie between the current cost and current + 9.</span>
+      <div><div class="code-name">qq</div><p class="file-size">43 lines · 421 tokens</p><div class="clip"><pre tabindex="0"><code><span class="com">// The pending costs lie between the current cost and current + 9.</span>
 <span class="fn">distances</span>(grid <span class="kw">bytes</span>,stride <span class="kw">uint</span>) <span class="kw">Vec</span>&lt;<span class="kw">word</span>&gt; <span class="kw">uses</span> <span class="kw">alloc</span>:
  cost=vec.filled&lt;<span class="kw">word</span>&gt;(grid.len,<span class="num">0xffff_ffff</span>)
  buckets <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;[<span class="num">10</span>]
@@ -420,8 +404,8 @@ sys.stdout.buffer.writelines(
  <span class="com">// Pack rows in place. Every destination starts before its source.</span>
  <span class="kw">for</span> y..height: <span class="kw">mem</span>.<span class="fn">copy_within</span>(cost[..],y*width,(y+<span class="num">1</span>)*stride+<span class="num">1</span>,width)
  <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,<span class="kw">bytes</span>.<span class="fn">u32_le_view</span>(cost[..width*height])): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span>
-</code></pre></div>
-      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><p class="file-size">58 lines · 607 tokens</p><pre tabindex="0"><code>use std::io::{self, Write};
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div>
+      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><p class="file-size">58 lines · 607 tokens</p><div class="clip"><pre tabindex="0"><code>use std::io::{self, Write};
 use std::{env, fs};
 
 // The pending costs lie between the current cost and current + 9.
@@ -479,7 +463,7 @@ fn main() -&gt; io::Result&lt;()&gt; {
     let output = cost[..width * height].as_flattened();
     io::stdout().lock().write_all(output)
 }
-</code></pre></div><div data-panel="Go" hidden><p class="file-size">72 lines · 596 tokens</p><pre tabindex="0"><code>package main
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go" hidden><p class="file-size">72 lines · 596 tokens</p><div class="clip"><pre tabindex="0"><code>package main
 
 import (
 	&quot;bytes&quot;
@@ -551,7 +535,7 @@ func main() {
 		panic(err)
 	}
 }
-</code></pre></div><div data-panel="Python" hidden><p class="file-size">61 lines · 479 tokens</p><pre tabindex="0"><code>import struct
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python" hidden><p class="file-size">61 lines · 479 tokens</p><div class="clip"><pre tabindex="0"><code>import struct
 import sys
 from array import array
 
@@ -612,937 +596,55 @@ def main():
 
 if __name__ == &quot;__main__&quot;:
     main()
-</code></pre></div></div>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div></div>
     </div>
   </details>
-    </section><section class="workload" id="links">
-      <h2>HTML catalogue</h2><p>Extract 8,192 links and 16,384 form controls from a generated page and write JSON. The parsers do different work. qq uses std/html, Python uses html.parser, and Go and Rust scan tags themselves. The Rust file also implements JSON escaping and HTTP over TCP. We show only the qq timing here. The download includes all four programs.</p>
-      <div class="scroll-table"><table aria-label="HTML catalogue"><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>9.59</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="98.133%" height="6" y="7"/><circle cx="98.852%" cy="10" r="2.6"/><circle cx="99.412%" cy="10" r="2.6"/><circle cx="99.823%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="97.386%" cy="10" r="2.6"/><circle cx="85.826%" cy="10" r="2.6"/><circle cx="98.216%" cy="10" r="2.6"/><circle cx="93.548%" cy="10" r="2.6"/><circle cx="98.051%" cy="10" r="2.6"/><circle cx="94.601%" cy="10" r="2.6"/><circle cx="94.636%" cy="10" r="2.6"/><circle cx="98.964%" cy="10" r="2.6"/></svg></td><td>8.39–9.77</td><td>7,680</td><td>1,154</td></tr></tbody></table></div>
-      <div class="volume">2,285,736 bytes in · 24,576 records checked</div>
-      <details class="program-source"><summary>Read the source</summary>
-    <p>These are the original files and their full token counts.</p>
-    <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">112 lines · 1,247 tokens · 1,064 production tokens · 183 test tokens</p><pre tabindex="0"><code><span class="kw">import</span> std/fs
-<span class="kw">import</span> std/http
-<span class="kw">import</span> std/json
-<span class="kw">import</span> std/par
-<span class="kw">import</span> std/<span class="kw">str</span>
-<span class="kw">import</span> std/html
-
-<span class="fn">extract</span>(page <span class="kw">str</span>) <span class="kw">Buf</span> <span class="kw">uses</span> <span class="kw">alloc</span>:
- h=html.<span class="fn">parse</span>(page);pos=<span class="num">0</span>
- hint=page.len;hint min=<span class="num">4096</span>
- result=<span class="kw">str</span>.<span class="fn">buf_with_cap</span>(hint);result.<span class="fn">push</span>(<span class="str">"{\"links\":["</span>)
- first=result.len;fields=<span class="kw">Buf</span>{}
- scratch=<span class="kw">Buf</span>{};names=<span class="kw">Buf</span>{};attrs=html.<span class="fn">attrs</span>()
- <span class="kw">while</span> h.<span class="fn">next</span>(&amp;pos) <span class="kw">as</span> tag:
-  name=<span class="kw">match</span> tag.name[<span class="num">0</span>]|<span class="num">32</span>:
-   <span class="str">'a'</span>: <span class="kw">if</span> tag.name.len==<span class="num">1</span>: <span class="str">"a"</span> <span class="kw">else</span>: <span class="str">"area"</span>
-   <span class="str">'i'</span>: <span class="str">"input"</span>
-   <span class="str">'b'</span>: <span class="str">"button"</span>
-   <span class="str">'s'</span>: <span class="str">"select"</span>
-   <span class="str">'t'</span>: <span class="str">"textarea"</span>
-   _: <span class="kw">continue</span>
-  <span class="kw">if</span> name.len&gt;<span class="num">1</span>&amp;&amp;!<span class="kw">str</span>.<span class="fn">eq_ignore_ascii</span>(tag.name,name): <span class="kw">continue</span>
-  link=name <span class="kw">in</span> <span class="str">"a"</span>,<span class="str">"area"</span>
-  out=<span class="kw">if</span> link: &amp;result <span class="kw">else</span>: &amp;fields
-  <span class="kw">if</span> link:
-   href=tag.<span class="fn">attr</span>(<span class="str">"href"</span>) <span class="kw">else</span> <span class="kw">continue</span>
-   out.<span class="fn">push</span>(<span class="kw">if</span> out.len&gt;first: <span class="str">",{\"href\":"</span> <span class="kw">else</span>: <span class="str">"{\"href\":"</span>)
-   json.<span class="fn">push_str</span>(out,html.<span class="fn">decode</span>(href,&amp;scratch))
-  <span class="kw">else</span>:
-   <span class="kw">if</span> out.len==<span class="num">0</span>: out.<span class="fn">reserve</span>(hint)
-   out.<span class="fn">push</span>(<span class="kw">if</span> out.len&gt;<span class="num">0</span>: <span class="str">",{\"tag\":"</span> <span class="kw">else</span>: <span class="str">"{\"tag\":"</span>)
-   json.<span class="fn">push_str</span>(out,name)
-  out.<span class="fn">push</span>(<span class="str">",\"attrs\":{"</span>)
-  attrs.<span class="fn">clear</span>();start=out.len
-  <span class="kw">while</span> tag.<span class="fn">next_attr</span>(&amp;attrs,&amp;names,&amp;scratch) <span class="kw">as</span> a:
-   <span class="kw">if</span> link&amp;&amp;a.key==<span class="str">"href"</span>: <span class="kw">continue</span>
-   json.<span class="fn">push_kv_str</span>(out,out.len==start,a.key,a.value)
-  label=<span class="kw">if</span> name <span class="kw">in</span> <span class="str">"input"</span>,<span class="str">"area"</span>: <span class="str">""</span> <span class="kw">else</span>: h.<span class="fn">text</span>(&amp;pos,name,&amp;scratch)
-  out.<span class="fn">push</span>(<span class="str">"},\"text\":"</span>);json.<span class="fn">push_str</span>(out,label);out.<span class="fn">push_byte</span>(<span class="str">'}'</span>)
- result.<span class="fn">push</span>(<span class="str">f"],\"fields\":[{fields.as_str()}]}}"</span>)
- result
-
-<span class="kw">test</span> <span class="str">"links, fields and ignored markup"</span>:
- doc=<span class="fn">extract</span>(<span class="str">"&lt;header&gt;&lt;b&gt;1&lt;/b&gt;&lt;strong&gt;2&lt;/strong&gt;&lt;script&gt;&lt;a href=z&gt;&lt;/script&gt;&lt;/header&gt;&lt;A HREF='/a&amp;amp;b'&gt;x&lt;b&gt;y&lt;/b&gt;&lt;/A&gt;&lt;label&gt;&lt;InPuT name=q&gt;&lt;/label&gt;"</span>)
- <span class="fn">assert</span>(doc.<span class="fn">as_str</span>()==<span class="str">"{\"links\":[{\"href\":\"/a&amp;b\",\"attrs\":{},\"text\":\"xy\"}],\"fields\":[{\"tag\":\"input\",\"attrs\":{\"name\":\"q\"},\"text\":\"\"}]}"</span>)
-
-<span class="kw">test</span> <span class="str">"keep first attributes and decode numeric references"</span>:
- doc=<span class="fn">extract</span>(<span class="str">"&lt;a\x0chref='' href=x title='&amp;#x1f600;' TITLE=y&gt; &amp;#65; &lt;/a&gt;"</span>)
- <span class="fn">assert</span>(doc.<span class="fn">as_str</span>()==<span class="str">"{\"links\":[{\"href\":\"\",\"attrs\":{\"title\":\"😀\"},\"text\":\"A\"}],\"fields\":[]}"</span>)
-
-!<span class="fn">_read</span>(source <span class="kw">str</span>) <span class="kw">Buf</span>:
- <span class="kw">if</span> <span class="kw">str</span>.<span class="fn">starts_with</span>(source,<span class="str">"https://"</span>): <span class="kw">return</span> http.<span class="fn">get_url</span>(source) !_: <span class="kw">fail</span> fetch
- fs.<span class="fn">read_buf</span>(source)?
-
-<span class="kw">struct</span> Server: listener http.Server,page <span class="kw">Buf</span>,count
-
-<span class="fn">_die</span>(msg <span class="kw">str</span>):
- <span class="fn">eputs</span>(msg)
- <span class="fn">exit</span>(<span class="num">1</span>)
-
-<span class="fn">_error</span>(i,n <span class="kw">uint</span>,stage <span class="kw">str</span>) <span class="kw">bool</span>:
- <span class="fn">eputs</span>(<span class="str">f"Server {stage} failed on GET {i+1}/{n}"</span>)
- <span class="kw">false</span>
-
-<span class="fn">serve</span>(<span class="kw">use</span> s Server) <span class="kw">bool</span> <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">net</span>:
- <span class="kw">for</span> i..count:
-  conn=listener.<span class="fn">accept</span>() !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"accept"</span>)
-  <span class="com">// Bound each peer's complete request and response so one stalled client cannot stop this sequential loop.</span>
-  <span class="kw">req</span>=http.<span class="fn">read_req_timeout</span>(&amp;conn,<span class="num">0</span>,<span class="num">5000</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"read"</span>)
-  <span class="kw">if</span> <span class="kw">req</span>.<span class="fn">method</span>()!=<span class="str">"GET"</span>||<span class="kw">req</span>.<span class="fn">path</span>()!=<span class="str">"/"</span>: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"request"</span>)
-  http.<span class="fn">write_resp_timeout</span>(&amp;conn,<span class="num">200</span>,<span class="str">"text/html"</span>,page.<span class="fn">as_str</span>(),<span class="num">5000</span>) !_: <span class="kw">return</span> <span class="fn">_error</span>(i,count,<span class="str">"write"</span>)
- <span class="kw">true</span>
-
-<span class="fn">_run</span>(page <span class="kw">Buf</span>,loopback,timed <span class="kw">bool</span>,count):
- output=<span class="kw">Buf</span>{}
- elapsed=<span class="num">0</span>
- <span class="kw">if</span> loopback:
-  host=<span class="str">"127.0.0.1"</span>
-  listener=http.<span class="fn">serve_listen</span>(host,<span class="num">0</span>) !_: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Cannot listen on loopback"</span>)
-  port=listener.<span class="fn">port</span>() !_: <span class="fn">exit</span>(<span class="num">1</span>)
-  size=page.len
-  server=par.<span class="fn">go</span>(serve,Server{=listener page count}) !_: <span class="fn">exit</span>(<span class="num">1</span>)
-  start=<span class="fn">clock_ns</span>()
-  <span class="kw">for</span> i..count:
-   resp=http.<span class="fn">request_timeout</span>(<span class="str">"GET"</span>,host,port,<span class="str">"/"</span>,<span class="str">""</span>,<span class="str">""</span>,size,<span class="num">5000</span>) <span class="kw">catch</span> {
-    limit: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Response too large"</span>)
-    badhttp: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Malformed response"</span>)
-    <span class="kw">net</span>: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">f"GET {i+1}/{count} failed on port {port}"</span>)
-   }
-   <span class="kw">if</span> resp.status!=<span class="num">200</span>||resp.<span class="fn">body</span>().len!=size: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Unexpected HTTP response"</span>)
-   output=<span class="fn">extract</span>(resp.<span class="fn">body</span>())
-  elapsed=<span class="fn">clock_ns</span>()-start
-  <span class="kw">if</span> !server.<span class="fn">join</span>(): <span class="fn">exit</span>(<span class="num">1</span>)
- <span class="kw">else</span>:
-  start=<span class="fn">clock_ns</span>()
-  <span class="kw">for</span> _..count: output=<span class="fn">extract</span>(page.<span class="fn">as_str</span>())
-  elapsed=<span class="fn">clock_ns</span>()-start
- <span class="kw">if</span> timed: <span class="fn">eputs</span>(<span class="str">f"{elapsed}"</span>)
- <span class="fn">puts</span>(output.<span class="fn">as_str</span>())
-
-<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span> <span class="kw">net</span> <span class="kw">sync</span> <span class="kw">panic</span>:
- n=<span class="fn">args_len</span>()
- i=<span class="kw">if</span> n&gt;<span class="num">1</span>&amp;&amp;<span class="fn">arg</span>(<span class="num">1</span>)==<span class="str">"--loopback"</span>: <span class="num">2</span> <span class="kw">else</span>: <span class="num">1</span>
- source=<span class="kw">if</span> n&gt;i: <span class="fn">arg</span>(i) <span class="kw">else</span>: <span class="str">"https://example.com/"</span>
- timed=n&gt;i+<span class="num">1</span>
- count=<span class="kw">if</span> timed: <span class="kw">str</span>.<span class="fn">parse_u64</span>(<span class="fn">arg</span>(i+<span class="num">1</span>)) !_: <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span>
- <span class="kw">if</span> n&gt;i+<span class="num">2</span>||count==<span class="num">0</span>:
-  <span class="fn">eputs</span>(<span class="str">"usage: links [--loopback] [URL|FILE [positive repeat count]]"</span>)
-  <span class="fn">exit</span>(<span class="num">2</span>)
- page=<span class="fn">_read</span>(source) !_: <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Could not read HTML"</span>)
- <span class="kw">if</span> !<span class="kw">str</span>.<span class="fn">is_utf8</span>(page.<span class="fn">as_str</span>()): <span class="kw">return</span> <span class="fn">_die</span>(<span class="str">"Expected UTF-8 HTML"</span>)
- <span class="fn">_run</span>(page,i==<span class="num">2</span>,timed,count)
-</code></pre></div>
-      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust" ><p class="file-size">320 lines · 2,662 tokens</p><pre tabindex="0"><code>use std::collections::HashSet;
-use std::error::Error;
-use std::fmt::Write as _;
-use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
-use std::process::Command;
-use std::time::{Duration, Instant};
-use std::{env, fs, thread};
-
-const SPACE: &amp;[char] = &amp;[' ', '\t', '\r', '\n', '\x0c'];
-
-fn entity(name: &amp;str) -&gt; Option&lt;char&gt; {
-    let c = match name {
-        &quot;amp&quot; =&gt; '&amp;',
-        &quot;quot&quot; =&gt; '&quot;',
-        &quot;apos&quot; =&gt; '\'',
-        &quot;gt&quot; =&gt; '&gt;',
-        &quot;lt&quot; =&gt; '&lt;',
-        &quot;nbsp&quot; =&gt; '\u{a0}',
-        _ =&gt; {
-            let digits = name.strip_prefix('#')?;
-            let code = if let Some(hex) = digits.strip_prefix(['x', 'X']) {
-                u32::from_str_radix(hex, 16).ok()?
-            } else {
-                digits.parse().ok()?
-            };
-            char::from_u32(code)
-                .filter(|&amp;c| c != '\0')
-                .unwrap_or(char::REPLACEMENT_CHARACTER)
-        }
-    };
-    Some(c)
-}
-
-fn quote(out: &amp;mut String, s: &amp;str) {
-    out.push('&quot;');
-    let mut chars = s.chars();
-    while let Some(mut c) = chars.next() {
-        if c == '&amp;' {
-            let rest = chars.as_str();
-            if let Some(end) = rest.bytes().take(12).position(|b| b == b';') {
-                if let Some(decoded) = entity(&amp;rest[..end]) {
-                    c = decoded;
-                    chars = rest[end + 1..].chars();
-                }
-            }
-        }
-        match c {
-            '&quot;' | '\\' =&gt; {
-                out.push('\\');
-                out.push(c);
-            }
-            '\0'..='\x1f' =&gt; write!(out, &quot;\\u{:04x}&quot;, c as u32).unwrap(),
-            _ =&gt; out.push(c),
-        }
-    }
-    out.push('&quot;');
-}
-
-// shortcut: scan static HTML, use an HTML5 parser for malformed markup or all entities.
-struct Html&lt;'a&gt; {
-    rest: &amp;'a str,
-}
-
-impl&lt;'a&gt; Html&lt;'a&gt; {
-    fn raw(&amp;mut self, name: &amp;str) -&gt; &amp;'a str {
-        let raw = self.rest;
-        for (i, _) in raw.match_indices(&quot;&lt;/&quot;) {
-            let close = &amp;raw[i + 2..];
-            if close
-                .get(..name.len())
-                .is_some_and(|key| key.eq_ignore_ascii_case(name))
-                &amp;&amp; close[name.len()..].starts_with(|c| c == '&gt;' || SPACE.contains(&amp;c))
-            {
-                self.rest = close.split_once('&gt;').map_or(&quot;&quot;, |(_, tail)| tail);
-                return &amp;raw[..i];
-            }
-        }
-        self.rest = &quot;&quot;;
-        raw
-    }
-
-    fn next(&amp;mut self, mut text: Option&lt;&amp;mut String&gt;) -&gt; Option&lt;(String, &amp;'a str)&gt; {
-        while !self.rest.is_empty() {
-            let Some((before, tag)) = self.rest.split_once('&lt;') else {
-                if let Some(t) = text {
-                    t.push_str(self.rest)
-                }
-                self.rest = &quot;&quot;;
-                return None;
-            };
-            if let Some(t) = &amp;mut text {
-                t.push_str(before)
-            }
-            self.rest = tag;
-            if let Some(comment) = tag.strip_prefix(&quot;!--&quot;) {
-                self.rest = comment.split_once(&quot;--&gt;&quot;).map_or(&quot;&quot;, |(_, tail)| tail);
-                continue;
-            }
-            if !tag.starts_with(|c: char| c.is_ascii_alphabetic() || &quot;/!?&quot;.contains(c)) {
-                if let Some(t) = &amp;mut text {
-                    t.push('&lt;')
-                }
-                continue;
-            }
-            let mut quote = None;
-            let end = tag.find(|c| match quote {
-                Some(q) =&gt; {
-                    if c == q {
-                        quote = None;
-                    }
-                    false
-                }
-                None if c == '&quot;' || c == '\'' =&gt; {
-                    quote = Some(c);
-                    false
-                }
-                None =&gt; c == '&gt;',
-            })?;
-            self.rest = &amp;tag[end + 1..];
-            let tag = &amp;tag[..end];
-            let split = tag[1..]
-                .find(|c| c == '/' || SPACE.contains(&amp;c))
-                .map_or(end, |i| i + 1);
-            let name = tag[..split].to_ascii_lowercase();
-            match name.as_str() {
-                &quot;script&quot; | &quot;style&quot; | &quot;title&quot; =&gt; {
-                    self.raw(&amp;name);
-                }
-                _ =&gt; return Some((name, &amp;tag[split..])),
-            }
-        }
-        None
-    }
-}
-
-fn attributes&lt;'a&gt;(mut raw: &amp;'a str, link: bool, attrs: &amp;mut String) -&gt; Option&lt;&amp;'a str&gt; {
-    let mut href = None;
-    let mut seen = HashSet::new();
-    let sep = |c| c == '/' || c == '=' || SPACE.contains(&amp;c);
-    raw = raw.trim_start_matches(sep);
-    while !raw.is_empty() {
-        let end = raw.find(sep).unwrap_or(raw.len());
-        let key = raw[..end].to_ascii_lowercase();
-        raw = raw[end..].trim_start_matches(SPACE);
-        let mut value = &quot;&quot;;
-        if let Some(v) = raw.strip_prefix('=') {
-            let v = v.trim_start_matches(SPACE);
-            if v.starts_with(['&quot;', '\'']) {
-                (value, raw) = v[1..].split_once(v.as_bytes()[0] as char)?;
-            } else {
-                (value, raw) = v.split_at(v.find(SPACE).unwrap_or(v.len()));
-            }
-        }
-        if link &amp;&amp; key == &quot;href&quot; {
-            href.get_or_insert(value);
-        } else if !seen.contains(&amp;key) {
-            if !attrs.is_empty() {
-                attrs.push(',');
-            }
-            quote(attrs, &amp;key);
-            attrs.push(':');
-            quote(attrs, value);
-            seen.insert(key);
-        }
-        raw = raw.trim_start_matches(sep);
-    }
-    href
-}
-
-fn extract(page: &amp;str) -&gt; String {
-    let mut html = Html { rest: page };
-    let (mut links, mut fields) = (String::new(), String::new());
-    let (mut attrs, mut text) = (String::new(), String::new());
-    while let Some((name, raw)) = html.next(None) {
-        let link = match name.as_str() {
-            &quot;a&quot; | &quot;area&quot; =&gt; true,
-            &quot;input&quot; | &quot;button&quot; | &quot;textarea&quot; | &quot;select&quot; =&gt; false,
-            _ =&gt; continue,
-        };
-        attrs.clear();
-        let href = attributes(raw, link, &amp;mut attrs);
-        let (out, key, value) = if link {
-            let Some(href) = href else { continue };
-            (&amp;mut links, &quot;href&quot;, href)
-        } else {
-            (&amp;mut fields, &quot;tag&quot;, name.as_str())
-        };
-        if !out.is_empty() {
-            out.push(',');
-        }
-        write!(out, &quot;{{\&quot;{key}\&quot;:&quot;).unwrap();
-        quote(out, value);
-        write!(out, &quot;,\&quot;attrs\&quot;:{{{attrs}}},\&quot;text\&quot;:&quot;).unwrap();
-        text.clear();
-        match name.as_str() {
-            &quot;textarea&quot; =&gt; text.push_str(html.raw(&amp;name)),
-            &quot;a&quot; | &quot;select&quot; | &quot;button&quot; =&gt; {
-                while let Some((child, _)) = html.next(Some(&amp;mut text)) {
-                    if child.strip_prefix('/') == Some(&amp;name) {
-                        break;
-                    }
-                }
-            }
-            _ =&gt; {}
-        }
-        quote(out, text.trim_matches(SPACE));
-        out.push('}');
-    }
-    format!(&quot;{{\&quot;links\&quot;:[{links}],\&quot;fields\&quot;:[{fields}]}}&quot;)
-}
-
-fn read(source: &amp;str) -&gt; Result&lt;String, Box&lt;dyn Error&gt;&gt; {
-    if !source.starts_with(&quot;https://&quot;) {
-        return Ok(fs::read_to_string(source)?);
-    }
-    let result = Command::new(&quot;curl&quot;)
-        .args([
-            &quot;-q&quot;,
-            &quot;-fsSLg&quot;,
-            &quot;--proto&quot;,
-            &quot;=https&quot;,
-            &quot;--max-time&quot;,
-            &quot;15&quot;,
-            &quot;--max-filesize&quot;,
-            &quot;4194304&quot;,
-            &quot;--&quot;,
-            source,
-        ])
-        .output()?;
-    if !result.status.success() {
-        return Err(String::from_utf8_lossy(&amp;result.stderr).into_owned().into());
-    }
-    Ok(String::from_utf8(result.stdout)?)
-}
-
-const TIMEOUT: Duration = Duration::from_secs(5);
-
-fn serve(listener: TcpListener, page: String, count: usize) -&gt; io::Result&lt;()&gt; {
-    for _ in 0..count {
-        let (mut conn, _) = listener.accept()?;
-        conn.set_read_timeout(Some(TIMEOUT))?;
-        conn.set_write_timeout(Some(TIMEOUT))?;
-        let mut reader = BufReader::new((&amp;conn).take(8192));
-        let mut line = String::new();
-        reader.read_line(&amp;mut line)?;
-        if line != &quot;GET / HTTP/1.1\r\n&quot; {
-            return Err(io::Error::other(&quot;unexpected request&quot;));
-        }
-        while line != &quot;\r\n&quot; {
-            line.clear();
-            if reader.read_line(&amp;mut line)? == 0 {
-                return Err(io::Error::other(&quot;incomplete headers&quot;));
-            }
-        }
-        let header = format!(&quot;HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n&quot;,page.len());
-        conn.write_all(header.as_bytes())?;
-        conn.write_all(page.as_bytes())?;
-    }
-    Ok(())
-}
-
-// Only our own server uses this fixed, length-delimited HTTP response.
-fn loopback(page: String, count: usize) -&gt; Result&lt;(String, Duration), Box&lt;dyn Error&gt;&gt; {
-    let listener = TcpListener::bind((&quot;127.0.0.1&quot;, 0))?;
-    let addr = listener.local_addr()?;
-    let size = page.len();
-    let server = thread::spawn(move || serve(listener, page, count));
-    let mut out = String::new();
-    let start = Instant::now();
-    for _ in 0..count {
-        let mut conn = TcpStream::connect_timeout(&amp;addr, TIMEOUT)?;
-        conn.set_read_timeout(Some(TIMEOUT))?;
-        conn.set_write_timeout(Some(TIMEOUT))?;
-        let request = format!(&quot;GET / HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n&quot;);
-        conn.write_all(request.as_bytes())?;
-        let mut response = String::new();
-        conn.take(size as u64 + 8192)
-            .read_to_string(&amp;mut response)?;
-        let (header, body) = response
-            .split_once(&quot;\r\n\r\n&quot;)
-            .ok_or(&quot;missing response headers&quot;)?;
-        if !header.starts_with(&quot;HTTP/1.1 200 OK\r\n&quot;) || body.len() != size {
-            return Err(&quot;unexpected HTTP response&quot;.into());
-        }
-        out = extract(body);
-    }
-    let elapsed = start.elapsed();
-    server.join().map_err(|_| &quot;server panicked&quot;)??;
-    Ok((out, elapsed))
-}
-
-fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
-    let mut args = env::args().skip(1).peekable();
-    let local = args.next_if(|s| s == &quot;--loopback&quot;).is_some();
-    let source = args
-        .next()
-        .unwrap_or_else(|| &quot;https://example.com/&quot;.to_string());
-    let repeats = args.next();
-    let count = repeats.as_deref().unwrap_or(&quot;1&quot;).parse::&lt;usize&gt;()?;
-    if count == 0 || args.next().is_some() {
-        return Err(&quot;usage: links [--loopback] [URL|FILE [positive repeat count]]&quot;.into());
-    }
-    let page = read(&amp;source)?;
-    let (out, elapsed) = if local {
-        loopback(page, count)?
-    } else {
-        let mut out = String::new();
-        let start = Instant::now();
-        for _ in 0..count {
-            out = extract(std::hint::black_box(&amp;page));
-        }
-        (out, start.elapsed())
-    };
-    if repeats.is_some() {
-        eprintln!(&quot;{}&quot;, elapsed.as_nanos());
-    }
-    println!(&quot;{out}&quot;);
-    Ok(())
-}
-</code></pre></div><div data-panel="Go" hidden><p class="file-size">279 lines · 2,013 tokens</p><pre tabindex="0"><code>package main
-
-import (
-	&quot;encoding/json&quot;
-	&quot;errors&quot;
-	&quot;fmt&quot;
-	&quot;html&quot;
-	&quot;io&quot;
-	&quot;net&quot;
-	&quot;net/http&quot;
-	&quot;os&quot;
-	&quot;os/exec&quot;
-	&quot;strconv&quot;
-	&quot;strings&quot;
-	&quot;time&quot;
-	&quot;unicode/utf8&quot;
-)
-
-const space = &quot; \t\r\n\f&quot;
-
-// shortcut: scan static HTML, use an HTML5 parser for malformed markup.
-type scanner struct{ rest string }
-
-func (s *scanner) raw(name string) string {
-	raw := s.rest
-	for {
-		i := strings.Index(s.rest, &quot;&lt;/&quot;)
-		if i &lt; 0 {
-			break
-		}
-		s.rest = s.rest[i+2:]
-		if len(s.rest) &gt; len(name) &amp;&amp; strings.EqualFold(s.rest[:len(name)], name) &amp;&amp;
-			strings.IndexByte(space+&quot;&gt;&quot;, s.rest[len(name)]) &gt;= 0 {
-			body := raw[:len(raw)-len(s.rest)-2]
-			_, s.rest, _ = strings.Cut(s.rest, &quot;&gt;&quot;)
-			return body
-		}
-	}
-	s.rest = &quot;&quot;
-	return raw
-}
-
-func (s *scanner) next(text *strings.Builder) (string, string) {
-	for s.rest != &quot;&quot; {
-		before, tag, found := strings.Cut(s.rest, &quot;&lt;&quot;)
-		if text != nil {
-			text.WriteString(before)
-		}
-		s.rest = tag
-		if !found {
-			break
-		}
-		if strings.HasPrefix(tag, &quot;!--&quot;) {
-			_, s.rest, _ = strings.Cut(tag[3:], &quot;--&gt;&quot;)
-			continue
-		}
-		if tag == &quot;&quot; || !(tag[0] &gt;= 'A' &amp;&amp; tag[0] &lt;= 'Z' || tag[0] &gt;= 'a' &amp;&amp; tag[0] &lt;= 'z' || strings.IndexByte(&quot;/!?&quot;, tag[0]) &gt;= 0) {
-			if text != nil {
-				text.WriteByte('&lt;')
-			}
-			continue
-		}
-		i := 0
-		for i &lt; len(tag) &amp;&amp; tag[i] != '&gt;' {
-			if tag[i] == '&quot;' || tag[i] == '\'' {
-				n := strings.IndexByte(tag[i+1:], tag[i])
-				if n &lt; 0 {
-					return &quot;&quot;, &quot;&quot;
-				}
-				i += n + 1
-			}
-			i++
-		}
-		if i == len(tag) {
-			return &quot;&quot;, &quot;&quot;
-		}
-		s.rest = tag[i+1:]
-		tag = tag[:i]
-		end := strings.IndexAny(tag[1:], space+&quot;/&quot;) + 1
-		if end == 0 {
-			end = len(tag)
-		}
-		name := strings.ToLower(tag[:end])
-		switch name {
-		case &quot;script&quot;, &quot;style&quot;, &quot;title&quot;:
-			s.raw(name)
-		default:
-			return name, tag[end:]
-		}
-	}
-	return &quot;&quot;, &quot;&quot;
-}
-
-func attributes(s string) map[string]string {
-	attrs := make(map[string]string)
-	for {
-		s = strings.TrimLeft(s, space+&quot;/=&quot;)
-		if s == &quot;&quot; {
-			return attrs
-		}
-		i := strings.IndexAny(s, space+&quot;/=&quot;)
-		if i &lt; 0 {
-			i = len(s)
-		}
-		key := strings.ToLower(s[:i])
-		s = strings.TrimLeft(s[i:], space)
-		value := &quot;&quot;
-		if strings.HasPrefix(s, &quot;=&quot;) {
-			s = strings.TrimLeft(s[1:], space)
-			if len(s) &gt; 0 &amp;&amp; (s[0] == '&quot;' || s[0] == '\'') {
-				value, s, _ = strings.Cut(s[1:], s[:1])
-			} else if end := strings.IndexAny(s, space); end &gt;= 0 {
-				value, s = s[:end], s[end:]
-			} else {
-				value, s = s, &quot;&quot;
-			}
-		}
-		if _, found := attrs[key]; !found {
-			attrs[key] = html.UnescapeString(value)
-		}
-	}
-}
-
-type element struct {
-	Href  *string           `json:&quot;href,omitempty&quot;`
-	Tag   string            `json:&quot;tag,omitempty&quot;`
-	Attrs map[string]string `json:&quot;attrs&quot;`
-	Text  string            `json:&quot;text&quot;`
-}
-
-func extract(page string) []byte {
-	s := scanner{page}
-	result := map[string][]element{&quot;links&quot;: {}, &quot;fields&quot;: {}}
-	for {
-		name, raw := s.next(nil)
-		if name == &quot;&quot; {
-			break
-		}
-		link := name == &quot;a&quot; || name == &quot;area&quot;
-		if !link &amp;&amp; name != &quot;input&quot; &amp;&amp; name != &quot;select&quot; &amp;&amp; name != &quot;textarea&quot; &amp;&amp; name != &quot;button&quot; {
-			continue
-		}
-		item := element{Attrs: attributes(raw)}
-		group := &quot;fields&quot;
-		if link {
-			href, found := item.Attrs[&quot;href&quot;]
-			if !found {
-				continue
-			}
-			delete(item.Attrs, &quot;href&quot;)
-			item.Href = &amp;href
-			group = &quot;links&quot;
-		} else {
-			item.Tag = name
-		}
-		var text strings.Builder
-		switch name {
-		case &quot;textarea&quot;:
-			text.WriteString(s.raw(name))
-		case &quot;a&quot;, &quot;select&quot;, &quot;button&quot;:
-			for {
-				child, _ := s.next(&amp;text)
-				if child == &quot;&quot; || child == &quot;/&quot;+name {
-					break
-				}
-			}
-		}
-		item.Text = html.UnescapeString(strings.Trim(text.String(), space))
-		result[group] = append(result[group], item)
-	}
-	out, err := json.Marshal(result)
-	if err != nil {
-		panic(err)
-	}
-	return out
-}
-
-func read(source string) ([]byte, error) {
-	if strings.HasPrefix(source, &quot;https://&quot;) {
-		cmd := exec.Command(&quot;curl&quot;, &quot;-q&quot;, &quot;-fsSLg&quot;, &quot;--proto&quot;, &quot;=https&quot;, &quot;--max-time&quot;, &quot;15&quot;, &quot;--max-filesize&quot;, &quot;4194304&quot;, &quot;--&quot;, source)
-		cmd.Stderr = os.Stderr
-		return cmd.Output()
-	}
-	return os.ReadFile(source)
-}
-
-func loopback(page []byte, count int) ([]byte, time.Duration, error) {
-	listener, err := net.Listen(&quot;tcp4&quot;, &quot;127.0.0.1:0&quot;)
-	if err != nil {
-		return nil, 0, err
-	}
-	server := &amp;http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != &quot;GET&quot; || r.URL.Path != &quot;/&quot; {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set(&quot;Connection&quot;, &quot;close&quot;)
-		w.Header().Set(&quot;Content-Type&quot;, &quot;text/html&quot;)
-		w.Header().Set(&quot;Content-Length&quot;, strconv.Itoa(len(page)))
-		w.Write(page)
-	})}
-	go server.Serve(listener)
-	defer server.Close()
-	url := &quot;http://&quot; + listener.Addr().String() + &quot;/&quot;
-	client := http.Client{Transport: &amp;http.Transport{DisableKeepAlives: true, DisableCompression: true}, Timeout: 5 * time.Second}
-	var output []byte
-	start := time.Now()
-	for i := 0; i &lt; count; i++ {
-		response, err := client.Get(url)
-		if err != nil {
-			return nil, 0, fmt.Errorf(&quot;request %d/%d: %w&quot;, i+1, count, err)
-		}
-		body, err := io.ReadAll(response.Body)
-		response.Body.Close()
-		if err != nil {
-			return nil, 0, err
-		}
-		if response.StatusCode != 200 || len(body) != len(page) {
-			return nil, 0, errors.New(&quot;unexpected HTTP response&quot;)
-		}
-		output = extract(string(body))
-	}
-	return output, time.Since(start), nil
-}
-
-func run(args []string) error {
-	local := len(args) &gt; 0 &amp;&amp; args[0] == &quot;--loopback&quot;
-	if local {
-		args = args[1:]
-	}
-	source, count := &quot;https://example.com/&quot;, 1
-	if len(args) &gt; 0 {
-		source = args[0]
-	}
-	if len(args) == 2 {
-		n, err := strconv.Atoi(args[1])
-		if err != nil {
-			return err
-		}
-		count = n
-	}
-	if count &lt; 1 || len(args) &gt; 2 {
-		return errors.New(&quot;usage: links [--loopback] [URL|FILE [positive repeat count]]&quot;)
-	}
-	page, err := read(source)
-	if err != nil {
-		return err
-	}
-	if !utf8.Valid(page) {
-		return errors.New(&quot;expected UTF-8 HTML&quot;)
-	}
-	var output []byte
-	var elapsed time.Duration
-	if local {
-		output, elapsed, err = loopback(page, count)
-		if err != nil {
-			return err
-		}
-	} else {
-		src := string(page)
-		start := time.Now()
-		for i := 0; i &lt; count; i++ {
-			output = extract(src)
-		}
-		elapsed = time.Since(start)
-	}
-	if len(args) == 2 {
-		fmt.Fprintln(os.Stderr, elapsed.Nanoseconds())
-	}
-	_, err = fmt.Println(string(output))
-	return err
-}
-
-func main() {
-	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-}
-</code></pre></div><div data-panel="Python" hidden><p class="file-size">135 lines · 1,036 tokens</p><pre tabindex="0"><code>&quot;&quot;&quot;Extract links and form fields from a UTF-8 HTML file or HTTPS URL.&quot;&quot;&quot;
-import json
-import subprocess
-import sys
-import threading
-import time
-from html import unescape
-from html.parser import HTMLParser
-from http.client import HTTPConnection, HTTPException
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
-
-
-class Links(HTMLParser):
-    CDATA_CONTENT_ELEMENTS = (&quot;script&quot;, &quot;style&quot;, &quot;title&quot;, &quot;textarea&quot;)
-
-    def __init__(self):
-        super().__init__()
-        self.result = {&quot;links&quot;: [], &quot;fields&quot;: []}
-        self.active = None
-        self.text = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag not in (&quot;a&quot;, &quot;area&quot;, &quot;input&quot;, &quot;button&quot;, &quot;select&quot;, &quot;textarea&quot;):
-            return
-        attrs = {k: v or &quot;&quot; for k, v in reversed(attrs)}
-        if tag in (&quot;a&quot;, &quot;area&quot;):
-            if &quot;href&quot; not in attrs:
-                return
-            item = {&quot;href&quot;: attrs.pop(&quot;href&quot;), &quot;attrs&quot;: attrs, &quot;text&quot;: &quot;&quot;}
-            self.result[&quot;links&quot;].append(item)
-        else:
-            item = {&quot;tag&quot;: tag, &quot;attrs&quot;: attrs, &quot;text&quot;: &quot;&quot;}
-            self.result[&quot;fields&quot;].append(item)
-        if tag not in (&quot;area&quot;, &quot;input&quot;):
-            self.finish()
-            self.active = tag, item
-
-    def handle_data(self, data):
-        if self.active and self.cdata_elem not in (&quot;script&quot;, &quot;style&quot;, &quot;title&quot;):
-            self.text.append(unescape(data) if self.cdata_elem == &quot;textarea&quot; else data)
-
-    def handle_endtag(self, tag):
-        if self.active and tag == self.active[0]:
-            self.finish()
-
-    def finish(self):
-        if self.active:
-            self.active[1][&quot;text&quot;] = &quot;&quot;.join(self.text).strip(&quot; \t\r\n\f&quot;)
-            self.text.clear()
-            self.active = None
-
-
-def extract(page):
-    parser = Links()
-    parser.feed(page)
-    parser.close()
-    parser.finish()
-    return json.dumps(parser.result, ensure_ascii=False, separators=(&quot;,&quot;, &quot;:&quot;))
-
-
-def read(source):
-    if source.startswith(&quot;https://&quot;):
-        return subprocess.check_output([
-            &quot;curl&quot;, &quot;-q&quot;, &quot;-fsSLg&quot;, &quot;--proto&quot;, &quot;=https&quot;, &quot;--max-time&quot;, &quot;15&quot;,
-            &quot;--max-filesize&quot;, &quot;4194304&quot;, &quot;--&quot;, source,
-        ]).decode(&quot;utf-8&quot;)
-    return Path(source).read_bytes().decode(&quot;utf-8&quot;)
-
-
-def loopback(page, count):
-    body = page.encode(&quot;utf-8&quot;)
-
-    class Handler(BaseHTTPRequestHandler):
-        protocol_version = &quot;HTTP/1.1&quot;
-        timeout = 5
-
-        def do_GET(self):
-            if self.path != &quot;/&quot;:
-                self.send_error(404)
-                return
-            self.send_response_only(200)
-            self.send_header(&quot;Content-Type&quot;, &quot;text/html&quot;)
-            self.send_header(&quot;Content-Length&quot;, str(len(body)))
-            self.send_header(&quot;Connection&quot;, &quot;close&quot;)
-            self.end_headers()
-            self.wfile.write(body)
-
-    with HTTPServer((&quot;127.0.0.1&quot;, 0), Handler) as server:
-        thread = threading.Thread(target=server.serve_forever, args=(0.01,))
-        thread.start()
-        try:
-            start = time.perf_counter_ns()
-            for _ in range(count):
-                conn = HTTPConnection(*server.server_address, timeout=5)
-                try:
-                    conn.request(&quot;GET&quot;, &quot;/&quot;, headers={&quot;Connection&quot;: &quot;close&quot;})
-                    response = conn.getresponse()
-                    data = response.read()
-                    if response.status != 200 or len(data) != len(body):
-                        raise ValueError(&quot;Unexpected HTTP response&quot;)
-                    output = extract(data.decode(&quot;utf-8&quot;))
-                finally:
-                    conn.close()
-            return output, time.perf_counter_ns() - start
-        finally:
-            server.shutdown()
-            thread.join()
-
-
-def main(args):
-    local = args[:1] == [&quot;--loopback&quot;]
-    if local:
-        args = args[1:]
-    count = int(args[1]) if len(args) == 2 else 1
-    if len(args) &gt; 2 or count &lt; 1:
-        raise ValueError(&quot;usage: links.py [--loopback] [URL|FILE [positive repeat count]]&quot;)
-    page = read(args[0] if args else &quot;https://example.com/&quot;)
-    if local:
-        output, elapsed = loopback(page, count)
-    else:
-        start = time.perf_counter_ns()
-        for _ in range(count):
-            output = extract(page)
-        elapsed = time.perf_counter_ns() - start
-    if len(args) == 2:
-        print(elapsed, file=sys.stderr)
-    print(output)
-
-
-if __name__ == &quot;__main__&quot;:
-    try:
-        main(sys.argv[1:])
-    except (OSError, ValueError, subprocess.CalledProcessError, HTTPException) as error:
-        sys.exit(str(error))
-</code></pre></div></div>
-    </div>
   </details>
-    </section>
-  <section class="agent-trials" id="agents">
-    <h2>Coding agent trials</h2>
-<p>We asked coding agents to build a release verifier, an HTTP job queue and a tool that checks CSV rows against TOML rules. We used ai.txt for qq. We also tried the same tasks with SKILL.md and show those runs separately. All 15 submissions passed the reported acceptance and stress tests. There’s only one run per setup.</p>
-<p>The time to build the Blood job queue includes a reported 760-second stall.</p>
-<p class="more-columns">Scroll the tables sideways for turns and agent token counts.</p>
-<div class="table-scroll" tabindex="0"><table><caption>Build totals across three tasks</caption><thead><tr><th scope="col">Language</th><th scope="col">Source tokens</th><th scope="col">Wall (s)</th><th scope="col">Failed / total commands</th><th scope="col">Turns</th><th scope="col">Turns before coding</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>41,321</td><td>3,457</td><td>18 / 107</td><td>140</td><td>54</td><td>4,604,167</td><td>186,835</td></tr><tr><th scope="row">Rust</th><td>61,955</td><td>2,005</td><td>4 / 26</td><td>76</td><td>7</td><td>1,567,206</td><td>170,402</td></tr><tr><th scope="row">Go</th><td>62,499</td><td>1,583</td><td>0 / 12</td><td>43</td><td>3</td><td>1,032,102</td><td>168,460</td></tr><tr><th scope="row">Blood</th><td>71,624</td><td>5,818</td><td>30 / 158</td><td>203</td><td>100</td><td>10,458,066</td><td>173,644</td></tr></tbody></table></div>
-<p>Source tokens here count whole files with o200k_base, including comments and tests. The scorer selected files by extension and skipped common build and cache directories. These reports have no separate production counts or common formatting pass. Input and output come from the agent service. Turns before code are part of the total. The reports omit model and effort settings.</p>
-<p><a href="trials.json" download>Download the trial data (JSON)</a></p>
-<details id="trial-release-verifier"><summary>Release verifier</summary>
-<p>Build and verify a release bundle with HMAC-SHA256. qq 0.8.17 at 059820b. All programs used the standard library only.</p>
-<div class="table-scroll" tabindex="0"><table><caption>Release verifier · Agent effort</caption><thead><tr><th scope="col">Language</th><th scope="col">Source tokens</th><th scope="col">Wall (s)</th><th scope="col">Failed / total commands</th><th scope="col">Turns</th><th scope="col">Turns before coding</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>8,709</td><td>1,208</td><td>4 / 46</td><td>55</td><td>26</td><td>1,614,787</td><td>45,767</td></tr><tr><th scope="row">Rust</th><td>19,317</td><td>859</td><td>1 / 8</td><td>25</td><td>1</td><td>475,388</td><td>55,943</td></tr><tr><th scope="row">Go</th><td>15,809</td><td>338</td><td>0 / 4</td><td>12</td><td>1</td><td>156,792</td><td>44,433</td></tr><tr><th scope="row">Blood</th><td>19,707</td><td>1,322</td><td>8 / 67</td><td>79</td><td>42</td><td>2,077,746</td><td>55,242</td></tr></tbody></table></div>
-<p>Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state. Each range covers three runs.</p>
-<div class="table-scroll" tabindex="0"><table><caption>Release verifier · Program runtime</caption><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>255.6</td><td>250.9</td><td>265.0</td></tr><tr><th scope="row">Rust</th><td>914.9</td><td>902.5</td><td>930.7</td></tr><tr><th scope="row">Go</th><td>247.3</td><td>212.0</td><td>264.0</td></tr><tr><th scope="row">Blood</th><td>168.3</td><td>166.3</td><td>181.7</td></tr></tbody></table></div>
-</details>
-<details id="trial-http-queue"><summary>HTTP job queue</summary>
-<p>Serve a concurrent job queue over HTTP/1.1. qq 0.8.17 at 059820b. Rust used tokio, bytes, serde, serde_json.</p>
-<div class="table-scroll" tabindex="0"><table><caption>HTTP job queue · Agent effort</caption><thead><tr><th scope="col">Language</th><th scope="col">Source tokens</th><th scope="col">Wall (s)</th><th scope="col">Failed / total commands</th><th scope="col">Turns</th><th scope="col">Turns before coding</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>12,483</td><td>1,214</td><td>10 / 42</td><td>47</td><td>19</td><td>1,519,049</td><td>90,278</td></tr><tr><th scope="row">Rust</th><td>18,659</td><td>612</td><td>3 / 7</td><td>24</td><td>1</td><td>462,748</td><td>63,484</td></tr><tr><th scope="row">Go</th><td>21,801</td><td>641</td><td>0 / 4</td><td>15</td><td>1</td><td>330,595</td><td>63,979</td></tr><tr><th scope="row">Blood</th><td>24,104</td><td>2,686</td><td>9 / 50</td><td>54</td><td>38</td><td>4,105,710</td><td>50,215</td></tr></tbody></table></div>
-<p>Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development. Each range covers three runs.</p>
-<div class="table-scroll" tabindex="0"><table><caption>HTTP job queue · Program runtime</caption><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>55.6</td><td>51.8</td><td>60.6</td></tr><tr><th scope="row">Rust</th><td>42.9</td><td>42.3</td><td>45.8</td></tr><tr><th scope="row">Go</th><td>42.2</td><td>30.8</td><td>45.5</td></tr><tr><th scope="row">Blood</th><td>49.3</td><td>48.2</td><td>50.3</td></tr></tbody></table></div>
-</details>
-<details id="trial-csv-rules"><summary>CSV rules checker</summary>
-<p>Compile TOML rules, evaluate CSV rows and generate an HTML report. qq 0.8.17 at a4e55e7. Rust used clap, serde, serde_json, thiserror.</p>
-<div class="table-scroll" tabindex="0"><table><caption>CSV rules checker · Agent effort</caption><thead><tr><th scope="col">Language</th><th scope="col">Source tokens</th><th scope="col">Wall (s)</th><th scope="col">Failed / total commands</th><th scope="col">Turns</th><th scope="col">Turns before coding</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>20,129</td><td>1,035</td><td>4 / 19</td><td>38</td><td>9</td><td>1,470,331</td><td>50,790</td></tr><tr><th scope="row">Rust</th><td>23,979</td><td>534</td><td>0 / 11</td><td>27</td><td>5</td><td>629,070</td><td>50,975</td></tr><tr><th scope="row">Go</th><td>24,889</td><td>604</td><td>0 / 4</td><td>16</td><td>1</td><td>544,715</td><td>60,048</td></tr><tr><th scope="row">Blood</th><td>27,813</td><td>1,810</td><td>13 / 41</td><td>70</td><td>20</td><td>4,274,610</td><td>68,187</td></tr></tbody></table></div>
-<p>Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU. Each range covers three runs.</p>
-<div class="table-scroll" tabindex="0"><table><caption>CSV rules checker · Program runtime</caption><thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>62.6</td><td>59.5</td><td>66.6</td></tr><tr><th scope="row">Rust</th><td>74.7</td><td>73.9</td><td>75.1</td></tr><tr><th scope="row">Go</th><td>77.3</td><td>77.2</td><td>79.1</td></tr><tr><th scope="row">Blood</th><td>68.0</td><td>67.4</td><td>68.3</td></tr></tbody></table></div>
-</details>
-<details id="skill-runs"><summary>A second run with SKILL.md</summary>
-<p>We changed the starting guide for qq. With one run per task, we can’t tell how much difference the guide made.</p>
-<div class="table-scroll" tabindex="0"><table><caption>Agent effort with SKILL.md</caption><thead><tr><th scope="col">Task</th><th scope="col">Source tokens</th><th scope="col">Wall (s)</th><th scope="col">Failed / total commands</th><th scope="col">Turns</th><th scope="col">Turns before coding</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th></tr></thead><tbody><tr><th scope="row">Release verifier</th><td>10,405</td><td>671</td><td>4 / 23</td><td>36</td><td>10</td><td>1,187,741</td><td>44,023</td></tr><tr><th scope="row">HTTP job queue</th><td>14,993</td><td>2,108</td><td>9 / 53</td><td>73</td><td>12</td><td>2,226,792</td><td>65,210</td></tr><tr><th scope="row">CSV rules checker</th><td>23,742</td><td>1,816</td><td>3 / 22</td><td>45</td><td>10</td><td>2,126,320</td><td>88,824</td></tr><tr><th scope="row">Total</th><td>49,140</td><td>4,595</td><td>16 / 98</td><td>154</td><td>32</td><td>5,540,853</td><td>198,057</td></tr></tbody></table></div>
-<div class="table-scroll" tabindex="0"><table><caption>Program runtime with SKILL.md</caption><thead><tr><th scope="col">Task</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">Release verifier</th><td>259.8</td><td>240.4</td><td>294.6</td></tr><tr><th scope="row">HTTP job queue</th><td>44.8</td><td>33.0</td><td>50.3</td></tr><tr><th scope="row">CSV rules checker</th><td>65.3</td><td>64.0</td><td>66.7</td></tr></tbody></table></div>
-<p>We counted 105 diagnostic matches in these three runs.</p>
-</details>
-<details><summary>How to read these trials</summary>
-<p>The 2026-12-24 trials used qq 0.8.17 and Blood 0.0.22 at 22a8a91f. The reports omit Rust and Go versions.</p>
-<p>We kept the qq SDK fixed for each task. The main comparison used ai.txt. The extra run used the standalone SKILL.md (3,575 o200k_base tokens). In both cases the agent could query compiler documentation. Only Rust used third-party libraries, listed per task.</p>
-<p>Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.</p>
-<p>The scorer sums reported input, output and cache reads separately over build turns. Uncached input sums max(0, input minus cache reads) per turn. These counters use the agent service's units. Adding input and output gives the scorecard total. Token counts alone cannot establish price.</p>
-<p>Diagnostic matches in command output can repeat. qq counts three-digit E codes and traps. Rust counts E0 plus three digits. Blood counts four-digit E codes. Rust and Blood also count one generic error per failed command with error text and no code. Go counts selected error phrases on failed commands. These rules differ across languages. A single failed command can produce several matches. This table cannot tell you how many distinct bugs each program had.</p>
-<div class="table-scroll" tabindex="0"><table><caption>Diagnostic matches across three tasks</caption><thead><tr><th scope="col">Setup</th><th scope="col">Matches</th></tr></thead><tbody><tr><th scope="row">qq</th><td>126</td></tr><tr><th scope="row">Rust</th><td>5</td></tr><tr><th scope="row">Go</th><td>0</td></tr><tr><th scope="row">Blood</th><td>20</td></tr></tbody></table></div>
-<p>Times cover three interleaved runs of each workload. We rebuilt all six qq programs with qq build --release using their original compilers and standard libraries. Each executable matched the one measured, byte for byte. The reports omit the processor model, full build flags and warmup policy. Only the CSV rules checker report specifies CPU pinning.</p>
-<p>Build and file counts come from the individual scorecards. The final reports supply the counts of turns before coding, test results and timings. The data omit adjusted times and derived context totals because some reports disagree with the scorecards.</p>
-</details>
-  </section>
-  <section id="method">
-    <h2>Run the whole programs yourself</h2>
-    <p>We measured the compiler and standard library at <a href="https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1">7edf94e</a>. Download the <a href="apps.zip" download>source ZIP</a> for the runner and all 16 source files.</p>
-    <p>Unpack the ZIP. Set <code>QQ_BIN</code> to the full path of the matching compiler and <code>QQ_STD</code> to its <code>std</code> folder. Run this from the extracted folder on Linux x86-64 or AArch64 with GNU time installed. Choose an available CPU. On Apple Silicon macOS, omit <code>taskset</code> and <code>--rss</code>.</p>
-    <pre tabindex="0"><code>taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json</code></pre>
-    <p class="fine">qq 0.8.19 · rustc 1.100.1 · go1.27.5 · Python 3.12.3 · Ubuntu clang version 18.1.3 (1ubuntu1)</p>
-    <p>We used qq build --release. On this machine that selects the native target with Clang at -O3. The runner adds --receipt to record the build and -o to name the executable. Rust used rustc --edition=2024 -F unsafe-code -O with --remap-path-prefix. Go used go build -trimpath. Both remove the checkout path. Python used the interpreter running the benchmark. For token counts, install Node.js. Install <code>js-tiktoken</code> in the extracted folder or set <code>QQ_TIKTOKEN_PATH</code> to its package directory.</p>
-    <p>The inputs are synthetic. We build once, then run each program in a fresh process for every sample. Each program runs three times in each position. From the last warmup onwards, each follows every other program four times. We time startup, reading, processing, writing to a pipe and exit. Builds, input generation and output checks happen outside the timer.</p>
-    <p>The first three jobs match independent reference outputs byte for byte. For HTML, key order and JSON escaping can differ. We check decoded JSON during warmup, then compare each output byte for byte with that program’s verified answer. The <a href="links/#small-page-and-loopback-http">small page and loopback tests</a> use a separate runner.</p>
-    <p>The raw data have 16 result rows with 12 timings each. For 15 rows, the standard deviation was less than 5% of the mean. Go terrain had a 6.66% coefficient of variation, with a 12-run range of 5.788 to 7.199 ms.</p>
-    <p>We check each qq application with <code>qq safety --json</code>. The four files use no <code>trust</code>, <code>uses mem</code> or external functions. Imported library code can use them. The runner checks the executable against the qq build receipt, which also records the digest of the source and its imports.</p>
-    <p>The <a href="results.json" download>raw data</a> include all nanosecond samples, the schedule from the runner and SHA-256 digests for the archive, qq compiler, sources and executables. For Python we hash the interpreter. The <a href="trials.json" download>agent trial data</a> come from separate builds.</p>
-  </section>
-  <section class="workload" id="runners">
-    <h2>More programs to try</h2>
-    <p>These five programs have their own runners. Use a <a href="contributing/#build-and-test">source checkout</a> on Linux x86-64. The timings and ZIP above cover only the request report, stack profile, terrain routes and HTML catalogue.</p>
-    <p><a href="https://github.com/qq-core/qq/blob/8cb4f3a960a25cbd9112b163c5a9ca5e79221436/bench/apps/data/README.md#run">qq-data</a> streams seven million synthetic requests from CSV and NDJSON, then checks every output byte against a reference. <a href="https://github.com/qq-core/qq/blob/8cb4f3a960a25cbd9112b163c5a9ca5e79221436/bench/apps/http/README.md#run">qq-http</a> serves JSON over loopback. <a href="https://github.com/qq-core/qq/blob/8cb4f3a960a25cbd9112b163c5a9ca5e79221436/bench/apps/rg/README.md#run">qq-rg</a> searches a directory tree in parallel.</p>
-    <p><a href="https://github.com/qq-core/qq/blob/8cb4f3a960a25cbd9112b163c5a9ca5e79221436/bench/apps/gzip/README.md">qq-gzip</a> compresses a 200 MiB file. Compare sizes and times with GNU gzip and Python zlib.</p>
-    <p><a href="https://github.com/qq-core/qq/blob/8cb4f3a960a25cbd9112b163c5a9ca5e79221436/bench/apps/hash/README.md#run">qq-hash</a> streams SHA-256 and CRC-32 across 1 GiB of file data, then adds an HMAC-SHA-256 tag using the public benchmark key.</p>
-  </section>
-</main>
-<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+  <details id="method">
+    <summary>Run locally</summary>
+    <p id="runners">Unpack the <a href="apps.zip" download>source ZIP</a>, install the dependencies in the README and run this command from the extracted folder.</p>
+    <div class="clip"><pre tabindex="0"><code>QQ_BIN="$HOME/.qq/bin/qq" python3 -B bench/apps/run.py --runs 12</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p>We used <a href="https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1">qq 0.8.19 at 7edf94e</a>.</p>
+  </details>
+</div>
+<h2 id="agents">Coding agent trials</h2>
+<p>Agents built three tools in qq, Rust, Go and Blood. All 12 programs passed.</p>
+<div class="folds agent-trials"><details id="totals"><summary>Build totals across three tasks</summary>
+    <p>Each agent had one attempt per task. The qq runs used v0.8.17 and <code>ai.txt</code>. Blood’s total includes a reported 760-second stall.</p>
+    <div class="table-scroll" tabindex="0"><table class="effort" aria-label="Build totals across three tasks">
+    <thead><tr><th scope="col">Measure</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Source tokens</th><td>41,321</td><td>61,955</td><td>62,499</td><td>71,624</td></tr><tr><th scope="row">Elapsed time (s)</th><td>3,457</td><td>2,005</td><td>1,583</td><td>5,818</td></tr><tr><th scope="row">Failed / total commands</th><td>18 / 107</td><td>4 / 26</td><td>0 / 12</td><td>30 / 158</td></tr><tr><th scope="row">Turns</th><td>140</td><td>76</td><td>43</td><td>203</td></tr><tr><th scope="row">Turns before coding</th><td>54</td><td>7</td><td>3</td><td>100</td></tr><tr><th scope="row">Input tokens</th><td>4,604,167</td><td>1,567,206</td><td>1,032,102</td><td>10,458,066</td></tr><tr><th scope="row">Output tokens</th><td>186,835</td><td>170,402</td><td>168,460</td><td>173,644</td></tr></tbody></table></div></details>
+<details id="trial-release-verifier"><summary>Release verifier</summary><p>Verify a release containing 300 files. qq and Go used hardware SHA instructions. Rust used scalar SHA-256.</p>
+      <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Source tokens</th><td>8,709</td><td>19,317</td><td>15,809</td><td>19,707</td></tr><tr><th scope="row">Elapsed time (s)</th><td>1,208</td><td>859</td><td>338</td><td>1,322</td></tr><tr><th scope="row">Failed / total commands</th><td>4 / 46</td><td>1 / 8</td><td>0 / 4</td><td>8 / 67</td></tr><tr><th scope="row">Turns</th><td>55</td><td>25</td><td>12</td><td>79</td></tr><tr><th scope="row">Turns before coding</th><td>26</td><td>1</td><td>1</td><td>42</td></tr><tr><th scope="row">Input tokens</th><td>1,614,787</td><td>475,388</td><td>156,792</td><td>2,077,746</td></tr><tr><th scope="row">Output tokens</th><td>45,767</td><td>55,943</td><td>44,433</td><td>55,242</td></tr></tbody></table></div>
+      <div class="table-scroll" tabindex="0"><table><caption>Program runtime</caption>
+    <thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>255.6</td><td>250.9</td><td>265.0</td></tr><tr><th scope="row">Rust</th><td>914.9</td><td>902.5</td><td>930.7</td></tr><tr><th scope="row">Go</th><td>247.3</td><td>212.0</td><td>264.0</td></tr><tr><th scope="row">Blood</th><td>168.3</td><td>166.3</td><td>181.7</td></tr></tbody></table></div>
+    </details>
+<details id="trial-http-queue"><summary>HTTP job queue</summary><p>Four clients sent 4,000 requests to a job queue. Blood’s build time includes a reported 760-second stall.</p>
+      <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Source tokens</th><td>12,483</td><td>18,659</td><td>21,801</td><td>24,104</td></tr><tr><th scope="row">Elapsed time (s)</th><td>1,214</td><td>612</td><td>641</td><td>2,686</td></tr><tr><th scope="row">Failed / total commands</th><td>10 / 42</td><td>3 / 7</td><td>0 / 4</td><td>9 / 50</td></tr><tr><th scope="row">Turns</th><td>47</td><td>24</td><td>15</td><td>54</td></tr><tr><th scope="row">Turns before coding</th><td>19</td><td>1</td><td>1</td><td>38</td></tr><tr><th scope="row">Input tokens</th><td>1,519,049</td><td>462,748</td><td>330,595</td><td>4,105,710</td></tr><tr><th scope="row">Output tokens</th><td>90,278</td><td>63,484</td><td>63,979</td><td>50,215</td></tr></tbody></table></div>
+      <div class="table-scroll" tabindex="0"><table><caption>Program runtime</caption>
+    <thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>55.6</td><td>51.8</td><td>60.6</td></tr><tr><th scope="row">Rust</th><td>42.9</td><td>42.3</td><td>45.8</td></tr><tr><th scope="row">Go</th><td>42.2</td><td>30.8</td><td>45.5</td></tr><tr><th scope="row">Blood</th><td>49.3</td><td>48.2</td><td>50.3</td></tr></tbody></table></div>
+    </details>
+<details id="trial-csv-rules"><summary>CSV rules checker</summary><p>Check 50,000 rows against 30 rules and write an HTML report.</p>
+      <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Source tokens</th><td>20,129</td><td>23,979</td><td>24,889</td><td>27,813</td></tr><tr><th scope="row">Elapsed time (s)</th><td>1,035</td><td>534</td><td>604</td><td>1,810</td></tr><tr><th scope="row">Failed / total commands</th><td>4 / 19</td><td>0 / 11</td><td>0 / 4</td><td>13 / 41</td></tr><tr><th scope="row">Turns</th><td>38</td><td>27</td><td>16</td><td>70</td></tr><tr><th scope="row">Turns before coding</th><td>9</td><td>5</td><td>1</td><td>20</td></tr><tr><th scope="row">Input tokens</th><td>1,470,331</td><td>629,070</td><td>544,715</td><td>4,274,610</td></tr><tr><th scope="row">Output tokens</th><td>50,790</td><td>50,975</td><td>60,048</td><td>68,187</td></tr></tbody></table></div>
+      <div class="table-scroll" tabindex="0"><table><caption>Program runtime</caption>
+    <thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>62.6</td><td>59.5</td><td>66.6</td></tr><tr><th scope="row">Rust</th><td>74.7</td><td>73.9</td><td>75.1</td></tr><tr><th scope="row">Go</th><td>77.3</td><td>77.2</td><td>79.1</td></tr><tr><th scope="row">Blood</th><td>68.0</td><td>67.4</td><td>68.3</td></tr></tbody></table></div>
+    </details></div>
+<div class="bench-links"><a href="results.json" download>Raw samples</a><a href="trials.json" download>Agent data</a><a href="benchmarks.txt">Plain text</a></div>
+</article>
+</main><footer class="end"><div class="wrap">
+  <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
     M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
     M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
-</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">Brand</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>
-<script src="terrain.js" async></script>
+</a>
+  <div class="credit">© 2026 The qq contributors</div>
+  <div class="end-links"><a href="examples/">Examples</a><a href="agents/">For agents</a><a href="editor/">VS Code</a></div>
+  <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
+</div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
+<div class="toast" role="status" id="message" hidden></div>
+<script src="docs.js?v=ad9dd5b62bb6"></script><script src="terrain.js?v=f5d854927f0e" async></script>
 </body></html>

@@ -2,28 +2,26 @@
 <html lang="en">
 <head><base href="./">
 <link rel="canonical" href="https://qq-lang.com/">
-<meta name="description" content="qq is a general-purpose programming language for coding agents. Try qq in your browser and compare source size, agent effort and runtime.">
-<meta property="og:description" content="qq is a general-purpose programming language for coding agents. Try qq in your browser and compare source size, agent effort and runtime.">
+<meta name="description" content="A general-purpose language for coding agents. Try qq in your browser, see what the compiler checks and compare run times and source tokens.">
+<meta property="og:description" content="A general-purpose language for coding agents. Try qq in your browser, see what the compiler checks and compare run times and source tokens.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/">
 <meta property="og:title" content="The qq Programming Language">
-<meta property="og:image" content="https://qq-lang.com/share.png?v=workbench">
+<meta property="og:image" content="https://qq-lang.com/share.png?v=summit">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka presses Enter at a mint computer.">
+<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.">
 <meta name="twitter:card" content="summary_large_image">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff">
+<meta name="theme-color" content="#fffaf0">
 <title>The qq Programming Language</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
-<script src="site.js?v=2"></script>
-<link rel="stylesheet" href="site.css?v=2">
-<link rel="stylesheet" href="home.css?v=6">
+<script src="site.js?v=607451a1d8d6"></script>
+<link rel="stylesheet" href="site.css?v=44aeba9a313f">
+<link rel="stylesheet" href="home.css?v=6f13962c7f02">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav">
+<body class="tabs-home"><a class="skip" href="#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
@@ -32,46 +30,137 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <a class="release" href="stability/#surface-classification-matrix" title="What’s stable" aria-label="qq v0.8.19 · What’s stable">v0.8.19</a>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.19</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
-      <a data-install href="install/">Install</a>
       <a href="learn/">Learn</a>
       <a href="docs/">Docs</a>
-      <a href="examples/">Examples</a>
-      <a href="play/" id="play-link">Playground</a>
-      <a href="#benchmarks">Benchmarks</a>
-      <a href="agents/">For agents</a>
       <a href="https://github.com/qq-core/qq">GitHub <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </nav>
     <button class="icon" id="theme" role="switch" aria-label="Dark mode" aria-checked="false"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.8 7.8 0 0 0 10 10Z"/></svg></button>
   </div>
 </header>
 
-<main id="main">
-<section class="intro">
-  <div class="wrap welcome">
-    <div class="summary">
-      <h1>A general-purpose language <em>for <span>coding agents.</span></em></h1>
-      <p>The goal is fewer tokens and less time from edit to tested code.</p>
-      <div class="actions">
-        <a class="button primary" href="#start">Install qq <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-        <button class="button" id="agent"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button>
-      </div>
-    </div>
-    <div class="friend">
-      <img src="terminal.svg" width="480" height="300" alt="Cocoa the quokka pressing Enter at a mint computer">
-      <svg hidden aria-hidden="true" viewBox="98 3 1500 938" width="480" height="300">
-        <defs><clipPath id="display"><path d="M1021 260Q1197 242 1363 260Q1382 262 1384 292Q1393 393 1384 492Q1382 522 1360 523Q1180 537 1023 523Q1003 520 1001 494Q992 398 1001 289Q1003 265 1021 260Z"/></clipPath></defs>
-        <g clip-path="url(#display)">
-          <image x="995" y="247" width="395" height="286" preserveAspectRatio="xMidYMid slice"/>
-          <path d="M1018 331l2-32q1-18 19-19l48-5" stroke="#fff" opacity=".46" stroke-width="11" fill="none" stroke-linecap="round"/>
-        </g>
-      </svg>
-    </div>
+<main id="main"><section class="trail">
+  <div class="trail-scene"><div class="terrain"></div><img class="hiker" src="pack.svg?v=874e470d874f" alt="Cocoa planting the qq flag at the summit"></div>
+  <div class="wrap">
+    <h1>A general-purpose<br>language for<br><em>coding agents.</em></h1>
+    <div class="start-row"><a class="button primary" href="learn/">Get started <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><button class="button" id="agent"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button></div>
   </div>
 </section>
-<section class="wrap play" id="play" aria-label="qq playground">
+<div class="aperture" data-picker="versus">
+  <div class="wrap switch">
+    <div role="tablist" aria-label="Explore qq" class="sections">
+      <button id="tab-speed" role="tab" aria-selected="true" aria-controls="benchmarks">Speed</button>
+      <button id="tab-safe" role="tab" aria-selected="false" aria-controls="how" tabindex="-1">Memory safety</button>
+      <button id="tab-try" role="tab" aria-selected="false" aria-controls="play" tabindex="-1">Playground</button>
+      <button id="tab-game" role="tab" aria-selected="false" aria-controls="play" tabindex="-1"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift</button>
+    </div>
+    <div class="match"><span>Compare with</span><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div></div>
+    <select hidden id="sample" aria-label="Example"><option value="links">Extract links</option><option value="latency">Latency</option><option value="counts">Word counts</option><option value="packet">Binary packet</option><option value="fib">Fibonacci</option><option value="sum">Sum</option><option value="hello">Hello, world</option></select>
+  </div>
+  <section class="wrap field" id="benchmarks" role="tabpanel" aria-labelledby="tab-speed">
+    <section class="sample-text pad" aria-label="Excerpt from reports.qq">
+      <div class="file tools">
+        <b>reports.qq</b><a data-panel="Rust" href="benchmarks/?versus=Rust#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-panel="Go" hidden href="benchmarks/?versus=Go#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-panel="Python" hidden href="benchmarks/?versus=Python#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <button id="copy-report" class="icon" title="Copy full reports.qq" aria-label="Copy full reports.qq"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
+      </div>
+      <template id="report-code">struct Report: errors, total uint, times Vec&lt;uint&gt;
+
+Report.pct(p uint) uint: times[(times.len * p - 1) / 100]
+
+Report.print(route str) uses io alloc:
+ times.sort()
+ puts(f&quot;{route}\t{times.len}\t{errors}\t{total}\t{pct(50)}\t{pct(95)}\t{pct(99)}&quot;)
+
+!main() uses io alloc:
+ input = fs.read_buf(arg(1))?
+ reports = map.new&lt;str, Report&gt;()
+ for line in str.lines(input.as_str()):
+  fields = str.split(line, &quot;\t&quot;)
+  r = reports.entry(fields.next() ?? &quot;&quot;)
+  if fields.next_u64()? &gt;= 500: r.errors++
+  r.total += fields.next_u64()?
+  r.times.push(fields.next_u64()?)
+
+ rows = reports.into_entries()
+ rows.sort_by_key(|a| a.0)
+ for route, r in rows.into_iter(): r.print(route)
+</template>
+      <pre tabindex="0"><code><span class="loc" data-line="12"><span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):</span>
+<span class="loc" data-line="13"> fields = <span class="kw">str</span>.<span class="fn">split</span>(line, <span class="str">"\t"</span>)</span>
+<span class="loc" data-line="14"> r = reports.<span class="fn">entry</span>(fields.<span class="fn">next</span>() ?? <span class="str">""</span>)</span>
+<span class="loc" data-line="15"> <span class="kw">if</span> fields.<span class="fn">next_u64</span>()? &gt;= <span class="num">500</span>: r.errors++</span>
+<span class="loc" data-line="16"> r.total += fields.<span class="fn">next_u64</span>()?</span>
+<span class="loc" data-line="17"> r.times.<span class="fn">push</span>(fields.<span class="fn">next_u64</span>()?)</span></code></pre>
+    </section>
+    <section class="compare">
+      <h2>One million HTTP log entries</h2>
+      <div aria-live="polite" aria-atomic="true"><div data-panel="Rust">
+      <p class="result-copy">qq counted errors and calculated latency percentiles by route in <strong>42% less time</strong> than Rust, with <strong>28% fewer source tokens</strong>.</p>
+      <div class="pace" role="table" aria-label="Rust and qq on one million HTTP log entries">
+        <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
+        <div role="row"><b role="rowheader">Rust</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>96.18 ms</span><span role="cell">296</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:58.03%"></i>55.82 ms</span><span role="cell">212</span></div>
+      </div>
+    </div><div data-panel="Go" hidden>
+      <p class="result-copy">qq counted errors and calculated latency percentiles by route in <strong>55% less time</strong> than Go, with <strong>44% fewer source tokens</strong>.</p>
+      <div class="pace" role="table" aria-label="Go and qq on one million HTTP log entries">
+        <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
+        <div role="row"><b role="rowheader">Go</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>124.25 ms</span><span role="cell">376</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:44.92%"></i>55.82 ms</span><span role="cell">212</span></div>
+      </div>
+    </div><div data-panel="Python" hidden>
+      <p class="result-copy">qq counted errors and calculated latency percentiles by route in <strong>90% less time</strong> than Python, with <strong>4% fewer source tokens</strong>.</p>
+      <div class="pace" role="table" aria-label="Python and qq on one million HTTP log entries">
+        <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
+        <div role="row"><b role="rowheader">Python</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>547.61 ms</span><span role="cell">221</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:10.19%"></i>55.82 ms</span><span role="cell">212</span></div>
+      </div>
+    </div></div>
+      <p class="ver">Median of 12 runs · <a href="benchmarks/">All results <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></p>
+    </section>
+  </section>
+  <section class="wrap safety" id="how" hidden role="tabpanel" aria-labelledby="tab-safe">
+<h2 id="memory">Who gets seat 1A?</h2>
+<p>If Pip takes Cocoa’s seat, can the printer still use the name it borrowed?</p>
+<div class="pad" data-result="keep">
+<div class="ticket-code">
+<div class="tools"><code>main.qq</code><button id="copy-ferry" class="icon" aria-label="Copy ticket printer code" title="Copy main.qq" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
+<button class="button" id="ticket-action" hidden><span>Give Pip the seat</span> <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+<pre id="printer" tabindex="0" aria-label="Ticket printer source"><span><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:</span>
+<span>  seat = <span class="str">"Cocoa"</span></span>
+<span>  name = &amp;seat</span>
+<span>  <span class="fn">puts</span>(*name)</span></pre></div>
+<div class="booking"><div class="counter">
+        <div class="ticket">
+          <img src="ferry.svg?v=7f60587b5f15" loading="lazy" alt="" width="182" height="180">
+          <div class="route">
+            <span>Fremantle <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+            <b>Rottnest</b>
+            <small>Passenger</small>
+            <strong id="passenger">Cocoa</strong>
+          </div>
+          <div class="stub" aria-hidden="true"><small>Seat</small><b>1A</b></div>
+        </div>
+      </div>
+    </div>
+<div class="verdict" role="status"><span id="finding">Line 3 borrows the name with <code>&amp;seat</code>. Line 4 reads it with <code>*name</code>.</span></div>
+</div>
+<details class="borrow-check"><summary>How qq checks the borrow</summary>
+<div class="borrow">
+ <div class="reason">
+ <p>At compile time, qq builds a safety control-flow graph (SCFG). It tracks where <code>name</code> borrows <code>seat</code> and which paths can change <code>seat</code> before the printer reads it.</p>
+ <p id="route-note">Here the printer can read the name without copying it. Nothing changes the booking between <code>&amp;seat</code> and <code>*name</code>.</p>
+ </div>
+ <div class="trace">
+ <div class="flow" data-path="keep" aria-hidden="true"><code>"Cocoa"</code><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="rejected" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code class="use">*name</code></div><div class="flow" data-path="moved" aria-hidden="true" hidden><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="early" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><div><div><i></i><code class="use">*name</code></div><div><i></i><code>return</code></div></div></div>
+ <button id="early" hidden>Try an early return</button>
+ </div>
+</div>
+<details id="diagnostic" hidden><summary>Compiler output</summary><pre id="ferry-log"></pre></details>
+</details>
+<script type="application/json" id="booking-source">{"keep":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  puts(*name)","rejected":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n  puts(*name)","moved":"main() uses io:\n  seat = \"Cocoa\"\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n  name = &seat\n  puts(*name)","early":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n    return puts(seat)\n  puts(*name)","continued":"main() uses io:\n  seat = \"Cocoa\"\n  name = &seat\n  if arg(1) == \"swap\":\n    seat = \"Pip\"\n    puts(seat)\n  puts(*name)"}</script>
+</section>
+
+  <section class="wrap play" id="play" hidden role="tabpanel" aria-labelledby="tab-try">
   <div class="choose" role="group" aria-label="Choose an example">
     <h2>Try qq</h2>
     <div class="samples">
@@ -80,7 +169,7 @@
     </div>
   </div>
   <qq-game id="shift" role="region" tabindex="-1" aria-label="Dead Shift playground" hidden></qq-game>
-  <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="learn/">read the program</a> or <a href="#start">run it locally</a>.</p></noscript>
+  <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="tour/">read the program</a> or <a href="learn/">run it locally</a>.</p></noscript>
   <div class="pad">
     <div class="codearea">
       <div class="tools">
@@ -108,7 +197,8 @@
       <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary" title="Run qq (Ctrl or ⌘ + Enter)"><svg class="fill" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run</span></button>
       <div class="result"><strong>Output</strong><pre tabindex="0" id="out" aria-live="polite">Read the docs -&gt; /docs</pre></div>
     </div>
-    <div class="reading">
+    <button id="compare" aria-expanded="false" aria-controls="comparison">Read as Python, JS or Go</button>
+    <div class="reading" id="comparison">
       <div class="tools">
         <span class="hint">Read as</span>
         <div class="styles" role="group" aria-label="Reading style">
@@ -133,192 +223,26 @@
     </div>
   </div>
   <div class="below">
-    <p><span id="status" role="status">Runs in your browser.</span> <a href="#how">How qq checks memory</a></p>
+    <p><span id="status" role="status">Runs in your browser.</span> <a href="safety/">How qq checks memory</a></p>
     <span id="matched"></span>
     <p id="mixed" hidden>Some lines use the original qq syntax.</p>
   </div>
 </section>
-<section class="wrap overview" id="benchmarks" aria-labelledby="measures" data-picker="job">
-    <div class="choose">
-      <h2 id="measures">How fast is qq?</h2>
-      <div class="samples" role="group" aria-label="Choose a program"><button data-show="reports" aria-pressed="true">Requests</button><button data-show="stacks" aria-pressed="false">Stacks</button><button data-show="terrain" aria-pressed="false">Terrain</button></div>
-    </div>
-    <div class="summit">
-      <div class="speeds" aria-live="polite" aria-atomic="true"><div data-panel="reports">
-      <h3>Summarise a million HTTP requests by route.</h3>
-      <div class="scroll-table"><table aria-label="Request report"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>55.82</td><td>42,480</td><td>212</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#reports">Rust</a></th><td>96.18</td><td>42,960</td><td>296</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#reports">Go</a></th><td>124.25</td><td>66,000</td><td>376</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#reports">Python</a></th><td>547.61</td><td>54,480</td><td>221</td></tr></tbody></table></div>
-      <p>Compared with Rust, the qq version ran in <b>42% less time</b> with <b>28% fewer source tokens</b>.</p>
-      <a href="benchmarks/#reports">Source and timings <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-    </div><div data-panel="stacks" hidden>
-      <h3>Build a profile from 200,000 stack samples.</h3>
-      <div class="scroll-table"><table aria-label="Stack profile"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>27.66</td><td>14,684</td><td>204</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#stacks">Rust</a></th><td>29.93</td><td>14,160</td><td>284</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#stacks">Go</a></th><td>28.20</td><td>22,800</td><td>338</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#stacks">Python</a></th><td>147.44</td><td>13,920</td><td>144</td></tr></tbody></table></div>
-      <p>Compared with Rust, the qq version ran in <b>8% less time</b> with <b>28% fewer source tokens</b>.</p>
-      <a href="benchmarks/#stacks">Source and timings <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-    </div><div data-panel="terrain" hidden>
-      <h3>Find the cheapest paths on a 768 × 512 map.</h3>
-      <div class="scroll-table"><table aria-label="Terrain routing"><thead><tr><th scope="col">Language</th><th scope="col">Time (ms)</th><th scope="col">Peak memory (KiB)</th><th scope="col">Source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>5.59</td><td>3,840</td><td>475</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Rust#terrain">Rust</a></th><td>6.36</td><td>4,080</td><td>607</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Go#terrain">Go</a></th><td>6.05</td><td>4,080</td><td>596</td></tr><tr><th scope="row"><a href="benchmarks/?versus=Python#terrain">Python</a></th><td>83.82</td><td>14,160</td><td>479</td></tr></tbody></table></div>
-      <p>Compared with Rust, the qq version ran in <b>12% less time</b> with <b>22% fewer source tokens</b>.</p>
-      <a href="benchmarks/#terrain">Source and timings <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-    </div></div>
-      <div class="peak" aria-hidden="true">
-        <img src="summit.svg" width="510" height="270" loading="lazy" alt="">
-        <img src="explorer.svg" width="424" height="356" loading="lazy" alt="">
-      </div>
-    </div>
-    <p>qq 0.8.19 · Intel Core i9-14900K · Linux x86_64. Median of 12 runs with identical output.</p>
-    <details class="method">
-      <summary>How we measured</summary>
-      <p>We built the qq programs with <code>qq build --release</code> at <a href="https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1">7edf94e</a>. After one warmup, we timed each program from startup to exit, including file I/O. We measured peak memory separately.</p>
-      <p>Tokens count production source with o200k_base. We use qq fmt --pretty for qq and the checked-in formatting for Rust, Go and Python. We exclude tests and libraries. We timed the original files.</p>
-    </details>
-    <details class="effort">
-      <summary>Agent time and token use</summary>
-      <p>Agents built a release verifier, an HTTP job queue and a CSV checker. Totals include all retries. The qq agent used <code>ai.txt</code>. The time to build the Blood job queue includes a reported 760-second stall.</p>
-      <div class="scroll-table"><table aria-label="Agent effort across three tasks"><thead><tr><th scope="col">Language</th><th scope="col">Input + output tokens</th><th scope="col">Failed / total commands</th><th scope="col">Wall time (s)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>4,791,002</td><td>18 / 107</td><td>3,457</td></tr><tr><th scope="row">Rust</th><td>1,737,608</td><td>4 / 26</td><td>2,005</td></tr><tr><th scope="row">Go</th><td>1,200,562</td><td>0 / 12</td><td>1,583</td></tr><tr><th scope="row">Blood</th><td>10,631,710</td><td>30 / 158</td><td>5,818</td></tr></tbody></table></div>
-      <p><a href="benchmarks/#agents">Full trials</a> · <a href="benchmarks/#skill-runs">qq with SKILL.md</a></p>
-    </details>
-    <div class="bench-links"><a id="all-results" href="benchmarks/">All benchmarks <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
-  </section>
-<section class="wrap safety" id="how" aria-labelledby="memory">
-  <h2 id="memory">Memory safety</h2>
-  <p><code>guest</code> points to Cocoa’s ferry seat. If Pip takes it, the compiler rejects any later read through <code>guest</code>.</p>
-  <div class="pad" data-result="keep">
-    <div>
-      <div class="tools">
-        <code>main.qq</code>
-        <button id="change-return" class="button" hidden>Remove return</button>
-        <button id="copy-ferry" class="icon" aria-label="Copy ticket printer code" title="Copy main.qq" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
-      </div>
-      <pre id="printer"><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
-  seat = <span class="str">"Cocoa"</span>
-  guest = &amp;seat
-  <span class="kw">if</span> <span class="fn">arg</span>(<span class="num">1</span>) == <span class="str">"cancel"</span>:
-    seat = <span class="str">"Pip"</span>
-    <span class="kw">return</span> <span class="fn">puts</span>(seat)
-  <span class="fn">puts</span>(*guest)</pre>
-    </div>
-    <div class="booking">
-      <div class="tools">
-        <div class="styles" role="group" aria-label="Ferry booking" id="booking" hidden>
-          <button value="keep" aria-pressed="true">As booked</button>
-          <button value="cancel" aria-pressed="false">Cocoa cancels</button>
-        </div>
-      </div>
-      <div class="counter">
-        <div class="ticket">
-          <img src="ferry.svg" loading="lazy" alt="" width="182" height="180">
-          <div class="route">
-            <span>Fremantle <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
-            <b>Rottnest</b>
-            <small>Passenger</small>
-            <strong id="passenger">Cocoa</strong>
-          </div>
-          <div class="stub" aria-hidden="true"><small>Seat</small><b>1A</b></div>
-        </div>
-      </div>
-    </div>
-    <div class="verdict" role="status"><span id="finding">Line 7 prints Cocoa’s ticket.</span></div>
-  </div>
-  <details>
-    <summary>How qq checks both paths</summary>
-    <p>qq’s experimental checker builds a safety control-flow graph (SCFG). It checks the cancellation path even when you select “As booked”.</p>
-    <pre id="ferry-log" hidden></pre>
-    <div class="shell">
-  <div class="setup-bar">
-    <span role="status">Check locally</span>
-    <button aria-label="Copy safety check command" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy</button>
-  </div>
-  <pre id="check-ticket">qq check --safety-cfg-cutover main.qq</pre>
-</div>
 
-  </details>
-</section>
-<div class="details">
-  <section class="wrap columns">
-    <div>
-      <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5h14v14H5zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></svg>
-      <h2>The compiler</h2>
-      <p>The <a href="https://github.com/qq-core/qq/tree/8cb4f3a960a25cbd9112b163c5a9ca5e79221436/selfhost/src">qq compiler</a> is written in qq. It builds native binaries and WebAssembly without a garbage collector.</p>
-      <a href="learn/">Read a program <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-    </div>
-    <div>
-      <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>
-      <h2>What can I build?</h2>
-      <p>Parse a <a href="examples/#where-did-the-time-go">server log</a>, draw a <a href="flame/">flame graph</a> in your browser or boot a <a href="https://github.com/qq-core/qq/blob/8cb4f3a960a25cbd9112b163c5a9ca5e79221436/examples/kernel_rv32.qq">RISC-V kernel</a>.</p>
-      <a href="examples/">See the examples <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-    </div>
-    <div>
-      <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm2 5 3 3-3 3m6 0h5"/></svg>
-      <h2>For coding agents</h2>
-      <p>Your agent can ask qq which tests call a function, what it borrows and where it allocates memory.</p>
-      <a href="agents/">Agent guide <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-    </div>
-  </section>
 </div>
-<div class="wrap lower">
-  <section id="start">
-    <h2>Install qq v0.8.19</h2>
-    <div class="setup" data-version="0.8.19" hidden>
-  <div class="setup-options">
-    <div class="styles" role="group" aria-label="Choose an operating system">
-      <button data-os="macos">macOS</button>
-      <button data-os="linux">Linux</button>
-      <button data-os="windows">Windows</button>
-    </div>
-    <label><input type="checkbox" id="ci" autocomplete="off"> Agents and CI</label>
-  </div>
-  <div class="shell">
-  <div class="setup-bar">
-    <span role="status"></span>
-    <button aria-label="Copy install commands" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy</button>
-  </div>
-  <pre id="commands"></pre>
-</div>
-
-  <p class="setup-note" id="setup-note"></p>
-</div>
-<noscript><p><a href="install/#downloads">Download qq for macOS, Linux or Windows</a> or <a href="contributing/#build-and-test">build from source</a>.</p></noscript>
-
-    <p class="fine"><a data-install href="install/">Install guide</a> · <a data-install href="install/#downloads">Downloads</a> · <a href="contributing/#build-and-test">Build from source</a></p>
-  </section>
-  <section>
-    <h2>Your first program</h2>
-    <p><span>Expect <code>ok 1</code> from the test, then <code>hello</code>.</span></p>
-    <div class="shell">
-  <div class="setup-bar">
-    <span role="status">Terminal</span>
-    <button aria-label="Copy first program commands" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy</button>
-  </div>
-  <pre id="starter">qq init hello
-cd hello
-qq t -t interp
-qq run -t interp -- hello</pre>
-</div>
-
-    <p class="fine">Edit <code>src/main.qq</code> and rerun the test.</p>
-  </section>
-</div>
-<section class="wrap limits">
-  <details><summary>What runs in this playground?</summary>
-    <p>The compiler runs locally in WebAssembly. Programs run in a worker without filesystem or network access.</p>
-    <p>Read input with <code>arg(1)</code>. Each run has three seconds and 16 KiB each for source, input and combined output. Available modules include <code>bytes</code>, <code>encoding</code>, <code>html</code>, <code>iter</code>, <code>map</code>, <code>map_iter</code>, <code>mem</code>, <code>owned_map</code>, <code>sort</code>, <code>str</code>, <code>str_float</code>, <code>vec</code>.</p>
-    <p>On the command line, use <code>qq api std/json</code> for signatures and effects or <code>qq std json</code> for module notes. Browse the <a href="library/">standard library</a>.</p>
-    <p><a href="https://github.com/qq-core/qq-lang.com/tree/main/dead-shift">Dead Shift</a> rebuilds four game files in your browser, up to 64 KiB in total. Its qq renderer uses <code>std/webgl</code>. Download the project to keep your edits.</p>
-  </details>
-</section>
 </main>
-<footer class="base"><div class="wrap"><div class="footlinks"><a class="footmark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
+<footer class="end"><div class="wrap">
+  <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
     M112 0v27a56 56 0 0 1 72-21.6V0h32v132l-32 20v-45.4A56 56 0 0 1 112 85v47l-32 20v-45.4A56 56 0 1 1 80 5.4V0Z
     M82 48a27 27 0 1 0 0 16h17v13l21-21-21-21v13Z
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
-</a><span>© 2026 The qq contributors</span><a href="ai.txt">ai.txt</a><a href="llms.txt">llms.txt</a><a href="editor/">VS Code</a><a href="stability/">Stability</a><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">Brand</a><a href="LICENSE.txt">Apache 2.0</a></div><img src="wave.svg" width="290" height="246" loading="lazy" alt="Cocoa the quokka waving"></div></footer>
-<dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
+</a>
+  <div class="credit">© 2026 The qq contributors</div>
+  <div class="end-links"><a href="examples/">Examples</a><a href="agents/">For agents</a><a href="editor/">VS Code</a></div>
+  <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
+</div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
 
-<script src="install.js?v=2" defer></script>
-<script src="highlight.js"></script>
-<script src="programs.js"></script>
-<script src="playground.js?v=9"></script>
-</body></html>
+<script src="highlight.js?v=c42c09c57868"></script><script src="programs.js?v=9e539173cd56"></script><script src="playground.js?v=39d341fe3256"></script><script src="prompt.js?v=de69f6dd2978"></script><script src="ticket.js?v=1d8fef8911cc"></script><script src="tabs.js?v=d0378fde949f"></script></body></html>

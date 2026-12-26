@@ -1,99 +1,113 @@
-.measures{padding:36px 0 58px}
-.bench-nav{display:flex;gap:8px 24px;flex-wrap:wrap;margin:12px 0;font-weight:550}
-.measures p{margin-top:15px;max-width:78ch;text-wrap:pretty}
-.measures code{font-size:.9em}
-.measures .styles{align-self:auto}
-.measures .styles button{padding:8px 0}
-.bench-top,.side-by-side{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:5%}
-.bench-top{margin:8px 0 26px;align-items:center}
-.bench-top h2{margin:16px 0 8px}
-.bench-top table{margin:14px 0 0}
-.bench-top .fine,.volume,.key,#method .fine{font-size:14px;color:var(--soft)}
-#map{margin:15px 0 0;scroll-margin-top:22px}
-#terrain-map{display:block;width:100%;height:auto;border-radius:var(--round);cursor:crosshair}
-#terrain-map:focus-visible{outline:3px solid var(--fill);outline-offset:4px}
-figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:14px}
-#route{font-family:var(--mono);font-size:13px}
-#route-help{color:var(--soft)}
-.measures .key{margin:0 0 20px}
-.key p{max-width:100ch}
-.workload,.agent-trials,#method{border-top:var(--rule1);padding:28px 0;scroll-margin-top:4px}
-.agent-trials p{max-width:94ch}
-.more-columns{display:none;font-size:14px;color:var(--soft)}
-.table-scroll{overflow-x:auto}
-.agent-trials caption{text-align:left;padding:4px 0 8px;font-size:16px;font-weight:600}
-.agent-trials thead th{white-space:normal;line-height:1.25;vertical-align:bottom}
-.agent-trials details{margin-top:16px;border-top:var(--rule1);padding-top:14px}
-.agent-trials summary{font-weight:600;font-size:18px;color:var(--accent)}
-.agent-trials summary:hover{text-decoration:underline}
-.agent-trials table{width:auto;min-width:60%}
-.agent-trials th:first-child{position:sticky;left:0}
-.agent-trials tbody th{background:var(--page)}
-.workload p{max-width:none;margin:10px 0 18px}
-.workload table{margin:0;table-layout:fixed}
-.measures :is(th,td){padding:9px 14px;font-variant-numeric:tabular-nums}
-.workload :is(th,td):first-child{width:18%}
-.workload :is(th,td):nth-child(3){width:30%}
-.workload :is(th,td):nth-child(4){width:16%}
-.trials{overflow:visible;color:var(--fill);fill:currentColor}
-.trials circle{opacity:.67}
+.measures #programs{margin-top:16px}
+.measures .styles{min-height:44px;font-size:16px;flex-wrap:nowrap}
+.measures .styles button{white-space:nowrap;border:0;text-underline-offset:.27em;line-height:1.35}
+.measures .styles [aria-pressed=true]{text-decoration:underline var(--fill) 2px;text-decoration-skip-ink:none}
+.score .styles{margin-bottom:6px}
+.scores{display:grid;grid-template-columns:minmax(0,1fr);container-type:inline-size}
+.scores>div{grid-area:1/1}
+.scores [hidden]{display:block!important;visibility:hidden}
+.scores table{table-layout:fixed;margin:0}
+.measures :is(th,td){min-width:0;white-space:nowrap;text-align:right;font-size:15px;line-height:1.55;padding:8px 10px;font-variant-numeric:tabular-nums}
+.measures .scores :is(th,td){padding:10px 14px;font-size:16px}
+.scores thead th:first-child{width:15%}
+.measures .scores thead th{text-align:left}
+.scores td span{display:grid;grid-template-columns:3.6em 1fr;align-items:center;gap:10px}
+.scores td span::after{
+ content:"";height:8px;--bar:color-mix(in srgb,var(--soft) 64%,var(--page));
+ background:linear-gradient(to right,var(--bar) var(--w),color-mix(in srgb,var(--soft) 14%,transparent) 0)
+}
+.scores tr:first-child td span::after{--bar:var(--fill)}
+@container (max-width:680px){
+ .measures .scores :is(th,td){padding:9px 8px;font-size:15px}
+ .scores thead th:first-child{width:21%}
+}
+@container (max-width:570px){
+ .scores thead th:first-child{width:24%}
+ .measures .scores thead th:not(:first-child){text-align:center}
+ .scores td span{display:flex;flex-direction:column;text-align:center;gap:6px;margin-inline:4px}
+ .scores td span::after{height:4px;width:100%}
+}
+.measures th:first-child{text-align:left}
+.measures thead th{font-weight:550}
+.measures tbody th{font-weight:500}
+.measures :is(.scores,.workload) tbody tr:first-child{color:var(--accent);background:color-mix(in srgb,var(--fill) 8%,transparent)}
+.measures :is(.scores,.workload) tbody tr:first-child>*{font-weight:650}
+.measures .scores p,.measures .file-size,.measures figcaption{font-size:14px;color:var(--soft);line-height:1.5}
+.measures .scores p{margin:12px 0 0}
+.measures #map{margin:12px 0 20px;display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:clamp(18px,2.4vw,36px);align-items:center}
+.measures #map p{font-size:17px;color:var(--ink);margin:0 0 18px}
+.measures #map:has(canvas[hidden]){display:block}
+.measures #map canvas[hidden]~figcaption output{display:none}
+#terrain-map{display:block;width:100%;height:auto;border-radius:var(--round);cursor:crosshair;touch-action:manipulation}
+#terrain-map:focus-visible{outline-offset:4px}
+#route{display:block;font:14px/1.5 var(--mono);color:var(--ink);margin:9px 0 2px}
+.bench-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:15px}
+.measures article .folds summary:hover{color:var(--heading)}
+.measures .workload summary small{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums}
+.measures .workload>summary:after{margin-left:7px}
+.measures .workload[open]>summary{font-weight:600}
+.table-scroll{overflow:auto;margin-block:14px}
+.measures .table-scroll table{margin:0}
+.workload th:nth-child(3){width:34%;text-align:center}
+.workload tbody tr:not(:first-child) .trials{color:var(--soft)}
+.trials{vertical-align:middle;overflow:visible;color:var(--fill);fill:currentColor}
+.trials circle{opacity:.68}
 .trials rect{opacity:.24}
-.volume{margin:14px 0 0;float:right;font-variant-numeric:tabular-nums}
-.program-source summary{margin-top:12px}
-.side-by-side{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:10px}
-.side-by-side .styles,.code-name{min-height:46px;font-size:15px}
-.code-name{display:flex;align-items:center;font-weight:bold}
-.measures pre{tab-size:4;font:13px/1.65 var(--mono);background:var(--paper);border:var(--rule1);border-radius:var(--round);overflow:auto;padding:14px 16px}
-.measures pre code{font:inherit}
-.side-by-side .file-size{margin:0 0 8px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
-.side-by-side pre{max-height:65vh;white-space:pre-wrap;overflow-wrap:anywhere}
-#method pre{margin-top:18px;max-width:74ch;white-space:pre-wrap;overflow-wrap:anywhere}
-#method p{max-width:88ch}
-@media (max-width:1080px){
- .measures :is(th,td){padding:9px}
- .workload :is(th,td):first-child{width:19%}
- .workload :is(th,td):nth-child(3){width:22%}
- .workload :is(th,td):nth-child(4){width:18%}
- .bench-top{gap:3%;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.measures article .program-source{border:0;padding:0}
+.measures .program-source summary{background:var(--tint);padding-inline:13px;font-size:15px}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:10px}
+.side-by-side .code-name{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
+.side-by-side .styles{font-size:15px}
+.measures .side-by-side .file-size{display:flex;align-items:center;min-height:44px;padding-right:44px;margin:0}
+.side-by-side .clip{margin:0 0 12px;position:relative}
+.measures .side-by-side .clip button{position:absolute;bottom:100%;right:0;margin:0;height:44px;width:44px}
+.measures .side-by-side pre{height:clamp(280px,58vh,540px);padding:14px;font-size:13px;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.agent-trials table{table-layout:fixed}
+.agent-trials caption{text-align:left;padding-block:6px 10px;font-weight:550}
+.agent-trials th{white-space:normal;vertical-align:bottom;line-height:1.3}
+.agent-trials .effort th:first-child{width:26%}
+.agent-trials .effort tr>:nth-child(2){font-weight:600}
+@media(min-width:791px) and (max-width:1090px),(max-width:740px){
+ .measures .table-scroll :is(th,td){padding:8px}
+ .side-by-side{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:905px){
- .bench-top{grid-template-columns:minmax(0,1fr);gap:10px}
- #map{max-width:630px}
- .workload table{table-layout:auto}
- .workload :is(th,td){width:auto}
+@media(max-width:1090px){
+ .measures :is(th,td){padding:8px}
+ #route{font-size:13px}
 }
-@media(max-width:760px){
- .measures{padding-top:20px}
- .side-by-side{grid-template-columns:minmax(0,1fr);gap:5px}
- .measures .plot-key{display:none}
- .volume{float:none;font-size:13px}
- .measures :is(th,td){font-size:13px;padding:8px 5px}
- .workload :is(th,td):nth-child(3){display:none}
- .bench-top h2{margin-top:22px}
- .measures th{white-space:normal;line-height:1.22}
- .agent-trials table{min-width:100%}
- .agent-trials th:first-child{min-width:104px}
- .agent-trials details th:first-child{max-width:135px}
- .agent-trials th{font-size:13px}
- .more-columns{display:block}
- .bench-nav{gap:8px 16px;font-size:14px}
+@media(max-width:660px){
+ .measures .styles{gap:18px;font-size:15px}
+ .measures .scores :is(th,td){padding:8px 4px;font-size:14px}
+ .measures .table-scroll :is(th,td){font-size:14px}
+ .workload .table-scroll :is(thead,tbody){display:block}
+ .workload tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;border-bottom:var(--rule1)}
+ .workload .table-scroll :is(td,th){border:0;white-space:normal;line-height:1.3}
+ .workload thead tr{background:var(--tint)}
+ .workload thead tr>:is(:nth-child(3),:nth-child(4)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+ .workload tbody tr>:nth-child(3){grid-area:2/1/3/3;padding-block:0 6px}
+ .workload tbody tr>:nth-child(4){grid-area:2/3/3/5;padding-block:0 8px;font-size:13px;font-weight:400;color:var(--soft)}
+ .workload tbody tr>:nth-child(4)::after{content:" ms"}
+ .bench-links{gap:6px 18px;font-size:14px}
+ .measures #map{display:flex;flex-direction:column;align-items:start;gap:14px}
+ .measures #map p{font-size:16px;margin:0}
+ #terrain-map{max-width:375px}
+ .measures #route{margin:10px 0 1px}
+ .measures .workload summary small{font-size:14px}
 }
 @media(max-width:520px){
- .measures :is(th,td){padding:8px 4px;font-size:12px}
- .workload :is(th,td):nth-child(4){width:auto}
- .workload :is(th,td):first-child{width:27%}
- .workload :is(th,td):nth-child(4){white-space:normal}
- .agent-trials table:has(th:nth-child(8)){table-layout:fixed;width:582px}
- .agent-trials thead:has(th:nth-child(8)) th:first-child{width:94px}
- .agent-trials thead:has(th:nth-child(8)) th:is(:nth-child(2),:nth-child(3),:nth-child(5)){width:54px}
- .agent-trials thead:has(th:nth-child(8)) th:nth-child(4){width:83px}
- .measures .styles{margin-top:5px}
- .measures .styles button{font-size:15px}
- .measures pre{padding:11px;font-size:12px}
- #route{font-size:12px}
+ .measures .table-scroll :is(th,td){padding:8px 4px}
+ .agent-trials .effort :is(thead,tbody){display:block}
+ .agent-trials .effort tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .agent-trials .effort thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+ .agent-trials .effort tr :is(th,td){text-align:left}
+ .agent-trials .effort tbody tr th:first-child{grid-column:1/-1;width:100%;border:0;color:var(--soft);padding:10px 4px 0}
+ .agent-trials .effort tbody td{padding-top:4px}
 }
-@media(max-width:380px){
- .measures :is(th,td){padding:7px 3px}
- .workload thead th{white-space:normal;line-height:1.2}
- .agent-trials th:first-child{min-width:92px}
+@media(max-width:385px){
+ .measures :is(.styles,.bench-links){gap:13px;font-size:14px}
+ .measures .scores :is(th,td){font-size:13px;padding:8px 2px}
+ .measures .table-scroll :is(th,td){font-size:13px;padding:8px 2px}
+ .measures .workload summary small{font-size:13px}
+ .measures .workload>summary{gap:7px}
+ .measures .workload>summary:after{margin-left:0}
 }

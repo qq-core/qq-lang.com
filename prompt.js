@@ -1,0 +1,1 @@
+document.getElementById('agent').onclick = () => copy("Read https://qq-lang.com/llms.txt. Use the linked ai.txt as needed. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?",'Agent prompt copied')

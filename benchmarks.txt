@@ -1,18 +1,7 @@
-# Whole programs
+# qq 0.8.19 benchmarks · 12 runs
 
-2026-12-25 · Intel Core i9-14900K · Linux x86_64 · 6.8.0-31-generic · CPU 13
-qq 0.8.19 · rustc 1.100.1 · go1.27.5 · Python 3.12.3 · Ubuntu clang version 18.1.3 (1ubuntu1)
-[Compiler and standard library](https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1)
-We used qq build --release. On this machine that selects the native target with Clang at -O3. The runner adds --receipt to record the build and -o to name the executable. Rust used rustc --edition=2024 -F unsafe-code -O with --remap-path-prefix. Go used go build -trimpath. Both remove the checkout path. Python used the interpreter running the benchmark.
+Median run time in ms. Peak memory in KiB from a separate run. The comparison counts o200k_base tokens after qq fmt --pretty for qq and on the original files for the other languages. Full file counts use the original source for all four.
 
-One interleaved run. Each median covers 12 fresh processes after one warmup. Each program runs three times in each position. From the last warmup onwards, each follows every other program four times.
-Times include startup, file I/O and exit. They exclude builds, fixture generation and verification. All inputs are synthetic. Close results can switch order.
-The raw data have 16 result rows with 12 timings each. For 15 rows, the standard deviation was less than 5% of the mean. Go terrain had a 6.66% coefficient of variation, with a 12-run range of 5.788 to 7.199 ms.
-Peak KiB is the maximum resident set size from one extra run per program. We used GNU time and checked each output.
-Tokens count production source with o200k_base. We use qq fmt --pretty for qq and the checked-in formatting for Rust, Go and Python. We exclude tests and libraries. We timed the original files.
-Lines and full_tokens cover the original files, including comments and tests.
-
-Production tokens across requests, stacks and terrain · qq 891 · Rust 1,187 · Go 1,310 · Python 844
 job	program	lines	full_tokens	median_ms	min_ms	max_ms	peak_kib	prod_o200k	test_o200k	qq_pretty_prod_o200k
 reports	qq	21	204	55.82	51.86	58.50	42480	204	0	212
 reports	Rust	40	296	96.18	92.06	99.78	42960	296	0	
@@ -26,28 +15,10 @@ terrain	qq	43	421	5.59	5.34	5.82	3840	421	0	475
 terrain	Rust	58	607	6.36	6.19	6.48	4080	607	0	
 terrain	Go	72	596	6.05	5.79	7.20	4080	596	0	
 terrain	Python	61	479	83.82	82.71	88.19	14160	479	0	
-links	qq	112	1247	9.59	8.39	9.77	7680	1064	183	1154
-
-reports — Read a million requests. For each of 128 routes, count requests and server errors, sum the bytes and find p50, p95 and p99 latency. qq sorts integer latencies with a radix hybrid. Rust uses sort_unstable.
-stacks — Combine duplicate stacks from 200,000 rows. Write inclusive and self counts for 20,217 distinct path prefixes in byte order. Here and in the request report, qq uses OS-seeded SipHash-1-3 for string keys. Rust uses its default HashMap.
-terrain — Find the cheapest route from the top left to every reachable cell on a 768 × 512 map. Write a 32-bit cost per cell. Each step costs 1 to 9. All four implementations cycle through ten distance buckets. A separate priority queue checks every distance, including the marker for water and unreachable land.
-links — Extract 8,192 links and 16,384 form controls from a generated page and write JSON. The parsers do different work. qq uses std/html, Python uses html.parser, and Go and Rust scan tags themselves. The Rust file also implements JSON escaping and HTTP over TCP. We show only the qq timing here. The download includes all four programs.
-
-The HTML programs return equal parsed JSON. Go and Python serialize some values differently, so the runner checks each verified output byte for byte. The other three jobs match the reference byte for byte.
-The source panels, results.json and apps.zip show the measured files. The source_updates object holds newer qq files separately. Each qq build receipt covers the executable and the source with its imports.
-Unpack apps.zip on Linux x86-64 or AArch64 with GNU time. Pick an available CPU. On Apple Silicon macOS omit taskset and --rss. Set QQ_BIN to the absolute path of the matching qq executable and QQ_STD to the corresponding std folder. For source counts install Node.js and set QQ_TIKTOKEN_PATH to the js-tiktoken package directory. Run this from the extracted folder.
-
-taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json
-
-[Raw samples and source](https://qq-lang.com/results.json) · [Runner and programs](https://qq-lang.com/apps.zip) · [Agent guide](https://qq-lang.com/llms.txt)
-
-[qq-data, qq-http, qq-rg, qq-gzip and qq-hash](https://qq-lang.com/benchmarks/#runners) have separate Linux runners. The times and ZIP above cover only the four measured programs.
 
 ## Coding agent trials
 
-We asked coding agents to build a release verifier, an HTTP job queue and a tool that checks CSV rows against TOML rules. We used ai.txt for qq. We also tried the same tasks with SKILL.md and show those runs separately. All 15 submissions passed the reported acceptance and stress tests. There’s only one run per setup.
-
-The time to build the Blood job queue includes a reported 760-second stall.
+One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.
 
 Build totals across three tasks
 Language	Source tokens	Wall (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
@@ -118,46 +89,6 @@ Rust	74.7	73.9	75.1
 Go	77.3	77.2	79.1
 Blood	68.0	67.4	68.3
 
-### A second run with SKILL.md
-
-We changed the starting guide for qq. With one run per task, we can’t tell how much difference the guide made.
-
-Agent effort with SKILL.md
-Task	Source tokens	Wall (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
-Release verifier	10405	671	4 / 23	36	10	1187741	44023
-HTTP job queue	14993	2108	9 / 53	73	12	2226792	65210
-CSV rules checker	23742	1816	3 / 22	45	10	2126320	88824
-Total	49140	4595	16 / 98	154	32	5540853	198057
-
-Program runtime with SKILL.md
-Task	Median (ms)	Min (ms)	Max (ms)
-Release verifier	259.8	240.4	294.6
-HTTP job queue	44.8	33.0	50.3
-CSV rules checker	65.3	64.0	66.7
-
-We counted 105 diagnostic matches in these three runs.
-
-### How to read these trials
-
-The 2026-12-24 trials used qq 0.8.17 and Blood 0.0.22 at 22a8a91f. The reports omit Rust and Go versions.
-
-We kept the qq SDK fixed for each task. The main comparison used ai.txt. The extra run used the standalone SKILL.md (3,575 o200k_base tokens). In both cases the agent could query compiler documentation. Only Rust used third-party libraries, listed per task.
-
-Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.
-
-The scorer sums reported input, output and cache reads separately over build turns. Uncached input sums max(0, input minus cache reads) per turn. These counters use the agent service's units. Adding input and output gives the scorecard total. Token counts alone cannot establish price.
-
-Diagnostic matches in command output can repeat. qq counts three-digit E codes and traps. Rust counts E0 plus three digits. Blood counts four-digit E codes. Rust and Blood also count one generic error per failed command with error text and no code. Go counts selected error phrases on failed commands. These rules differ across languages. A single failed command can produce several matches. This table cannot tell you how many distinct bugs each program had.
-
-Diagnostic matches across three tasks
-Setup	Matches
-qq	126
-Rust	5
-Go	0
-Blood	20
-
-Times cover three interleaved runs of each workload. We rebuilt all six qq programs with qq build --release using their original compilers and standard libraries. Each executable matched the one measured, byte for byte. The reports omit the processor model, full build flags and warmup policy. Only the CSV rules checker report specifies CPU pinning.
-
-Build and file counts come from the individual scorecards. The final reports supply the counts of turns before coding, test results and timings. The data omit adjusted times and derived context totals because some reports disagree with the scorecards.
-
-[Agent trial data (JSON)](https://qq-lang.com/trials.json)
+https://qq-lang.com/results.json
+https://qq-lang.com/trials.json
+https://qq-lang.com/apps.zip
