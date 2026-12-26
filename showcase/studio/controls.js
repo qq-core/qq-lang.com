@@ -19,7 +19,7 @@ const note = ['F','G','A','B','C','D','E','F','G']
 const pads = [], rows = [], marks = [], saved = [score.slice()]
 let pattern = saved[0], selected = 0, current = -1, drag
 let context, node, analyser, gain, ready, playing = false, suspendTimer, redrawTimer, frame
-let peaks
+let peaks, screenVisible = false
 const signal = new Float32Array(2048)
 const screen = el('screen'), pen = screen.getContext('2d')
 
@@ -290,8 +290,7 @@ play.onclick = async () => {
     await Promise.all([context.resume(), ready])
     if (!playing) return
     gain.gain.setTargetAtTime(1, context.currentTime, .003)
-    cancelAnimationFrame(frame)
-    scope()
+    refreshScope()
   } catch { soundError() }
 }
 document.addEventListener('keydown', e => {
@@ -301,7 +300,16 @@ document.addEventListener('keydown', e => {
   }
 })
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
-new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause() }).observe(grid)
+const visibility = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.target === screen) {
+      screenVisible = entry.isIntersecting
+      refreshScope()
+    } else if (!entry.isIntersecting) pause()
+  }
+})
+visibility.observe(grid.closest('.studio'))
+visibility.observe(screen)
 
 function draw(trace, live) {
   const length = trace.length
@@ -337,12 +345,14 @@ function scope() {
   draw(signal, true)
   frame = requestAnimationFrame(scope)
 }
+function refreshScope() {
+  cancelAnimationFrame(frame)
+  if (playing && node && screenVisible) scope()
+}
 reduced.onchange = () => {
-  if (playing && analyser) {
-    transport(true)
-    cancelAnimationFrame(frame)
-    scope()
-  }
+  if (!playing) return
+  transport(true)
+  refreshScope()
 }
 observeCanvasSize(screen, (width, height, ratio) => {
   screen.width = Math.round(width*ratio)

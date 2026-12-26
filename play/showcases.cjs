@@ -50,6 +50,65 @@ async function studioPads(page,origin) {
   console.log('SITE_STUDIO_PADS_OK pointer focus, Space, page crossing and track edges')
 }
 
+async function studioMixer(browser,origin) {
+  if (browser.browserType().name() !== 'chromium') return
+  const page = await browser.newPage({viewport:{width:375,height:355},isMobile:true,hasTouch:true})
+  try {
+    await page.addInitScript(() => {
+      const clear = CanvasRenderingContext2D.prototype.clearRect
+      window.studioDraws = 0
+      CanvasRenderingContext2D.prototype.clearRect = function(...args) {
+        if (this.canvas.id === 'screen') window.studioDraws++
+        return clear.apply(this,args)
+      }
+    })
+    await page.goto(origin+'/studio/')
+    await page.waitForSelector('.instrument[data-ready=true]')
+    await page.locator('#source').evaluate(source => { source.open = true })
+    const play = page.locator('#play')
+    const step = page.locator('.ruler .current')
+    const echo = page.locator('#echo')
+    const studio = page.locator('.studio')
+    const draws = () => page.evaluate(() => window.studioDraws)
+    await play.tap()
+    await step.waitFor({state:'attached'})
+    await page.waitForFunction(n => window.studioDraws > n,await draws())
+
+    await page.locator('.mixer').evaluate(mixer => scrollBy(0,mixer.getBoundingClientRect().top+20))
+    await echo.evaluate(input => {
+      const matrix = document.querySelector('#matrix').getBoundingClientRect()
+      const slider = input.getBoundingClientRect()
+      if (matrix.bottom >= 0 || slider.top < 0 || slider.bottom >= innerHeight) throw Error('Expected only the mixer to be in view')
+      return new Promise(resolve => {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) return
+          observer.disconnect()
+          resolve()
+        })
+        observer.observe(document.getElementById('screen'))
+      })
+    })
+    assert.equal(await play.innerText(),'Pause','playback should continue in the mixer')
+    const hiddenDraws = await draws()
+    const start = Number(await step.textContent())
+    const value = Number(await echo.inputValue())
+    await echo.press('ArrowRight')
+    assert.equal(Number(await echo.inputValue()),value+1)
+    await page.waitForFunction(start => {
+      const next = document.querySelector('.ruler .current')
+      return next && (Number(next.textContent)-start+16)%16 >= 2
+    },start,{timeout:4000})
+    assert.equal(await draws(),hiddenDraws,'the hidden waveform should stay idle')
+
+    await play.scrollIntoViewIfNeeded()
+    await page.waitForFunction(n => window.studioDraws > n,hiddenDraws)
+    await studio.evaluate(panel => scrollBy(0,panel.getBoundingClientRect().bottom+36))
+    await page.waitForFunction(() => document.getElementById('play').innerText === 'Play')
+    assert.equal(await step.count(),0)
+  } finally { await page.close() }
+  console.log('SITE_STUDIO_MIXER_OK visible controls keep audio live and the hidden waveform stays idle')
+}
+
 async function canvasDensity(browser,origin) {
   if (browser.browserType().name() !== 'chromium') return
   const width = 1120, height = 850
@@ -107,6 +166,7 @@ async function showcases(page,origin) {
     assert.equal(await page.textContent('#source code'),main,slug+' source differs from the program')
   }
   await studioPads(page,origin)
+  await studioMixer(page.context().browser(),origin)
   await canvasDensity(page.context().browser(),origin)
 }
 module.exports = showcases
