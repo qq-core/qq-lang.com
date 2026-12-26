@@ -140,9 +140,14 @@ el('run').onclick=run
 el('run').dataset.shortcut=/Mac|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl ↵'
 
 const options = document.querySelectorAll('[data-example]')
-const styles = document.querySelectorAll('[data-style]')
+const styles = document.querySelectorAll('[data-style]'), readStatus = el('read-status')
 const languages = ['qq','Python','JavaScript','Go']
 let worker, loading, debounce, pending, queued, lines = []
+function readingBusy(on) {
+  if (reading.getAttribute('aria-busy') === String(on)) return
+  reading.setAttribute('aria-busy',on)
+  readStatus.textContent = on ? readStatus.dataset.message : ''
+}
 function finishRead() {
   clearTimeout(pending?.deadline)
   pending = null
@@ -161,6 +166,7 @@ function unavailable(id) {
   reading.textContent = 'Reading paused. Edit the source to try again.'
   lines = []
   matchLine(0)
+  readingBusy(false)
 }
 function draw(view) {
   moved.delete(source)
@@ -176,6 +182,7 @@ function draw(view) {
   reading.scrollLeft = 0
   align(source)
   caret()
+  readingBusy(false)
 }
 async function project(id) {
   try {
@@ -206,18 +213,16 @@ async function project(id) {
   }
 }
 function preview(immediate=false) {
-  const id = ++revision
+  const id = ++revision, p = programs[name]
   clearTimeout(debounce)
   for(const b of styles)b.setAttribute('aria-pressed',Number(b.dataset.style)===style)
   reading.setAttribute('aria-label',languages[style]+' style, read only')
-  const p = programs[name]
-  if(current.source === p.source)draw(p.views[style-1])
-  else {
-    lines = []
-    matchLine(0)
-    if (immediate) reading.textContent = 'Reading…'
-    debounce = setTimeout(()=>project(id),immediate ? 0 : 70)
-  }
+  if (current.source === p.source) return draw(p.views[style-1])
+  readingBusy(true)
+  lines = []
+  matchLine(0)
+  if (immediate) reading.textContent = 'Reading…'
+  debounce = setTimeout(()=>project(id),immediate ? 0 : 70)
 }
 
 // Keep every output row mapped to the same qq line, even when a style expands it.

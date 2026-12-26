@@ -18,6 +18,10 @@ qq-game[aria-busy=true]{min-height:370px;border:var(--rule1);background:var(--pa
 #reset svg{width:16px;height:16px}
 #reset:hover{text-decoration:underline}
 #expand{margin-left:auto}
+.read-label{display:grid;white-space:nowrap}
+.read-label>span{grid-area:1/1}
+#read-status:empty::before{content:attr(data-message);visibility:hidden}
+.read-label:has(#read-status:not(:empty)) .hint{visibility:hidden}
 .reading .styles button{font-weight:550}
 .editor,#reading{font:var(--scale)/var(--line) var(--mono);font-variant-ligatures:none;position:relative;overflow:hidden;height:var(--height)}
 #syntax,#source,#reading{white-space:pre;tab-size:4;margin:0;letter-spacing:0;text-align:left;padding:0 var(--side);border:none}

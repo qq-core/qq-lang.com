@@ -66,6 +66,8 @@ async function retryAssets(browser,origin) {
     await page.locator('#run').click()
     await page.waitForFunction(() => /Could not load the qq compiler/.test(document.getElementById('out').textContent),null,{timeout:4000})
     await page.waitForFunction(() => /^Reading paused/.test(document.getElementById('reading').textContent),null,{timeout:4000})
+    assert.equal(await page.locator('#reading').getAttribute('aria-busy'),'false')
+    assert.equal(await page.locator('#read-status').textContent(),'')
     await source.fill(sample('recovered'))
     await page.locator('#run').click()
     await page.waitForFunction(() => document.getElementById('out').textContent==='recovered read',null,{timeout:8000})
@@ -79,7 +81,7 @@ async function retryAssets(browser,origin) {
 module.exports = async function readQueue(browser,origin) {
   await stopDownload(browser)
   await retryAssets(browser,origin)
-  const page = await browser.newPage()
+  const page = await browser.newPage({viewport:{width:320,height:820}})
   try {
     await page.route(/\/read-worker\.js\b/, async route => {
       const response = await route.fetch()
@@ -90,6 +92,11 @@ const held = new Promise(resolve => { resume = resolve })
 self.onmessage = e => e.data.resume ? resume() : held.then(() => read(e))`})
     })
     await page.goto(origin+'/play/')
+    const reading = page.locator('#reading'), status = page.locator('#read-status')
+    await page.evaluate(async () => { await document.fonts.ready })
+    const toolbar = () => page.locator('.reading .tools button').evaluateAll(buttons =>
+      buttons.map(button => button.getBoundingClientRect().toJSON()))
+    const original = await reading.textContent(), positions = await toolbar()
     await page.evaluate(() => {
       const start = project, post = Worker.prototype.postMessage
       window.reads = {attempts:0,posts:[]}
@@ -106,15 +113,24 @@ self.onmessage = e => e.data.resume ? resume() : held.then(() => read(e))`})
       await page.locator('#source').evaluate((source,[text,style]) => {
         source.value = text
         source.dispatchEvent(new InputEvent('input'))
-        document.querySelector('[data-style="'+style+'"]').click()
+        if (style !== 1) document.querySelector('[data-style="'+style+'"]').click()
       },[sample(word),i+1])
       // Let each read reach the queue before replacing it with the next edit.
       await page.waitForFunction(attempts=>reads.attempts>=attempts,i+1,{timeout:5000})
+      if (i === 0) {
+        assert.equal(await reading.textContent(),original)
+        assert.equal(await reading.getAttribute('aria-busy'),'true')
+        assert.equal(await status.textContent(),'Updating…')
+        assert.deepEqual(await toolbar(),positions)
+      }
     }
     assert.deepEqual(await page.evaluate(()=>reads.posts),[[sample('first'),1]])
     await page.evaluate(()=>reads.resume())
     await page.waitForFunction(()=>reads.posts.length>=2,null,{timeout:5000})
     assert.deepEqual(await page.evaluate(()=>reads.posts),[[sample('first'),1],[sample('latest'),3]])
     await page.waitForFunction(()=>/func main[\s\S]+latest read/.test(document.getElementById('reading').textContent),null,{timeout:5000})
+    assert.equal(await reading.getAttribute('aria-busy'),'false')
+    assert.equal(await status.textContent(),'')
+    console.log('SITE_READER_QUEUE_OK pending edits mark the previous reading until the latest one arrives')
   } finally { await page.close() }
 }

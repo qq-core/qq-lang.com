@@ -29,7 +29,10 @@
     <!--compare-->
     <div class="reading" <!--comparison-->>
       <div class="tools">
-        <span class="hint">Read as</span>
+        <span class="read-label">
+          <span class="hint">Read as</span>
+          <span id="read-status" role="status" data-message="Updating…"></span>
+        </span>
         <div class="styles" role="group" aria-label="Reading style">
           <button data-style="1" aria-pressed="true">Python</button>
           <button data-style="2" aria-pressed="false">JavaScript</button>
@@ -37,7 +40,7 @@
         </div>
         <button id="expand" class="icon" title="Open the playground" aria-label="Open the playground"><!--expand--></button>
       </div>
-      <pre id="reading" role="region" tabindex="0" aria-label="Python style, read only"><!--reading--></pre>
+      <pre id="reading" role="region" tabindex="0" aria-label="Python style, read only" aria-busy="false"><!--reading--></pre>
     </div>
   </div>
   <div class="below">
