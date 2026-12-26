@@ -1,25 +1,16 @@
 // Check generated online and offline demos with headless Chromium.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const http = require('node:http')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const flame = require('./flame.cjs')
 const rawHighlight = require('./highlight.cjs')
 const navigation = require('./navigation.cjs')
 const readQueue = require('./reader_queue.cjs')
+const gameDownload = require('./game_load.cjs')
 const {chromium} = require(process.argv[2] || 'playwright')
 const root = path.resolve(__dirname, '..')
-const server = http.createServer((req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-  const directory = pathname.startsWith('/offline/') ? 'out' : 'public'
-  const name = directory === 'out' ? pathname.slice(9) : pathname.endsWith('/') ? pathname + 'index.html' : pathname
-  const file = path.resolve(root, directory, '.' + (name.startsWith('/') ? name : '/' + name))
-  if (!file.startsWith(path.join(root, directory) + path.sep) || !fs.existsSync(file)) { res.writeHead(404).end(); return }
-  const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'application/octet-stream'
-  res.setHeader('Content-Type', type)
-  res.end(fs.readFileSync(file))
-})
+const server = require('./site_server.cjs')(root)
 
 const checkDeviceRecovery = require('./gpu_loss.cjs')
 
@@ -418,6 +409,7 @@ async function main() {
     await require('./diagnostic_position.cjs')(browser,origin)
     await navigation(browser,origin)
     await flame(browser,origin)
+    await gameDownload(browser,root)
     await rawHighlight(browser,origin)
     const page = await browser.newPage({hasTouch:true})
     const errors = []
