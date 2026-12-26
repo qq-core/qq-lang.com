@@ -36,8 +36,9 @@ units = ["trust"]</code></pre>
 <p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. The lock records the exact Git commit and the source tree’s SHA-256. Run <code>qq cache dir</code> to find the shared cache. It defaults to <code>~/.qq/pkg</code>. Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
 <ul>
   <li>On a fresh machine, <code>qq sync --json</code> restores dependencies. In CI, run <code>git diff --exit-code -- qq.lock</code> to catch unexpected changes.</li>
-  <li>With a populated cache, <code>qq sync --locked --json</code> checks the lockfile, cached packages and local sources offline. It fails if any are missing or out of date.</li>
-  <li>Run <code>qq pkg-verify --json</code> to check the manifest, lockfile, local sources and cached packages, including their effects.</li>
+  <li>To build without a shared cache, run <code>qq vendor</code> and commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</li>
+  <li><code>qq sync --locked --json</code> checks the lockfile and local sources offline. For each package it checks <code>vendor/NAME</code> and uses the shared cache only if that directory is missing.</li>
+  <li>Run <code>qq pkg-verify --json</code> to check the manifest, lockfile, package sources and effects.</li>
   <li>Use <code>qq list --json</code> to see what’s locked and <code>qq rm units</code> to remove a dependency.</li>
 </ul>
 <h2 id="workspace">Use a workspace</h2>
