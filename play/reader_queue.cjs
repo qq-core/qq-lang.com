@@ -1,5 +1,45 @@
 const assert = require('node:assert/strict')
+const path = require('node:path')
+const siteServer = require('./site_server.cjs')
 const sample = word => 'main() uses io:\n puts("'+word+' read")'
+
+async function stopDownload(browser) {
+  const compiler = /\/compiler(?:-characters)?\.wasm$/
+  let requests = 0, incomplete
+  const server = siteServer(path.resolve(__dirname,'..'),(pathname,res) => {
+    if (!compiler.test(pathname) || ++requests !== 1) return false
+    incomplete = res
+    res.writeHead(200,{'Content-Type':'application/wasm','Content-Length':64})
+    res.write(Buffer.from([0,97,115,109,1,0,0,0]))
+    return true
+  })
+  const page = await browser.newPage()
+  try {
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+    await page.goto('http://127.0.0.1:'+server.address().port+'/play/')
+    const source = page.locator('#source'), run = page.locator('#run')
+    const result = word => page.waitForFunction(word => document.getElementById('out').textContent===word+' read',word,{timeout:8000})
+    await source.fill(sample('before stop'))
+    const response = page.waitForResponse(res=>compiler.test(new URL(res.url()).pathname))
+    await run.press('Enter')
+    await response
+    await run.press('Enter')
+    assert.equal(await page.locator('#out').textContent(),'Program stopped.')
+    await source.fill(sample('after stop'))
+    await run.press('Enter')
+    await result('after stop')
+    assert(incomplete.destroyed)
+    await source.fill(sample('cached compiler'))
+    await run.press('Enter')
+    await result('cached compiler')
+    assert.equal(requests,2)
+    console.log('SITE_COMPILER_STOP_OK Stop cancels the unfinished download and Run reuses the replacement')
+  } finally {
+    await page.close()
+    server.closeAllConnections()
+    server.close()
+  }
+}
 
 async function retryAssets(browser,origin) {
   const page = await browser.newPage()
@@ -37,6 +77,7 @@ async function retryAssets(browser,origin) {
 }
 
 module.exports = async function readQueue(browser,origin) {
+  await stopDownload(browser)
   await retryAssets(browser,origin)
   const page = await browser.newPage()
   try {

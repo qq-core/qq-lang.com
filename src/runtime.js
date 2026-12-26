@@ -15,13 +15,17 @@ async function fetchAsset(file,signal) {
   if (!response.ok) throw new Error('Could not load '+file)
   return response
 }
-async function withAssetDeadline(read) {
+async function withAssetDeadline(read,signal) {
   const downloads = new AbortController()
-  const timer = setTimeout(() => downloads.abort(),30_000)
+  const abort = () => downloads.abort()
+  signal?.addEventListener('abort',abort,{once:true})
+  if (signal?.aborted) abort()
+  const timer = setTimeout(abort,30_000)
   try { return await read(downloads.signal) }
   finally {
     clearTimeout(timer)
-    downloads.abort()
+    signal?.removeEventListener('abort',abort)
+    abort()
   }
 }
 async function loadGameScript() {
@@ -32,7 +36,7 @@ async function loadGameScript() {
   try { await load(url) }
   finally { URL.revokeObjectURL(url) }
 }
-async function assets(name) {
+async function assets(name,downloadSignal) {
   const compiler = name === 'compiler'
   const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
   async function binary(signal) {
@@ -52,7 +56,7 @@ async function assets(name) {
     // Download both assets before starting the worker.
     return withAssetDeadline(signal => Promise.all([
       fetchAsset(compiler ? 'worker.js' : 'read-worker.js',signal).then(r=>r.blob()), binary(signal)
-    ]))
+    ]),downloadSignal)
   }
   const [blob,wasm] = await (location.protocol === 'file:' ? bundled() : hosted())
   const workerURL = URL.createObjectURL(blob)
@@ -61,8 +65,40 @@ async function assets(name) {
     : {workerURL, bytes:wasm}
 }
 
+function compilerAssets(signal) {
+  signal?.throwIfAborted()
+  if (!runtime) {
+    const download = location.protocol === 'file:' ? null : new AbortController()
+    const load = runtime = {download,waiting:0}
+    load.ready = assets('compiler',download?.signal).then(value=>{
+      if (download?.signal.aborted) {
+        URL.revokeObjectURL(value.workerURL)
+        throw download.signal.reason
+      }
+      load.download = null
+      return value
+    },error=>{
+      if (runtime === load) runtime = null
+      throw error
+    })
+  }
+  const load = runtime
+  if (!load.download) return load.ready
+  load.waiting++
+  function abort() {
+    // Leave the download running if another example is waiting for it.
+    if (--load.waiting || !load.download || runtime !== load) return
+    runtime = null
+    load.download.abort()
+  }
+  signal?.addEventListener('abort',abort,{once:true})
+  return load.ready.finally(()=>{
+    signal?.removeEventListener('abort',abort)
+    if (!signal?.aborted) load.waiting--
+  })
+}
+
 async function runProgram(text, options) {
-  runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
-  const {wasm,workerURL,byteColumns} = await runtime
+  const {wasm,workerURL,byteColumns} = await compilerAssets(options?.signal)
   return Object.assign(await runQQ(wasm,text,{...options,workerURL}),{byteColumns})
 }
