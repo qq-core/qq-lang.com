@@ -204,6 +204,7 @@ module.exports = async (browser, origin) => {
     console.log('SITE_OFFLINE_NAV_OK home and playground retain drafts')
   } finally { await offline.close() }
   await playgroundHistory(browser,origin)
+  await require('./dead_shift_draft.cjs')(browser,origin)
   await librarySearch(browser,origin)
   await reopenDisclosure(browser,origin+'/benchmarks/?versus=Python',pathToFileURL(path.join(__dirname,'..','out','benchmarks.html')).href)
 }

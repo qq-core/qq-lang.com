@@ -142,3 +142,5 @@ async function build(){
 host.rebuild=$('rebuild').onclick=build
 if(!/Mac|iPhone|iPad/.test(navigator.platform))$('shortcut').textContent='Ctrl ↵'
 build()
+// Start the original game. The recovered source stays pending until Rebuild.
+restoreDraft()

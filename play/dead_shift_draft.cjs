@@ -1,0 +1,90 @@
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const {pathToFileURL} = require('node:url')
+
+async function check(page,url) {
+  const errors = []
+  page.on('pageerror', error=>errors.push(error.message))
+  await page.goto(url)
+  const game = page.locator('qq-game')
+  const gameFile = game.getByRole('textbox',{name:'game.qq source',includeHidden:true})
+  const arenaFile = game.getByRole('textbox',{name:'arena.qq source',includeHidden:true})
+  await gameFile.waitFor({state:'attached'})
+  const originalGame = await gameFile.inputValue(), originalArena = await arenaFile.inputValue()
+  const draftGame = originalGame+'\nlocal_draft() int: missing_draft_value\n'
+  const draftArena = originalArena+'\n// Local arena draft\n'
+  const checkDraft = async action => {
+    assert(await gameFile.inputValue()===draftGame,action+' lost the game.qq edit')
+    assert(await arenaFile.inputValue()===draftArena,action+' lost the arena.qq edit')
+  }
+  await page.evaluate(edits=>{
+    const root = document.querySelector('qq-game').shadowRoot
+    const schedule = window.setTimeout
+    // Force navigation to save the edits before the input timer can run.
+    window.setTimeout = (fn,_delay,...args)=>schedule(fn,60_000,...args)
+    try {
+      for (const [name,text] of Object.entries(edits)) {
+        const editor = root.querySelector('textarea[aria-label="'+name+' source"]')
+        editor.value=text
+        editor.dispatchEvent(new Event('input',{bubbles:true}))
+      }
+    } finally { window.setTimeout=schedule }
+    document.querySelector('#navbar a[href*="docs"]').click()
+  },{'game.qq':draftGame,'arena.qq':draftArena})
+  await page.waitForURL(/\/docs(?:\.html|\/)$/)
+  await page.goBack()
+  await checkDraft('Back')
+
+  await page.reload()
+  await checkDraft('Reload')
+  await game.locator('iframe:not(.pending)').waitFor()
+  assert.equal(await game.locator('#status').getAttribute('data-state'),'edit')
+  assert(await game.locator('#error').isHidden(),'A recovered draft was compiled without Rebuild')
+
+  const other = await page.context().newPage()
+  try {
+    await other.goto(url)
+    const otherGame = other.getByRole('textbox',{name:'game.qq source'})
+    assert.equal(await otherGame.inputValue(),originalGame)
+  } finally { await other.close() }
+
+  page.once('dialog',dialog=>dialog.accept())
+  await game.getByRole('button',{name:'Reset',exact:true}).click()
+  await page.reload()
+  assert(await gameFile.inputValue()===originalGame,'Reset left the saved game.qq edit')
+  assert(await arenaFile.inputValue()===originalArena,'Reset left the saved arena.qq edit')
+  assert.deepEqual(errors,[])
+}
+
+async function deniedStorage(browser,url) {
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror', error=>errors.push(error.message))
+  try {
+    await page.addInitScript(()=>{
+      Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('Denied','SecurityError')}})
+    })
+    await page.goto(url)
+    const game = page.locator('qq-game'), file = game.getByRole('textbox',{name:'game.qq source'})
+    const original = await file.inputValue()
+    await file.fill(original+'\n// Local edit\n')
+    await game.locator('#status[data-state=edit]').waitFor()
+    assert((await file.inputValue()).endsWith('// Local edit\n'))
+    page.once('dialog',dialog=>dialog.accept())
+    await game.getByRole('button',{name:'Reset',exact:true}).click()
+    assert(await file.inputValue()===original)
+    assert.deepEqual(errors,[])
+  } finally { await page.close() }
+}
+
+module.exports = async function deadShiftDraft(browser,origin) {
+  const out = pathToFileURL(path.join(__dirname,'..','out','index.html'))
+  const routes = [origin+'/',origin+'/offline/index.html',out.href]
+  for (const route of routes) {
+    const context = await browser.newContext({viewport:{width:1180,height:760}})
+    try { await check(await context.newPage(),route+'?example=dead-shift') }
+    finally { await context.close() }
+  }
+  await deniedStorage(browser,origin+'/?example=dead-shift')
+  console.log('SITE_DEAD_SHIFT_DRAFT_OK navigation, reload, tab isolation, reset and unavailable storage')
+}
