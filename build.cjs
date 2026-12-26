@@ -214,7 +214,7 @@ async function deadShift() {
   })
   const markup = '<link rel="stylesheet" href="'+assetURL('site.css')+'"><style>'+read('src/dead-shift/panel.css')+'</style>'+pane
   // Load the source, editor and player together on the first visit to Dead Shift.
-  const script = ['editor','download','player'].map(file => read('src/dead-shift/'+file+'.js')).join('\n')
+  const script = ['draft','dead-shift/editor','dead-shift/download','dead-shift/player'].map(file => read('src/'+file+'.js')).join('\n')
   const args = [markup, project, gameFiles, bindings].map(arg=>JSON.stringify(arg)).join(',')
   save('dead-shift.js', `(function(host,markup,project,files,bindings,gpu){\n${playerHTML}\n${script}\n})(el('shift'),${args},decodeBytes('${wasm.toString('base64')}'))\n`)
   save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/dead-shift/court.jpg')))
@@ -258,7 +258,7 @@ function runtime(compiler, reader, byteColumns) {
   const files = {'compiler.wasm':assetURL(compilerFile),...Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))}
   const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+read('src/runner.js')+'\n'+read('src/runtime.js')
   save('runtime.js',runtime)
-  save('playground.js',runtime+'\n'+read('src/playground.js'))
+  save('playground.js',runtime+'\n'+read('src/draft.js')+'\n'+read('src/playground.js'))
 }
 
 // Build in isolation so a failed check leaves the last preview usable.

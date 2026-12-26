@@ -76,6 +76,68 @@ async function check(page, examples) {
   assert.deepEqual(errors,[])
 }
 
+async function checkDraft(page, examples) {
+  await page.goto(examples)
+  await page.locator('article .doc-top').getByRole('link',{name:'Playground'}).click()
+  const source = page.locator('#source'), input = page.locator('#input')
+  const stock = [await source.inputValue(),await input.inputValue()]
+  const draft = ['main() uses io: puts("Café 🍐")','<a href="/docs">My notes</a>']
+  const packet = 'main() uses io: puts("Packet draft")'
+  const values = async () => [await source.inputValue(),await input.inputValue()]
+  const pick = name => page.locator('[data-example='+name+']').press('Enter')
+  await pick('packet')
+  await source.fill(packet)
+  await pick('links')
+  await page.evaluate(edits=>{
+    const schedule = window.setTimeout
+    window.setTimeout = (fn,_delay,...args)=>schedule(fn,60_000,...args)
+    try {
+      ['source','input'].forEach((id,i)=>{
+        const editor = document.getElementById(id)
+        editor.value = edits[i]
+        editor.dispatchEvent(new Event('input',{bubbles:true}))
+      })
+    } finally { window.setTimeout = schedule }
+    document.querySelector('#navbar a[href*="docs"]').click()
+  },draft)
+  await page.waitForURL(/\/docs(?:\.html|\/)$/)
+  await page.goBack()
+  await page.reload()
+  assert.deepEqual(await values(),draft,'Opening Docs and reloading lost the source or input')
+  assert.match(await page.locator('#out').textContent(),/Run to see the result/)
+
+  const other = await page.context().newPage()
+  try {
+    await other.goto(page.url())
+    assert.deepEqual([await other.locator('#source').inputValue(),await other.locator('#input').inputValue()],stock)
+  } finally { await other.close() }
+  const lesson = new URL(page.url())
+  lesson.searchParams.set('example','links')
+  await page.goto(lesson.href)
+  assert.deepEqual(await values(),stock,'An example link opened a previous draft')
+  await source.fill('main() uses io: puts("Lesson edit")')
+  await page.reload()
+  assert.match(await source.inputValue(),/Lesson edit/)
+  await page.goBack()
+  assert.deepEqual(await values(),draft,'Opening the example replaced the previous draft')
+  // Simulate another document in this tab resetting links while this one was cached.
+  await page.evaluate(()=>{
+    const key = 'qq.playground:'+new URL('./',document.baseURI).href
+    const edits = JSON.parse(sessionStorage.getItem(key))
+    delete edits.links
+    sessionStorage.setItem(key,JSON.stringify(edits))
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+  })
+  assert.deepEqual(await values(),stock,'Returning to a cached page reopened a reset draft')
+  await source.fill(draft[0])
+  await input.fill(draft[1])
+  await page.locator('#reset').press('Enter')
+  await page.reload()
+  assert.deepEqual(await values(),stock,'Reset left a saved edit')
+  await pick('packet')
+  assert.equal(await source.inputValue(),packet,'Reset removed a different example draft')
+}
+
 module.exports = async (browser, origin) => {
   const editions = [
     origin+'/examples/',
@@ -83,9 +145,12 @@ module.exports = async (browser, origin) => {
     pathToFileURL(path.join(__dirname,'..','out','examples.html')).href
   ]
   for (const examples of editions) {
+    const context = await browser.newContext({viewport:{width:1180,height:760}})
+    try { await checkDraft(await context.newPage(),examples) }
+    finally { await context.close() }
     const page = await browser.newPage({viewport:{width:375,height:700}})
     try { await check(page,examples) }
     finally { await page.close() }
   }
-  console.log('SITE_PLAYGROUND_HISTORY_OK explicit close, drafts, Forward, game and reload in three editions')
+  console.log('SITE_PLAYGROUND_HISTORY_OK explicit close, tab drafts, Docs, Reset, Forward and reload in three editions')
 }

@@ -6,40 +6,27 @@ const source = name => sheets.get(name).input.value
 const snapshot = () => files.map(source)
 const matches = build => build && files.every((name,i)=>build[i]===source(name))
 let active, lastBuild, building=false, issue=null, statusText=''
-const draftKey = 'qq.dead-shift:'+new URL('./',document.baseURI).href
 const sourceLimit = 65536
-let draftStorage, draftTimer
-function restoreDraft() {
-  let saved
-  try {
-    draftStorage=window.sessionStorage
-    saved=JSON.parse(draftStorage?.getItem(draftKey) ?? 'null')
-  } catch { return }
-  if (!saved || typeof saved!=='object') return
+const gameDraft = tabDraft('dead-shift',()=>Object.fromEntries(
+  files.map(name=>[name,source(name)]).filter(([name,text])=>text!==project[name])
+),restoreDraft)
+function restoreDraft(saved = gameDraft.saved) {
+  let changed = false
   for (const name of files) {
-    const text=saved[name]
-    if (typeof text==='string' && text.length<=sourceLimit) sheets.get(name).input.value=text
+    const sheet = sheets.get(name)
+    const text = draftText(saved?.[name],sourceLimit,project[name])
+    if (sheet.input.value === text) continue
+    sheet.input.value = text
+    sheet.marker = undefined
+    sheet.bad = false
+    changed = true
   }
+  if (!changed) return
+  issue = null
+  $('error').hidden = true
   paint(active)
   refresh()
 }
-function saveDraft() {
-  clearTimeout(draftTimer)
-  draftTimer=null
-  const edits=Object.fromEntries(files.map(name=>[name,source(name)]).filter(([name,text])=>text!==project[name]))
-  try {
-    if (Object.keys(edits).length) draftStorage.setItem(draftKey,JSON.stringify(edits))
-    else draftStorage.removeItem(draftKey)
-  } catch { /* Edits stay open when storage is unavailable or full. */ }
-}
-function rememberDraft() {
-  if (draftStorage && !draftTimer) draftTimer=setTimeout(saveDraft,200)
-}
-function flushDraft() {
-  if (draftTimer) saveDraft()
-}
-window.addEventListener('pagehide',flushDraft)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDraft()})
 const mods = [
   ['skin','art.qq','SKIN','0xb4aa86','0x44ffb6'],
   ['gravity','game.qq','GRAVITY','800.0/UNITS','300.0/UNITS'],
@@ -117,7 +104,7 @@ function refresh() {
   else markStatus('edit','Edits pending · Rebuild to play')
 }
 function changed(sheet) {
-  rememberDraft()
+  gameDraft.remember()
   issue=null
   $('error').hidden=true
   sheet.marker=undefined
@@ -202,7 +189,7 @@ for (const [id,name,key,original,next] of mods) $(id).onclick=()=>{
     return
   }
   input.setRangeText(m[2]===next?original:next,start,start+m[2].length,'end')
-  rememberDraft()
+  gameDraft.remember()
   show(name,i)
   build()
   if(stacked.matches)$('player').scrollIntoView({block:'nearest'})
@@ -213,7 +200,7 @@ $('reset').onclick=()=>{
     input.value=project[name]
     input.scrollTop=input.scrollLeft=0
   }
-  rememberDraft()
+  gameDraft.remember()
   show('game.qq')
   build()
 }

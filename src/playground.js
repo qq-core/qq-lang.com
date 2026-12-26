@@ -3,6 +3,34 @@ const drafts = new Map()
 let name, current, running, style = 1, revision = 0
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 
+// A direct link to an example starts a separate draft for that history entry.
+const documentStart = performance.timeOrigin
+const linkedExample = new URLSearchParams(location.search).get('example')
+const draftEntry = history.state?.draftEntry ?? (Object.hasOwn(programs,linkedExample)
+  ? '-'+documentStart+'-'+Math.random().toString(36).slice(2) : '')
+if (draftEntry && history.state?.draftEntry !== draftEntry) history.replaceState({...history.state,draftEntry},'')
+const exampleDraft = tabDraft('playground'+draftEntry,()=>{
+  const changes = {}
+  for (const [key,draft] of drafts) {
+    const p = programs[key]
+    if (draft.source !== p.source) changes[key] = {source:draft.source}
+    if (draft.input !== p.input) (changes[key] ??= {}).input = draft.input
+  }
+  return changes
+},restoreExamples)
+function restoreExamples(saved) {
+  for (const [key,p] of Object.entries(programs)) {
+    const code = draftText(saved?.[key]?.source,source.maxLength,p.source)
+    const arg = p.input === null ? null : draftText(saved?.[key]?.input,input.maxLength,p.input)
+    const existing = drafts.get(key) || p
+    if (existing.source === code && existing.input === arg) continue
+    if (code === p.source && arg === p.input) drafts.delete(key)
+    else drafts.set(key,{source:code,input:arg,log:null})
+    if (key === name) choose(name)
+  }
+}
+restoreExamples(exampleDraft.saved)
+
 // Convert the compiler's byte or character column to a UTF-16 textarea offset.
 function sourceOffset(text,row,col,byteColumns = true) {
   const lines = text.split('\n')
@@ -282,6 +310,7 @@ function edit() {
   idle()
   current.source=source.value
   if(current.input!==null)current.input=input.value
+  exampleDraft.remember()
   current.log=null
   status('Edited locally')
   show('Run to see the result.')
@@ -303,6 +332,7 @@ function choose(n,reset=false) {
   name=n
   const p=programs[n]
   if(reset||!drafts.has(n))drafts.set(n,{source:p.source,input:p.input,log:{value:p.output}})
+  if(reset)exampleDraft.remember()
   current=drafts.get(n)
   el('programName').textContent=n+'.qq'
   input.disabled=p.input===null
@@ -326,7 +356,6 @@ const pageTitle = document.title
 const base = document.querySelector('base')
 const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
-const documentStart = performance.timeOrigin
 let closingExpansion = false
 
 function revealGame() {
@@ -379,7 +408,7 @@ function address(view, on, push=false) {
   if (view === 'game') url.searchParams.set('example','dead-shift')
   if (view === 'try' && (name !== 'links' || (sample && !on))) url.searchParams.set('example',name)
   const expandedFrom = on && (push ? documentStart : history.state?.expandedFrom)
-  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom},'',url)
+  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom,draftEntry},'',url)
 }
 function expand(on, navigate=true) {
   if (navigate) {
