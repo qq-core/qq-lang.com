@@ -2,7 +2,6 @@ const source = el('source'), input = el('input'), output = el('out'), reading = 
 const drafts = new Map()
 let name, current, running, style = 1, revision = 0
 el('copy-code').onclick = () => copy(source.value,'Code copied')
-
 // A direct link to an example starts a separate draft for that history entry.
 const documentStart = performance.timeOrigin
 const linkedExample = new URLSearchParams(location.search).get('example')
@@ -21,7 +20,7 @@ const exampleDraft = tabDraft('playground'+draftEntry,()=>{
 function restoreExamples(saved) {
   for (const [key,p] of Object.entries(programs)) {
     const code = draftText(saved?.[key]?.source,source.maxLength,p.source)
-    const arg = p.input === null ? null : draftText(saved?.[key]?.input,input.maxLength,p.input)
+    const arg = draftText(saved?.[key]?.input,input.maxLength,p.input)
     const existing = drafts.get(key) || p
     if (existing.source === code && existing.input === arg) continue
     if (code === p.source && arg === p.input) drafts.delete(key)
@@ -224,7 +223,6 @@ function preview(immediate=false) {
   if (immediate) reading.textContent = 'Reading…'
   debounce = setTimeout(()=>project(id),immediate ? 0 : 70)
 }
-
 // Keep every output row mapped to the same qq line, even when a style expands it.
 const syntax = el('syntax'), editor = syntax.parentElement
 let matched = 0, lineCount = 0
@@ -311,17 +309,22 @@ function paint(immediate = false) {
   syntax.innerHTML = highlight(current.source)+'\n'
   preview(immediate)
 }
-function edit() {
+function updateInput() {
+  input.disabled=current.input===null && current.source===programs[name].source
+  input.placeholder=input.disabled?'No input needed':''
+}
+function edit(readInput=false) {
   idle()
   current.source=source.value
-  if(current.input!==null)current.input=input.value
+  if(readInput)current.input=input.value
+  updateInput()
   exampleDraft.remember()
   current.log=null
   status('Edited locally')
   show('Run to see the result.')
 }
 source.oninput=()=>{edit();paint()}
-input.oninput=edit
+input.oninput=()=>edit(true)
 // Check the whole replacement before maxlength can silently cut off a paste.
 source.onpaste = input.onpaste = event => checkPaste(event,status)
 function checkPaste(event, report) {
@@ -340,9 +343,8 @@ function choose(n,reset=false) {
   if(reset)exampleDraft.remember()
   current=drafts.get(n)
   el('programName').textContent=n+'.qq'
-  input.disabled=p.input===null
-  input.placeholder=input.disabled?'No input needed':''
   input.value=current.input??''
+  updateInput()
   el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
@@ -362,7 +364,6 @@ const base = document.querySelector('base')
 const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
 let closingExpansion = false
-
 function revealGame() {
   if (!game.hidden && !expanded()) (play.closest('.aperture') || play).scrollIntoView()
 }
@@ -397,7 +398,6 @@ function selectExample(on) {
     if (on) revealGame()
   }
 }
-
 // Keep both editors in this document when expanding. Back and Forward retain their drafts.
 function address(view, on, push=false) {
   const url = new URL(location.href)

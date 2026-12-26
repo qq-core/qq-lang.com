@@ -99,6 +99,11 @@ function compilerAssets(signal) {
 }
 
 async function runProgram(text, options) {
+  const problem = runInputError(text,options?.arg)
+  if (problem) {
+    options?.signal?.throwIfAborted()
+    return runFailure(problem)
+  }
   const {wasm,workerURL,byteColumns} = await compilerAssets(options?.signal)
   return Object.assign(await runQQ(wasm,text,{...options,workerURL}),{byteColumns})
 }

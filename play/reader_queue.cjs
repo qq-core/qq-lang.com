@@ -5,15 +5,18 @@ const sample = word => 'main() uses io:\n puts("'+word+' read")'
 
 async function stopDownload(browser) {
   const compiler = /\/compiler(?:-characters)?\.wasm$/
-  let requests = 0, incomplete
+  let incomplete
   const server = siteServer(path.resolve(__dirname,'..'),(pathname,res) => {
-    if (!compiler.test(pathname) || ++requests !== 1) return false
+    if (!compiler.test(pathname) || incomplete) return false
     incomplete = res
     res.writeHead(200,{'Content-Type':'application/wasm','Content-Length':64})
     res.write(Buffer.from([0,97,115,109,1,0,0,0]))
     return true
   })
   const page = await browser.newPage()
+  // A browser can retry a GET on another connection without a second fetch.
+  let requests = 0
+  page.on('request',req => { if (compiler.test(new URL(req.url()).pathname)) requests++ })
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
     await page.goto('http://127.0.0.1:'+server.address().port+'/play/')

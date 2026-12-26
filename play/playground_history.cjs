@@ -138,6 +138,61 @@ async function checkDraft(page, examples) {
   assert.equal(await source.inputValue(),packet,'Reset removed a different example draft')
 }
 
+async function checkArgument(page, examples) {
+  await page.goto(examples)
+  await page.locator('article .doc-top').getByRole('link',{name:'Playground'}).click()
+  const source = page.locator('#source'), input = page.locator('#input'), output = page.locator('#out')
+  const pick = name => page.locator('[data-example='+name+']').press('Enter')
+  const run = async expected => {
+    await page.locator('#run').click()
+    await page.waitForFunction(value=>document.querySelector('#out').textContent === value,expected)
+  }
+  const program = [
+    'main() uses io:',
+    ' if args_len()<2: puts("no input")',
+    ' elif arg(1).len==0: puts("empty input")',
+    ' else: puts(arg(1))'
+  ].join('\n')
+  const argument = 'Café 🍐'
+  const assertArgumentDraft = async () => {
+    assert.equal(await source.inputValue(),program)
+    assert.equal(await input.isEditable(),true)
+    assert.equal(await input.inputValue(),argument)
+  }
+
+  await pick('hello')
+  const stock = await source.inputValue()
+  assert.equal(await input.isDisabled(),true)
+  assert.equal(await input.getAttribute('placeholder'),'No input needed')
+  await source.fill(program)
+  assert.equal(await input.isEditable(),true,'An edited example must accept program input')
+  assert.equal(await output.textContent(),'Run to see the result.')
+  await run('no input')
+  await input.fill(argument)
+  await run(argument)
+  await input.fill('')
+  await run('empty input')
+  await input.fill(argument)
+
+  await pick('packet')
+  await pick('hello')
+  await assertArgumentDraft()
+  await page.locator('#navbar a[href*="docs"]').click()
+  await page.waitForURL(/\/docs(?:\.html|\/)$/)
+  await page.goBack()
+  await page.reload()
+  await assertArgumentDraft()
+  await run(argument)
+
+  await page.locator('#reset').press('Enter')
+  await page.reload()
+  assert.equal(await source.inputValue(),stock)
+  assert.equal(await input.isDisabled(),true)
+  assert.equal(await input.inputValue(),'')
+  assert.equal(await input.getAttribute('placeholder'),'No input needed')
+  assert.equal(await output.textContent(),'hello from qq')
+}
+
 async function checkStartup(browser, origin) {
   const page = await browser.newPage()
   let start
@@ -164,11 +219,15 @@ module.exports = async (browser, origin) => {
   ]
   for (const examples of editions) {
     const context = await browser.newContext({viewport:{width:1180,height:760}})
-    try { await checkDraft(await context.newPage(),examples) }
-    finally { await context.close() }
+    try {
+      const draft = await context.newPage()
+      await checkArgument(draft,examples)
+      await draft.close()
+      await checkDraft(await context.newPage(),examples)
+    } finally { await context.close() }
     const page = await browser.newPage({viewport:{width:375,height:700}})
     try { await check(page,examples) }
     finally { await page.close() }
   }
-  console.log('SITE_PLAYGROUND_HISTORY_OK explicit close, tab drafts, Docs, Reset, Forward and reload in three editions')
+  console.log('SITE_PLAYGROUND_HISTORY_OK custom arguments, explicit close, tab drafts, Docs, Reset, Forward and reload in three editions')
 }
