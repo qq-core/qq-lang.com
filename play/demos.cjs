@@ -406,6 +406,7 @@ async function main() {
     for (const offline of [false,'http','file']) await wave(browser,offline,origin)
     for (const name of ['orbit','ui']) for (const width of [320,375,768]) for (const gpu of [false,true]) await narrow(browser,name,width,gpu,origin)
     await readQueue(browser,origin)
+    await require('./diagnostic_position.cjs')(browser,origin)
     await navigation(browser,origin)
     await flame(browser,origin)
     await rawHighlight(browser,origin)

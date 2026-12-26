@@ -10,6 +10,30 @@ function sourceOffset(text,row,col) {
   const before = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
   return before + new TextDecoder().decode(bytes.subarray(0,col-1)).length
 }
+// Read the painted text positions so tabs and fallback glyphs keep their widths.
+function revealSourceRange(start, end) {
+  const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  let offset = 0, found = false
+  for (let node = text.nextNode(); node; node = text.nextNode()) {
+    const next = offset + node.length
+    if (!found && start < next) {
+      range.setStart(node,start-offset)
+      found = true
+    }
+    if (found && end <= next) {
+      range.setEnd(node,end-offset)
+      const {left,right} = range.getBoundingClientRect()
+      const origin = syntax.getBoundingClientRect().left
+      const x = left - origin, width = source.clientWidth
+      if (x < source.scrollLeft || right-origin > source.scrollLeft+width) {
+        source.scrollLeft = x - Math.max(0,(width-(right-left))/2)
+      }
+      return
+    }
+    offset = next
+  }
+}
 function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
 function show(value, error = false) {
   output.textContent = value || 'No output'
@@ -28,6 +52,8 @@ function show(value, error = false) {
     source.focus()
     source.setSelectionRange(start, start + word.length)
     source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
+    revealSourceRange(start,start+word.length)
+    scrollSource()
   }
   output.replaceChildren(value.slice(0,location.index), link, value.slice(location.index+label.length))
 }
