@@ -35,7 +35,7 @@ node play/demos.cjs /path/to/playwright /path/to/chromium
 
 [Galaxy collision](https://qq-lang.com/galaxy/), [Ink tank](https://qq-lang.com/inks/), [High country](https://qq-lang.com/ridge/), [Beat studio](https://qq-lang.com/studio/) and [Ring flight](https://qq-lang.com/rings/) live in [showcase/](showcase/). Each page displays its source and offers a ZIP you can build offline.
 
-To build one example, open its ZIP or change into `showcase/` and run `node build.cjs galaxy`. Open `galaxy.html` in a browser with WebGL 2. Substitute the folder name to build another example. Beat studio uses Web Audio. Set `QQ` and `QQ_STD` to the compiler and matching standard library when building from a checkout. Relative paths are resolved from the directory where you run the command.
+To build one example, open its ZIP or change into `showcase/` and run `node build.cjs galaxy`. Open `galaxy.html` in a browser with WebGL 2. Substitute the folder name to build another example. Beat studio uses Web Audio. Set `QQ` and `QQ_STD` to the compiler and matching standard library when building from a checkout. Relative `QQ` and `QQ_STD` paths are resolved from the directory where you run the command. A bare `QQ` name is searched on `PATH`.
 
 ## Dead Shift
 
