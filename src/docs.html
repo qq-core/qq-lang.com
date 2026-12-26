@@ -41,11 +41,12 @@ qq run -t interp sample.qq</code></pre>
   </details>
   <details id="lookup">
     <summary>Look up a function</summary>
-    <p>Search by name in the <a href="library.html">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Quote a phrase to narrow the search. Use <code>--all</code> to see every match.</p>
+    <p>Search by name in the <a href="library.html">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Quote a phrase to narrow the search.</p>
     <pre><code>qq find "read line"
-qq find --all read</code></pre>
+qq std xml</code></pre>
     <p>Use <code>qq doc --compact std/bytes</code> for a short list of signatures, <code>qq doc std/bytes.Reader.take_str</code> for one method or <code>qq std bytes</code> for the whole module.</p>
-    <p>For XML, run <code>qq doc --compact --all std/xml</code> to see every public signature or <code>qq doc std/xml.Scanner</code> for the scanner’s methods. <a href="library.html#xml.normalize_text"><code>xml.normalize_text</code></a> normalizes line endings and decodes entities. <a href="library.html#xml.unescape_attr"><code>xml.unescape_attr</code></a> applies XML attribute-value normalization.</p>
+    <p>With a <a href="contributing.html#build-and-test">current source build</a>, <code>qq find --all read</code> shows every match. <code>qq doc --compact --all std/xml</code> lists the public XML signatures and <code>qq doc std/xml.Scanner</code> includes its methods.</p>
+    <p>The source library also includes <a href="library.html#xml.normalize_text"><code>xml.normalize_text</code></a> to normalise line endings and decode entities, and <a href="library.html#xml.unescape_attr"><code>xml.unescape_attr</code></a> to normalise XML attribute values.</p>
   </details>
   <details id="source">
     <summary>Build the compiler</summary>
