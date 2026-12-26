@@ -53,29 +53,47 @@ function boundMemory(bytes, pages = 1024) {
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
 function run({compiler, source, arg, scfg = false}) {
-  const out = new Uint8Array(16384)
-  const err = new Uint8Array(16384)
-  let stdout = 0, stderr = 0
-  const finish = (ok, result = null, message = '') => ({
-    ok, result, stdout: decoder.decode(out.subarray(0, stdout)),
-    stderr: decoder.decode(err.subarray(0, stderr)) + message,
-  })
+  const output = new Uint8Array(16384)
+  const out = [], err = []
+  let size = 0
+  const read = ranges => {
+    let text = ''
+    for (let i = 0; i < ranges.length; i += 2) {
+      text += decoder.decode(output.subarray(ranges[i], ranges[i + 1]), {stream: i + 2 < ranges.length})
+    }
+    return text
+  }
+  const finish = (ok, result = null, message = '') => {
+    const note = text => message ? text + (text && !text.endsWith('\n') ? '\n' : '') + message : text
+    const text = decoder.decode(output.subarray(0, size))
+    return {
+      ok, result, output: note(text),
+      stdout: err.length ? read(out) : text, stderr: note(out.length ? read(err) : text),
+    }
+  }
   const write = (fd, bytes) => {
     if (fd !== 1 && fd !== 2) stop('Only standard output and standard error are available.')
-    if (stdout + stderr + bytes.length > out.length) stop('Output reached the 16 KiB playground limit.')
-    if (fd === 1) { out.set(bytes, stdout); stdout += bytes.length }
-    else { err.set(bytes, stderr); stderr += bytes.length }
+    const end = size + bytes.length
+    if (end > output.length) stop('Output reached the 16 KiB playground limit.')
+    if (!bytes.length) return 0
+    const ranges = fd === 1 ? out : err
+    if (ranges.at(-1) === size) ranges[ranges.length - 1] = end
+    else ranges.push(size, end)
+    output.set(bytes, size)
+    size = end
     return bytes.length
   }
   let guest, unsigned, stage = 'compiler'
   const trap = code => stop(({
-    1: 'Assertion failed.', 4: 'Explicit trap.', 5: 'Index out of bounds.',
+    1: 'Assertion failed.', 2: 'Precondition failed (req).', 3: 'Postcondition failed (ens).',
+    4: 'Explicit trap.', 5: 'Index out of bounds.', 6: 'Loop invariant failed (inv).',
     16: 'Division by zero.', 17: 'Unhandled error.',
     18: 'Memory limit reached.', 31: 'This operation is unavailable in the playground.',
   })[code] ?? 'Execution stopped by a qq trap.')
   function instance(mod, env) {
     for (const entry of WebAssembly.Module.imports(mod)) {
       if (entry.module !== 'env' || entry.kind !== 'function' || !Object.hasOwn(env, entry.name)) {
+        if (stage === 'compiler') stop(`Unsupported playground compiler import ${entry.module}.${entry.name} (${entry.kind}).`)
         stop('The playground supports terminal output and arg(1) only.')
       }
     }
@@ -132,8 +150,8 @@ function run({compiler, source, arg, scfg = false}) {
       cc.__qq_init?.()
       return cc.main() === 0n
     }
-    if (scfg && !compile(true)) return finish(false, null, stderr ? '' : 'SCFG check incomplete.')
-    if (!compile(false) || !guest) return finish(false, null, stderr ? '' : 'Compilation failed.')
+    if (scfg && !compile(true)) return finish(false, null, err.length ? '' : 'SCFG check incomplete.')
+    if (!compile(false) || !guest) return finish(false, null, err.length ? '' : 'Compilation failed.')
 
     const bytes = boundMemory(guest, 512)
     if (game) return {...finish(true), bytes}
@@ -167,7 +185,7 @@ function run({compiler, source, arg, scfg = false}) {
     return finish(true, result === undefined ? null : String(unsigned ? BigInt.asUintN(64, result) : result))
   } catch (error) {
     const message = error instanceof Stop ? error.message : 'The ' + stage + ' could not finish in this playground.'
-    return finish(false, null, (stderr && err[stderr - 1] !== 10 ? '\n' : '') + message)
+    return finish(false, null, message)
   }
 }
 

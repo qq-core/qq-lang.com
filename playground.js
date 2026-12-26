@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler.wasm?v=63eb88ed8103","worker.js":"worker.js?v=c2d7af87d11e","reader.wasm":"reader.wasm?v=7b85e0971845","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=f691175f5568"}
+const browserFiles={"compiler.wasm":"compiler.wasm?v=48718769f813","worker.js":"worker.js?v=2ba629e7e8a0","reader.wasm":"reader.wasm?v=5d996bef088d","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=3da803473048"}
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
 function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
@@ -16,7 +16,7 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg
       stop()
       resolve(value)
     }
-    const fail = stderr => finish({ok: false, stdout: '', stderr, result: null})
+    const fail = stderr => finish({ok: false, stdout: '', stderr, output: stderr, result: null})
     if (signal?.aborted) return abort()
     if (Array.isArray(source)) {
       if (source.length !== 4 || source.some(s => typeof s !== 'string' || s.length > 65536)) {
@@ -106,6 +106,30 @@ function sourceOffset(text,row,col) {
   const before = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
   return before + new TextDecoder().decode(bytes.subarray(0,col-1)).length
 }
+// Read the painted text positions so tabs and fallback glyphs keep their widths.
+function revealSourceRange(start, end) {
+  const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  let offset = 0, found = false
+  for (let node = text.nextNode(); node; node = text.nextNode()) {
+    const next = offset + node.length
+    if (!found && start < next) {
+      range.setStart(node,start-offset)
+      found = true
+    }
+    if (found && end <= next) {
+      range.setEnd(node,end-offset)
+      const {left,right} = range.getBoundingClientRect()
+      const origin = syntax.getBoundingClientRect().left
+      const x = left - origin, width = source.clientWidth
+      if (x < source.scrollLeft || right-origin > source.scrollLeft+width) {
+        source.scrollLeft = x - Math.max(0,(width-(right-left))/2)
+      }
+      return
+    }
+    offset = next
+  }
+}
 function status(s) { el('status').textContent=s.endsWith('…') ? s : s + '.' }
 function show(value, error = false) {
   output.textContent = value || 'No output'
@@ -124,6 +148,8 @@ function show(value, error = false) {
     source.focus()
     source.setSelectionRange(start, start + word.length)
     source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
+    revealSourceRange(start,start+word.length)
+    scrollSource()
   }
   output.replaceChildren(value.slice(0,location.index), link, value.slice(location.index+label.length))
 }
@@ -143,7 +169,7 @@ async function run() {
     el('run').querySelector('span').textContent='Stop'
     const result=await runProgram(current.source,{arg:current.input??undefined,signal})
     if(signal.aborted)return
-    const log=[result.stdout.trimEnd(),result.stderr.trimEnd(),result.result].filter(Boolean).join('\n')
+    const log=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
     show(log,!result.ok)
     status(result.ok?'Ran in this browser':'Check the output')
     current.log={value:log,error:!result.ok}
@@ -157,13 +183,21 @@ el('run').dataset.shortcut=/Mac|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctr
 const options = document.querySelectorAll('[data-example]')
 const styles = document.querySelectorAll('[data-style]')
 const languages = ['qq','Python','JavaScript','Go']
-let worker, loading, debounce, deadline, pending, lines = []
+let worker, loading, debounce, pending, queued, lines = []
+function finishRead() {
+  clearTimeout(pending?.deadline)
+  pending = null
+}
+function nextRead() {
+  const id = queued
+  queued = null
+  if (id === revision) project(id)
+}
 function unavailable(id) {
   worker?.terminate()
   worker = null
-  clearTimeout(deadline)
-  deadline = null
-  if (id !== revision) return
+  finishRead()
+  if (id !== revision) return nextRead()
   el('mixed').hidden = true
   reading.textContent = 'Reading paused. Edit the source to try again.'
   lines = []
@@ -188,23 +222,28 @@ async function project(id) {
     loading ??= assets('reader')
     const {bytes,workerURL} = await loading
     if(id !== revision)return
+    // A read has its own deadline. Keep just the latest edit waiting behind it.
+    if (pending) { queued = id; return }
     const first = !worker
     if (first) {
-      worker = new Worker(workerURL)
-      worker.onerror = worker.onmessageerror = () => unavailable(revision)
-      worker.onmessage = ({data}) => {
-        if (data.id !== pending) return
-        clearTimeout(deadline)
-        deadline = null
-        if (data.id !== revision) return
-        if (data.unavailable) unavailable(data.id)
-        else draw(data)
+      const reader = worker = new Worker(workerURL)
+      reader.onerror = reader.onmessageerror = () => {
+        if (worker === reader) unavailable(pending?.id)
+      }
+      reader.onmessage = ({data}) => {
+        if (worker !== reader || !pending || data.id !== pending.id) return
+        if (data.unavailable) return unavailable(data.id)
+        finishRead()
+        if (data.id === revision) draw(data)
+        else nextRead()
       }
     }
-    pending = id
-    deadline ??= setTimeout(() => unavailable(pending), 1500)
+    pending = {id,deadline:setTimeout(() => unavailable(id), 1500)}
     worker.postMessage({id,source:current.source,style,bytes:first ? bytes : undefined})
-  } catch { loading=null; unavailable(id) }
+  } catch {
+    loading = null
+    if (id === revision) unavailable(id)
+  }
 }
 function preview(immediate=false) {
   const id = ++revision
@@ -334,9 +373,10 @@ function choose(n,reset=false) {
   if(reset||!drafts.has(n))drafts.set(n,{source:p.source,input:p.input,log:{value:p.output}})
   current=drafts.get(n)
   el('programName').textContent=n+'.qq'
-  el('stdin').hidden=p.input===null
+  input.disabled=p.input===null
+  input.placeholder=input.disabled?'No input needed':''
   input.value=current.input??''
-  el('inputLabel').textContent=p.label
+  el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
   if(current.log)show(current.log.value,current.log.error)
@@ -354,6 +394,8 @@ const pageTitle = document.title
 const base = document.querySelector('base')
 const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
+const documentStart = performance.timeOrigin
+let closingExpansion = false
 
 function revealGame() {
   if (!game.hidden && !expanded()) (play.closest('.aperture') || play).scrollIntoView()
@@ -392,21 +434,33 @@ function selectExample(on) {
 
 // Keep both editors in this document when expanding. Back and Forward retain their drafts.
 function address(view, on, push=false) {
-  if (!base) return
   const url = new URL(location.href)
-  // A relative base would move the worker and compiler URLs when switching to /play/.
-  base.href = home.href
-  url.pathname = sample && !on ? home.pathname : playground.pathname
+  if (base) {
+    // A relative base would move the worker and compiler URLs when switching to /play/.
+    base.href = home.href
+    url.pathname = sample && !on ? home.pathname : playground.pathname
+  }
   url.hash = ''
   url.searchParams.delete('view')
   url.searchParams.delete('example')
   if (view === 'safe') url.searchParams.set('view','memory')
   if (view === 'game') url.searchParams.set('example','dead-shift')
   if (view === 'try' && (name !== 'links' || (sample && !on))) url.searchParams.set('example',name)
-  history[push ? 'pushState' : 'replaceState']({expanded:on},'',url)
+  const expandedFrom = on && (push ? documentStart : history.state?.expandedFrom)
+  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom},'',url)
 }
 function expand(on, navigate=true) {
-  if (navigate) address(game.hidden ? 'try' : 'game',on,on)
+  if (navigate) {
+    // Only return to an entry created by this document.
+    if (!on && history.state?.expandedFrom === documentStart) {
+      if (!closingExpansion) {
+        closingExpansion = true
+        history.back()
+      }
+      return
+    }
+    address(game.hidden ? 'try' : 'game',on,on)
+  }
   document.title = on ? 'Playground · qq' : pageTitle
   document.body.classList.toggle('expanded',on)
   const button = el('expand')
@@ -437,17 +491,22 @@ function startPlayground(selectTab) {
   for (const b of options) b.onclick = () => visit('try',b.dataset.example)
   if (sample) sample.onchange = () => visit('try',sample.value)
 
-  function restore() {
+  function restore(event) {
+    if (closingExpansion && event?.type === 'popstate') {
+      closingExpansion = false
+      // Keep the current example or game on the collapsed entry.
+      address(game.hidden ? 'try' : 'game',false)
+    }
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
     const topic = url.hash.slice(1) || url.searchParams.get('view')
-    const example = Object.hasOwn(programs,preset) ? preset : name || 'links'
-    const on = sample ? url.pathname === playground.pathname : history.state?.expanded === true
+    const on = sample && base ? url.pathname === playground.pathname : history.state?.expanded === true
     let view = 'try'
     if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'
     else if (sample && !on && (topic === 'how' || topic === 'memory')) view = 'safe'
     else if (sample && !on && topic !== 'play' && !preset) view = 'speed'
-    showView(view,example)
+    const fallback = view === 'try' ? 'links' : name || 'links'
+    showView(view,Object.hasOwn(programs,preset) ? preset : fallback)
     if (on !== expanded()) expand(on,false)
   }
   window.addEventListener('popstate',restore)

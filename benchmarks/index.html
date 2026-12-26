@@ -7,13 +7,15 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/benchmarks/">
 <meta property="og:title" content="Benchmarks · qq">
-<meta property="og:image" content="https://qq-lang.com/share.png?v=summit">
+<meta property="og:image" content="https://qq-lang.com/benchmarks/share.png?v=7f9bd14aac07">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.">
-<meta name="twitter:card" content="summary_large_image"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
+<meta property="og:image:alt" content="Compare performance">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://qq-lang.com/benchmarks/share.png?v=7f9bd14aac07">
+<meta name="twitter:image:alt" content="Compare performance"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Benchmarks · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=607451a1d8d6"></script><link rel="stylesheet" href="site.css?v=44aeba9a313f"><link rel="stylesheet" href="docs.css?v=3283cbad5d7a"><link rel="stylesheet" href="benchmarks.css?v=deac8609bfd2"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=5d1d9a38fc41"></script><link rel="stylesheet" href="site.css?v=44aeba9a313f"><link rel="stylesheet" href="docs.css?v=3283cbad5d7a"><link rel="stylesheet" href="benchmarks.css?v=deac8609bfd2"></head>
 <body><a class="skip" href="benchmarks/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -348,7 +350,7 @@ sys.stdout.buffer.writelines(
     </div>
   </details>
   </details>
-  <details id="terrain" class="workload">
+  <details id="terrain" class="workload" data-src="terrain.js?v=f5d854927f0e">
     <summary>Terrain routing<small>393,216 cells</small></summary>
     <figure id="map">
       <canvas id="terrain-map" width="768" height="512" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
@@ -602,14 +604,23 @@ if __name__ == &quot;__main__&quot;:
   </details>
   <details id="method">
     <summary>Run locally</summary>
-    <p id="runners">Unpack the <a href="apps.zip" download>source ZIP</a>, install the dependencies in the README and run this command from the extracted folder.</p>
-    <div class="clip"><pre tabindex="0"><code>QQ_BIN="$HOME/.qq/bin/qq" python3 -B bench/apps/run.py --runs 12</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>We used <a href="https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1">qq 0.8.19 at 7edf94e</a>.</p>
+    <p>Unpack the <a href="apps.zip" download>source ZIP</a> and install the dependencies in its README. Set <code>QQ_BIN</code> to the compiler built from <a href="https://github.com/qq-core/qq/tree/7edf94e51828426922f9b30fe16fcd9cbfa070f1">qq 0.8.19 at 7edf94e</a>.</p>
+    <div class="clip"><pre tabindex="0"><code>export QQ_BIN=/path/to/qq/bin/qq
+GOTOOLCHAIN=go1.27.5 taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p class="fine">Intel Core i9-14900K · Linux x86_64 · CPU 13. Pick an available CPU on another Linux host. On Apple Silicon macOS, omit <code>taskset</code> and <code>--rss</code>.</p>
+    <p>We used <code>qq build --release</code> with the default Linux target and Clang <code>-O3</code>. We report the median of 12 runs after one warmup. Each sample includes startup, file I/O and exit. Peak memory comes from a separate run.</p>
+    <p>The three jobs above match the reference byte for byte in every language. The raw samples also include HTML extraction, where the runner checks the decoded JSON.</p>
+    <p>We count production source with <code>o200k_base</code> after <code>qq fmt --pretty</code> for qq. The other languages use checked-in formatting. Source panels show the full counts for the original files.</p>
+  </details>
+  <details id="runners">
+    <summary>More programs to try</summary>
+    <p><a href="https://github.com/qq-core/qq/blob/bbfb309c8fec1cf2d90c2c11e1ddd7710631a18a/bench/apps/README.md#separate-runners">qq-data, qq-rg, qq-http, qq-gzip and qq-hash</a> have their own runners. Run them from the linked source checkout.</p>
   </details>
 </div>
-<h2 id="agents">Coding agent trials</h2>
-<p>Agents built three tools in qq, Rust, Go and Blood. All 12 programs passed.</p>
-<div class="folds agent-trials"><details id="totals"><summary>Build totals across three tasks</summary>
+<h2 id="agents">Earlier coding agent trials</h2>
+<p>Historical results from 2026-12-24. Agents built three tools in qq, Rust, Go and Blood. All 12 programs passed.</p>
+<div class="folds agent-trials"><p id="agent-method">The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.</p>
+<details id="totals"><summary>Build totals across three tasks</summary>
     <p>Each agent had one attempt per task. The qq runs used v0.8.17 and <code>ai.txt</code>. Blood’s total includes a reported 760-second stall.</p>
     <div class="table-scroll" tabindex="0"><table class="effort" aria-label="Build totals across three tasks">
     <thead><tr><th scope="col">Measure</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Source tokens</th><td>41,321</td><td>61,955</td><td>62,499</td><td>71,624</td></tr><tr><th scope="row">Elapsed time (s)</th><td>3,457</td><td>2,005</td><td>1,583</td><td>5,818</td></tr><tr><th scope="row">Failed / total commands</th><td>18 / 107</td><td>4 / 26</td><td>0 / 12</td><td>30 / 158</td></tr><tr><th scope="row">Turns</th><td>140</td><td>76</td><td>43</td><td>203</td></tr><tr><th scope="row">Turns before coding</th><td>54</td><td>7</td><td>3</td><td>100</td></tr><tr><th scope="row">Input tokens</th><td>4,604,167</td><td>1,567,206</td><td>1,032,102</td><td>10,458,066</td></tr><tr><th scope="row">Output tokens</th><td>186,835</td><td>170,402</td><td>168,460</td><td>173,644</td></tr></tbody></table></div></details>
@@ -646,5 +657,5 @@ if __name__ == &quot;__main__&quot;:
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=ad9dd5b62bb6" async></script><script src="terrain.js?v=f5d854927f0e" async></script>
+<script src="docs.js?v=bc9ff7898a41" async></script>
 </body></html>

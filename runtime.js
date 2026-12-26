@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler.wasm?v=63eb88ed8103","worker.js":"worker.js?v=c2d7af87d11e","reader.wasm":"reader.wasm?v=7b85e0971845","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=f691175f5568"}
+const browserFiles={"compiler.wasm":"compiler.wasm?v=48718769f813","worker.js":"worker.js?v=2ba629e7e8a0","reader.wasm":"reader.wasm?v=5d996bef088d","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=3da803473048"}
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
 function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
@@ -16,7 +16,7 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg
       stop()
       resolve(value)
     }
-    const fail = stderr => finish({ok: false, stdout: '', stderr, result: null})
+    const fail = stderr => finish({ok: false, stdout: '', stderr, output: stderr, result: null})
     if (signal?.aborted) return abort()
     if (Array.isArray(source)) {
       if (source.length !== 4 || source.some(s => typeof s !== 'string' || s.length > 65536)) {

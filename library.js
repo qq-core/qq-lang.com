@@ -24,17 +24,34 @@ function search() {
   }
   document.getElementById('matches').textContent = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
 }
-function reveal() {
-  const target = document.getElementById(location.hash.slice(1))
-  const section = target?.closest('#modules details')
-  if (!section) return
-  filter.value = ''
-  search()
-  section.open = true
-  target.scrollIntoView()
+function libraryTarget() {
+  let id
+  try { id = decodeURIComponent(location.hash.slice(1)) }
+  catch { return null }
+  const target = document.getElementById(id)
+  return target?.closest('#modules details') ? target : null
 }
-filter.value = new URLSearchParams(location.search).get('q') || ''
-filter.oninput = search
-window.addEventListener('hashchange',reveal)
-search()
-reveal()
+function restore() {
+  const target = libraryTarget()
+  filter.value = target ? '' : new URLSearchParams(location.search).get('q') || ''
+  search()
+  if (target) {
+    target.closest('#modules details').open = true
+    target.scrollIntoView()
+  }
+}
+filter.oninput = () => {
+  search()
+  const url = new URL(location.href)
+  const value = filter.value.trim()
+  if (value) url.searchParams.set('q',value)
+  else url.searchParams.delete('q')
+  // A symbol link takes precedence on reload.
+  if (libraryTarget()) url.hash = ''
+  if (url.href !== location.href) history.replaceState(history.state,'',url)
+}
+window.addEventListener('popstate',restore)
+window.addEventListener('hashchange',restore)
+// The search box can receive input while this script is loading.
+if (Object.hasOwn(filter.dataset,'edited')) filter.oninput()
+else restore()

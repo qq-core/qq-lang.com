@@ -10,11 +10,14 @@ Check `qq --version` and use the project SDK. Start at the requested file or `qq
 ## Syntax
 
 - Import modules at file scope. `import std/fs` and `use f=fs.open(path)?` open a file and close it at scope exit. Functions start with their name, not `fn`. Write `add(x,y uint) uint: x+y`. Effects follow the result. Use `rc int=0` for signed exit codes.
-- `byte`, `half`, `word` and `uint` are unsigned. `int` is signed. `T[N]` is an array, `[]T` a writable slice and `const []T` a read-only slice. `str` is a read-only byte view. Byte literals include `'a'`, `'\\'` and `'\n'`.
-- Indent one space after `:` or use braces. Use `if ok { ... }`, `else return 0` and `if true { ... }` for a scope. Bare braces form a record literal. `while i<n:` and `for x in xs:` loop.
+- `byte`, `half`, `word` and `uint` are unsigned. `int` is signed. `T[N]` is an array, `[]T` a writable slice and `const []T` a read-only slice. `str` is a read-only byte view and can be passed directly to `const []byte` parameters. Byte literals include `'a'`, `'\\'` and `'\n'`.
+- Indent one space after `:` or use braces. Write `v=if ok: a else: b` for a value, `if ok { ... }` for a branch and `if true { ... }` for a scope. Unwrap with `x=opt else return 0`. Bare braces form a record literal. `while i<n:` and `for x in xs:` loop. For owned closures, write `move || { ... }` or indent after `move ||:`.
+- Chain branches with `elif`. `pub` is a reserved word. At statement start, `use name = value` declares an ownership binding.
+- Local types follow the name as in `mask byte[4] = [...]`. Constants use `const X:uint = 1`. Declare a zeroed fixed array as `rbuf byte[16384]`. Array literals list elements explicitly.
+- The right operand of `??` must be a value. To return or fail when an optional value is absent, use `if value=opt:` with an `else: return ...` or `else: fail tag` branch. Use braces for nested blocks inside `{ ... }`, including in `!tag: { ... }` handlers.
 - Define an enum with `enum E: a b(uint)` and handle it with `match`. Alternatives in `a|b` need identical bindings. `?T` is a value or `none`. Use `if x=opt:`, `opt ?? fallback` or `opt?` to propagate an optional result.
 - Declare errors with `type E=a|b` and return `R!E`. Use `fail tag` and `?` to propagate. E112 marks an unhandled fallible call. `qq check` accepts typed payloads such as `read() uint!bad(uint): fail bad(3)` handled by `read() !bad(n): n`. Code generation does not support typed payloads yet. Use bare tags for build, run and test.
-- An f-string such as `f"{x:08x}"` creates a `Buf` and needs `uses alloc` unless passed to a non-retaining call. A returned slice borrows from its input root. Use `qq ownership NAME --json FILE` and inspect `return_from`.
+- An f-string such as `f"{x:08x}"` creates a `Buf` and needs `uses alloc` where effects are declared. A returned slice borrows from its input root. Use `qq ownership NAME --json FILE` and inspect `return_from`.
 
 ## Ownership and effects
 
@@ -22,12 +25,12 @@ Check `qq --version` and use the project SDK. Start at the requested file or `qq
 - For E123 through a `*T` parameter, close or drop the old value before replacing it, or mutate in place. Use `Buf.take()` or `Vec.take()` to transfer storage. Through a pointer, clear before reusing with `.clear()` and `.push()`. Read vectors with `.as_const_slice()`.
 - E130 and E132 describe borrow conflicts. Run `qq ownership NAME --full --json FILE` for their binding details.
 - Public callers declare effects such as `uses io alloc`. Raw pointer arithmetic and loads need `mem` or `trust`. `trust` masks only `mem`.
-- Values crossing threads must be `Send`. Share a `Chan<T>` with `par.shared(sync.chan<T>(cap))`, clone its handle per worker and close it after use. `par.Shared<T>` rejects non-`Send` payloads with E134. Use `with_mut`, or acquire `.lock()`, finish the `.as_mut()` borrow and call `.close()`.
+- Values crossing threads must be `Send`. Values in `par.shared` also need `Sync` (E134). Share a `Chan<T>` with `par.shared(sync.chan<T>(cap))`. Clone the handle per worker and use `.as_ref()` for channel operations. Use `par.shared_lock(v)` for `with_mut` or a named `.lock()` guard. Finish using `.as_mut()` before calling `.close()` on the guard.
 - For URL percent escapes, use `std/url` and `url.decode(s)?`. A literal `+` stays `+`. `json.obj_iter` yields raw key text. Keep an `fs.DirList` alive while using its names.
 
 ## Find standard library APIs
 
-- `qq api std/MOD` prints compact signatures and effects, for example `qq api std/json std/bytes`. `qq guide std json` shows common patterns. `qq std json` gives full module notes. `qq doc std/json.Parser.parse_str` shows one declaration. Search with `qq find "read line"`.
+- `qq doc --compact std/MOD` prints compact signatures and effects, for example `qq doc --compact std/json std/bytes`. `qq guide std json` shows common patterns. `qq std json` gives full module notes. `qq doc std/json.Parser.parse_str` shows one declaration. Search with `qq find "read line"`.
 - Use `qq explain E123` for a diagnostic rule. See [ai.txt](https://qq-lang.com/ai.txt) for more syntax and standard library notes.
 
 <!-- qq guide std -->
@@ -50,7 +53,7 @@ std/os  argc() uint uses io  arg_at(i uint) ?str uses io  exit(code int) uses io
 std/time  now() Instant uses io  Instant.elapsed() Dur uses io  Dur.as_ms() uint
 std/math  min_u(a, b uint) uint  max_u(a, b uint) uint  checked_add_u64(a, b uint) ?uint
 std/sync  atomic(v uint) Atomic  Atomic.add(x uint) uint uses sync  pool_new(workers uint) Pool!thread uses alloc io sync  Pool.wait() uses sync
-std/par  shared<T>(v T) Shared<T> uses alloc sync  shared_lock<T>(v T) SharedLock<T> uses alloc sync  SharedLock<T>.with_mut<R>(f Fn(*T) R uses alloc) R uses alloc sync  scope() Scope uses alloc  Scope.spawn<F>(task F)!thread uses alloc sync  Scope.wait() uses sync  pool_submit<A>(p *sync.Pool, f fn(A), arg A) bool uses alloc sync
+std/par  shared<T>(v T) Shared<T> uses alloc sync  shared_lock<T>(v T) SharedLock<T> uses alloc sync  SharedLock<T>.with_mut<R>(f Fn(*T) R uses alloc) R uses alloc sync  scope() Scope uses alloc  Scope.spawn<F>(task F)!thread uses alloc sync  Scope.wait() uses sync  pool_submit<A>(p const *sync.Pool, f fn(A), arg A) bool uses alloc sync
 std/net  listen(host str, port uint) TcpListener!net uses net  connect(host str, port uint) TcpStream!net uses net  TcpListener.accept() TcpStream!net uses net  TcpStream.fd int  TcpStream.read_into(buf bytes) uint!net uses io  poller() Poller uses alloc  Poller.wait(timeout_ms int) uint!net uses alloc net io
 std/http  serve_listen(host str, port uint) Server!net uses net  Server.accept_conn() Conn!net uses net  Conn.read_req(max_body uint, idle_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, read_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, raw_query bool = false, ready uint = 0) Req!badhttp|eof|limit|net|timeout uses alloc io net  Conn.write_resp(status uint, ct, body str, keep bool, timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS)!net uses alloc io net  Req.path() str  Req.body() str
 ```
@@ -113,7 +116,8 @@ test "each worker increments once":
 ## Verify a change
 
 - Run `qq check --warn-leaks --dead FILE`, `qq test -t interp --strict-borrows FILE` and `qq d FILE`.
+- In a test for one expected tag, write `_=parse("bad") catch { invalid: return }?` and then `assert(false)`. The trailing `?` fails the test on other tags.
 - Use `qq fmt --check FILE` to validate formatting and `qq fmt -w FILE` to rewrite it. Add `--no-cache` for a fresh compile. Inspect `qq safety --json FILE` for unresolved obligations.
 - For packages, run `qq add SOURCE --dry-run --json`, grant only needed effects under `[allow-unsafe]` and verify with `qq pkg-verify --json`.
 
-Read [SPEC.md](https://raw.githubusercontent.com/qq-core/qq/5f5554739d401f283a957f2d00c2954b12870212/SPEC.md) for language rules and [STABILITY.md](https://raw.githubusercontent.com/qq-core/qq/5f5554739d401f283a957f2d00c2954b12870212/STABILITY.md) for module contracts.
+Read [SPEC.md](https://raw.githubusercontent.com/qq-core/qq/bbfb309c8fec1cf2d90c2c11e1ddd7710631a18a/SPEC.md) for language rules and [STABILITY.md](https://raw.githubusercontent.com/qq-core/qq/bbfb309c8fec1cf2d90c2c11e1ddd7710631a18a/STABILITY.md) for module contracts.

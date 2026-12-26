@@ -4,7 +4,7 @@ Static types, no GC or lifetime annotations. Check `qq --version` and use the ma
 
 ## Write and test a program
 
-Save as `sample.qq`. Run `qq c --json sample.qq`, `qq t -t interp sample.qq` and `qq run -t interp sample.qq`. Expect one passing test and `db took 17ms`.
+Save as `sample.qq`. Run `qq c --json sample.qq`, `qq t -t interp sample.qq` and `qq run -t interp sample.qq`. Expect one passing test and `db took 17ms`. Use `//` for line comments.
 
 ```qq
 struct Sample: key str,ms uint
@@ -28,27 +28,27 @@ main() uses io alloc:
 
 ## Names and types
 
-- Function declarations start with the name, not `fn`. Top-level names default to public. Prefix a function, method, type or explicit `const` with `pkg` for package access. `_name` stays file-local. Reading `_field` from another file gives `E113`.
+- Function declarations start with the name, not `fn`. Top-level names default to public. Prefix a function, method, type or explicit `const` with `pkg` for package access. `_name` stays file-local. Only the declaring file can read, write or explicitly initialise `_field`. Other files get `E113` on access. Use a constructor or method there.
 - `mod.sym` resolves siblings before std. Disambiguate with `import std/iter as it`. Select names with `import m: A, B` or `import m.*`. `Vec` and `Buf` are preloaded.
-- Bind `x=e` or `x T=e`. Local bindings are mutable by default and reject the `mut` prefix. `xs Vec<uint>=[1,2,3]` builds a vector. `xs=[1,2,3]` builds an array. Globals include `mut g=0`, `LIMIT=255`, `const K byte[_]=[1,2]`. `K[..]` is read-only. A trailing type applies to the group in `f(a,b *T)`. Untyped `a,b` default to `uint`.
+- Bind `x=e` or `x T=e`. Local bindings are mutable by default and reject the `mut` prefix. `xs Vec<uint>=[1,2,3]` builds a vector. `xs=[1,2,3]` builds an array. Declare `buf byte[4096]` for a zeroed fixed array. Globals include `mut g=0`, `LIMIT=255`, `const K byte[_]=[1,2]`. `K[..]` is read-only. A trailing type applies to the group in `f(a,b *T)`. Untyped `a,b` default to `uint`.
 - `byte half word uint` are unsigned 8/16/32/64-bit. `i8 i16 i32 int` are signed. Also `f32 f64 bool void`. `str` is a read-only byte view, `bytes` a writable one. `T[N]` is an array, `[]T` a writable slice, `const []T` a read-only slice. Pointers are `*T` or `const *T`.
-- `(A,B)` has `.0` and `.1`. Destructure with `a,b=f()`. `fn(A)R` is a function pointer. `Fn(A)R` is a scoped closure such as `|x uint|x+1`. Owned closures require braces, e.g. `move |x uint| { x+1 }` or `move || { 7 }`. Parameters are numeric or `bool`. Results can also be `void`. Keep `Fn` callbacks scoped. Compatible top-level functions coerce to non-capturing `Fn` closures. Generic types nest, e.g. `Box<Pair<uint,int>>`.
+- `(A,B)` has `.0` and `.1`. Destructure with `a,b=f()`. `fn(A)R` is a function pointer. `Fn(A)R` is a scoped closure such as `|x uint|x+1`. Write `move |p *uint| { *p+=1 }` or indent the body after `move ||:` for an owned closure. Move closures accept value types, including owners, and can return values or `void`. Keep `Fn` callbacks scoped. Compatible top-level functions coerce to non-capturing `Fn` closures. Generic types nest, e.g. `Box<Pair<uint,int>>`.
 - Define `struct Pt: x,y int`, `enum E: a b(int)` or `iface W: write(s str) int uses io`. Put methods at column zero. `Pt.d2() int: x*x+y*y` uses fields through `self *Pt`. `f(use p Pt)` and `with(p)` bring fields into scope. `f(use: Pt)` names a parameter `use`. Constructors are module functions such as `vec.new<T>()`.
 - Construct `Pt{1,2}`, `Pt{=x y}` or `Pt{x=1 =y}`. Named arguments evaluate left to right. Trailing defaults are constant, e.g. `scale(x,k=3) uint: x*k`.
 
 ## Expressions and control flow
 
-- After `:` write one statement or indent a block by one space. Use braces for multi-statement branches and closure bodies. The last expression returns its value. `defer cleanup()` runs at scope exit.
-- `if`, `elif`, `else`, `while x=opt:` and `for x in xs:` use the same block rules. `for i..n` excludes `n`, `for i..=n` includes it. `match` accepts literals, ranges, strings, `.V(a,b)` and `a|b` with identical bindings. Use `_` for the remaining case. `for v in T.variants` exposes `name`, `index` and `field_count`.
+- After `:` write one statement or indent a block by one space. A branch or closure body can use braces. Use `if true { ... }` to give a local owner a shorter scope. The last expression returns its value. `defer cleanup()` runs at scope exit.
+- Write `v=if ok: a else: b` for a value. `if`, `elif`, `else`, `while x=opt:` and `for x in xs:` use the same block rules. `for i..n` excludes `n`, `for i..=n` includes it. `match` accepts literals, ranges, strings, `.V(a,b)` and `a|b` with identical bindings. Use `_` for the remaining case. `for v in T.variants` exposes `name`, `index` and `field_count`.
 - `?T` holds `none` or a value. Use `if x=opt:`, `x=opt else return v`, `opt ?? v` or `opt?`. The last returns `none` from a `?R` function or fails the current test. `opt==none` checks the tag without moving it.
 - Declare errors with `type E=a|b` and return `R!E`. Use `fail a`, `?`, `!tag: ...` or `catch`. Typed payloads are for checking only. `read() uint!bad(uint): fail bad(3)` and `read() !bad(n): n` bind the payload to `n`. Builds, runs and tests use bare tags.
 - `+ - *` wrap on integers. Division by zero traps. Shift counts are masked. Use `lo<=x<=hi`, `x in 1,2`, `s?[i]` for optional indexing, `s[a..b]` for slicing. Updates include `max=`, `min=` and `??=`.
 - Constants narrow in range and promote to floats when exact. Comparisons can widen. For `x uint`, `b byte=x&255`, `x>>56` and `x%256` fit. Use `as` for intentional truncation. `f32` widens to `f64`.
-- `r"raw"`, `'\x7f'`, `f"{x:04x} {y:.2}"`. F-strings create a `Buf` and require `uses alloc` unless consumed by a non-retaining call such as `puts(f"{buf}")`. Integer and float format specifiers support bases, padding and precision.
+- `r"raw"`, `'\x7f'`, `f"{x:04x} {y:.2}"`. F-strings create a `Buf` and require the `alloc` effect even when passed directly to `puts`. Integer and float format specifiers support bases, padding and precision.
 
 ## Ownership and effects
 
-- Pass a `Buf` as `str` or `const []byte`, a `Vec<T>` as `const []T`. `s str=b` borrows a buffer. `s=b` moves it. Finish reading `s` before changing `b`. Returning `s[a..b]` borrows from `s`. Use `qq ownership NAME --json FILE` to inspect `return_from`.
+- `const []byte` parameters accept `str` or `Buf`. `str` accepts `Buf` and `const []T` accepts `Vec<T>`. `s str=b` borrows a buffer. `s=b` moves it. Finish reading `s` before changing `b`. Returning `s[a..b]` borrows from `s`. Use `qq ownership NAME --json FILE` to inspect `return_from`.
 - A `bytes.Reader` can advance while earlier `r.take(n)?` or `r.take_str(n)?` views are live. Names collected with `for name,kind in entries:` borrow the `fs.DirList`. Keep it alive. For E130 check `mutation` and `binding` when present.
 - `m=owned_map.new<uint>()` creates an `OwnedStrMap<uint>`. `m.set(key,n)` copies new keys so you can reuse the buffer. `for k,v in m:` yields `k str` and `v const *uint`. `m.into_iter()` transfers entries to an owning iterator.
 - `if x=opt` takes an owned payload. `if x=*p` for `p const *?T` and `if x=r.item` through `r const *Row` borrow read-only. Use `if` for an owning field. A guard would move it.
@@ -56,13 +56,13 @@ main() uses io alloc:
 - For disjoint writes, split a local scalar array or slice at stable `uint` bounds. Pass adjacent views inline or named to a non-retaining free function, e.g. `f(a[..m],a[m..])`. Bind all views first to reuse them. For 3–63 slices pass one per parameter in any order. A pair may include extra scalar names, fields or numeric and boolean literals. Methods need an independent non-owning local record of scalars and no retention, `mem` or `trust`.
 - Tests and private helpers infer effects. Public callers declare only needed effects, such as `uses mem alloc io sync`. Accessing a `mut` global needs `state`. Direct atomic operations need `sync`. Raw pointer arithmetic, loads, stores and casting `str` to `bytes` require `mem` or `trust`. `trust` masks only `mem`. `trust arena` tracks views and uses `alloc`.
 - In a test, `import std/mock` enables `use files=mock.fs_guard()` for an empty in-memory filesystem and `use clock=mock.clock_guard(1234)` for virtual time. Both are local to the calling thread and restore the previous state on scope exit.
-- Workers own their arguments and results must be `Send`. Use `par.go` or `par.scope`. Share state with `par.shared`, `par.shared_lock` or `par.shared(sync.chan<T>(cap))`. Shared channels need `Send` payloads. Clone handles per worker. `SharedLock.with_mut` returns a `Send` value.
+- Worker arguments and results must be `Send`. Use `par.go` or `par.scope`. Values in `par.shared` need `Send` and `Sync`. Share channels with `par.shared(sync.chan<T>(cap))`. Clone handles per worker and use `.as_ref()` for channel operations. `.as_ref().shutdown()` stops sends. Use `par.shared_lock` for mutation under a lock. `SharedLock.with_mut` requires a `Send` result.
 - `context.with_cancel(none)` creates shared cancellation. Clones see `cancel()`. Use `wait_cancelled()` for cancellation only and `done()` for cancellation or deadline expiry. Safe `std/par` sharing uses `alloc sync`, not `mem`.
 - `sync.Pool.submit` and `sync.par_for` take raw contexts and need `mem`. `par.pool_submit`, `par.for_each`, `par.map`, `par.reduce` and `par.join` use safe `sync` effects.
 
 ## Standard library
 
-- `qq api std/MOD` prints compact signatures and effects. Use `qq guide std` for curated patterns, `qq std MOD` for full module docs and `qq doc std/MOD.symbol` for one declaration.
+- `qq doc --compact std/MOD` prints compact signatures and effects. Use `qq guide std` for curated patterns, `qq std MOD` for full module docs and `qq doc std/MOD.symbol` for one declaration.
 - `bytes.reader(s)` reads bounded views without `mem`. `json.obj_iter` and `json.arr_iter` return raw views. Check `it.ok()` after exhaustion. `csv.writer` streams fields and `csv.Reader.next_row` reuses a row.
 - `url.decode(s)` decodes percent escapes and leaves `+` unchanged. `url.query(&buf)` appends encoded fields. `io.read_stdin()` is chunked. `io.read_line()` reads one byte at a time, so use `bufio.reader_stdin().read_line_into(&buf)` for buffered input.
 - `gzip_enc.encoder(level=6)` streams compression. `Buf.take()`, `Vec.take()` and `Obj.into_buf()` transfer storage. Use `OwnedStrMap.get_or_put_with` to build a value only on a miss.
@@ -81,8 +81,9 @@ main() uses io alloc:
 - `qq s --json FILE` lists declarations even on type errors. `--pub` hides `_` and `pkg` names. `qq x NAME -b 512 FILE` caps context at 512 bytes. Use `qq refs NAME FILE`, `qq m FILE` and `qq impact NAME --tests FILE`.
 - `qq c --json FILE` exits 0 clean, 1 errors, 2 usage. `--warn-leaks` adds leak checks. `qq explain E130 --json` works offline. `--fix --dry-run` previews edits even at exit 1. `--fix --atomic` rechecks before writing.
 - `qq t FILE` runs inline tests. Failed assertions report file and line, and fallible tests name their error tags in human and JSON output. With no files, `qq test` runs the manifest entry and all `.qq` files under the source directory. `-k TEXT` filters names. `--affected NAME` takes one root and supports `-k`. `qq d FILE` compares backends. Use `-t interp` with `--strict-borrows`. `qq t -t interp --interleave=16 FILE` explores thread schedules.
+- To test one expected error tag, write `_=parse("bad") catch { invalid: return }?` and then `assert(false)` in a dedicated test. The expected tag returns from the test. Other tags propagate and a successful parse reaches the assertion.
 - Add `--no-cache` to `qq check` or `qq test` for a fresh compile, or set `QQ_NO_CACHE=1`. Tests always run. `QQ_CACHE_DIR` selects a private absolute directory for clean check results and native test drivers.
 - `qq fmt FILE` prints, `-w` writes and `--check` lists changes. `qq v --json FILE` reports proof status. Check `qq safety --json FILE` for unresolved or assumed obligations.
 - `qq cost --json FILE` reports effects and direct allocation sites. Add `--fn NAME` to select a declaration, including imports. For generics, quote a checked `name` from that result, e.g. `qq ownership 'main.id<uint>' --full --json main.qq`.
 - `qq serve FILE` reuses compiler state. Send one UTF-8 request per line (≤4096 bytes before LF). Read one JSON reply per line. Use `c`, `s`, `x NAME -b 512`, `safety`, `cost [--fn NAME]`, `refs NAME`, `impact NAME --tests`, `ownership NAME [--full]` or `find WORDS`. Paste names without shell quotes. Close stdin to finish.
-- `qq build -t native --release -o app FILE` uses Clang. C-linked targets accept `-L DIR` and `-l LIB` for linker paths and libraries. `--release` keeps unproved bounds, `req` and `ens` checks. It skips loop invariants (`inv`). `qq help build` covers direct targets, Wasm and C libraries. [Rules](https://raw.githubusercontent.com/qq-core/qq/5f5554739d401f283a957f2d00c2954b12870212/SPEC.md) · [Tool contracts](https://raw.githubusercontent.com/qq-core/qq/5f5554739d401f283a957f2d00c2954b12870212/STABILITY.md).
+- `qq build -t native --release -o app FILE` uses Clang. C-linked targets accept `-L DIR` and `-l LIB` for linker paths and libraries. `--release` keeps unproved bounds, `req` and `ens` checks. It skips loop invariants (`inv`). `qq help build` covers direct targets, Wasm and C libraries. [Rules](https://raw.githubusercontent.com/qq-core/qq/bbfb309c8fec1cf2d90c2c11e1ddd7710631a18a/SPEC.md) · [Tool contracts](https://raw.githubusercontent.com/qq-core/qq/bbfb309c8fec1cf2d90c2c11e1ddd7710631a18a/STABILITY.md).

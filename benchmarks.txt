@@ -16,9 +16,9 @@ terrain	Rust	58	607	6.36	6.19	6.48	4080	607	0
 terrain	Go	72	596	6.05	5.79	7.20	4080	596	0	
 terrain	Python	61	479	83.82	82.71	88.19	14160	479	0	
 
-## Coding agent trials
+## Earlier coding agent trials
 
-One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.
+Historical results from 2026-12-24. One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.
 
 Build totals across three tasks
 Language	Source tokens	Wall (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
@@ -27,7 +27,9 @@ Rust	61955	2005	4 / 26	76	7	1567206	170402
 Go	62499	1583	0 / 12	43	3	1032102	168460
 Blood	71624	5818	30 / 158	203	100	10458066	173644
 
-Source tokens here count whole files with o200k_base, including comments and tests. The scorer selected files by extension and skipped common build and cache directories. These reports have no separate production counts or common formatting pass. Input and output come from the agent service. Turns before code are part of the total. The reports omit model and effort settings.
+Source tokens here count whole files with o200k_base, including comments and tests. The scorer selected files by extension and skipped common build and cache directories. These reports have no separate production counts or common formatting pass. Input and output come from the agent service. Turns before code are part of the total.
+
+The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.
 
 ### Release verifier
 
@@ -40,7 +42,7 @@ Rust	19317	859	1 / 8	25	1	475388	55943
 Go	15809	338	0 / 4	12	1	156792	44433
 Blood	19707	1322	8 / 67	79	42	2077746	55242
 
-Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state. Each range covers three runs.
+Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state.
 
 Release verifier · Program runtime
 Program	Median (ms)	Min (ms)	Max (ms)
@@ -60,7 +62,7 @@ Rust	18659	612	3 / 7	24	1	462748	63484
 Go	21801	641	0 / 4	15	1	330595	63979
 Blood	24104	2686	9 / 50	54	38	4105710	50215
 
-Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development. Each range covers three runs.
+Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development.
 
 HTTP job queue · Program runtime
 Program	Median (ms)	Min (ms)	Max (ms)
@@ -80,7 +82,7 @@ Rust	23979	534	0 / 11	27	5	629070	50975
 Go	24889	604	0 / 4	16	1	544715	60048
 Blood	27813	1810	13 / 41	70	20	4274610	68187
 
-Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU. Each range covers three runs.
+Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU.
 
 CSV rules checker · Program runtime
 Program	Median (ms)	Min (ms)	Max (ms)
