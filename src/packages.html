@@ -47,7 +47,7 @@ units = ["trust"]</code></pre>
 members = ["apps/app", "libs/units"]</code></pre>
 <p>Run <code>qq sync</code> from the root to resolve the workspace and write its <code>qq.lock</code>. Run <code>qq test --workspace</code> to test all declared members.</p>
 <h2 id="native-links">Link native code</h2>
-<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. The <a href="<!--tag-->/examples/sqlite/README.md">SQLite example</a> declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
+<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. For the SQLite example, download <strong>Source code</strong> from the <a href="<!--release-->">SDK release page</a> and open <code>examples/sqlite/README.md</code>. The example declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
 <p>To bundle C code with a package, list its source files in <code>c_sources</code> and its header directories in <code>include_dirs</code>. Both paths are relative to the package that declares them.</p>
 <pre><code>[link]
 c_sources = ["src/bridge.c"]
