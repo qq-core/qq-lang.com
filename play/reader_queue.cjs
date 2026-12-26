@@ -50,11 +50,17 @@ async function retryAssets(browser,origin) {
   let release
   const stalled = new Promise(resolve => { release = resolve })
   const tries = new Map()
+  async function expectRecovery(part,check) {
+    try {
+      await page.waitForFunction(check,null,{timeout:8000})
+    } catch (cause) {
+      const outputs = await page.evaluate(() => Object.fromEntries(
+        ['out','reading','status'].map(id=>[id,document.getElementById(id)?.textContent])
+      )).catch(()=>null)
+      throw new Error(part+' retry did not recover. '+JSON.stringify({outputs,requests:[...tries]}),{cause})
+    }
+  }
   try {
-    await page.addInitScript(() => {
-      const schedule = window.setTimeout
-      window.setTimeout = (fn,ms,...args) => schedule(fn,ms===30_000 ? 600 : ms,...args)
-    })
     await page.route(/\/(reader|compiler(?:-characters)?)\.wasm\b/, async route => {
       const file = new URL(route.request().url()).pathname
       const previous = tries.get(file) || 0
@@ -64,6 +70,11 @@ async function retryAssets(browser,origin) {
       await route.abort().catch(()=>{})
     })
     await page.goto(origin+'/play/')
+    const restoreTimer = await page.evaluateHandle(() => {
+      const schedule = window.setTimeout
+      window.setTimeout = (fn,ms,...args) => schedule(fn,ms===30_000 ? 600 : ms,...args)
+      return () => { window.setTimeout = schedule }
+    })
     const source = page.locator('#source')
     await source.fill(sample('retry'))
     await page.locator('[data-style="3"]').click()
@@ -72,10 +83,12 @@ async function retryAssets(browser,origin) {
     await page.waitForFunction(() => /^Reading paused/.test(document.getElementById('reading').textContent),null,{timeout:4000})
     assert.equal(await page.locator('#reading').getAttribute('aria-busy'),'false')
     assert.equal(await page.locator('#read-status').textContent(),'')
+    await restoreTimer.evaluate(restore=>restore())
+    await restoreTimer.dispose()
     await source.fill(sample('recovered'))
     await page.locator('#run').click()
-    await page.waitForFunction(() => document.getElementById('out').textContent==='recovered read',null,{timeout:8000})
-    await page.waitForFunction(() => /func main[\s\S]+recovered read/.test(document.getElementById('reading').textContent),null,{timeout:8000})
+    await expectRecovery('Compiler',() => document.getElementById('out').textContent==='recovered read')
+    await expectRecovery('Reader',() => /func main[\s\S]+recovered read/.test(document.getElementById('reading').textContent))
     assert.equal(tries.size,2)
     assert.deepEqual([...tries.values()],[2,2])
     console.log('SITE_ASSET_RETRY_OK stalled compiler and reader downloads recover without reload')
