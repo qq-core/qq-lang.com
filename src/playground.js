@@ -271,6 +271,8 @@ const pageTitle = document.title
 const base = document.querySelector('base')
 const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
+const documentStart = performance.timeOrigin
+let closingExpansion = false
 
 function revealGame() {
   if (!game.hidden && !expanded()) (play.closest('.aperture') || play).scrollIntoView()
@@ -321,10 +323,21 @@ function address(view, on, push=false) {
   if (view === 'safe') url.searchParams.set('view','memory')
   if (view === 'game') url.searchParams.set('example','dead-shift')
   if (view === 'try' && (name !== 'links' || (sample && !on))) url.searchParams.set('example',name)
-  history[push ? 'pushState' : 'replaceState']({expanded:on},'',url)
+  const expandedFrom = on && (push ? documentStart : history.state?.expandedFrom)
+  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom},'',url)
 }
 function expand(on, navigate=true) {
-  if (navigate) address(game.hidden ? 'try' : 'game',on,on)
+  if (navigate) {
+    // Only return to an entry created by this document.
+    if (!on && history.state?.expandedFrom === documentStart) {
+      if (!closingExpansion) {
+        closingExpansion = true
+        history.back()
+      }
+      return
+    }
+    address(game.hidden ? 'try' : 'game',on,on)
+  }
   document.title = on ? 'Playground · qq' : pageTitle
   document.body.classList.toggle('expanded',on)
   const button = el('expand')
@@ -355,7 +368,12 @@ function startPlayground(selectTab) {
   for (const b of options) b.onclick = () => visit('try',b.dataset.example)
   if (sample) sample.onchange = () => visit('try',sample.value)
 
-  function restore() {
+  function restore(event) {
+    if (closingExpansion && event?.type === 'popstate') {
+      closingExpansion = false
+      // Keep the current example or game on the collapsed entry.
+      address(game.hidden ? 'try' : 'game',false)
+    }
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
     const topic = url.hash.slice(1) || url.searchParams.get('view')

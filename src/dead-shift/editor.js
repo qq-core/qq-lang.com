@@ -23,7 +23,8 @@ function paint(sheet) {
   const n=lines.length
   $('lines').textContent=n+' lines'
   if (gutter.childElementCount!==n) gutter.innerHTML=lines.map((_,i)=>'<div>'+(i+1)+'</div>').join('')
-  pre.innerHTML=lines.map((s,i)=>'<span'+(i===sheet.marker?' class="'+(sheet.bad?'problem':'hit')+'"':'')+'>'+highlight(s)+'</span>').join('')
+  const colored=highlight(input.value).split('\n')
+  pre.innerHTML=lines.map((_,i)=>'<span'+(i===sheet.marker?' class="'+(sheet.bad?'problem':'hit')+'"':'')+'>'+colored[i]+'</span>').join('')
   const outline=$('outline')
   outline.length=0
   outline.add(new Option('Jump to…',''))

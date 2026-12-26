@@ -115,7 +115,11 @@ async function build(){
   try{
     const {ok,stderr,bytes,ms}=await runProgram(current,{signal,timeoutMs:6000})
     if(signal.aborted)return
-    if(!ok)return showError(stderr)
+    if(!ok){
+      if(matches(current))return showError(stderr)
+      if(!player)$('boot').textContent='Rebuild to play your edits.'
+      return finish()
+    }
     buildInfo='Built in '+ms+' ms · '+(bytes.length/1024).toFixed(1)+' KiB Wasm'
     pending=document.createElement('iframe')
     pending.title='Dead Shift game'

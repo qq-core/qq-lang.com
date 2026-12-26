@@ -5,6 +5,7 @@ const http = require('node:http')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const flame = require('./flame.cjs')
+const rawHighlight = require('./highlight.cjs')
 const navigation = require('./navigation.cjs')
 const readQueue = require('./reader_queue.cjs')
 const {chromium} = require(process.argv[2] || 'playwright')
@@ -256,6 +257,7 @@ async function benchmarks(page, origin) {
   page.off('request',countTerrain)
   await page.locator('#terrain-map').press('ArrowUp')
   assert((await page.textContent('#route')).startsWith('('+(snapshot.width-1)+', '+(snapshot.height-2)+')'))
+  assert.match(await page.locator('#agent-method').textContent({timeout:2000}),/effort settings.*three interleaved runs.*warmup policy.*Only the CSV rules checker report records CPU pinning/s)
   const trials = JSON.parse(fs.readFileSync(path.join(root,'public/trials.json'),'utf8')).trials
   const main = arms=>arms.filter(a=>a.id!=='qq_skill')
   const languages = ['qq','Rust','Go','Blood']
@@ -406,6 +408,7 @@ async function main() {
     await readQueue(browser,origin)
     await navigation(browser,origin)
     await flame(browser,origin)
+    await rawHighlight(browser,origin)
     const page = await browser.newPage({hasTouch:true})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))
@@ -466,6 +469,7 @@ async function main() {
     await ready.waitFor()
     const frame = await game.locator('iframe').elementHandle()
     await touchDrag(page,frame)
+    await require('./game_build.cjs')(page,game,frame)
     // A broken edit must leave the last playable build and the short example intact.
     await game.getByRole('tab',{name:'sound.qq'}).click()
     const sound = game.locator('.sheet:visible textarea')

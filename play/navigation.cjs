@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
+const playgroundHistory = require('./playground_history.cjs')
 
 async function skip(page) {
   const url = page.url()
@@ -202,6 +203,7 @@ module.exports = async (browser, origin) => {
     assert.deepEqual(offlineErrors,[])
     console.log('SITE_OFFLINE_NAV_OK home and playground retain drafts')
   } finally { await offline.close() }
+  await playgroundHistory(browser,origin)
   await librarySearch(browser,origin)
   await reopenDisclosure(browser,origin+'/benchmarks/?versus=Python',pathToFileURL(path.join(__dirname,'..','out','benchmarks.html')).href)
 }

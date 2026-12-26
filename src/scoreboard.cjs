@@ -69,6 +69,7 @@ function scoreboard(data) {
     }
     return total
   })
+  const limits = 'The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.'
   const text = [
     '## Coding agent trials','',
     'One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.',''
@@ -95,16 +96,16 @@ function scoreboard(data) {
     plainTable(title+' · Program runtime',columns,rows)
     return table('','Program runtime',columns,rows)
   }
-  const html = [`<details id="totals"><summary>Build totals across three tasks</summary>
+  const html = [`<p id="agent-method">${limits}</p>`, `<details id="totals"><summary>Build totals across three tasks</summary>
     <p>Each agent had one attempt per task. The qq runs used v${versions.qq} and <code>ai.txt</code>. Blood’s total includes a reported 760-second stall.</p>
     ${builds(totals)}</details>`]
-  text.push(method.sourceTokens+' Input and output come from the agent service. Turns before code are part of the total. The reports omit model and effort settings.','')
+  text.push(method.sourceTokens+' Input and output come from the agent service. Turns before code are part of the total.','',limits,'')
 
   trials.forEach((t,i)=>{
     const deps = t.rustCrates.length ? 'Rust used '+t.rustCrates.join(', ')+'.' : 'All programs used the standard library only.'
     text.push('### '+t.name,'',t.task+' qq '+versions.qq+' at '+t.qqCommit+'. '+deps,'')
     const effort = builds(programs[i],t.name)
-    text.push(t.workload+' Each range covers three runs.','')
+    text.push(t.workload,'')
     html.push(`<details id="trial-${t.id}"><summary>${t.name}</summary><p>${descriptions[t.id]}</p>
       ${effort}
       ${timings(programs[i],t.name)}
