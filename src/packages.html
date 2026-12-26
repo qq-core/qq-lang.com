@@ -16,11 +16,11 @@ qq add ../units</pre>
 <h2 id="import">Import the library</h2>
 <p>Replace <code>demo/src/main.qq</code> with this program. The first part of the import is the package name. The second is the module in its <code>src</code> directory.</p>
 <pre><code><!--app--></code></pre>
-<p>From <code>demo</code>, run <code>qq run -t interp</code>. It prints <code>2048</code>. To see what the library exports, run <code>qq info units --json</code>.</p>
-<p>Adding the library records its location in <code>qq.toml</code> and a hash of its contents in <code>qq.lock</code>. The app uses a cached copy. Edit the original <code>units/src/lib.qq</code>, rerun its test and repeat <code>qq add ../units</code> in the app to accept the change.</p>
-<p>In <a href="editor.html">VS Code</a>, Go to Definition opens the original file when it matches the cached copy and qq can tell which checkout it came from. Otherwise it opens the cached file.</p>
+<p>From <code>demo</code>, run <code>qq run -t interp</code>. It prints <code>2048</code>. To see the exports of the locked version, run <code>qq info units --json</code>.</p>
+<p>Adding the library records its path in <code>qq.toml</code> and a hash of its contents in <code>qq.lock</code>. Edits to <code>units/src/lib.qq</code> take effect the next time you run the app. Test the library and repeat <code>qq add ../units</code> from <code>demo</code> to update the lockfile. Until then, <code>qq sync --locked</code> fails because the source has changed.</p>
+<p>In <a href="editor.html">VS Code</a>, Go to Definition on <code>lib.kib</code> opens <code>units/src/lib.qq</code>.</p>
 <h2 id="permissions">Review dependency permissions</h2>
-<p>The conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code> or <code>extern</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
+<p>The conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code>, <code>extern</code> or <code>mmio</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
 <p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>demo/qq.toml</code> and repeat the preview.</p>
 <pre><code>[allow-unsafe]
 units = ["trust"]</code></pre>
