@@ -16,7 +16,7 @@ function visibility(){
   if(hidden)return
   if(pending){
     if(!pending.isConnected)$('player').append(pending)
-    timer=setTimeout(()=>showError('The player did not start. Check WebGL 2 support and the game loop.'),10000)
+    timer=setTimeout(()=>failBuild('The player did not start. Check WebGL 2 support and the game loop.'),10000)
   }
 }
 host.visibility=visibility
@@ -40,10 +40,13 @@ function finish(){
   $('workbench').setAttribute('aria-busy',false)
   refresh()
 }
-function showError(message){
+function cancelBuild(){
   task?.abort()
   pending?.remove()
   pending=null
+}
+function showError(message){
+  cancelBuild()
   const m=/^(\w+\.qq):(\d+):(\d+)/m.exec(message)
   $('locate').hidden=!m||!files.includes(m[1])
   if(!$('locate').hidden) {
@@ -65,6 +68,13 @@ function showError(message){
   finish()
 }
 
+function failBuild(message){
+  if(matches(current))return showError(message)
+  cancelBuild()
+  if(!player){$('boot').hidden=false;$('boot').textContent='Rebuild to play your edits.'}
+  finish()
+}
+
 // Keep the last working game until its replacement draws a frame.
 window.addEventListener('message',e=>{
   if(!e.source||!e.data)return
@@ -80,7 +90,7 @@ window.addEventListener('message',e=>{
     e.source.postMessage({code,gpu},'*',[code.buffer])
     return
   }
-  if(e.data.game==='error'){showError(e.data.error);return}
+  if(e.data.game==='error'){failBuild(e.data.error);return}
   if(e.data.game!=='ready')return
   player?.remove()
   player=pending
@@ -96,9 +106,7 @@ window.addEventListener('message',e=>{
 
 const frameSource=playerHTML(project['player.html'],bindings)
 async function build(){
-  task?.abort()
-  pending?.remove()
-  pending=null
+  cancelBuild()
   clearTimeout(timer)
   host.collapseSource()
   $('error').hidden=true
@@ -115,11 +123,7 @@ async function build(){
   try{
     const {ok,stderr,bytes,ms}=await runProgram(current,{signal,timeoutMs:6000})
     if(signal.aborted)return
-    if(!ok){
-      if(matches(current))return showError(stderr)
-      if(!player)$('boot').textContent='Rebuild to play your edits.'
-      return finish()
-    }
+    if(!ok)return failBuild(stderr)
     buildInfo='Built in '+ms+' ms · '+(bytes.length/1024).toFixed(1)+' KiB Wasm'
     pending=document.createElement('iframe')
     pending.title='Dead Shift game'
@@ -132,7 +136,7 @@ async function build(){
     markStatus('','Starting game…')
     visibility()
   }catch(e){
-    if(!signal.aborted)showError('Could not start the qq compiler. Press Rebuild to retry.')
+    if(!signal.aborted)failBuild('Could not start the qq compiler. Press Rebuild to retry.')
   }
 }
 host.rebuild=$('rebuild').onclick=build

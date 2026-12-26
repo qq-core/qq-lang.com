@@ -44,8 +44,8 @@ qq run -t interp sample.qq</code></pre>
     <p>Search by name in the <a href="library.html">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Quote a phrase to narrow the search.</p>
     <pre><code>qq find "read line"
 qq std xml</code></pre>
-    <p>Use <code>qq doc --compact std/bytes</code> for a short list of signatures, <code>qq doc std/bytes.Reader.take_str</code> for one method or <code>qq std bytes</code> for the whole module.</p>
-    <p>With a <a href="contributing.html#build-and-test">current source build</a>, <code>qq find --all read</code> shows every match. <code>qq doc --compact --all std/xml</code> lists the public XML signatures and <code>qq doc std/xml.Scanner</code> includes its methods. To look up more than one symbol, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
+    <p>Use <code>qq doc --compact std/bytes</code> for a quick overview, <code>qq doc std/bytes.Reader.take_str</code> for one method or <code>qq std bytes</code> for signatures and notes.</p>
+    <p>With a <a href="contributing.html#build-and-test">current source build</a>, <code>qq find --all read</code> shows every match. Compact output for large modules lists names. Run <code>qq doc --compact --all std/xml</code> for signatures and effects or <code>qq doc std/xml.Scanner</code> for a type and its methods. To look up more than one symbol, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
     <p>The source library also includes <a href="library.html#xml.normalize_text"><code>xml.normalize_text</code></a> to normalise line endings and decode entities, and <a href="library.html#xml.unescape_attr"><code>xml.unescape_attr</code></a> to normalise XML attribute values.</p>
   </details>
   <details id="source">

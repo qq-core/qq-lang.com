@@ -1,11 +1,9 @@
 const assert = require('node:assert/strict')
 
-module.exports = async function staleGameBuild(page, game, frame) {
-  await game.getByRole('tab',{name:'sound.qq'}).click()
-  const sound = game.locator('.sheet:visible textarea'), rebuild = game.locator('#rebuild')
-  const original = await sound.inputValue()
+async function holdBuild(page, rebuild) {
   await page.evaluate(() => {
     const run = runProgram
+    window.heldGameBuild = null
     window.runProgram = async (...args) => {
       window.runProgram = run
       const result = await run(...args)
@@ -13,19 +11,43 @@ module.exports = async function staleGameBuild(page, game, frame) {
       return result
     }
   })
-  await sound.fill(original+'\nextra() int: missing_value\n')
   await rebuild.click()
   await page.waitForFunction(() => window.heldGameBuild)
-  assert.match(await page.evaluate(() => heldGameBuild.result.stderr),/sound\.qq:.*missing_value/s)
-  const next = original+'\n// Latest draft\n'
-  await sound.fill(next)
-  await page.evaluate(() => heldGameBuild.resolve())
-  await game.locator('#rebuild:enabled').waitFor()
-  assert(await game.locator('#error').isHidden(),'An earlier build should not report an error on the new draft')
-  assert.equal(await game.locator('#status').getAttribute('data-state'),'edit')
-  assert.equal(await sound.inputValue(),next)
-  assert(await frame.evaluate(f => f.isConnected))
-  await sound.fill(original)
-  await game.locator('#status[data-state=ready]').waitFor()
+  return page.evaluate(() => {
+    const {ok,stderr} = heldGameBuild.result
+    return {ok,stderr}
+  })
+}
+
+module.exports = async function staleGameBuild(page, game, frame) {
+  const rebuild = game.locator('#rebuild'), ready = game.locator('#status[data-state=ready]')
+  async function checkDraft(editor, draft, state) {
+    await editor.fill(draft)
+    await page.evaluate(() => heldGameBuild.resolve())
+    await game.locator('#rebuild:enabled').waitFor()
+    assert(await game.locator('#error').isHidden(),'An earlier build should not report an error on the new draft')
+    assert.equal(await game.locator('#status').getAttribute('data-state'),state)
+    assert.equal(await editor.inputValue(),draft)
+    assert.equal(await game.locator('iframe').count(),1)
+    assert(await frame.evaluate(f => f.isConnected))
+  }
+  await game.getByRole('tab',{name:'sound.qq'}).click()
+  const sound = game.getByRole('textbox',{name:'sound.qq source'})
+  const originalSound = await sound.inputValue()
+  await sound.fill(originalSound+'\nextra() int: missing_value\n')
+  assert.match((await holdBuild(page,rebuild)).stderr,/sound\.qq:.*missing_value/s)
+  await checkDraft(sound,originalSound+'\n// Latest draft\n','edit')
+  await sound.fill(originalSound)
+  await ready.waitFor()
   console.log('SITE_DEAD_SHIFT_BUILD_OK old diagnostics stay with their source')
+
+  await game.getByRole('tab',{name:'game.qq'}).click()
+  const source = game.getByRole('textbox',{name:'game.qq source'})
+  const originalGame = await source.inputValue()
+  const missingAttach = originalGame.replace(/^ attach\(.*\)\n/m,'')
+  assert.notEqual(missingAttach,originalGame)
+  await source.fill(missingAttach)
+  assert((await holdBuild(page,rebuild)).ok,'The edited game must compile before startup fails')
+  await checkDraft(source,originalGame,'ready')
+  console.log('SITE_DEAD_SHIFT_STARTUP_OK old startup failures stay with their source')
 }

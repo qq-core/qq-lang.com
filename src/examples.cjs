@@ -35,7 +35,7 @@ function examples(page,{repo,revision,gameRepo,html}) {
 <h2 id="browser">In your browser</h2><div class="demos">${rows.join('\n')}</div>
 <h2 id="local">Run locally</h2>
 <p>Run these commands from the root of the <a href="${repo}/tree/${revision}">qq repository</a> with the <a href="contributing.html#build-and-test">self-hosted compiler</a>.</p>
-<p>Try <code>qq doc --compact std/json std/bytes</code> for short API cards or <code>qq std json</code> for the full JSON module.</p>
+<p>Try <code>qq doc --compact std/json std/bytes</code> to browse two modules or <code>qq std json bytes</code> for signatures and notes.</p>
 ${group(order)}
 <h2 id="web">Build the web demos</h2>
 <p>The demos compile to WebAssembly. For the game, see <a href="${gameRepo}">Dead Shift’s build instructions</a>.</p>
