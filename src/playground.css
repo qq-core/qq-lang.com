@@ -85,8 +85,12 @@ qq-game[aria-busy=true]{min-height:370px;border:var(--rule1);background:var(--pa
 .editor.following::after{content:"";position:absolute;z-index:-1;inset:calc(var(--row)*1lh) 0 auto;height:1lh;pointer-events:none}
 #matched{font:13px var(--mono);color:var(--accent)}
 #matched:empty{display:none}
+::highlight(reading-word){background:color-mix(in srgb,var(--fill) 36%,transparent);text-decoration:underline 2px var(--focus)}
 
-@media(forced-colors:active){#syntax{visibility:hidden}#source{color:CanvasText}}
+@media(forced-colors:active){
+  #syntax{visibility:hidden}#source{color:CanvasText}
+  ::highlight(reading-word){background:Highlight;color:HighlightText;text-decoration-color:HighlightText}
+}
 body.expanded{overflow:hidden}
 .expanded :is(.skip,.nav,.trail,.safety,.end){visibility:hidden}
 .expanded .play,.expanded .codearea,.expanded .reading{display:flex;flex-direction:column;min-height:0}

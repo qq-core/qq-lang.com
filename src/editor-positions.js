@@ -1,0 +1,76 @@
+// Convert the compiler's byte or character column to a UTF-16 textarea offset.
+function sourceOffset(text,row,col,byteColumns = true) {
+  const lines = text.split('\n')
+  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
+  let remaining = col-1
+  for (const ch of lines[row-1] || '') {
+    const cp = ch.codePointAt(0)
+    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
+    if (remaining < width) break
+    remaining -= width
+    offset += ch.length
+  }
+  return offset
+}
+
+// Ranges use the text node offsets after the syntax colours have been painted.
+function textPositions(node) {
+  const walker = document.createTreeWalker(node,NodeFilter.SHOW_TEXT)
+  const positions = []
+  let length = 0
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    if (!text.length) continue
+    positions.push([length,text])
+    length += text.length
+  }
+  return (start,end) => {
+    if (start<0 || end>length || start>=end) return
+    const [from,first] = positions[after(positions,start)-1]
+    const [to,last] = positions[after(positions,end-1)-1]
+    const range = document.createRange()
+    range.setStart(first,start-from)
+    range.setEnd(last,end-to)
+    return range
+  }
+}
+function after(positions,offset) {
+  let lo = 0, hi = positions.length
+  while (lo<hi) {
+    const mid = (lo+hi)>>>1
+    if (positions[mid][0]<=offset) lo = mid+1
+    else hi = mid
+  }
+  return lo
+}
+function readingWords(node) {
+  const highlights = globalThis.CSS?.highlights
+  if (!highlights || typeof Highlight !== 'function') return
+  const name = 'reading-word'
+  let words = [], locate, active = 0
+  function clear() {
+    if (active) highlights.delete(name)
+    active = 0
+  }
+  return {
+    replace(next = []) {
+      clear()
+      words = next
+      locate = undefined
+    },
+    select(offset) {
+      const next = after(words,offset)
+      if (!next || offset>=words[next-1][1]) return clear()
+      if (next===active) return
+      locate ??= textPositions(node)
+      const ranges = []
+      // A renderer can print the same source name in several places.
+      const start = words[next-1][0]
+      for (let i=next-1; i>=0 && words[i][0]===start; i--) {
+        const range = locate(words[i][2],words[i][3])
+        if (range) ranges.push(range)
+      }
+      highlights.set(name,new Highlight(...ranges))
+      active = next
+    }
+  }
+}

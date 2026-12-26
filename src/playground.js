@@ -30,20 +30,6 @@ function restoreExamples(saved) {
 }
 restoreExamples(exampleDraft.saved)
 
-// Convert the compiler's byte or character column to a UTF-16 textarea offset.
-function sourceOffset(text,row,col,byteColumns = true) {
-  const lines = text.split('\n')
-  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
-  let remaining = col-1
-  for (const ch of lines[row-1] || '') {
-    const cp = ch.codePointAt(0)
-    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
-    if (remaining < width) break
-    remaining -= width
-    offset += ch.length
-  }
-  return offset
-}
 // Read the painted text positions so tabs and fallback glyphs keep their widths.
 function revealSourceRange(start, end) {
   const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
@@ -141,6 +127,7 @@ el('run').dataset.shortcut=/Mac|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctr
 const options = document.querySelectorAll('[data-example]')
 const styles = document.querySelectorAll('[data-style]'), readStatus = el('read-status')
 const languages = ['qq','Python','JavaScript','Go']
+const mappedWords = readingWords(reading)
 let worker, loading, debounce, pending, queued, lines = []
 function readingBusy(on) {
   if (reading.getAttribute('aria-busy') === String(on)) return
@@ -163,6 +150,7 @@ function unavailable(id) {
   if (id !== revision) return nextRead()
   el('mixed').hidden = true
   reading.textContent = 'Reading paused. Edit the source to try again.'
+  mappedWords?.replace()
   lines = []
   matchLine(0)
   readingBusy(false)
@@ -176,6 +164,7 @@ function draw(view) {
     const indent = line.match(/^\s*/)[0].replaceAll('\t','    ').length
     return '<span style="--indent:'+Math.min(indent+3,16)+'ch">'+line+'</span>'
   }).join('\n')
+  mappedWords?.replace(view.words)
   reading.style.setProperty('--digits',String(reading.childElementCount).length)
   el('mixed').hidden = !view.mixed
   reading.scrollLeft = 0
@@ -205,7 +194,7 @@ async function project(id) {
       }
     }
     pending = {id,deadline:setTimeout(() => unavailable(id), 1500)}
-    worker.postMessage({id,source:current.source,style,bytes:first ? bytes : undefined})
+    worker.postMessage({id,source:current.source,style,words:!!mappedWords,bytes:first ? bytes : undefined})
   } catch {
     loading = null
     if (id === revision) unavailable(id)
@@ -218,6 +207,7 @@ function preview(immediate=false) {
   reading.setAttribute('aria-label',languages[style]+' style, read only')
   if (current.source === p.source) return draw(p.views[style-1])
   readingBusy(true)
+  mappedWords?.replace()
   lines = []
   matchLine(0)
   if (immediate) reading.textContent = 'Reading…'
@@ -225,7 +215,7 @@ function preview(immediate=false) {
 }
 // Keep every output row mapped to the same qq line, even when a style expands it.
 const syntax = el('syntax'), editor = syntax.parentElement
-let matched = 0, lineCount = 0
+let matched = 0, lineCount = 0, caretRow = 0, caretOffset = 0
 function scrollSource() {
   editor.style.setProperty('--shift', -source.scrollTop + 'px')
   syntax.style.setProperty('--pan', source.scrollLeft + 'px')
@@ -249,9 +239,14 @@ function matchLine(row) {
   const range = last>hits[0] && last-hits[0]+1===hits.length ? hits[0]+'–'+last : hits.join(', ')
   status.textContent = 'qq '+row+' → '+languages[style]+' '+range
 }
+function follow(row) {
+  matchLine(row)
+  mappedWords?.select(row && row===caretRow ? caretOffset : -1)
+}
 function caret() {
-  const pos = source.selectionDirection === 'backward' ? source.selectionStart : source.selectionEnd
-  matchLine(document.activeElement===source ? source.value.slice(0,pos).split('\n').length : 0)
+  caretOffset = source.selectionDirection === 'backward' ? source.selectionStart : source.selectionEnd
+  caretRow = document.activeElement === source ? source.value.slice(0,caretOffset).split('\n').length : 0
+  follow(caretRow)
 }
 source.onfocus = source.onblur = source.onselectionchange = caret
 editor.onpointerleave = reading.onpointerleave = caret
@@ -259,12 +254,12 @@ editor.onpointermove = event => {
   if (event.pointerType!=='mouse' || !lines.length) return
   const css = getComputedStyle(source)
   const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop
-  matchLine(1+Math.floor(y/parseFloat(css.lineHeight)))
+  follow(1+Math.floor(y/parseFloat(css.lineHeight)))
 }
 reading.onpointerover = event => {
   if (event.pointerType!=='mouse') return
   const row = event.target.closest('#reading>span')
-  matchLine(row ? lines[Array.prototype.indexOf.call(reading.children,row)] || 0 : 0)
+  follow(row ? lines[Array.prototype.indexOf.call(reading.children,row)] || 0 : 0)
 }
 
 // The reader returns one 1-based source row per output row.

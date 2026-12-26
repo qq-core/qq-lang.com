@@ -11,6 +11,7 @@ const {build, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
+const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks} = require('./src/github_links.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
@@ -261,7 +262,7 @@ function runtime(compiler, reader, byteColumns) {
   const files = {'compiler.wasm':assetURL(compilerFile),...Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))}
   const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+read('src/runner.js')+'\n'+read('src/runtime.js')
   save('runtime.js',runtime)
-  save('playground.js',runtime+'\n'+read('src/draft.js')+'\n'+read('src/playground.js'))
+  save('playground.js',runtime+'\n'+read('src/draft.js')+'\n'+read('src/editor-positions.js')+'\n'+read('src/playground.js'))
 }
 
 // Build in isolation so a failed check leaves the last preview usable.
@@ -297,7 +298,7 @@ async function main() {
   save('wave.html',wave)
   await deadShift()
   showcase.render({page,save,qq,root,html,stage,revision})
-  const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
+  const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader)
   const mod = await WebAssembly.compile(compiler)
   runtime(compiler,reader,diagnosticsUseBytes(mod))
   const programs = {}
@@ -308,9 +309,9 @@ async function main() {
     assert(result.ok, result.stderr)
     assert.equal([result.stdout.trimEnd(),result.result].filter(Boolean).join('\n'),output,name)
     const views = [1,2,3].map(style => {
-      const {text,lines,mixed,paused} = project(source,style)
+      const {text,lines,mixed,paused,sites} = project(source,style)
       assert(!mixed && !paused, name+' '+style)
-      return {text:text.trimEnd(),lines}
+      return {text:text.trimEnd(),lines,words:readSpans(sites)}
     })
     programs[name] = {source,label,input,output,views}
     buttons.push(`<button data-example="${name}" aria-pressed="${name==='links'}">${title}</button>`)

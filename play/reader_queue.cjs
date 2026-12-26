@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
+const {pathToFileURL} = require('node:url')
 const siteServer = require('./site_server.cjs')
 const sample = word => 'main() uses io:\n puts("'+word+' read")'
 
@@ -81,7 +82,7 @@ async function retryAssets(browser,origin) {
   } finally { release(); await page.close() }
 }
 
-module.exports = async function readQueue(browser,origin) {
+async function readQueue(browser,origin) {
   await stopDownload(browser)
   await retryAssets(browser,origin)
   const page = await browser.newPage({viewport:{width:320,height:820}})
@@ -102,7 +103,9 @@ self.onmessage = e => e.data.resume ? resume() : held.then(() => read(e))`})
     const original = await reading.textContent(), positions = await toolbar()
     await page.evaluate(() => {
       const start = project, post = Worker.prototype.postMessage
-      window.reads = {attempts:0,posts:[]}
+      const box = document.getElementById('reading')
+      window.reads = {attempts:0,posts:[],draws:[]}
+      new MutationObserver(()=>reads.draws.push(box.textContent)).observe(box,{childList:true})
       window.project = async id => { await start(id); reads.attempts++ }
       Worker.prototype.postMessage = function(data,...args) {
         if (data.id) {
@@ -134,6 +137,97 @@ self.onmessage = e => e.data.resume ? resume() : held.then(() => read(e))`})
     await page.waitForFunction(()=>/func main[\s\S]+latest read/.test(document.getElementById('reading').textContent),null,{timeout:5000})
     assert.equal(await reading.getAttribute('aria-busy'),'false')
     assert.equal(await status.textContent(),'')
+    assert(await page.evaluate(()=>reads.draws.every(text=>!/first read|middle read/.test(text))))
     console.log('SITE_READER_QUEUE_OK pending edits mark the previous reading until the latest one arrives')
   } finally { await page.close() }
 }
+
+async function checkWords(browser,origin,file = path.join(__dirname,'../out/play.html')) {
+  const program = 'import std/str\n// a NUL \0 in a comment\nprobe(s str) bool:\n str.ends_with(s,"🌲")||str.starts_with(s,"𝄞")\n'
+  for (const url of [origin+'/play/',origin+'/offline/play.html',pathToFileURL(file).href]) {
+    const page = await browser.newPage({viewport:{width:375,height:700}})
+    const errors = []
+    page.on('pageerror',error=>errors.push(String(error)))
+    try {
+      await page.goto(url)
+      const source = page.locator('#source')
+      const place = offset => source.evaluate((source,offset) => {
+        source.focus()
+        source.setSelectionRange(offset,offset)
+        source.dispatchEvent(new Event('selectionchange'))
+      },offset)
+      const words = () => page.evaluate(() => Array.from(CSS.highlights.get('reading-word') ?? [],range=>range.toString()))
+      await source.evaluate((source,program) => {
+        source.value = program
+        source.dispatchEvent(new InputEvent('input'))
+      },program)
+      assert.equal(await source.inputValue(),program)
+      for (const [style,first,second] of [[1,'endswith','startswith'],[2,'endsWith','startsWith'],[3,'HasSuffix','HasPrefix']]) {
+        await page.locator('[data-style="'+style+'"]').click()
+        await page.waitForFunction(name => {
+          const reading = document.querySelector('#reading')
+          return reading.getAttribute('aria-busy')==='false' && reading.textContent.includes(name)
+        },second)
+        await place(program.indexOf('ends_with')+1)
+        assert.deepEqual(await words(),[first],url)
+        await place(program.indexOf('starts_with')-1)
+        await source.press('ArrowRight')
+        await page.waitForFunction(word => [...(CSS.highlights.get('reading-word') ?? [])].some(range=>range.toString()===word),second)
+        assert.deepEqual(await words(),[second],url)
+        await place(program.indexOf('||'))
+        assert.deepEqual(await words(),[],url)
+        assert(await page.locator('#reading > .peer').count(),url)
+      }
+      await place(program.indexOf('starts_with')+1)
+      await page.locator('#reading > span').first().hover()
+      assert.deepEqual(await words(),[],url)
+      await page.locator('#reset').click()
+      const preset = await source.inputValue()
+      await place(preset.indexOf('main')+1)
+      assert.deepEqual(await words(),['main'],url)
+      const tag = preset.indexOf('tag:')+1
+      await place(tag)
+      assert.deepEqual(await words(),['tag','tag'],url)
+      assert(await page.evaluate(() => {
+        const [first,second] = CSS.highlights.get('reading-word')
+        return first.compareBoundaryPoints(Range.START_TO_START,second)!==0
+      }))
+      const edited = await source.evaluate(source => {
+        const end = source.value.length
+        source.setRangeText('\n// keep the caret',end,end,'preserve')
+        source.dispatchEvent(new InputEvent('input'))
+        return [source.selectionStart,CSS.highlights.has('reading-word')]
+      })
+      assert.deepEqual(edited,[tag,false],url)
+      assert.deepEqual(errors,[])
+    } finally { await page.close() }
+  }
+  const fallback = await browser.newPage(), errors = []
+  fallback.on('pageerror',error=>errors.push(String(error)))
+  try {
+    await fallback.addInitScript(() => Object.defineProperty(CSS,'highlights',{value:undefined}))
+    await fallback.goto(origin+'/play/')
+    await fallback.locator('#source').evaluate((source,program) => {
+      source.value = program
+      source.dispatchEvent(new InputEvent('input'))
+    },program)
+    await fallback.waitForFunction(() => {
+      const reading = document.querySelector('#reading')
+      return reading.getAttribute('aria-busy')==='false' && reading.textContent.includes('startswith')
+    })
+    await fallback.locator('#source').evaluate((source,offset) => {
+      source.focus()
+      source.setSelectionRange(offset,offset)
+      source.dispatchEvent(new Event('selectionchange'))
+    },program.indexOf('starts_with')+1)
+    assert(await fallback.locator('#reading > .peer').count())
+    assert.deepEqual(errors,[])
+  } finally { await fallback.close() }
+  console.log('SITE_READER_WORDS_OK exact translated words and row fallback in all three editions')
+}
+
+module.exports = async function readerChecks(browser,origin) {
+  await readQueue(browser,origin)
+  await checkWords(browser,origin)
+}
+module.exports.checkWords = checkWords
