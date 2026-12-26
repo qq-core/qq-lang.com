@@ -16,7 +16,7 @@ export function build(repo, qq, view, header, arrow) {
   try {
     const src = join(stage, 'selfhost', 'src')
     const std = join(stage, 'std')
-    cpSync(join(repo, 'selfhost', 'src'), src, {recursive: true})
+    cpSync(join(repo, 'selfhost'), join(stage, 'selfhost'), {recursive: true, verbatimSymlinks: true})
     cpSync(join(repo, 'std'), std, {recursive: true})
     for (const file of ['play.qq', 'play_std.qq']) copyFileSync(here(file), join(src, file))
     // Resolve private helpers with the same compiler that builds the playground.
