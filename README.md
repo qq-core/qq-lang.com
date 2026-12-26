@@ -47,7 +47,7 @@ export GOTOOLCHAIN=go1.27.5
 taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json > ../results.json
 ```
 
-Keep `QQ_BIN` and `GOTOOLCHAIN` set. From the `qq-lang.com` checkout beside `qq`, run the collector with the full compiler revision used for the measurement. If the compiler checkout changed after measurement, replace the final argument with the full revision that produced the run.
+Keep `QQ_BIN` and `GOTOOLCHAIN` set. From the compiler checkout, enter the adjacent `qq-lang.com` checkout and run the collector with the full compiler revision used for the measurement. If the compiler checkout changed after measurement, replace the final argument with the full revision that produced the run.
 
 ```sh
 cd ../qq-lang.com
