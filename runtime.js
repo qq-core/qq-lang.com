@@ -1,3 +1,4 @@
+const browserFiles={"compiler.wasm":"compiler.wasm?v=40d9dc2bdb0d","worker.js":"worker.js?v=c2d7af87d11e","reader.wasm":"reader.wasm?v=7b85e0971845","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=f691175f5568"}
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
 function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
@@ -59,7 +60,7 @@ async function assets(name) {
   const compiler = name === 'compiler'
   const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
   async function download(file) {
-    const response = await fetch(file+'?v=4', {mode:'same-origin'})
+    const response = await fetch(browserFiles[file], {mode:'same-origin'})
     if (!response.ok) throw new Error('Could not load '+file)
     return response
   }
