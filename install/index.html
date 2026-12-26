@@ -25,7 +25,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.19</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.20</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -38,9 +38,9 @@
 
 <main class="wrap docs install-page">
 <div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/" aria-current="page">Installation</a><a href="editor/">VS Code</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="guide/">Cheatsheet</a><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents" open><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="install/#first">Run a program</a><a href="install/#agents">Agents and CI</a><a href="install/#updates">Updates</a><a href="install/#downloads">Downloads</a><a href="install/#remove">Uninstall</a></div></details></div>
-<article id="main" tabindex="-1"><h1>Install qq v0.8.19</h1>
+<article id="main" tabindex="-1"><h1>Install qq v0.8.20</h1>
 <p>Get the compiler, standard library and language server together. They live in <code>~/.qq</code> by default. You don’t need administrator access.</p>
-<div class="setup" data-version="0.8.19" hidden>
+<div class="setup" data-version="0.8.20" hidden>
   <div class="setup-options">
     <div class="styles" role="group" aria-label="Choose an operating system">
       <button data-os="macos">macOS</button>
@@ -61,7 +61,7 @@
 </div>
 <noscript><p><a href="install/#downloads">Download qq for macOS, Linux or Windows</a> or <a href="contributing/#build-and-test">build from source</a>.</p></noscript>
 
-<p><a href="https://github.com/qq-core/qq/blob/704337ec9ef8f248f4fe65e3097a9a7d29c57d7a/scripts/install.sh">Read the shell script</a> · <a href="https://github.com/qq-core/qq/blob/704337ec9ef8f248f4fe65e3097a9a7d29c57d7a/scripts/install.ps1">Read the PowerShell script</a> · <a href="install/#downloads">Download an archive</a></p>
+<p><a href="https://github.com/qq-core/qq/blob/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/scripts/install.sh">Read the shell script</a> · <a href="https://github.com/qq-core/qq/blob/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/scripts/install.ps1">Read the PowerShell script</a> · <a href="install/#downloads">Download an archive</a></p>
 <h2 id="first">Run a program</h2>
 <p>Start in an empty directory. The built-in interpreter lets you run the program and its test without a C compiler.</p>
 <div class="shell">
@@ -85,20 +85,20 @@ qq run -t interp -- hello</pre>
 <ul id="update-commands">
   <li><code>qq <span>update --check --json</span></code> shows the installed version and the latest release without installing anything.</li>
   <li><code>qq update</code> installs the latest release.</li>
-  <li><code>qq <span>update --version 0.8.19</span></code> installs that exact version.</li>
+  <li><code>qq <span>update --version 0.8.20</span></code> installs that exact version.</li>
 </ul>
 <p>Close running language servers before updating. The installer checks the archive’s SHA-256 against the release, runs the new compiler and checks that it can find its library before replacing the old copy. If Windows keeps the old executable open, the next install or update retries cleanup.</p>
 <p>If the installer reports a legacy installation, run <code>sh scripts/install.sh --uninstall --modify-path</code> from the old checkout, then install again. Include the original <code>--prefix DIR</code> if you used one.</p>
 <h2 id="downloads">Downloads</h2>
-<p><a href="https://github.com/qq-core/qq/releases/tag/v0.8.19">v0.8.19 notes</a> · <a href="https://github.com/qq-core/qq/releases/download/v0.8.19/SHA256SUMS.txt">Checksums</a> · <a href="https://github.com/qq-core/qq/releases">All releases</a></p>
+<p><a href="https://github.com/qq-core/qq/releases/tag/v0.8.20">v0.8.20 notes</a> · <a href="https://github.com/qq-core/qq/releases/download/v0.8.20/SHA256SUMS.txt">Checksums</a> · <a href="https://github.com/qq-core/qq/releases">All releases</a></p>
 <div tabindex="0" class="scroll-table"><table><thead><tr><th>System</th><th>Processor</th><th>Download</th></tr></thead><tbody>
-<tr><td>macOS</td><td>Apple Silicon</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.19/qq-v0.8.19-aarch64-macos.tar.gz" aria-label=".tar.gz for macOS Apple Silicon, qq v0.8.19">.tar.gz</a></td></tr><tr><td>Linux</td><td>x86-64</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.19/qq-v0.8.19-x86_64-linux.tar.gz" aria-label=".tar.gz for Linux x86-64, qq v0.8.19">.tar.gz</a></td></tr><tr><td>Linux</td><td>ARM64</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.19/qq-v0.8.19-aarch64-linux.tar.gz" aria-label=".tar.gz for Linux ARM64, qq v0.8.19">.tar.gz</a></td></tr><tr><td>Windows</td><td>x86-64</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.19/qq-v0.8.19-x86_64-windows.zip" aria-label=".zip for Windows x86-64, qq v0.8.19">.zip</a></td></tr>
+<tr><td>macOS</td><td>Apple Silicon</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.20/qq-v0.8.20-aarch64-macos.tar.gz" aria-label=".tar.gz for macOS Apple Silicon, qq v0.8.20">.tar.gz</a></td></tr><tr><td>Linux</td><td>x86-64</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.20/qq-v0.8.20-x86_64-linux.tar.gz" aria-label=".tar.gz for Linux x86-64, qq v0.8.20">.tar.gz</a></td></tr><tr><td>Linux</td><td>ARM64</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.20/qq-v0.8.20-aarch64-linux.tar.gz" aria-label=".tar.gz for Linux ARM64, qq v0.8.20">.tar.gz</a></td></tr><tr><td>Windows</td><td>x86-64</td><td><a href="https://github.com/qq-core/qq/releases/download/v0.8.20/qq-v0.8.20-x86_64-windows.zip" aria-label=".zip for Windows x86-64, qq v0.8.20">.zip</a></td></tr>
 </tbody></table></div>
 <p>Extract the archive and keep <code>bin</code> and <code>std</code> together. From the extracted directory, run <code>sh scripts/install.sh</code> or <code>.\scripts\install.ps1</code> for a local install. Add <code>--modify-path</code> or <code>-ModifyPath</code> to set up your user PATH.</p>
 <p>If your Windows policy blocks PowerShell scripts, extract the zip and run <code>.\bin\qq.exe</code> directly. Replace the extracted folder to update a portable copy.</p>
 <p>For other hosts, try the <a href="contributing/#build-and-test">Rust bootstrap compiler</a> or <a href="play/">the playground</a>. The <a href="reference/#compilers--targets">target list</a> covers the platforms qq can build for.</p>
 <h3 id="vscode">VS Code</h3>
-<p><a href="https://github.com/qq-core/qq/releases/download/v0.8.19/qq-v0.8.19.vsix">Download qq-v0.8.19.vsix</a>. In the Extensions view, choose <strong>Install from VSIX…</strong> and select the file. <a href="editor/#try-it">Try the editor</a></p>
+<p><a href="https://github.com/qq-core/qq/releases/download/v0.8.20/qq-v0.8.20.vsix">Download qq-v0.8.20.vsix</a>. In the Extensions view, choose <strong>Install from VSIX…</strong> and select the file. <a href="editor/#try-it">Try the editor</a></p>
 <h2 id="remove">Uninstall</h2>
 <p>These commands remove the default SDK and its PATH entry. If you chose another directory, replace <code>~/.qq</code> or <code>$HOME\.qq</code> with that directory. Your projects and the package cache in <code>~/.qq/pkg</code> stay where they are.</p>
 <h3>macOS and Linux</h3>

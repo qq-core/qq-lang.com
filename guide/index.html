@@ -25,7 +25,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.19</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.20</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -38,7 +38,7 @@
 
 <main class="wrap docs guide-page">
 <div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">VS Code</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="guide/" aria-current="page">Cheatsheet</a><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents" open><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="guide/#write-and-test-a-program">Write and test</a><a href="guide/#names-and-types">Names and types</a><a href="guide/#expressions-and-control-flow">Control flow</a><a href="guide/#ownership-and-effects">Ownership and effects</a><a href="guide/#standard-library">Standard library</a><a href="guide/#projects-and-dependencies">Projects and dependencies</a><a href="guide/#find-code-and-check-changes">Inspect changes</a></div></details></div>
-<article id="main" tabindex="-1"><div class="doc-top"><h1 id="qq-v0819-cheatsheet">Language cheatsheet</h1><a href="ai.txt">Plain text</a></div>
+<article id="main" tabindex="-1"><div class="doc-top"><h1 id="qq-v0820-cheatsheet">Language cheatsheet</h1><a href="ai.txt">Plain text</a></div>
 <p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
 <h2 id="write-and-test-a-program">Write and test a program</h2>
 <p>Save this as <code>sample.qq</code>. It reads a name and a time in milliseconds.</p>
@@ -126,7 +126,7 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
 <li><code>qq serve FILE</code> reuses compiler state. Send one UTF-8 request per line (≤4096 bytes before LF). Read one JSON reply per line. Use <code>c</code>, <code>s</code>, <code>x NAME -b 512</code>, <code>safety</code>, <code>cost [--fn NAME]</code>, <code>refs NAME</code>, <code>impact NAME --tests</code>, <code>ownership NAME [--full]</code> or <code>find WORDS</code>. Paste names without shell quotes. Close stdin to finish.</li>
 <li><code>qq build -t native --release -o app FILE</code> uses Clang. C-linked targets accept <code>-L DIR</code> and <code>-l LIB</code> for linker paths and libraries. <code>--release</code> keeps unproved bounds, <code>req</code> and <code>ens</code> checks. It skips loop invariants (<code>inv</code>). <code>qq help build</code> covers direct targets, Wasm and C libraries. <a href="reference/">Rules</a> · <a href="stability/">Tool contracts</a>.</li>
 </ul>
-<p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/704337ec9ef8f248f4fe65e3097a9a7d29c57d7a/ai.txt">qq 704337e</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.19/ai.txt">v0.8.19 release</a></p></article>
+<p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/e855b7bb59c596c9d6ba4ce84663eda74f8431dc/ai.txt">qq e855b7b</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.20/ai.txt">v0.8.20 release</a></p></article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
