@@ -10,7 +10,7 @@ const chapters = {
 const titles = Object.assign({}, ...Object.values(chapters), {
   docs:'Documentation', editor:'qq for VS Code', tour:'Extract links from HTML', guide:'Language cheatsheet'
 })
-const wide = new Set(['docs','library','benchmarks'])
+const wide = new Set(['docs','library','benchmarks','examples'])
 const directory = new Set(['docs','examples','editor','guide','agents'])
 const short = {
   'write-and-test-a-program':'Write and test', 'expressions-and-control-flow':'Control flow',

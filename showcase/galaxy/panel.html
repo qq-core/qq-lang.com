@@ -1,0 +1,24 @@
+<div class="stage">
+  <canvas id="screen" aria-label="Galaxy simulation. Arrow keys rotate. Plus and minus zoom. Space pauses or plays." aria-describedby="gesture" tabindex="0"></canvas>
+  <div class="readout"><span id="tracers"></span><span id="rate"></span></div>
+  <span id="gesture">Drag to pull stars</span>
+  <button id="expand" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+</div>
+<div class="bar">
+  <div class="transport">
+    <button id="pause" class="primary" type="button"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path id="symbol" d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg> <span id="action">Pause</span></button>
+    <button id="restart" type="button" title="Restart" aria-label="Restart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3v7h7M4 10a8.3 8.3 0 1 1 2.4 8"/></svg></button>
+  </div>
+  <div role="group" aria-label="Orbit" id="encounter">
+    <button type="button" aria-pressed="true" id="collision">Collision</button>
+    <button type="button" aria-pressed="false" id="flyby">Flyby</button>
+    <button type="button" aria-pressed="false" id="spiral">Spiral</button>
+  </div>
+  <div role="group" aria-label="Drag to" id="tool">
+    <button type="button" aria-pressed="true" id="pull">Pull stars</button>
+    <button type="button" aria-pressed="false" id="rotate">Rotate</button>
+  </div>
+  <div class="speed">
+    <label for="speed">Speed</label><input id="speed" type="range" min="0.1" max="3" value="1" step="0.1"><output for="speed">1×</output>
+  </div>
+</div>

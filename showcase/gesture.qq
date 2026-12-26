@@ -1,0 +1,56 @@
+/// Coordinates are canvas pixels. Keep capture by pointer ID, even if the first
+/// finger lifts and a third finger takes its place.
+import std/web
+import std/math
+
+struct Finger: id word,x,y f64
+struct Drag: dx,dy,scale f64
+
+struct Track:
+ a,b Finger
+ count word
+ pinched bool
+
+Track.pull() bool: count==1&&!pinched
+
+Track.update(kind,id word,x,y f64) ?Drag:
+ next=Finger{id,x,y}
+ if kind==web.PTR_DOWN:
+  if count==0:
+   a=next
+   pinched=false
+   count=1
+  elif count==1&&id!=a.id:
+   b=next
+   pinched=true
+   count=2
+  return none
+ if count==0: return none
+ if a.id!=id:
+  if count!=2||b.id!=id: return none
+  previous=a
+  a=b
+  b=previous
+ if kind==web.PTR_UP||kind==web.PTR_CANCEL:
+  a=b
+  count--
+  return none
+ old=a
+ a=next
+ if count==1: return Drag{x-old.x,y-old.y,1}
+ before=math.max_f(2,math.hypot(old.x-b.x,old.y-b.y))
+ after=math.max_f(2,math.hypot(x-b.x,y-b.y))
+ Drag{0,0,after/before}
+
+test "pinching never pulls a star when one finger lifts":
+ t=Track{}
+ _=t.update(web.PTR_DOWN,11,0,0)
+ assert(t.pull())
+ _=t.update(web.PTR_DOWN,77,20,0)
+ m=t.update(web.PTR_MOVE,77,30,0) else {assert(false);return}
+ assert(m.scale==1.5)
+ _=t.update(web.PTR_CANCEL,11,0,0)
+ assert(!t.pull())
+ _=t.update(web.PTR_UP,77,30,0)
+ _=t.update(web.PTR_DOWN,88,10,5)
+ assert(t.pull()&&t.a.id==88)

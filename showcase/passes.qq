@@ -1,0 +1,54 @@
+import std/web
+import std/webgl: Context,Program
+import std/webgl_const as gl
+
+_attach(g Context,p Program,kind word,text str) bool uses io alloc:
+ s=g.create_shader(kind)
+ if !s.valid(): return false
+ defer: g.delete_shader(s)
+ g.shader_source(s,text)
+ g.compile_shader(s)
+ if g.get_shader_parameter(s,gl.COMPILE_STATUS)==0:
+  use log=g.get_shader_info_log(s)
+  web.log(log)
+  return false
+ g.attach_shader(p,s)
+ true
+
+/// Optional varyings capture interleaved vertex data for the next frame.
+link(g Context,vertex,fragment str,varyings str="") Program uses io alloc:
+ p=g.create_program()
+ if !p.valid(): return p
+ if _attach(g,p,gl.VERTEX_SHADER,vertex)&&_attach(g,p,gl.FRAGMENT_SHADER,fragment):
+  if varyings.len>0: g.transform_feedback_varyings(p,varyings,gl.INTERLEAVED_ATTRIBS)
+  g.link_program(p)
+  if g.get_program_parameter(p,gl.LINK_STATUS)!=0:
+   g.use_program(p)
+   return p
+  use log=g.get_program_info_log(p)
+  web.log(log)
+ g.delete_program(p)
+ Program{}
+
+const VERTEX=r"#version 300 es
+layout(location=0) in vec2 corner;
+out vec2 uv;
+void main(){
+    uv = 2.0*corner;
+    gl_Position = vec4(uv*2.0-1.0,0.0,1.0);
+}"
+
+/// Feed attribute zero to avoid desktop GL emulation. The ring pass batches 256 shards.
+triangles(g Context,batch bool=false) bool uses io:
+ buf=g.create_buffer()
+ if !buf.valid(): return false
+ g.bind_buffer(gl.ARRAY_BUFFER,buf)
+ corners byte[6]=[0,0,1,0,0,1]
+ if batch:
+  vertices byte[256*6]
+  for i..vertices.len: vertices[i]=corners[i%6]
+  g.buffer_data(gl.ARRAY_BUFFER,vertices[..],gl.STATIC_DRAW)
+ else: g.buffer_data(gl.ARRAY_BUFFER,corners[..],gl.STATIC_DRAW)
+ g.vertex_attrib_pointer(0,2,gl.UNSIGNED_BYTE,false,0,0)
+ g.enable_vertex_attrib_array(0)
+ true

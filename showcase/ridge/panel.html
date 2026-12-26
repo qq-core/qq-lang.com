@@ -1,0 +1,47 @@
+<div class="stage">
+  <canvas id="screen" tabindex="0" aria-label="Mountain route map. Drag or use arrow keys to orbit, plus and minus to zoom. Pick land or a named summit to find a route from camp.">This map needs WebGL 2.</canvas>
+  <div id="landmarks">
+    <button class="pin" data-peak="0"><span>Sable</span></button>
+    <button class="pin" data-peak="1"><span>Meridian</span></button>
+    <button class="pin" data-peak="2"><span>Kestrel</span></button>
+    <span class="pin camp"><span>Camp</span></span>
+    <span class="pin" id="custom"><span>Waypoint</span></span>
+    <span id="traveller"></span>
+  </div>
+  <div class="map-tools">
+    <button id="near" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+    <button id="far" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+    <button id="lines" title="Elevation contours" aria-label="Elevation contours" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 14c3 0 4-5 5-7 2-4 5-5 9-5M2 19c6-1 6-7 10-10 3-3 5-2 10-3M8 22c3-2 5-8 8-10 2-1 4-1 6-1M15 22c1-3 3-6 7-6"/></svg></button>
+    <button id="reset" title="Reset view and route" aria-label="Reset view and route"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7"/></svg></button>
+    <button id="expand" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  </div>
+  <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 32 32"><path fill="#fffce7" d="M16 3 21 17 16 15 11 17Z"/><path fill="#5c8a83" d="M16 29 11 17 16 15 21 17Z"/></svg></div>
+  <p id="guide" role="status">Drag to orbit · Pick land to reroute</p>
+</div>
+<div class="bar">
+  <button class="primary" id="fly">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3 17 10 5 17Z"/></svg>
+    <span>Fly route</span>
+  </button>
+  <label class="chosen">
+    <select id="destination" aria-label="Destination">
+      <option value="0">Sable</option>
+      <option value="1" selected>Meridian</option>
+      <option value="2">Kestrel</option>
+      <option value="4" disabled hidden>Waypoint</option>
+    </select>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+  </label>
+  <div class="stats">
+    <span title="Trail length"><span class="meaning">Trail length</span><svg viewBox="0 0 24 24"><path d="M6 17h12a3 3 0 0 0 0-6H7A3 3 0 0 1 7 5h10"/><circle cx="4" cy="17" r="2"/><circle cx="19" cy="5" r="2"/></svg><span id="km"></span></span>
+    <span title="Total ascent"><span class="meaning">Total ascent</span><svg viewBox="0 0 24 24"><path d="m3 18 7-7 4 4 7-9m-6 0h6v6"/></svg><span id="gain"></span></span>
+  </div>
+  <div id="profile">
+    <svg viewBox="0 0 256 420" preserveAspectRatio="none" aria-hidden="true">
+      <path id="area" fill="var(--rail)"/>
+      <path id="ridge" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position along trail" title="Scrub the flight">
+  </div>
+  <span id="altitude" role="img" title="Elevation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 6-10 3 4 5-9 7 15z"/></svg><span></span></span>
+</div>

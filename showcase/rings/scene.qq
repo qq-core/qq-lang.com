@@ -1,0 +1,203 @@
+const FRAGMENT=r"#version 300 es
+precision highp float;
+uniform sampler2D noiseMap,ringMap,gasMap;
+uniform vec3 eye,forward,right,up;
+uniform vec4 view;
+in vec2 uv;
+out vec4 image;
+
+const vec3 sun = vec3(0.835,0.315,0.45);
+const vec3 oblate = vec3(1.0,1.064,1.0);
+const vec3 tint = vec3(1.0,0.926,0.787);
+const float pi = 3.14159265;
+float pixel;
+float clock;
+float phase;
+float sat(float v){return clamp(v,0.0,1.0);}
+float sq(float v){return v*v;}
+vec4 random4(ivec2 cell) {return texelFetch(noiseMap,cell&255,0);}
+vec3 lane(float radius, float width){
+    float s=(radius-1.1)/1.5;
+    return textureLod(ringMap,vec2(s,0.5),max(0.0,log2(max(width,0.0001)*2730.67))).rgb;
+}
+float shadow(vec3 p) {
+    vec3 q=p*oblate, d=sun*oblate;
+    float t=max(0.0,-dot(q,d)/dot(d,d));
+    return smoothstep(0.995,1.018,length(q+t*d));
+}
+
+vec3 stars(vec2 p,float scale,float density,float power) {
+    vec2 cell=p*scale;
+    vec4 r=random4(ivec2(floor(cell)));
+    if (r.x>density) return vec3(0.0);
+    vec2 v=(fract(cell)-0.16-r.yz*0.68)/scale;
+    float bright=sq(sq(r.w));
+    float size=0.00024+0.00045*bright;
+    float spread=sq(size)+0.34*sq(pixel);
+    float d2=dot(v,v)/spread;
+    float glow=exp(-d2)+0.034*bright*exp(-d2*0.081);
+    return mix(vec3(0.32,0.56,1.0),vec3(1.0,0.74,0.5),r.z)*glow*power*(bright+0.031)*sq(size)/spread;
+}
+vec3 sky(vec3 d){
+    vec2 p=vec2(atan(d.x,d.z),asin(d.y));
+    vec2 pos=d.xy+vec2(0.63,0.27)*d.z;
+    float dust=textureLod(noiseMap,pos.xy*0.024,0.0).x;
+    dust+=0.68*textureLod(noiseMap,pos.xy*0.079,0.0).z;
+    dust+=0.24*textureLod(noiseMap,pos.xy*0.37,0.0).y;
+    float veil=exp(-9.0*abs(d.y+0.57*d.x+0.02*d.z+0.137*dust));
+    vec3 c=vec3(0.00015,0.00023,0.00047)+vec3(0.00089,0.00141,0.0030)*veil*sq(dust);
+    c+=stars(p,81.48733,0.103,0.68)+stars(p+1.23,244.46199,0.032+0.18*veil,0.118);
+    return c;
+}
+vec3 moon(vec3 color,vec3 d,float distance){
+    float angle=2.49+clock*0.024;
+    vec3 center=vec3(7.7*sin(angle),-0.8*sin(angle-2.68),7.7*cos(angle));
+    vec3 offset=center-eye;
+    float t=dot(offset,d);
+    if(t<0.0 || t>distance) return color;
+    vec3 delta=t*d-offset;
+    float h=0.09-dot(delta,delta);
+    if(h<0.0) return color;
+    vec3 n=(delta-d*sqrt(h))/0.3;
+    vec2 p=vec2(atan(n.x,n.z),asin(clamp(n.y,-1.0,1.0)));
+    vec3 rock=textureLod(noiseMap,p*0.021,0.0).xyz-0.5;
+    vec3 grit=textureLod(noiseMap,p*0.138,0.0).xyz-0.5;
+    float albedo=0.8+0.67*rock.x+0.37*grit.y;
+    n=normalize(n+0.079*rock+0.052*grit);
+    vec3 mineral=vec3(0.77,0.68,0.56)*shadow(center)*albedo*sat(dot(n,sun));
+    return mineral+vec3(0.0024,0.0045,0.0061)*sat(dot(n,-center/7.7));
+}
+
+// Let storm cores turn independently of the planet's bulk rotation.
+vec4 vortex(vec4 cloud,vec2 p,vec2 center,vec2 size,float spin,float lod){
+    vec2 q=(p-center)/size;
+    float r=dot(q,q);
+    if(r>0.61) return cloud;
+    float a=spin*clock;
+    float c=cos(a), s=sin(a);
+    vec2 storm=center+size*(mat2(c,s,-s,c)*q);
+    vec2 st=storm/vec2(2.0*pi,pi)+0.5;
+    return mix(cloud,textureLod(gasMap,st,lod),1.0-smoothstep(0.081,0.61,r));
+}
+vec3 gas(vec3 p,vec3 d,float distance){
+    vec3 surface=normalize(p*oblate);
+    vec3 n=normalize(surface*oblate);
+    float mu=sat(dot(n,-d));
+    float lit=dot(n,sun);
+    float lat=asin(clamp(surface.y,-1.0,1.0));
+    float lon=atan(surface.x,surface.z)-clock*0.026;
+    float wind=0.009*sin(lat*43.0+1.6*sin(lat*16.0)+clock*0.31);
+    vec2 weather=vec2(mod(lon+pi,2.0*pi)-pi,lat);
+    vec2 st=(weather+vec2(wind,0.0))/vec2(2.0*pi,pi)+0.5;
+    float lod=log2(max(1.0,distance*pixel*462.0/sqrt(mu+0.035)));
+    vec4 cloud=textureLod(gasMap,st,lod);
+    float height=textureLod(gasMap,st+vec2(0.00029,0.00014),lod).a;
+    float relief=1.0+1.11*(cloud.a-height);
+    cloud=vortex(cloud,weather,vec2(0.341,0.233),vec2(0.207,0.122),0.17,lod);
+    cloud=vortex(cloud,weather,vec2(-0.15,0.238),vec2(0.086,0.063),-0.31,lod);
+    cloud=vortex(cloud,weather,vec2(0.82,-0.18),vec2(0.147,0.08),0.209,lod);
+    float through=1.0;
+    if(p.y<0.0) {
+        float t=-p.y/sun.y;
+        vec3 layer=lane(length(p.xz+t*sun.xz),max(0.002,0.008*t));
+        through=exp(-7.5*layer.r);
+    }
+    vec3 day=cloud.rgb*cloud.rgb*tint*relief;
+    float light=pow(max(0.0,lit+0.047),0.73)*smoothstep(-0.05,0.125,lit);
+    vec3 c=day*light*through*1.66;
+    float bounce=(0.24+0.76*exp(-abs(p.y)*3.2))*sat(0.65+0.67*lit);
+    c+=cloud.rgb*vec3(0.019,0.029,0.045)*bounce;
+    float skyLight=sat((0.18+lit)*1.8);
+    float haze=exp(-4.2*mu)*mix(0.12,1.0,skyLight);
+    c=mix(c,vec3(0.23,0.494,0.85)*mix(0.2,1.0,through),0.85*haze);
+    c+=vec3(0.53,0.86,1.2)*exp(-17.0*mu)*sat(0.12+lit*1.5);
+    c+=vec3(0.99,0.32,0.045)*exp(-abs(lit)*18.0)*through*0.032;
+    return c;
+}
+vec3 ring(vec3 base,vec3 d,float t){
+    vec3 p=eye+t*d;
+    float radius=length(p.xz);
+    if(radius<1.10||radius>2.6) return base;
+    float angle=abs(d.y);
+    float sampleSize=pixel*t;
+    float footprint=sampleSize*length(vec2(1.0,dot(p.xz,d.xz)/(radius*max(angle,0.0001))));
+    vec3 layer=lane(radius,0.62*footprint);
+    float direct=shadow(p);
+    float albedo=layer.g;
+    vec3 ice=mix(vec3(0.44,0.652,0.89),vec3(1.0,0.81,0.577),layer.b);
+    float phaseLight=0.46+0.96*phase+1.84*pow(phase,12.0);
+    float opacity=1.0-exp(-2.2*layer.r/max(angle,0.09));
+    float depth=exp(-3.2*layer.r);
+    float transmission=eye.y>0.0 ? 1.0 : 0.32+0.96*depth;
+    vec3 radiance=ice*albedo*(0.31+0.66*albedo)*phaseLight*transmission;
+    vec3 reflected=vec3(0.024,0.035,0.054)*(0.35+0.65*sat(dot(-normalize(p),sun)));
+    float bounce=0.27*sat(dot(normalize(p),sun))*exp(-1.73*(radius-1.11));
+    vec3 color=radiance*(direct*tint+reflected+bounce*vec3(1.0,0.79,0.54));
+    vec2 trail=vec2(9.0*(atan(p.x,p.z)-clock*0.011),radius*25.0);
+    float grit=textureLod(noiseMap,trail,max(0.0,log2(max(0.001,footprint*1050.0)))).x;
+    color*=1.0+(grit-0.5)*(0.17+1.22*exp(-5.0*t));
+    opacity*=smoothstep(0.034,0.23,t);
+    return mix(base,color,opacity);
+}
+
+void main(){
+    clock=view.z;
+    pixel=2.0*view.w/view.y;
+    vec2 xy=(uv-0.5)*view.xy*pixel;
+    vec3 d=normalize(forward+xy.x*right+xy.y*up);
+    phase=sat(dot(d,sun));
+
+    // Closest point of the ray after transforming the spheroid to a sphere.
+    vec3 q=eye*oblate, v=d*oblate;
+    float mid=max(0.0,-dot(q,v)/dot(v,v));
+    vec3 nearPoint=q+mid*v;
+    float h=1.0-dot(nearPoint,nearPoint);
+    float aa=1.25*pixel*mid;
+    float distance=1e5;
+    vec3 col=vec3(0.0);
+    if(h<=aa){
+        col=moon(sky(d),d,distance);
+        float altitude=max(0.0,-h);
+        float edgeLight=0.041+sat(dot(nearPoint,sun)*1.37+0.097);
+        col+=edgeLight*(vec3(0.32,0.687,1.4)*exp(-altitude*113.0)
+                      +vec3(0.015,0.052,0.146)*exp(-altitude*18.0));
+    }
+    if(h>=-aa){
+        distance=mid-sqrt(max(0.0,h)/dot(v,v));
+        vec3 color=gas(eye+d*distance,d,distance);
+        col=mix(col,color,smoothstep(-aa,aa,h));
+    }
+
+    // Apparent solar disc, atmospheric aureole and diffraction.
+    float sunVisible=shadow(eye)*smoothstep(0.17,0.89,dot(sun,d));
+    vec3 separation=d-sun;
+    float r=length(separation);
+    if(r<1.3){
+        if(h<=0.0){
+            col+=vec3(1.0,0.71,0.39)*(1.0-smoothstep(0.009,0.012,r))*9.0;
+            col+=vec3(1.0,0.324,0.086)*exp(-r*12.0-abs(h)*41.0)*0.43;
+        }
+        col+=vec3(1.0,0.61,0.31)*sunVisible*(0.00176/(0.00054+r*r)+0.037*exp(-4.0*r));
+    }
+    if(phase>0.61){
+        float arc=pow(phase,38.0)*(1.0-0.47*sunVisible);
+        col+=arc*(vec3(0.97,0.39,0.086)*exp(-abs(h)*63.0)+vec3(0.074,0.022,0.003)*exp(-abs(h)*12.0));
+    }
+    float t=-eye.y/d.y;
+    if(t>0.0 && t<distance) col=ring(col,d,t);
+    if(abs(eye.y)<0.16){
+        float ice=lane(length(eye.xz),0.036).r;
+        float dust=exp(-56.0*abs(eye.y+d.y*0.27))+0.55*exp(-49.0*abs(eye.y+d.y*0.13));
+        vec3 scatter=vec3(0.44,0.43,0.387)*(0.12+0.73*sunVisible+0.13*shadow(eye));
+        col=mix(col,scatter,ice*dust*0.41*(1.0-smoothstep(0.075,0.16,abs(eye.y))));
+    }
+    if(r<1.3){
+        float spread=abs(dot(separation,up));
+        col+=vec3(1.0,0.714,0.467)*sunVisible*(exp(-r*21.0)+0.124*exp(-r*5.4-spread*370.0));
+    }
+
+    col*=1.04-0.54*dot(uv-0.5,uv-0.5);
+    vec3 film=sqrt(col*(1.0+0.27*col)/(1.0+0.86*col));
+    film+=(random4(ivec2(gl_FragCoord.xy)).r-0.5)*0.011;
+    image=vec4(film,1.0);
+}"

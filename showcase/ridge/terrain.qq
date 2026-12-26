@@ -1,0 +1,118 @@
+/// A one-unit triangular mesh around the lake with progressively wider cells in the distance.
+import std/math: abs_f32,clamp_f32,floor_f32,round_f32,sqrt_f32,smoothstep_f32,lerp_f32
+import std/math3d: Vec3
+
+N=257
+COUNT=N*N
+RADIUS=76
+CAMP=161*N+111
+mut _ground f32[COUNT]
+
+hash(x word) f32:
+ h=(x^(x>>16))*0x7feb352d
+ h=(h^(h>>15))*0x846ca68b
+ ((h^(h>>16))&0xffffff) as f32/16777216
+
+noise(x,z f32) f32:
+ u=floor_f32(x)
+ v=floor_f32(z)
+ key=(u as i32 as word)+(v as i32 as word)*104729
+ a=lerp_f32(hash(key),hash(key+1),x-u)
+ b=lerp_f32(hash(key+104729),hash(key+104730),x-u)
+ lerp_f32(a,b,z-v)*2-1
+
+_ridge(x,z f32) f32: 0.39-abs_f32(noise(x,z))
+
+length(x,z f32) f32: sqrt_f32(x*x+z*z)
+
+_summit(x,z,height,side,front f32) f32:
+ height-length(x*side,z*front)
+
+_relief(x,z f32) f32:
+ // Warp the spurs before cutting finer gullies into the rock.
+ u=x+noise(x*0.081,z*0.085)*4+noise(z*0.16,x*0.16)*1.5
+ v=z+noise(18+x*0.057,z*0.075)*5+noise(x*0.13,z*0.16)*1.6
+ h=_summit(u-15,v+27,39,1.48,1.29)
+ h max=_summit(u-26,v+24,30,1.1,1.22)
+ h max=_summit(u-5,v+36,29,0.96,1.1)
+ h max=_summit(u-35,v+10,17,0.96,0.84)
+ h max=_summit(u+42,v+31,32,1.05,0.79)
+ h max=_summit(u+34,v+26,23,1.16,0.91)
+ h max=_summit(u+56,v+9,21,0.68,0.72)
+ h max=_summit(u+30,v-3,11,0.61,0.52)
+ h max=_summit(u-54,v+7,29,1.16,0.96)
+ h max=_summit(u-51,v-22,16,0.68,0.64)
+ h max=_summit(u+44,v-47,15,0.82,0.6)
+ h max=_summit(u-37,v-53,12,0.7,0.8)
+ h max=_summit(u+17,v-81,14,0.72,0.68)
+ h max=_summit(u+18,v+66,18,0.92,0.52)
+ h max=_summit(u+71,v+62,33,1.1,0.96)
+ h max=_summit(u-60,v+58,30,0.81,0.69)
+ h max=2.4+noise(u*0.048+33,v*0.048)*3.1+noise(u*0.12,v*0.12)*1.4
+ coast=length(u*0.77,(v-15)*0.92)-15
+ coast min=length((u-17)*1.6,(v-36)*0.52)-10
+ coast min=length((u-6)*1.6,(v-61)*0.62)-6
+ coast min=length((u-11)*2,(v-52)*1.1)-6
+ coast max=2.8-length((u-4)*0.72,(v-12)*1.18)
+ coast min=length((u+10)*1.08,(v+5)*0.6)-7
+ h min=0.44*coast+0.026*coast*abs_f32(coast)+14*smoothstep_f32(4,21,coast)
+ mountains=smoothstep_f32(3,14,h)
+ ravine=_ridge(x*0.12,z*0.093)*4.4+_ridge(x*0.21+2,z*0.22)*2.6
+ h+=mountains*(ravine+_ridge(x*0.48,z*0.45)*1.6)+noise(x*0.32,z*0.32)*0.41
+ h max=-3.2
+ h
+
+_height(x,z f32) f32:
+ d=length(x,z)
+ h f32=0
+ if d<97: h=_relief(x,z)
+ if d>68:
+  scale=1+d*0.003
+  p=x/scale
+  q=z/scale
+  ridge=10+noise(p*0.043,q*0.063)*6+_ridge(p*0.081,q*0.076)*11+_ridge(p*0.18,q*0.16)*7
+  h=lerp_f32(h,ridge*scale*0.86,smoothstep_f32(68,97,d))
+ lerp_f32(3.45,h,smoothstep_f32(2,4.2,length(x+17,z-33)))
+
+_axis(i uint) f32:
+ x=i as f32-128
+ a=abs_f32(x)-80
+ if a<=0: return x
+ if x>0: x+a*a*0.11 else: x-a*a*0.11
+
+populate(i uint) uses state: _ground[i]=_height(_axis(i%N),_axis(i/N))
+
+alt(i uint) f32 uses state: _ground[i]
+
+point(i uint) Vec3 uses state: .{_axis(i%N),_ground[i],_axis(i/N)}
+
+cell(x,z f32) uint:
+ u=round_f32(clamp_f32(x,-RADIUS,RADIUS)+128) as uint
+ v=round_f32(clamp_f32(z,-RADIUS,RADIUS)+128) as uint
+ v*N+u
+
+peak(k word) uint uses state:
+ seed=if k==0: cell(-42,-31) elif k==1: cell(15,-27) else: cell(54,-7)
+ best=seed
+ for row..17:
+  for col..17:
+   i=seed+(row-8)*N+col-8
+   if alt(i)>alt(best): best=i
+ best
+
+// Invert the widening grid for cameras outside the walkable area.
+_grid(x f32) f32:
+ a=abs_f32(x)
+ if a<=80: return x+128
+ d=(sqrt_f32(1+0.44*(a-80))-1)/0.22+80
+ clamp_f32(if x<0: 128-d else: 128+d,0,255.999)
+
+// Interpolate the same two triangles used to draw each cell.
+surface(x,z f32) f32 uses state:
+ u=_grid(x)
+ v=_grid(z)
+ i=(v as uint)*N+u as uint
+ a=u-floor_f32(u)
+ b=v-floor_f32(v)
+ if a+b<1: return (1-a-b)*alt(i)+a*alt(i+1)+b*alt(i+N)
+ (a+b-1)*alt(i+N+1)+(1-a)*alt(i+N)+(1-b)*alt(i+1)

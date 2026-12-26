@@ -1,0 +1,120 @@
+/// Full-screen WebGL2 passes. Allocate textures and resolve uniforms only at setup.
+import std/web
+import passes
+import std/webgl
+import std/webgl_const as gl
+
+mut _g webgl.Context
+
+struct Pass:
+ code webgl.Program
+ info,jets,count webgl.Uniform
+
+struct Target:
+ image webgl.Texture
+ fb webgl.Framebuffer
+ w,h i32
+
+struct Pair: front,back Target
+
+const _HEADER=r"#version 300 es
+precision highp float;
+precision highp sampler2D;
+in vec2 uv;
+out vec4 result;
+uniform sampler2D a, b;
+uniform vec4 info;
+uniform vec4 jets[20];
+uniform int count;
+#define extent info.xy
+#define dt info.z
+#define param info.w
+vec2 texel(sampler2D t){ return 1. / vec2(textureSize(t, 0)); }
+"
+
+open(canvas web.El,lost,restored fn()) bool uses io state:
+ _g=webgl.open_with(canvas,webgl.Options{power_preference=gl.HIGH_PERFORMANCE})
+ if !_g.valid()||!passes.triangles(_g): return false
+ _g.on_lost(lost)
+ _g.on_restored(restored)
+ _g.get_extension("EXT_color_buffer_float")||_g.get_extension("EXT_color_buffer_half_float")
+
+compile(source str) ?Pass uses io state alloc:
+ frag=str.buf_from(_HEADER)
+ frag.push(source)
+ p=passes.link(_g,passes.VERTEX,frag)
+ if !p.valid(): return none
+ for i,name in ["a","b"]:
+  u=_g.get_uniform_location(p,name)
+  if u.valid(): _g.uniform1i(u,i as i32)
+ .{p,_g.get_uniform_location(p,"info"),_g.get_uniform_location(p,"jets[0]"),_g.get_uniform_location(p,"count")}
+
+screen(w,h i32) ?Target uses io state:
+ if !_g.resize(w as word,h as word): return none
+ Target{=w h}
+
+Target.fit(width,height i32,format word,copy bool=false) bool uses io state:
+ if w==width&&h==height: return true
+ t=_g.create_texture()
+ f=_g.create_framebuffer()
+ if !t.valid()||!f.valid(): return false
+ _g.bind_texture(gl.TEXTURE_2D,t)
+ _g.tex_storage_2d(gl.TEXTURE_2D,1,format,width,height)
+ _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
+ _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR as i32)
+ _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE as i32)
+ _g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE as i32)
+ _g.bind_framebuffer(gl.FRAMEBUFFER,f)
+ _g.framebuffer_texture_2d(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0)
+ if _g.check_framebuffer_status(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE: return false
+ if fb.valid():
+  if copy:
+   _g.bind_framebuffer(gl.READ_FRAMEBUFFER,fb)
+   _g.blit_framebuffer(0,0,w,h,0,0,width,height,gl.COLOR_BUFFER_BIT,gl.LINEAR)
+  _g.delete_framebuffer(fb)
+  _g.delete_texture(image)
+ *self=Target{t,f,width,height}
+ true
+
+Pair.fit(w,h i32,format word) bool uses io state:
+ front.fit(w,h,format,true)&&back.fit(w,h,format)
+
+Pair.swap():
+ old=front
+ front=back
+ back=old
+
+Target.clear() uses io state:
+ _g.bind_framebuffer(gl.FRAMEBUFFER,fb)
+ _g.clear(gl.COLOR_BUFFER_BIT)
+
+bind(unit word,t Target) uses io state:
+ _g.active_texture(gl.TEXTURE0+unit)
+ _g.bind_texture(gl.TEXTURE_2D,t.image)
+
+Pass.start() uses io state: _g.use_program(code)
+
+Pass.inputs(data const []f32) uses io state:
+ _g.uniform1i(count,(data.len/8) as i32)
+ if data.len!=0: _g.uniform4fv(jets,data)
+
+Pass.params(x,y,z,w f32) uses io state:
+ _g.uniform4f(info,x,y,z,w)
+
+draw(dst Target) uses io state:
+ _g.viewport(0,0,dst.w,dst.h)
+ _draw(dst.fb)
+
+_draw(fb webgl.Framebuffer):
+ _g.bind_framebuffer(gl.FRAMEBUFFER,fb)
+ _g.draw_arrays(gl.TRIANGLES,0,3)
+
+Pair.iterate(iterations uint) uses io state:
+ _g.active_texture(gl.TEXTURE0)
+ _g.viewport(0,0,back.w,back.h)
+ for _..iterations:
+  _g.bind_texture(gl.TEXTURE_2D,front.image)
+  _draw(back.fb)
+  swap()
+
+ok() bool uses io state: _g.get_error()==gl.NO_ERROR

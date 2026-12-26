@@ -1,0 +1,160 @@
+/// Plan the moving camera only when a new route is chosen.
+import std/math3d: Vec3
+import std/math: atan2_f32,sin_f32,cos_f32,max_f32,min_f32,lerp_f32,smoothstep_f32,clamp_f32,round_f32,abs_f32,exp_f32
+import terrain
+import route
+
+struct View:
+ eye,right,front,target Vec3
+ fx,fy f32
+
+struct Shot:
+ focus Vec3
+ yaw,range,rise f32
+
+mut _film Shot[121]
+
+_mix(a,b Vec3,t f32) Vec3: a.add(b.sub(a).scaled(t))
+
+Shot._blend(other Shot,t f32) Shot:
+ .{_mix(focus,other.focus,t),lerp_f32(yaw,other.yaw,t),lerp_f32(range,other.range,t),lerp_f32(rise,other.rise,t)}
+
+Shot._offset() Vec3: .{sin_f32(yaw)*range,rise,cos_f32(yaw)*range}
+
+Shot._clearance() f32:
+ // Keep the eye and the line of sight above intervening rock.
+ offset=_offset()
+ y=rise
+ for n..24:
+  f=(n as f32+1)/24
+  p=focus.add(offset.scaled(f))
+  y max=(terrain.surface(p.x,p.z)-focus.y)/f+2.6
+ y
+
+plan() uses state:
+ axis=route.at(0).sub(route.at(route.steps-1))
+ start=atan2_f32(axis.x,axis.z)
+ for i..121:
+  t=i as f32/120
+  focus=Vec3{}
+  for j..9:
+   f=t+(j as f32-4)*0.012
+   focus=focus.add(route.sample(f))
+  focus=focus.scaled(1.0/9)
+  focus.y=max_f32(focus.y,terrain.surface(focus.x,focus.z))+5.8-4*smoothstep_f32(0.35,0.93,t)
+  yaw=start+0.74+0.45*sin_f32(6*t)-2.38*smoothstep_f32(0.52,1,t)
+  range=19+6*sin_f32(t*3)+5*t
+  shot=Shot{focus,yaw,range,3.8+3.8*t}
+  shot.rise=shot._clearance()
+  _film[i]=shot
+ // Ease into climbs before reaching the obstacle.
+ for i..120: _film[i+1].rise max=_film[i].rise-0.39
+ for i..120: _film[119-i].rise max=_film[120-i].rise-0.39
+
+struct Orbit: yaw,pitch,distance f32
+
+struct Camera:
+ pose,aim Orbit
+ anchor ?Vec3
+ following,playing bool
+ elapsed,progress,trace,time f32
+
+const LEAD f32=1.6
+const DURATION f32=18
+const END f32=2*LEAD+DURATION
+
+Camera.frame(id word,aspect f32):
+ anchor=none
+ aim=.{0,0.225,83}
+ if aspect<1.75&&id!=1:
+  aim.yaw=if id==0: 0.78 else: -1.07
+  aim.distance=if aspect<1: 105 else: 92
+  aim.pitch=0.36
+ // Take the short way home even after several full rotations.
+ turn f32=math.TAU
+ pose.yaw-=turn*round_f32((pose.yaw-aim.yaw)/turn)
+
+Camera.interrupt(current View):
+ if !following: return
+ anchor=current.target
+ pose=.{current.heading(),atan2_f32(-current.front.y,terrain.length(current.front.x,current.front.z)),current.eye.sub(current.target).length() as f32}
+ aim=pose
+ following=false
+ playing=false
+ progress=0
+
+Camera.advance(dt f32,reduced bool) bool:
+ time+=dt
+ moving=abs_f32(aim.yaw-pose.yaw)>0.0001||abs_f32(aim.pitch-pose.pitch)>0.0001||abs_f32(aim.distance-pose.distance)>0.0001
+ if reduced||!moving:
+  pose=aim
+  moving=false
+ else:
+  ease=1-exp_f32(-18*dt)
+  pose.yaw+=(aim.yaw-pose.yaw)*ease
+  pose.pitch+=(aim.pitch-pose.pitch)*ease
+  pose.distance+=(aim.distance-pose.distance)*ease
+ if playing:
+  elapsed+=dt
+  progress=clamp_f32((elapsed-LEAD)/DURATION,0,1)
+  if elapsed>=END:
+   following=false
+   playing=false
+   progress=0
+ trace=if reduced: 1 else: min_f32(1,trace+dt*0.88)
+ moving||playing||trace<1
+
+Camera.view(aspect f32,reduced bool) View uses state:
+ blend f32=0
+ if following: blend=if reduced: 1 else: smoothstep_f32(0,LEAD,min_f32(elapsed,END-elapsed))
+ yaw=pose.yaw
+ pitch=pose.pitch
+ distance=pose.distance
+ goal=route.at(route.steps-1)
+ focus=anchor ??_mix(.{0,8,-4},goal,1-smoothstep_f32(14,79,distance))
+ shot=Shot{focus,yaw,cos_f32(pitch)*distance,sin_f32(pitch)*distance}
+ if blend>0:
+  index=progress*120
+  i=min_f32(index,119) as uint
+  moving=_film[i]._blend(_film[i+1],index-i as f32)
+  delta=moving.yaw-yaw
+  moving.yaw=yaw+atan2_f32(sin_f32(delta),cos_f32(delta))
+  shot=shot._blend(moving,blend)
+ offset=shot._offset()
+ eye=shot.focus.add(offset)
+ eye.y max=terrain.surface(eye.x,eye.z)+3
+ front=shot.focus.sub(eye).normalized() !_: return .{}
+ right=Vec3{cos_f32(shot.yaw),0,-sin_f32(shot.yaw)}
+ fy=min_f32(2.07-blend*0.24,aspect*2.15)
+ .{eye,right,front,shot.focus,fy/aspect,fy}
+
+View.heading() f32: atan2_f32(-right.z,right.x)
+
+View.project(p Vec3,axis word) f32:
+ v=p.sub(eye)
+ d=v.dot(front)
+ if d<0.1: return -10
+ if axis==0: 0.5+0.5*fx*v.dot(right)/d else: 0.5-0.5*fy*v.dot(right.cross(front))/d
+
+View.pick(x,y f32) ?uint uses state:
+ ray=front.add(right.scaled((x*2-1)/fx)).add(right.cross(front).scaled((1-y*2)/fy))
+ for n..940:
+  p=eye.add(ray.scaled((n as f32)*0.25))
+  if p.y<0: return none
+  if p.x< -terrain.RADIUS||p.x>terrain.RADIUS||p.z< -terrain.RADIUS||p.z>terrain.RADIUS: continue
+  if p.y<=terrain.surface(p.x,p.z): return terrain.cell(p.x,p.z)
+ none
+
+test "pause holds the frame and playback ends back in orbit":
+ c=Camera{trace=1}
+ c.frame(0,0.8)
+ assert(!c.advance(0,true)&&c.pose.distance==105)
+ c.frame(1,2)
+ assert(c.advance(0.016,false)&&c.pose.distance<105)
+ c.following=true
+ c.playing=true
+ assert(c.advance(LEAD+DURATION/2,false)&&abs_f32(c.progress-0.5)<0.0001)
+ c.playing=false
+ assert(!c.advance(1,false)&&abs_f32(c.progress-0.5)<0.0001)
+ c.playing=true
+ assert(!c.advance(DURATION,false)&&!c.following&&c.progress==0)

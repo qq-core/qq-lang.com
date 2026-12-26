@@ -1,0 +1,114 @@
+import std/math
+import std/webgl_const as gl
+import gpu
+import solver
+import art
+
+struct Tank:
+ screen,curl,light,scratch gpu.Target
+ velocity,dye,pressure gpu.Pair
+ x,y f32
+ iterations uint
+ seed,current,advect,rotation,confine,divergence,relax,project,transport,blur,shade gpu.Pass
+
+create() ?Tank uses io state alloc:
+ t Tank
+ t.seed=gpu.compile(art.SEED)?
+ t.current=gpu.compile(art.CURRENT)?
+ t.advect=gpu.compile(solver.VELOCITY)?
+ t.rotation=gpu.compile(solver.CURL)?
+ t.confine=gpu.compile(solver.CONFINE)?
+ t.divergence=gpu.compile(solver.DIVERGENCE)?
+ t.relax=gpu.compile(solver.PRESSURE)?
+ t.project=gpu.compile(solver.PROJECT)?
+ t.transport=gpu.compile(solver.TRANSPORT)?
+ t.blur=gpu.compile(art.BLUR)?
+ t.shade=gpu.compile(art.LIGHT)?
+ t
+
+// Bound memory for both very large displays and narrow, landscape phones.
+_dimensions(w,h,limit f32) (i32,i32):
+ scale=math.min_f32(1.0,limit/math.max_f32(w,h))
+ ((w * scale+0.5) as i32,(h * scale+0.5) as i32)
+
+Tank.fit(width,height word,quality uint) bool uses io state:
+ caps f32[4]=[640.0,960.0,1440.0,2160.0]
+ grids f32[4]=[170.0,252.0,366.0,520.0]
+ w,h=_dimensions(width as f32,height as f32,caps[quality])
+ screen=gpu.screen(w,h) else return false
+ short=math.min_f32(w as f32,h as f32)
+ x=w as f32/short
+ y=h as f32/short
+ cols,rows=_dimensions(w as f32,h as f32,grids[quality])
+ iterations=8+4 * quality
+ (velocity.fit(cols,rows,gl.RG16F)&&pressure.fit(cols,rows,gl.RG16F)&&
+ curl.fit(cols,rows,gl.R16F)&&dye.fit(w,h,gl.RGBA16F)&&
+ scratch.fit(w/4,h/4,gl.RGBA16F)&&light.fit(w/4,h/4,gl.RGBA16F)&&gpu.ok())
+
+Tank.reset() uses io state:
+ pressure.front.clear()
+ current.start()
+ current.params(x,y,0,0)
+ gpu.draw(velocity.front)
+ seed.start()
+ seed.params(x,y,0,0)
+ gpu.draw(dye.front)
+
+Tank.step(dt,time,curl_strength f32,inputs const []f32) uses io state:
+ advect.start()
+ advect.params(x,y,dt,0)
+ advect.inputs(inputs)
+ gpu.bind(0,velocity.front)
+ gpu.draw(velocity.back)
+
+ rotation.start()
+ gpu.bind(0,velocity.back)
+ gpu.draw(curl)
+
+ confine.start()
+ confine.params(x,y,dt,curl_strength)
+ gpu.bind(1,curl)
+ gpu.draw(velocity.front)
+
+ divergence.start()
+ gpu.bind(0,velocity.front)
+ gpu.bind(1,pressure.front)
+ gpu.draw(pressure.back)
+ pressure.swap()
+
+ relax.start()
+ pressure.iterate(iterations)
+
+ project.start()
+ gpu.bind(0,velocity.front)
+ gpu.bind(1,pressure.front)
+ gpu.draw(velocity.back)
+ velocity.swap()
+
+ transport.start()
+ transport.params(x,y,dt,time)
+ transport.inputs(inputs)
+ gpu.bind(0,dye.front)
+ gpu.bind(1,velocity.front)
+ gpu.draw(dye.back)
+ dye.swap()
+
+Tank.paint(mode f32) uses io state:
+ blur.start()
+ blur.params(0.007/x,0,0,0)
+ gpu.bind(0,dye.front)
+ gpu.draw(scratch)
+ blur.params(0,0.007/y,0,0)
+ gpu.bind(0,scratch)
+ gpu.draw(light)
+ shade.start()
+ shade.params(x,y,0,mode)
+ gpu.bind(0,dye.front)
+ gpu.bind(1,light)
+ gpu.draw(screen)
+
+test "screen cap preserves orientation":
+ w,h=_dimensions(2560.0,1440.0,1440.0)
+ assert(w==1440&&h==810)
+ w,h=_dimensions(400.0,800.0,2160.0)
+ assert(w==400&&h==800)

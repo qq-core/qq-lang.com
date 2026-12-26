@@ -4,6 +4,8 @@ const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const cards = require('./brand/cards.cjs')
+const catalogue = require('./showcase/catalog.cjs')
+const showcase = require('./showcase/render.cjs')
 const icons = require('./src/icons.cjs')
 const {build, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
@@ -78,7 +80,8 @@ const descriptions = {
   guide: 'A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.',
   agents: 'Try qq on a task from your own project. Check platform support, run the same tests and count the edits and retries.',
   editor: 'Set up qq in VS Code. Jump to definitions across files, apply compiler fixes and review a diff in a familiar syntax.',
-  examples: 'Run qq examples from a multi-file log analyser to a browser flame graph and a bare-metal RISC-V kernel.',
+  examples: 'Fly over a mountain range, mix a beat or pull galaxies apart. Explore qq and WebAssembly in your browser and download the projects.',
+  ...Object.fromEntries(Object.entries(catalogue).map(([id,demo])=>[id,demo.about])),
   reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
   stability: 'Check which qq features and compiler interfaces are stable, evolving or experimental before choosing a toolchain.',
   contributing: 'Build and test the qq compiler and standard library from source, starting with the Rust bootstrap compiler.',
@@ -97,7 +100,7 @@ function assetURL(file) {
   return file+'?v='+versions.get(file)
 }
 function save(file, contents) {
-  if (/\.(css|js|svg|png|wasm)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
+  if (/\.(css|js|svg|png|jpg|wasm)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
   if (file.endsWith('.html')) contents = contents.replace('href="qq.svg"', 'href="'+favicon+'"')
   fs.writeFileSync(path.join(out, file), contents)
   if (file.startsWith('local-')) return
@@ -105,7 +108,7 @@ function save(file, contents) {
     const slug = file.slice(0,-5)
     const route = slug === 'index' ? '' : slug+'/'
     urls.push(origin + route)
-    contents = contents.replace(/(data-src|src|href)="([\w-]+\.(?:css|js|svg|png))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
+    contents = contents.replace(/(data-src|src|href)="([\w-]+\.(?:css|js|svg|png|jpg))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
     assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
     const description = html(descriptions[slug])
     const title = contents.match(/<title>(.*?)<\/title>/)[1]
@@ -279,7 +282,6 @@ async function main() {
   save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
-  for (const name of ['orbit','route','flame']) save(name+'.png',fs.readFileSync(path.join(__dirname,'brand/examples',name+'.png')))
   for (const file of ['wave','quokka','pack','book','ferry','alpine']) save(file+'.svg',read('brand/'+file+'.svg'))
   save('alpine-night.svg',require('./brand/night.cjs')(read('brand/alpine.svg')))
   save('sans.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexsans.woff2')))
@@ -294,6 +296,7 @@ async function main() {
   save('ui.html',ui)
   save('wave.html',wave)
   await deadShift()
+  showcase.render({page,save,qq,root,html,stage,revision})
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader, { linesOnly: true })
   const mod = await WebAssembly.compile(compiler)
   runtime(compiler,reader,diagnosticsUseBytes(mod))
@@ -347,6 +350,7 @@ async function main() {
   })
   const scripts = ['highlight','programs','playground']
   const home = template('index.html',{
+    showcase:showcase.tiles(['galaxy','inks','ridge']),
     ...icons,...require('./src/home.cjs').report(scores,html),agent,playground:playground(true),ticket:ticket(true),
     options:Object.entries(examples).map(([name,[title]])=>`<option value="${name}">${title}</option>`).join('')
   })

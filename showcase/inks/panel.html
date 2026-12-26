@@ -1,0 +1,30 @@
+<div class="stage">
+  <canvas id="screen" tabindex="0" aria-label="Ink tank" aria-describedby="gesture keys">
+    Hold to pour ink, drag to stir and flick to throw.
+  </canvas>
+  <span id="gesture">Hold to pour <b>·</b> Drag to stir <b>·</b> Flick to throw</span>
+  <span id="keys">Arrow keys throw ink. Enter pours. Space pauses or plays.</span>
+</div>
+<div class="bar">
+  <div class="finishes" role="group" aria-label="Pigment">
+    <button id="silk" aria-pressed="true"><i></i>Silk</button>
+    <button id="glow" aria-pressed="false"><i></i>Glow</button>
+    <button id="sumi" aria-pressed="false"><i></i>Sumi</button>
+  </div>
+  <div class="dials">
+    <label>Brush<input id="brush" type="range" min="0" max="100" value="50"></label>
+    <label>Swirl<input id="swirl" type="range" min="0" max="100" value="50"></label>
+  </div>
+  <div class="actions">
+    <button id="auto" aria-pressed="true" title="Automatic pours">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8C8 5 4 9 4 12a6 6 0 0 0 12 0C16 9 12 5 10 1.8ZM7 12a3 3 0 0 0 3 3"/></svg>Auto
+    </button>
+    <button id="pause">Pause</button>
+    <button id="reset" title="Reset ink" aria-label="Reset ink">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 .8 6"/></svg>
+    </button>
+    <button id="expand">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>
+    </button>
+  </div>
+</div>

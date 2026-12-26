@@ -1,0 +1,110 @@
+/// Coordinates, velocities and brush radii are in units of the shorter side.
+const VELOCITY=r"
+void main(){
+    vec2 mid = uv - .5 * dt * texture(a, uv).xy / extent;
+    vec2 v = texture(a, uv - dt * texture(a, mid).xy / extent).xy * exp(-.38 * dt);
+    for(int i = 0; i < count; ++i){
+        vec4 line = jets[i * 2], jet = jets[i * 2 + 1];
+        vec2 p = (uv - line.xy) * extent;
+        vec2 d = (line.zw - line.xy) * extent;
+        p -= d * clamp(dot(p, d) / max(dot(d, d), .000001), 0., 1.);
+        float r2 = dot(p, p) / (jet.z * jet.z);
+        v += dt * jet.xy * exp(-r2 * .64);
+    }
+    result = vec4(v, 0., 1.);
+}"
+
+const CURL=r"
+void main(){
+    vec2 h = texel(a);
+    float dx = texture(a, uv + vec2(h.x, 0.)).y - texture(a, uv - vec2(h.x, 0.)).y;
+    float dy = texture(a, uv + vec2(0., h.y)).x - texture(a, uv - vec2(0., h.y)).x;
+    result = vec4(.5 * (dx - dy), 0., 0., 1.);
+}"
+
+const CONFINE=r"
+void main(){
+    vec2 h = texel(a);
+    vec2 x = vec2(h.x, 0.), y = vec2(0., h.y);
+    vec2 grad = vec2(abs(texture(b, uv + y).r) - abs(texture(b, uv - y).r),
+                    abs(texture(b, uv - x).r) - abs(texture(b, uv + x).r));
+    vec2 v = texture(a, uv).xy + dt * param * texture(b, uv).r * grad / (length(grad) + .0002);
+    v *= 1. - step(vec2(1.) - h, uv);
+    result = vec4(v, 0., 1.);
+}"
+
+// Staggered differences pair a backward divergence with a forward pressure gradient.
+// Warm-start Jacobi from the last pressure, keeping divergence in the second channel.
+const DIVERGENCE=r"
+void main(){
+    vec2 h = texel(a);
+    vec2 v = texture(a, uv).xy;
+    float l = uv.x < h.x ? 0. : texture(a, uv - vec2(h.x, 0.)).x;
+    float d = uv.y < h.y ? 0. : texture(a, uv - vec2(0., h.y)).y;
+    result = vec4(texture(b, uv).r * .80, v.x - l + v.y - d, 0., 1.);
+}"
+
+const PRESSURE=r"
+void main(){
+    vec2 h = texel(a);
+    vec2 x = vec2(h.x, 0.), y = vec2(0., h.y);
+    vec2 p = texture(a, uv).xy;
+    float sum = texture(a, uv + x).r + texture(a, uv - x).r
+              + texture(a, uv + y).r + texture(a, uv - y).r;
+    result = vec4(mix(p.x, .25 * (sum - p.y), .86), p.y, 0., 1.);
+}"
+
+const PROJECT=r"
+void main(){
+    vec2 h = texel(a);
+    vec2 grad = vec2(texture(b, uv + vec2(h.x, 0.)).r,
+                     texture(b, uv + vec2(0., h.y)).r) - texture(b, uv).r;
+    vec2 v = texture(a, uv).xy - grad;
+    result = vec4(v / max(1., length(v) * .68), 0., 1.);
+}"
+
+// Five filtered taps approximate Catmull–Rom interpolation and preserve fine strands.
+const TRANSPORT=r"
+vec4 ink(vec2 p){
+    vec2 h = texel(a);
+    vec2 pixel = p / h - .5;
+    vec2 f = fract(pixel);
+    vec2 p1 = (floor(pixel) + .5) * h;
+    vec2 w0 = -.5 * f * (1. - f) * (1. - f);
+    vec2 w3 = -.5 * f * f * (1. - f);
+    vec2 w2 = f * (.5 + f * (2. - 1.5 * f));
+    vec2 w = 1. - w0 - w3;
+    vec2 mid = p1 + h * w2 / w;
+    vec4 center = texture(a, mid);
+    vec4 x = w0.x * (texture(a, vec2(p1.x - h.x, mid.y)) - center)
+           + w3.x * (texture(a, vec2(p1.x + 2. * h.x, mid.y)) - center);
+    vec4 y = w0.y * (texture(a, vec2(mid.x, p1.y - h.y)) - center)
+           + w3.y * (texture(a, vec2(mid.x, p1.y + 2. * h.y)) - center);
+    return max(vec4(0.), center + .90 * (x * w.y + y * w.x));
+}
+void main(){
+    vec2 mid = uv - .5 * dt * texture(b, uv).xy / extent;
+    vec2 p = uv - dt * texture(b, mid).xy / extent;
+    vec4 dye = ink(p) * exp(-dt * .23);
+    for(int i = 0; i < count; ++i){
+        vec4 line = jets[i * 2], jet = jets[i * 2 + 1];
+        vec2 q = (uv - line.xy) * extent;
+        vec2 d = (line.zw - line.xy) * extent;
+        q -= d * clamp(dot(q, d) / max(dot(d, d), .000001), 0., 1.);
+        float r2 = dot(q, q) / (jet.z * jet.z);
+        if(r2 < 5.){
+            vec2 grain = q / jet.z;
+            float wave = sin(6. * grain.x - 7. * grain.y + param * 4.);
+            float streak = .5 + .5 * sin(15. * grain.y + 4. * wave + param * 6.);
+            float pearl = .10 + .62 * streak * streak;
+            vec3 tint = max(vec3(0.), 1. - abs(jet.w - vec3(0., 1., 2.)));
+            vec4 source = vec4(tint, pearl);
+            float impulse = max(0., length(jet.xy) - 3.5) * dt;
+            float amount = 6. * dt + min(.65, 3. * length(d) + 1.7 * impulse);
+            // Incoming liquid displaces the mix. Repeated pours keep their colour.
+            float dose = 1. - exp(-amount * exp(-2. * r2));
+            dye = mix(dye, 1.36 * source, dose);
+        }
+    }
+    result = min(dye, vec4(3.));
+}"

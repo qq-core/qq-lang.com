@@ -4,7 +4,9 @@ const path = require('node:path')
 const assert = require('node:assert/strict')
 const {pathToFileURL} = require('node:url')
 
+const demos = require('../showcase/catalog.cjs')
 const titles = module.exports = {
+  ...Object.fromEntries(Object.entries(demos).map(([id,demo])=>[id,demo.title.split(' ')])),
   play: ['Run qq in','your browser'],
   learn: ['Your first','qq program'],
   docs: ['qq','documentation'],
@@ -54,6 +56,12 @@ async function render() {
       </g>`,
       examples:`<use href="#screen" x="663" y="94"/>`+
         ['moon','zombie','shells'].map((name,i)=>place(read('dead-shift/'+name+'.svg'),713+127*i,247,124,124)).join('')
+    }
+    for (const id of Object.keys(demos)) {
+      const photo = fs.readFileSync(path.join(__dirname,'examples',id+'.jpg')).toString('base64')
+      pictures[id] = `<clipPath id="window"><rect x="552" y="130" width="600" height="320" rx="8"/></clipPath>
+<image x="552" y="130" width="600" height="320" clip-path="url(#window)" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,${photo}"/>
+<rect x="552" y="130" width="600" height="320" rx="8" fill="none" stroke="#92dfb9" stroke-opacity=".35" stroke-width="2"/>`
     }
     for (const [slug,[first,last]] of Object.entries(titles)) {
       const file = path.join(masters,slug+'.svg')

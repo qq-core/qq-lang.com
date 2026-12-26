@@ -1,0 +1,200 @@
+/// The two passes share the same oblique projection onto the sun's image plane.
+const DEPTH=r"#version 300 es
+layout(location=0) in vec3 p;
+uniform mat3 daylight;
+void main(){
+    gl_Position=vec4(daylight*p,1.);
+}"
+
+const EMPTY=r"#version 300 es
+precision highp float;
+void main(){}"
+
+const VERTEX=r"#version 300 es
+layout(location=0) in vec3 p;
+layout(location=1) in vec3 info;
+layout(location=2) in float portion;
+uniform vec3 eye, rightward, forward;
+uniform vec2 lens;
+uniform float time;
+uniform vec4 frame;
+uniform highp int pass;
+out vec3 world, mat;
+
+vec4 project(vec3 v, vec3 up) {
+    vec3 a=v-eye;
+    float d=dot(forward,a);
+    return vec4(vec2(dot(a,rightward),dot(a,up))*lens,1.0002813*d-.180025,d);
+}
+void main() {
+    vec3 up=cross(rightward,forward);
+    if(pass==0){
+        vec2 xy=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+        gl_Position=vec4(xy,1.,1.);
+        world=forward+xy.x/lens.x*rightward+xy.y/lens.y*up;
+        mat=vec3(0.);
+        return;
+    }
+    world=p;
+    mat=info;
+    if(pass==1 && info.x==4.){
+        world.x+=sin(time*.35)*5.;
+        world.y+=info.y*sin(time*3.1+info.z)+sin(time*.72+info.z)*.26;
+    }
+    vec4 clip=project(pass==-1?vec3(p.x,-p.y,p.z):world,up);
+    if(pass>=2){
+        vec4 ahead=project(p+info,up);
+        vec2 tangent=(ahead.xy*clip.w-clip.xy*ahead.w)*frame.xy;
+        vec2 normal=vec2(-tangent.y,tangent.x)/max(.0001,length(tangent));
+        float side=(gl_VertexID%2==0)?1.:-1.;
+        clip.xy+=normal*side*6.0*frame.w*clip.w/frame.xy;
+        clip.z-=.001;
+        mat=vec3(side,portion,0.);
+    }
+    gl_Position=clip;
+}"
+
+const FRAGMENT=r"#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec3 world,mat;
+out vec4 color;
+uniform vec3 eye,rightward,forward;
+uniform vec2 lens;
+uniform vec4 frame;
+uniform float time;
+uniform mat3 daylight;
+uniform highp int pass,contours;
+uniform sampler2DShadow shade;
+uniform sampler2D reflection;
+const vec3 sun=normalize(vec3(-.72,.59,-.64));
+const vec3 dusk=vec3(1.,.82,.64);
+const vec3 direction=normalize(vec3(-.62,.108,-1.));
+
+float hash(vec2 p) {
+    vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
+    p3+=dot(p3,p3.yzx+33.33);
+    return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p){
+    vec2 g=floor(p),f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(hash(g),hash(g+vec2(1.,0.)),f.x),
+               mix(hash(g+vec2(0.,1.)),hash(g+1.),f.x),f.y);
+}
+float disk(vec3 ray) {
+    return length(ray-direction);
+}
+vec3 sky(vec3 ray){
+    float d=disk(ray);
+    float h=max(.0,ray.y);
+    vec3 col=mix(vec3(1.,.68,.46),vec3(.12,.52,.71),smoothstep(.01,.27,h));
+    vec2 q=ray.xz/max(.03,h+.13);
+    q.x+=time*.018;
+    vec2 p=q*vec2(.9,2.1);
+    float n=noise(p)*.65+noise(p*2.7)*.23+noise(p*6.)*.12;
+    col=mix(col,vec3(1.,.91,.75),smoothstep(.57,.64,n)*.54*smoothstep(0.,.04,h));
+    col+=vec3(.35,.25,.16)*exp(-d*4.);
+    if(d<.1) {
+        vec2 center=vec2(dot(direction,rightward),dot(direction,cross(rightward,forward)));
+        vec2 pixel=.5*frame.xy*(1.+center*lens/dot(direction,forward));
+        float r=length(gl_FragCoord.xy-pixel);
+        col=mix(vec3(1.,1.,.92),col,smoothstep(-.5,.5,r-.043*frame.y));
+    }
+    return col;
+}
+float light(vec3 p){
+    vec3 q=daylight*p*.5+.5;
+    if(any(greaterThan(abs(q.xy-.5),vec2(.498))))return 1.;
+    return texture(shade,vec3(q.xy,q.z-.00026));
+}
+vec3 mountain(vec3 p,vec3 n,float lit){
+    float height=p.y+mat.z*3.4;
+    float rock=smoothstep(.64,.82,n.y);
+    float grass=(1.-smoothstep(8.,16.,height))*rock;
+    float snow=smoothstep(16.2,18.3,height+11.*(n.y-.72)+n.z*2.7+3.1*noise(p.xz*.37));
+    vec3 stone=mix(vec3(.18,.21,.38),vec3(.41,.37,.45),n.y);
+    vec3 meadow=mix(vec3(.17,.43,.30),vec3(.94,.63,.24),smoothstep(-.4,.75,mat.z+.03*p.y));
+    meadow=mix(vec3(.92,.8,.54),meadow,smoothstep(.08,.72,p.y));
+    vec3 base=mix(stone,meadow,grass);
+    base=mix(base,vec3(1.,.94,.97),snow);
+    vec3 skyFill=mix(vec3(.28,.33,.51),vec3(.53,.65,.89),n.y);
+    vec3 sunlight=vec3(1.05,.62,.28)*lit;
+    vec3 col=base*(skyFill+sunlight)*mat.y;
+    vec3 glow=mix(vec3(.99,.62,.42),vec3(1.,.95,.85),smoothstep(.08,.95,lit));
+    col=mix(col,glow,snow*smoothstep(.03,.34,lit));
+    col+=vec3(.07,.052,.10)*(1.-n.y);
+    if(contours==1){
+        float band=p.y*.56;
+        float u=abs(fract(band+.5)-.5);
+        col=mix(col,vec3(.04,.16,.18),.52*(1.-smoothstep(.0,max(.005,fwidth(band)),u)));
+    }
+    return col;
+}
+vec3 lake(vec3 p,vec3 ray,float visibility){
+    float depth=max(.0,mat.y);
+    vec3 shallow=vec3(.29,.79,.64);
+    vec3 deep=vec3(.012,.39,.45);
+    vec3 c=mix(shallow,deep,smoothstep(.04,2.4,depth));
+    float foam=1.-smoothstep(.03,.13,depth);
+    vec2 uv=p.xz*vec2(1.7,9.);
+    float crest=noise(uv+time*.6)+.45*noise(uv*1.7-time*.42);
+    float glint=smoothstep(1.23,1.4,crest)*(.26+.52*visibility);
+    vec2 texel=gl_FragCoord.xy/frame.xy+vec2(.003,.014)*(crest-.72);
+    vec3 mirrored=texture(reflection,clamp(texel,.002,.998)*min(vec2(1.),frame.xy/vec2(640.,320.))).rgb;
+    c=mix(c,vec3(.68,.87,.96),.58*pow(1.-abs(ray.y),2.));
+    c*=.64+.36*visibility;
+    c=mix(c,mirrored*vec3(.53,.89,1.),.2+.49*pow(1.-abs(ray.y),1.5));
+    return c+vec3(.24,.23,.17)*foam+vec3(1.,.96,.79)*glint+.034*crest;
+}
+vec3 aerial(vec3 col,vec3 ray,float dist){
+    float toward=exp(-disk(ray)*2.8);
+    float far=smoothstep(80.,290.,dist);
+    vec3 air=mix(vec3(.49,.65,.83),vec3(.86,.74,.77),far);
+    air=mix(air,dusk,toward);
+    float mist=max(.0,dist-30.)*(.0020+.0038*toward)+max(.0,dist-105.)*.008;
+    mist+=.32*smoothstep(36.,110.,dist)*exp(-max(0.,world.y)*.12);
+    float layer=abs(world.y-9.-noise(world.xz*.07)*3.);
+    mist+=.22*smoothstep(48.,116.,dist)*exp(-layer*.51);
+    col=mix(col,air,1.-exp(-mist));
+    return col+vec3(.23,.135,.08)*exp(-disk(ray)*7.);
+}
+void main(){
+    vec3 col;
+    if(pass==0) col=sky(normalize(world));
+    else if(pass>=2){
+        float edge=abs(mat.x);
+        float a=1.-smoothstep(.79,.98,edge);
+        float t=mat.y;
+        if(pass==2){
+            if(fract(t*56.)>.68)discard;
+            a*=.82;
+        }
+        col=mix(vec3(1.,.36,.025),vec3(1.,.81,.22),smoothstep(-.012,0.,frame.z-t));
+        col=mix(col,vec3(1.,.97,.69),.65*(1.-smoothstep(.0,.44,edge)));
+        col=mix(col,vec3(.28,.105,.04),smoothstep(.4,.75,edge));
+        color=vec4(col,a);
+        return;
+    }else{
+        vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+        if(pass==-1){
+            if(world.y<0.)discard;
+            n=-n;
+        }
+        vec3 ray=normalize(world-eye);
+        float visibility=light(world);
+        float lit=visibility*max(.0,dot(sun,n));
+        if(mat.x<.5)col=mountain(world,n,lit);
+        else if(mat.x<1.5){
+            vec3 pine=mix(vec3(.035,.145,.22),vec3(.05,.29,.26),mat.z);
+            if(mat.z>.935)pine=vec3(.79,.43,.105);
+            col=(pine+vec3(.48,.44,.155)*lit)*mat.y;
+        }
+        else if(mat.x<2.5)col=vec3(1.,.34,.04)*(.8+.55*lit)*mat.y;
+        else if(mat.x<3.5)col=lake(world,ray,visibility);
+        else col=vec3(.08,.095,.16);
+        col=aerial(col,ray,length(world-eye));
+    }
+    col+=(hash(gl_FragCoord.xy)-.5)*.014;
+    color=vec4(col,1.);
+}"

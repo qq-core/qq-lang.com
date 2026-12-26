@@ -1,9 +1,20 @@
 import std/zip
 
 main() int uses io alloc:
+ if arg(1)=="pack": return _pack()
  data=fs.read_all(arg(1)) !_: return 1
  contents=zip.parse_str(data.as_str(),512,4*1024*1024) !_: return 1
  for i..contents.len():
   puts(contents.entry_name(i))
   puts(contents.entry_data(i))
+ 0
+
+_pack() int uses io alloc:
+ use zipfile=zip.writer_new()
+ for i in 3..os.argc():
+  name=arg(i)
+  use data=fs.read_all(name) !_: return 1
+  zipfile.add_file(name,data.as_str(),false) !_: return 1
+ use bytes=zipfile.finish()
+ fs.write_all(arg(2),bytes.as_str()) !_: return 1
  0

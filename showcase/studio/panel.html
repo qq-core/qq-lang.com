@@ -1,0 +1,67 @@
+<div class="studio">
+  <div class="transport">
+    <button id="play" aria-keyshortcuts="Space">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5 17 10 4 17.5Z"/></svg>
+      <span>Play</span>
+    </button>
+    <button id="rewind" aria-label="Return to step 1" title="Return to step 1">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3v14M16 3 6 10l10 7Z"/></svg>
+    </button>
+    <label class="picker">
+      <span>Pattern</span>
+      <select id="pattern">
+        <option>Night bus</option>
+        <option>Pocket</option>
+        <option>Relay</option>
+        <option>Blank</option>
+      </select>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+    </label>
+    <div class="stage">
+      <canvas id="screen" aria-label="Waveform of the current loop" role="img"></canvas>
+      <span id="tuning" hidden></span>
+    </div>
+    <label class="fader master">
+      <span>Volume</span><span class="readout" aria-hidden="true"></span>
+      <input id="volume" type="range" min="0" max="100">
+    </label>
+    <button id="wav" title="Save one bar as a stereo WAV" aria-label="Save one bar as a stereo WAV">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+      WAV
+    </button>
+  </div>
+  <div class="pages" role="group" aria-label="Visible steps">
+    <button aria-label="Steps 1 to 8" aria-pressed="true">1–8</button>
+    <button aria-label="Steps 9 to 16" aria-pressed="false">9–16</button>
+  </div>
+  <div id="matrix" role="group" aria-label="Sequencer" data-page="0" aria-describedby="hint keys">
+    <div class="track ruler" aria-hidden="true"><span>Mute</span></div>
+  </div>
+  <div class="mixer">
+    <label class="fader">
+      <span>Tempo</span><span class="readout" aria-hidden="true"></span>
+      <input id="tempo" type="range" min="64" max="180">
+    </label>
+    <label class="fader">
+      <span>Swing</span><span class="readout" aria-hidden="true"></span>
+      <input id="swing" type="range" min="50" max="70">
+    </label>
+    <label class="fader">
+      <span>Filter</span><span class="readout" aria-hidden="true"></span>
+      <input id="filter" type="range" min="0" max="100">
+    </label>
+    <label class="fader">
+      <span>Echo</span><span class="readout" aria-hidden="true"></span>
+      <input id="echo" type="range" min="0" max="100">
+    </label>
+  </div>
+  <div class="guidance">
+    <p id="hint">Tap pads or drag across to draw. Drag up or down for pitch or accents. <span>Tap a track to mute.</span></p>
+    <p id="keys">Arrow keys move between pads. Space toggles a pad. Shift + ↑ or ↓ changes pitch or strength.</p>
+    <button id="reset" title="Restore this pattern and its settings">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 7"/></svg>
+      Reset
+    </button>
+  </div>
+  <p id="sound-error" role="alert" hidden></p>
+</div>

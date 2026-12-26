@@ -1,0 +1,99 @@
+/// The start is fixed, so one Dijkstra search serves every destination.
+import std/collections
+import std/math: abs_f32,clamp_f32,max_f32,sqrt_f32
+import std/math3d: Vec3
+import terrain: alt,point,COUNT,CAMP,N,RADIUS
+
+struct Visit: cost f32,cell uint
+mut _cost f32[COUNT]
+mut _from uint[COUNT]
+// One vertex per walkable cell and at most one diagonal midpoint per edge.
+LIMIT=2*(2*RADIUS+1)*(2*RADIUS+1)
+mut _trail Vec3[LIMIT]
+mut _length f32[LIMIT]
+mut steps uint
+mut distance f32
+mut ascent f32
+
+_less(a,b Visit) bool: a.cost<b.cost
+
+// Penalize steep grades in both directions. Keep a positive cost on flats.
+_effort(d,dy f32) f32: d+1.6*dy*dy/d+2*abs_f32(dy)
+
+build() uses state alloc:
+ for i..COUNT: _cost[i]=1e20
+ frontier=collections.heap_with_cap<Visit>(1024,_less)
+ _cost[CAMP]=0
+ frontier.push(.{0,CAMP})
+ while current=frontier.pop():
+  i=current.cell
+  if current.cost>_cost[i]: continue
+  for k..9:
+   if k==4: continue
+   dx=k%3-1
+   dz=(k/3-1)*N
+   j=i+dx+dz
+   if j%N<128-RADIUS||j%N>128+RADIUS||j/N<128-RADIUS||j/N>128+RADIUS: continue
+   if alt(j)<=0.04: continue
+   price=_effort(1,alt(j)-alt(i))
+   if dx!=0&&dz!=0:
+    if alt(i+dx)<=0||alt(i+dz)<=0: continue
+    if dx*N==dz:
+     mid=(alt(i+dx)+alt(i+dz))*0.5
+     price=_effort(0.707107,alt(j)-mid)+_effort(0.707107,mid-alt(i))
+    else: price=_effort(1.414214,alt(j)-alt(i))
+   total=current.cost+price
+   if total>=_cost[j]: continue
+   _cost[j]=total
+   _from[j]=i
+   frontier.push(.{total,j})
+
+_append(p Vec3):
+ if steps>0:
+  delta=_trail[steps-1].sub(p)
+  distance+=sqrt_f32(delta.dot(delta))
+  ascent+=max_f32(0,delta.y)
+ _length[steps]=distance
+ _trail[steps]=p
+ steps+=1
+
+select(goal uint) bool uses state:
+ if goal>=COUNT||_cost[goal]>=1e20||goal==CAMP: return false
+ steps=0
+ distance=0
+ ascent=0
+ i=goal
+ _append(point(i))
+ while i!=CAMP:
+  j=_from[i]
+  if j==i+N+1||i==j+N+1:
+   lo=if i<j: i else: j
+   _append(point(lo+1).add(point(lo+N)).scaled(0.5))
+  _append(point(j))
+  i=j
+ true
+
+at(i uint) Vec3 uses state: _trail[steps-i-1]
+
+portion(i uint) f32 uses state: 1-_length[steps-i-1]/distance
+
+// Parameterize by length so flight and elevation readings agree on steep sections.
+sample(t f32) Vec3 uses state:
+ low=0
+ high=steps-1
+ while high>low+1:
+  mid=(low+high)/2
+  if portion(mid)<t: low=mid else: high=mid
+ u=clamp_f32((t-portion(low))/(portion(high)-portion(low)),0,1)
+ at(low).add(at(high).sub(at(low)).scaled(u))
+
+test "a dry route from camp follows the mesh and the elevation profile":
+ for i..(6*N): terrain.populate(CAMP-3*N+i)
+ build()
+ assert(!select(CAMP)&&!select(terrain.cell(17,33)))
+ goal=terrain.cell(-26,31)
+ assert(select(goal)&&steps>2&&at(0).y==alt(CAMP)&&at(steps-1).y==alt(goal))
+ for i..steps:
+  p=at(i)
+  assert(p.y>0&&abs_f32(p.y-terrain.surface(p.x,p.z))<0.001)
+  if i>0: assert(portion(i)>portion(i-1)&&sample(portion(i)).sub(p).length()<0.001)

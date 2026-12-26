@@ -1,0 +1,153 @@
+/// The opening pose is already folded. It goes into the same fields as a live pour.
+const CURRENT=r"
+vec2 orbit(vec2 center, float radius, float speed){
+    vec2 p = (uv - center) * extent / radius;
+    return speed * exp(-dot(p, p)) * vec2(-p.y, p.x);
+}
+void main(){
+    vec2 v = orbit(vec2(.39,.55), .32, .40)
+           + orbit(vec2(.66,.38), .23, -.42)
+           + orbit(vec2(.78,.68), .21, .22)
+           + orbit(vec2(.19,.35), .15, -.23);
+    result = vec4(v, 0., 1.);
+}"
+
+const SEED=r"
+float hash(vec2 p){
+    vec3 n = fract(p.xyx * vec3(.1031, .1030, .0973));
+    n += dot(n, n.yzx + 33.33);
+    return fract((n.x + n.y) * n.z);
+}
+float noise(vec2 p){
+    vec2 i = floor(p);
+    vec2 t = smoothstep(0., 1., fract(p));
+    return mix(mix(hash(i), hash(i + vec2(1.,0.)), t.x),
+               mix(hash(i + vec2(0.,1.)), hash(i + 1.), t.x), t.y) - .5;
+}
+vec2 rotate(vec2 p, float angle){
+    float s = sin(angle), c = cos(angle);
+    return mat2(c,s,-s,c) * p;
+}
+vec2 fold(vec2 p, vec2 center, float radius, float twist){
+    vec2 q = p - center * extent;
+    return p + rotate(q, twist * exp(-dot(q,q) / (radius * radius))) - q;
+}
+float cloud(vec2 p){
+    return noise(p) + .55 * noise(p * 2.21) + .28 * noise(p * 4.6) + .15 * noise(p * 9.5);
+}
+vec2 flow(vec2 p){
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f*f*(3. - 2.*f);
+    vec2 du = 6. * f * (1.-f);
+    float v0 = hash(i);
+    float vx = hash(i+vec2(1.,0.));
+    float vy = hash(i+vec2(0.,1.));
+    float v1 = hash(i+1.);
+    return vec2(du.y * mix(vy-v0, v1-vx, u.x), -du.x * mix(vx-v0, v1-vy, u.y));
+}
+vec2 billow(vec2 p, float k, float s){
+    vec2 q = rotate(p * k, k);
+    for(int i=0; i<5; ++i){
+        vec2 v = flow(q);
+        q += s * flow(q + .5 * s * v);
+    }
+    return rotate(q, -k) / k;
+}
+float plume(float d, float t, float phase){
+    float n = cloud(vec2(t * 3. + phase, d * 1.9));
+    float veil = .65 + .79 * n + .12 * sin(d * 11. + phase + n * 8.);
+    float hair = .5 + .5 * sin(d * 56. + phase + n * 6.);
+    return exp(-d * d * 1.5) * veil * (.91 + .19 * hair * hair);
+}
+void main(){
+    vec2 p = uv * extent;
+    float zoom = min(1., extent.x * .65);
+    p = fold(p, vec2(.37,.54), .32 * zoom, -1.78);
+    p = fold(p, vec2(.67,.37), .25 * zoom, 2.12);
+    p = billow(p, 38., .106);
+    p = billow(p, 16., .178);
+    p = fold(p, vec2(.23,.36), .12 * zoom, -3.2);
+    p = fold(p, vec2(.80,.66), .13 * zoom, 3.3);
+    p = fold(p, vec2(.58,.73), .09 * zoom, -3.1);
+    p = fold(p, vec2(.65,.39), .24 * zoom, 3.8);
+    p = fold(p, vec2(.39,.57), .26 * zoom, -3.8);
+    p = billow(p, 6., .22);
+    p += .043 * vec2(cloud(p * 7.), cloud(p * 7. + 37.));
+    vec2 k = p / extent;
+    float x = k.x, y = k.y;
+    float path = .54 + .10 * sin(x * 6. + 1.7) + (x - .5) * .26;
+    float warm = (y - path + .13 * (x - .57)) / .216;
+    float cool = (y - path + .18 - .07 * cos(x * 9.)) / .24;
+    float w = plume(warm, x, 1.) * (1. - smoothstep(.49, .85, x));
+    float c = plume(cool, x, 3.) * smoothstep(.18, .52, x);
+    float s = plume((y - path - .12) / .064, x, 5.) * smoothstep(.12, .7, x);
+    float fade = smoothstep(-.02,.27,x) * (1. - smoothstep(.79,1.05,x));
+    float tracer = .24 + .21 * sin(y * 139. + x * 8.) + .42 * cloud(p * 8.);
+    vec4 stream = vec4(w, c, .47 * s, (w + c + s) * max(0.,tracer)) * fade;
+    vec2 warmTip = (uv - vec2(.34,.61)) * extent / vec2(.19,.21);
+    vec2 coldTip = (uv - vec2(.62,.44)) * extent / vec2(.18,.22);
+    float filament = .62 + .61 * cloud(p * 7.) + .39 * cloud(p * 11.);
+    stream.r += exp(-dot(warmTip,warmTip)) * filament;
+    stream.g += exp(-dot(coldTip,coldTip)) * filament;
+    result = max(stream, vec4(0.));
+}"
+
+// A small separable blur supplies the broader light and shadow around each veil.
+const BLUR=r"
+void main(){
+    vec2 d = info.xy;
+    result = .20 * texture(a, uv);
+    result += .28 * (texture(a, uv - d * 1.4) + texture(a, uv + d * 1.4));
+    result += .12 * (texture(a, uv - d * 3.3) + texture(a, uv + d * 3.3));
+}"
+
+const LIGHT=r"
+float density(vec2 p){ return dot(texture(a, p).rgb, vec3(1.)); }
+void main(){
+    vec2 h = texel(a);
+    vec2 edge = h * .38;
+    vec4 raw = .25 * (texture(a, uv + edge) + texture(a, uv - edge)
+          + texture(a, uv + vec2(edge.x,-edge.y)) + texture(a, uv + vec2(-edge.x,edge.y)));
+    vec4 soft = texture(b, uv);
+    float mass = dot(raw.rgb, vec3(1.));
+    float haze = dot(soft.rgb, vec3(1.));
+    vec3 pigment = raw.rgb / (.016 + mass);
+    vec2 ray = vec2(-.58,.81) / (extent * 620.);
+    float slope = density(uv - ray * 2.) - density(uv + ray * 2.);
+    float fold = mass - haze;
+    float pearl = raw.a / (.10 + mass);
+    float key = clamp(1. + .35 * slope + .52 * fold, .24, 1.8);
+    float d = mass * key * (.76 + .74 * pearl);
+    vec3 col;
+    if(param < .5){
+        float nearer = density(uv + ray * 3.) * .25 + density(uv + ray * 7.) * .30
+          + dot(texture(b, uv + ray * 15.).rgb,vec3(.30))
+          + dot(texture(b, uv + ray * 36.).rgb,vec3(.15));
+        float skin = mass - nearer;
+        float scatter = .69 + .51 * pearl + .47 * tanh(skin * 3.8);
+        float thickness = 1. - exp(-mass * 4.1);
+        vec3 amber = mix(vec3(1.,.066,.148), vec3(1.,.63,.19), smoothstep(.08,.90,d));
+        vec3 azure = mix(vec3(.078,.16,.83), vec3(.10,.86,1.), smoothstep(.04,.77,d));
+        vec3 pale = mix(vec3(.72,.18,.61), vec3(1.,.93,.89), smoothstep(.02,.68,d));
+        vec3 light = amber * pigment.r + azure * pigment.g + pale * pigment.b;
+        light = mix(light, vec3(1.,.93,.82), .76 * smoothstep(.73,1.48,d));
+        col = light * scatter * thickness;
+        col = min(col,.76) + .24 * (1. - exp(-max(vec3(0.),col - .76) / .24));
+        col += (vec3(.13,.04,.05) * soft.r + vec3(.01,.08,.23) * soft.g) * (1. - col);
+    }else if(param < 1.5){
+        vec3 emission = vec3(.11,1.,.69) * raw.r + vec3(.59,.12,1.) * raw.g + vec3(1.,.21,.63) * raw.b;
+        vec3 bloom = vec3(.03,.55,.44) * soft.r + vec3(.26,.04,.5) * soft.g + vec3(.6,.11,.28) * soft.b;
+        col = 1. - exp(-emission * (1.5 + 2.3 * pearl) * key - bloom * 1.5 - d * d * .48);
+    }else{
+        vec3 ink = vec3(.033,.049,.090) * pigment.r + vec3(.112,.13,.14) * pigment.g;
+        vec3 gold = mix(vec3(.50,.26,.055), vec3(1.,.84,.39), smoothstep(.0,.85,pearl + slope));
+        col = mix(vec3(.94,.90,.82), ink + gold * pigment.b, 1. - exp(-mass * 5.2));
+        col = mix(col, gold, smoothstep(.27,.57,pearl + slope * .5) * smoothstep(.01,.17,mass));
+    }
+    vec2 q = uv - .5;
+    float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005837)))) - .5;
+    col *= 1. - .58 * dot(q,q);
+    col += vec3(.012,.019,.036) + grain * (.011 + .023 * min(1., mass));
+    result = vec4(col, 1.);
+}"

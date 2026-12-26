@@ -1,0 +1,181 @@
+/// A single draw advances every star and splats its light into an HDR image.
+/// Vertex attributes alternate between two on-device buffers. No readback.
+const STARS=r"#version 300 es
+precision highp float;
+precision highp int;
+layout(location=0) in vec4 position;
+layout(location=1) in vec4 velocity;
+uniform vec4 pair, model, grab, extent;
+uniform vec3 right, up;
+out vec4 nextPosition;
+out vec4 nextVelocity;
+flat out vec4 light;
+flat out float flare;
+
+mat2 rot(float a){
+  float c=cos(a), s=sin(a);
+  return mat2(c,s,-s,c);
+}
+float rnd(inout uint x){
+  x = x*747796405u + 2891336453u;
+  uint r=((x >> ((x>>28u)+4u))^x)*277803737u;
+  return float((r>>22u)^r)*2.3283064e-10;
+}
+void seed(out vec4 p,out vec4 v){
+  uint id=uint(gl_VertexID)+161u;
+  float b=rnd(id);
+  float j=rnd(id)-.5;
+  j+=rnd(id)-.5;
+  j+=rnd(id)-.5;
+  float h=rnd(id)-.5;
+  h+=rnd(id)-.5;
+  // Seed compact associations of stars as well as a diffuse background.
+  uint family=(uint(gl_VertexID)>>5u)+31u;
+  bool clustered=rnd(id)<.38;
+  uint key=clustered?family:id;
+  float bulge=rnd(key);
+  float a=rnd(key);
+  float t=rnd(key);
+  float rift=rnd(key);
+  bool lone=model.w>1.5;
+  bool blue=lone||rnd(key)>model.x;
+  float side=blue?-model.x:1.-model.x;
+  float mass=lone?1.:(blue?1.-model.x:model.x);
+  float radius=lone?2.55:(blue?1.84:1.43);
+  float r=.035+radius*pow(t,1.3);
+  float theta=6.283185*a;
+  float scale=.029+.014*r;
+  float chroma=0.;
+  float energy=1.-.92*smoothstep(.78,1.,t);
+  if(bulge<.13){
+    r*=.32;
+    scale=.14;
+  }else if(bulge<.86){
+    float arm=floor(a*2.);
+    float dust=sin(17.*r+arm)+.45*sin(41.*r+arm*2.)+.19*sin(82.*r+arm);
+    float off=(clustered?(rift-.5)*.8+j*.032:j)*(.19+.58*smoothstep(.28,.92,bulge)+.08*dust);
+    r+=.02*dust+.016*h;
+    theta=arm*3.141593+(blue?.4:1.5)-3.72*log(1.2*r+.19)+.043*dust+off;
+    chroma=.74*smoothstep(.17,.73,r)+.24*sin(19.*r+arm)*sin(31.*r);
+    if(clustered && rift>.82)chroma=1.6;
+    float lane=off+.11+.036*dust;
+    energy*=1.-.93*exp(-190.*lane*lane);
+    if(bulge<.37)scale*=.42;
+  }else{
+    scale*=2.;
+    energy*=.75;
+  }
+  r+=.019*j;
+  float speed=r*sqrt(model.y*mass*pow(r*r+model.z,-1.5));
+  mat2 around=rot(theta);
+  vec3 x=vec3(around*vec2(r,0.),h*scale);
+  vec3 dx=vec3(around*vec2(.014*j,speed*(.97+.06*b)),.008*(rnd(id)-.5));
+  mat2 slope=rot(lone?-.46:(blue?.83:-1.02));
+  mat2 bank=rot(lone?0.:(blue?-.39:.57));
+  x.yz=slope*x.yz; dx.yz=slope*dx.yz;
+  x.xy=bank*x.xy; dx.xy=bank*dx.xy;
+  float rare=pow(b,160.);
+  float outer=clamp(chroma,0.,1.);
+  vec3 base=blue?mix(vec3(1.,.72,.44),vec3(.09,.36,1.25),min(1.,outer*1.35)):
+                 mix(vec3(1.,.68,.37),vec3(1.23,.23,.05),outer);
+  if(chroma>1.5)base=vec3(1.,.085,.25);
+  base=mix(base,vec3(.84,.9,1.),rare*.84);
+  base*=energy*(.067+.166*b+.89*rare);
+  // One 24-bit RGB value in the spare position lane. A square root preserves dim stars.
+  vec3 rgb=round(sqrt(min(vec3(1.),base))*255.);
+  p=vec4(x+side*pair.xyz,dot(rgb,vec3(1.,256.,65536.)));
+  v=vec4(dx+side*grab.xyz,1.04+1.04*b*b+4.*rare);
+}
+vec3 gravity(vec3 d,float m,float soft){
+  float q=inversesqrt(dot(d,d)+soft);
+  return (m*q*q*q)*d;
+}
+void main(){
+  vec4 p=position, v=velocity;
+  float dt=pair.w;
+  if(dt<0.){
+    seed(p,v);
+  }else if(dt>0.){
+    p.xyz+=.5*dt*v.xyz;
+    vec3 a=gravity(-model.x*pair.xyz-p.xyz,(1.-model.x)*model.y,model.z);
+    a+=gravity((1.-model.x)*pair.xyz-p.xyz,model.x*model.y,model.z);
+    if(grab.z>0.)a+=gravity((right*grab.x+up*grab.y)-p.xyz,grab.z,.035);
+    v.xyz+=dt*a;
+    p.xyz+=.5*dt*v.xyz;
+  }
+  nextPosition=p;
+  nextVelocity=v;
+  vec3 q=p.xyz*mat3(right,up,cross(right,up));
+  float perspective=8./max(.15,8.-q.z);
+  vec2 clip=q.xy*extent.xy*perspective;
+  gl_Position=vec4(clip,clamp(-q.z/15.,-1.,2.),1.);
+  float size=v.w*extent.z*perspective;
+  gl_PointSize=clamp(size,1.,32.);
+  vec3 base=vec3((uvec3(uint(p.w))>>uvec3(0,8,16))&255u)*(1./255.);
+  light=vec4(base*base*(extent.w*min(1.,size*size)),1.);
+  flare=smoothstep(2.,6.,v.w);
+}
+"
+
+const PHOTON=r"#version 300 es
+precision highp float;
+flat in vec4 light;
+flat in float flare;
+out vec4 rgba;
+void main(){
+  vec2 d=gl_PointCoord*2.-1.;
+  float r=dot(d,d);
+  float power=max(0.,1.-r);
+  power*=power;
+  float sharp=mix(power,power*power*power*power,flare);
+  rgba=vec4(light.rgb*sharp,1.);
+}
+"
+
+const LENS=r"#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D field;
+uniform vec4 frame, pointer;
+out vec4 color;
+vec2 rand(vec2 p){
+  vec3 r=fract(p.xyx*vec3(.1031,.1030,.0973));
+  r+=dot(r,r.yzx+33.33);
+  return fract((r.xx+r.yz)*r.zy);
+}
+vec3 sky(vec2 q,float cells){
+  q*=cells;
+  vec2 id=floor(q), s=rand(id);
+  vec2 d=fract(q)-.1-s*.8;
+  float b=rand(id+42.).x;
+  float radius=length(d)*frame.y/cells;
+  float dotLight=smoothstep(.38,1.,b)*exp(-radius*radius*1.35);
+  float crossLight=0.;
+  if(b>.983){
+    crossLight=exp(-radius*.55)*(.42+.75*exp(-abs(d.x*d.y)*520.));
+  }
+  return mix(vec3(.4,.6,1.),vec3(1.,.78,.53),s.x)*(.58*dotLight+.77*crossLight);
+}
+vec3 bloom(vec2 q,float level){
+  vec2 d=exp2(level)*.5/frame.xy;
+  return .25*(textureLod(field,q+d,level).rgb+textureLod(field,q-d,level).rgb
+    +textureLod(field,q+vec2(d.x,-d.y),level).rgb+textureLod(field,q+vec2(-d.x,d.y),level).rgb);
+}
+void main(){
+  vec2 q=(uv-.5)*vec2(frame.x/frame.y,1.);
+  vec3 sharp=textureLod(field,uv,0.).rgb;
+  vec3 mist=textureLod(field,uv,3.).rgb*.61+textureLod(field,uv,4.).rgb*.64+bloom(uv,6.)*.77;
+  vec3 light=(sharp+mist)*frame.w;
+  vec3 air=sky(q+frame.z*vec2(.002,.0003),32.)*.48+sky(q*1.6+vec2(.017,.19),17.);
+  vec3 rgb=1.-exp(-light*1.7);
+  rgb=pow(max(rgb,vec3(0.)),vec3(.68));
+  rgb+=vec3(.012,.019,.045)+air;
+  rgb*=max(.55,1.-dot(uv-.5,uv-.5)*.81);
+  if(pointer.z>0.){
+    float r=length((uv-pointer.xy)*frame.xy);
+    rgb+=vec3(.53,.87,1.)*(exp(-r*.048)*.28+.52*(1.-smoothstep(.2,1.6,abs(r-19.))));
+  }
+  rgb+=(rand(gl_FragCoord.xy).y-.5)/185.;
+  color=vec4(rgb,1.);
+}
+"

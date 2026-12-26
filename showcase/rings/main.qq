@@ -1,0 +1,233 @@
+/// Ring flight. Bake two lookup textures, then trace one camera ray per pixel.
+import std/web
+import std/math
+import gesture: Track
+import passes
+import std/webgl
+import std/webgl_const as gl
+import std/rand
+import flight
+import rings
+import weather
+import scene
+import ice
+
+struct Pass:
+ shader webgl.Program
+ eye,forward,right,up,view webgl.Uniform
+
+mut g webgl.Context
+mut camera flight.Camera
+mut world Pass
+mut grains Pass
+mut width word
+mut height word
+mut ready bool
+mut noise byte[256*256*4]
+mut lanes byte[rings.WIDTH*4]
+
+_link(vertex,fragment str) webgl.Program!shader:
+ p=passes.link(g,vertex,fragment)
+ if !p.valid(): fail shader
+ p
+
+_pass(vertex,fragment str) Pass!shader:
+ p=_link(vertex,fragment)?
+ g.uniform1i(g.get_uniform_location(p,"ringMap"),1)
+ Pass{p,g.get_uniform_location(p,"eye"),g.get_uniform_location(p,"forward"),g.get_uniform_location(p,"right"),g.get_uniform_location(p,"up"),g.get_uniform_location(p,"view")}
+
+_texture(unit word) webgl.Texture!shader:
+ t=g.create_texture()
+ if !t.valid(): fail shader
+ g.active_texture(unit)
+ g.bind_texture(gl.TEXTURE_2D,t)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR as i32)
+ t
+
+_setup() !shader:
+ if !passes.triangles(g,true): fail shader
+ rng=rand.rng(1242)
+ rng.fill(noise[..])
+ _=_texture(gl.TEXTURE0)?
+ g.tex_image_2d(gl.TEXTURE_2D,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,noise[..])
+ g.generate_mipmap(gl.TEXTURE_2D)
+
+ rings.profile(lanes[..])
+ _=_texture(gl.TEXTURE1)?
+ g.tex_image_2d(gl.TEXTURE_2D,0,gl.RGBA8,rings.WIDTH,1,0,gl.RGBA,gl.UNSIGNED_BYTE,lanes[..])
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE as i32)
+ g.generate_mipmap(gl.TEXTURE_2D)
+
+ clouds=_texture(gl.TEXTURE2)?
+ g.tex_storage_2d(gl.TEXTURE_2D,12,gl.RGBA8,3072,1536)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE as i32)
+ buffer=g.create_framebuffer()
+ if !buffer.valid(): fail shader
+ defer: g.delete_framebuffer(buffer)
+ g.bind_framebuffer(gl.FRAMEBUFFER,buffer)
+ g.framebuffer_texture_2d(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,clouds,0)
+ if g.check_framebuffer_status(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE: fail shader
+ baking=_link(passes.VERTEX,weather.FRAGMENT)?
+ defer: g.delete_program(baking)
+ g.viewport(0,0,3072,1536)
+ g.draw_arrays(gl.TRIANGLES,0,3)
+ g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+ g.generate_mipmap(gl.TEXTURE_2D)
+ grains=_pass(ice.VERTEX,ice.FRAGMENT)?
+ g.blend_func(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+ world=_pass(passes.VERTEX,scene.FRAGMENT)?
+ g.uniform1i(g.get_uniform_location(world.shader,"gasMap"),2)
+ if g.get_error()!=gl.NO_ERROR: fail shader
+
+Pass.bind(f flight.Frame) uses state io:
+ g.use_program(shader)
+ g.uniform3f(eye,f.eye.x,f.eye.y,f.eye.z)
+ g.uniform3f(forward,f.forward.x,f.forward.y,f.forward.z)
+ g.uniform3f(right,f.right.x,f.right.y,f.right.z)
+ g.uniform3f(up,f.up.x,f.up.y,f.up.z)
+ g.uniform4f(view,width as f32,height as f32,camera.time,f.lens)
+
+_draw(w,h word,dt,clock f32) bool:
+ if width!=w||height!=h:
+  if !g.resize(w,h) {_fail();return false}
+  width=w
+  height=h
+  g.viewport(0,0,w as i32,h as i32)
+ camera.advance(dt,clock)
+ f=camera.pose().frame((w as f32)/(h as f32))
+ world.bind(f)
+ g.draw_arrays(gl.TRIANGLES,0,3)
+ if f.eye.y> -0.38&&f.eye.y<0.38&&f.eye.length()<2.85:
+  g.clear(gl.DEPTH_BUFFER_BIT)
+  g.enable(gl.DEPTH_TEST)
+  g.enable(gl.BLEND)
+  grains.bind(f)
+  // Batches of 256 avoid a driver call for every piece on software WebGL.
+  g.draw_arrays_instanced(gl.TRIANGLES,0,3*256,256)
+  g.disable(gl.BLEND)
+  g.disable(gl.DEPTH_TEST)
+ camera.blend<1
+
+struct Player:
+ width,height,samples word
+ scale,last,elapsed f64
+ visible,reduced,playing,queued bool
+ touch Track
+
+mut player=Player{scale=1}
+
+_fail():
+ ready=false
+ web.set_text(web.by_id("startup-error"),"Ring flight needs WebGL 2. Check hardware acceleration in your browser.")
+
+_request():
+ if player.queued||!ready||!player.visible||player.width==0: return
+ player.queued=true
+ web.request_frame(_next)
+
+_next(now f64):
+ player.queued=false
+ if !ready||!player.visible: return
+ w=player.width as f64
+ h=player.height as f64
+ scale=math.min_f(1,math.sqrt(1780000/(w*h)))*player.scale
+ ms=if player.last>0: math.max_f(0,now-player.last) else: 0.0
+ step=(math.min_f(ms,80)*0.001) as f32
+ moving=_draw((w*scale+0.5) as word,(h*scale+0.5) as word,step,if player.playing: step else: 0)
+ if player.playing&&ms>0:
+  player.elapsed+=ms
+  player.samples++
+  if player.samples==26:
+   if player.elapsed>921: player.scale=math.max_f(0.52,player.scale*0.83)
+   elif player.elapsed<500: player.scale=math.min_f(1,player.scale*1.08)
+   player.elapsed=0
+   player.samples=0
+ if player.playing||moving:
+  player.last=now
+  _request()
+ else: player.last=0
+
+resize(w,h word) uses io state:
+ if w<1||h<1: return
+ player.width=w
+ player.height=h
+ _request()
+
+visible(on word) uses io state:
+ player.visible=on!=0
+ player.last=0
+ _request()
+
+_play(on bool):
+ player.playing=on
+ player.last=0
+ web.set_text(web.by_id("play"),if on: "Pause" else: "Play")
+ _request()
+
+motion(reduce word) uses io state:
+ player.reduced=reduce!=0
+ _play(!player.reduced)
+
+_choose(pass word):
+ camera.cut(pass as i32,player.reduced)
+ for i,id in ["flyby","dive","eclipse"]:
+  web.set_attr(web.by_id(id),"aria-pressed",if i==pass: "true" else: "false")
+ _request()
+
+_reset():
+ _choose(0)
+ camera=flight.Camera{blend=1}
+
+_contact(kind,id word,x,y,pressure,tx,ty f64):
+ if !ready||width==0: return
+ if m=player.touch.update(kind,id,x,y):
+  unit=2.4/math.min_f(width as f64,height as f64)
+  camera.drag((-m.dx*unit) as f32,(m.dy*unit) as f32,-math.ln_f32(m.scale as f32))
+  _request()
+
+zoom(step f32) uses io state:
+ camera.drag(0,0,step)
+ _request()
+
+_key(code word):
+ match code:
+  32: _play(!player.playing)
+  37: camera.drag(-0.09,0,0)
+  38: camera.drag(0,0.06,0)
+  39: camera.drag(0.09,0,0)
+  40: camera.drag(0,-0.06,0)
+  49,50,51: _choose(code-49)
+  187,107,61,43: zoom(-0.12)
+  189,109,173,45: zoom(0.12)
+  82: _reset()
+  _: return
+ _request()
+
+_lost():
+ ready=false
+ player.touch=Track{}
+ web.set_text(web.by_id("startup-error"),"Graphics paused. Waiting for the device to reconnect.")
+
+_restore():
+ width=0
+ _setup() !_: return _fail()
+ ready=true
+ player.last=0
+ web.set_text(web.by_id("startup-error"),"")
+ _request()
+
+main() uses io state alloc:
+ canvas=web.by_id("screen")
+ g=webgl.open_with(canvas,webgl.Options{depth=true})
+ if !g.valid(): return _fail()
+ g.on_lost(_lost)
+ g.on_restored(_restore)
+ web.on_click(web.by_id("play"),||_play(!player.playing))
+ web.on_click(web.by_id("flyby"),||_choose(0))
+ web.on_click(web.by_id("dive"),||_choose(1))
+ web.on_click(web.by_id("eclipse"),||_choose(2))
+ web.on_click(web.by_id("reset"),_reset)
+ web.on_pointer_multi(canvas,_contact)
+ web.on_keydown(canvas,_key)
+ _reset()
+ _restore()

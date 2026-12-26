@@ -1,0 +1,270 @@
+/// Render the landscape and project a ribbon of constant screen width along the trail.
+import std/web
+import passes
+import std/webgl
+import std/webgl_const as gl
+import std/math3d: Vec3
+import std/math: min_f32,max_f32,clamp_f32,round_f32
+import flight
+import mesh
+import shaders
+import terrain
+import route
+
+struct Uniforms:
+ eye,rightward,forward,lens,pass,frame,time,contours webgl.Uniform
+
+mut g webgl.Context
+mut u Uniforms
+mut landscape webgl.VertexArray
+mut ribbon webgl.VertexArray
+mut line webgl.Buffer
+mut elements i32
+mut solidCount i32
+mut ready bool
+mut width word
+mut height word
+mut ratio f32
+mut view flight.View
+mut camera flight.Camera
+mut traveller Vec3
+mut goal uint
+mut summits uint[3]
+
+_link(vertex,fragment str,light const []f32) webgl.Program:
+ p=passes.link(g,vertex,fragment)
+ if !p.valid(): return p
+ g.uniform_matrix3fv(g.get_uniform_location(p,"daylight"),false,light)
+ p
+
+_shadows(count i32,light const []f32) bool:
+ p=_link(shaders.DEPTH,shaders.EMPTY,light)
+ if !p.valid(): return false
+ defer: g.delete_program(p)
+ fb=g.create_framebuffer()
+ if !fb.valid(): return false
+ defer: g.delete_framebuffer(fb)
+ tex=g.create_texture()
+ if !tex.valid(): return false
+ g.bind_texture(gl.TEXTURE_2D,tex)
+ g.tex_storage_2d(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE as i32)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR as i32)
+ g.bind_framebuffer(gl.FRAMEBUFFER,fb)
+ g.framebuffer_texture_2d(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0)
+ if g.check_framebuffer_status(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE: return false
+ g.viewport(0,0,2048,2048)
+ g.enable(gl.DEPTH_TEST)
+ g.enable(gl.POLYGON_OFFSET_FILL)
+ g.polygon_offset(1.6,1)
+ g.clear(gl.DEPTH_BUFFER_BIT)
+ g.draw_elements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0)
+ g.disable(gl.POLYGON_OFFSET_FILL)
+ g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+ true
+
+// Resample the profile only on a route change, with one SVG path for both layers.
+_profile():
+ points f32[129]
+ low f32=1e20
+ high f32=0
+ for i..points.len:
+  h=980+60*route.sample((i as f32)/128).y
+  points[i]=h
+  low min=h
+  high max=h
+ span=max_f32(10,high-low)
+ d=str.buf_with_cap(1200)
+ for i..points.len:
+  d.push(if i==0: "M" else: "L")
+  d.push_u64(2*i)
+  d.push_byte(' ')
+  d.push_u64(round_f32(400-360*(points[i]-low)/span) as uint)
+ web.set_attr(web.by_id("ridge"),"d",d)
+ d.push(" V420 H0Z")
+ web.set_attr(web.by_id("area"),"d",d)
+
+_bind_route():
+ _profile()
+ vertices=vec.with_cap<f32>(route.steps*14)
+ for i..route.steps:
+  p=route.at(i)
+  a=if i==0: p else: route.at(i-1)
+  b=if i+1==route.steps: p else: route.at(i+1)
+  tangent=b.sub(a)
+  for _..2:
+   vertices.push(p.x)
+   vertices.push(p.y+0.12)
+   vertices.push(p.z)
+   vertices.push(tangent.x)
+   vertices.push(tangent.y)
+   vertices.push(tangent.z)
+   vertices.push(route.portion(i))
+ g.bind_buffer(gl.ARRAY_BUFFER,line)
+ g.buffer_data(gl.ARRAY_BUFFER,vertices.as_const_slice(),gl.DYNAMIC_DRAW)
+
+_bind(m const *mesh.Mesh) bool:
+ landscape=g.create_vertex_array()
+ g.bind_vertex_array(landscape)
+ g.bind_buffer(gl.ARRAY_BUFFER,g.create_buffer())
+ g.buffer_data(gl.ARRAY_BUFFER,m.vertices.as_const_slice(),gl.STATIC_DRAW)
+ g.vertex_attrib_pointer(0,3,gl.FLOAT,false,24,0)
+ g.vertex_attrib_pointer(1,3,gl.FLOAT,false,24,12)
+ g.enable_vertex_attrib_array(0)
+ g.enable_vertex_attrib_array(1)
+ g.bind_buffer(gl.ELEMENT_ARRAY_BUFFER,g.create_buffer())
+ g.buffer_data(gl.ELEMENT_ARRAY_BUFFER,m.indices.as_const_slice(),gl.STATIC_DRAW)
+ elements=m.indices.len as i32
+ solidCount=m.solids
+ sun=Vec3{-0.72,0.59,-0.64}.normalized() !_: return false
+ side=Vec3{sun.z,0,-sun.x}.normalized() !_: return false
+ up=sun.cross(side)
+ a=side.scaled(1.0/110)
+ b=up.scaled(1.0/74)
+ c=sun.scaled(-1.0/165)
+ light=[a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z]
+ if !_shadows(m.solids,light[..]): return false
+ p=_link(shaders.VERTEX,shaders.FRAGMENT,light[..])
+ if !p.valid(): return false
+ g.uniform1i(g.get_uniform_location(p,"reflection"),1)
+ g.active_texture(gl.TEXTURE1)
+ g.bind_texture(gl.TEXTURE_2D,g.create_texture())
+ g.tex_storage_2d(gl.TEXTURE_2D,1,gl.RGB8,640,320)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR as i32)
+ u=.{
+  g.get_uniform_location(p,"eye"),g.get_uniform_location(p,"rightward"),
+  g.get_uniform_location(p,"forward"),g.get_uniform_location(p,"lens"),
+  g.get_uniform_location(p,"pass"),g.get_uniform_location(p,"frame"),
+  g.get_uniform_location(p,"time"),g.get_uniform_location(p,"contours")
+ }
+ ribbon=g.create_vertex_array()
+ g.bind_vertex_array(ribbon)
+ line=g.create_buffer()
+ _bind_route()
+ g.vertex_attrib_pointer(0,3,gl.FLOAT,false,28,0)
+ g.vertex_attrib_pointer(1,3,gl.FLOAT,false,28,12)
+ g.vertex_attrib_pointer(2,1,gl.FLOAT,false,28,24)
+ g.enable_vertex_attrib_array(0)
+ g.enable_vertex_attrib_array(1)
+ g.enable_vertex_attrib_array(2)
+ g.blend_func(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+ g.get_error()==gl.NO_ERROR
+
+init() word uses io alloc state:
+ g=webgl.open_with(web.by_id("screen"),webgl.Options{depth=true antialias=true})
+ if !g.valid(): return 0
+ m=mesh.build()
+ ready=_bind(&m)
+ ready as word
+
+resize(w,h word,scale f32) uses io state:
+ if !ready||w==0||h==0||!g.resize(w,h): return
+ width=w
+ height=h
+ ratio=scale
+ g.viewport(0,0,w as i32,h as i32)
+
+orbit(dx,dy,zoom f32) uses state:
+ camera.interrupt(view)
+ camera.aim.yaw-=dx
+ camera.aim.pitch=clamp_f32(camera.aim.pitch+dy,0.11,1.52)
+ camera.aim.distance=clamp_f32(camera.aim.distance*zoom,16,128)
+
+toggle() uses state:
+ if !camera.following||(!camera.playing&&camera.progress>=1):
+  camera.elapsed=0
+  camera.progress=0
+ camera.following=true
+ camera.playing=!camera.playing
+ camera.trace=1
+
+seek(t f32) uses state:
+ camera.progress=clamp_f32(t,0,1)
+ camera.elapsed=flight.LEAD+camera.progress*flight.DURATION
+ camera.following=true
+ camera.playing=false
+
+playing() bool uses state: camera.playing
+following() bool uses state: camera.following
+progress() f32 uses state: camera.progress
+heading() f32 uses state: view.heading()
+
+destination(id word,x,y f32) word uses state io alloc:
+ camera.interrupt(view)
+ i=if id<3: summits[id] else: view.pick(x,y) ??return 0
+ if !route.select(i): return 0
+ if id<3: camera.frame(id,width as f32/height as f32)
+ camera.trace=0
+ goal=i
+ flight.plan()
+ _bind_route()
+ 1
+
+marker(id,axis word) f32 uses state:
+ if id==5: return view.project(traveller,axis)
+ i=if id<3: summits[id] elif id==3: terrain.CAMP else: goal
+ view.project(terrain.point(i),axis)
+
+elevation() f32 uses state: 980+60*(if camera.following: traveller.y else: terrain.alt(goal))
+camp() f32 uses state: 980+60*terrain.alt(terrain.CAMP)
+
+distance() f32 uses state: route.distance*60
+
+ascent() f32 uses state: route.ascent*60
+
+render(dt f32,reduced bool,contours i32) bool uses io state:
+ if !ready||width==0: return false
+ animate=camera.advance(clamp_f32(dt,0,0.05),reduced)
+ view=camera.view(width as f32/height as f32,reduced)
+ if camera.following: traveller=route.sample(camera.progress)
+ progress=if camera.following: camera.progress else: camera.trace
+ g.uniform3f(u.eye,view.eye.x,view.eye.y,view.eye.z)
+ g.uniform3f(u.rightward,view.right.x,view.right.y,view.right.z)
+ g.uniform3f(u.forward,view.front.x,view.front.y,view.front.z)
+ g.uniform2f(u.lens,view.fx,view.fy)
+ g.uniform4f(u.frame,width as f32,height as f32,progress,ratio)
+ g.uniform1f(u.time,camera.time)
+ g.uniform1i(u.contours,contours)
+ // The lake needs only a small, gently distorted copy of the mirrored scene.
+ g.bind_vertex_array(landscape)
+ w=min_f32(width as f32,640) as i32
+ h=min_f32(height as f32,320) as i32
+ g.viewport(0,0,w,h)
+ g.clear_color(1,0.82,0.65,1)
+ g.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
+ g.uniform1i(u.pass,-1)
+ g.draw_elements(gl.TRIANGLES,solidCount,gl.UNSIGNED_INT,0)
+ g.copy_tex_sub_image_2d(gl.TEXTURE_2D,0,0,0,0,0,w,h)
+ g.viewport(0,0,width as i32,height as i32)
+ g.clear(gl.DEPTH_BUFFER_BIT)
+ g.disable(gl.DEPTH_TEST)
+ g.uniform1i(u.pass,0)
+ g.draw_arrays(gl.TRIANGLES,0,3)
+ g.enable(gl.DEPTH_TEST)
+ g.uniform1i(u.pass,1)
+ g.draw_elements(gl.TRIANGLES,elements,gl.UNSIGNED_INT,0)
+ g.bind_vertex_array(ribbon)
+ g.enable(gl.BLEND)
+ g.depth_mask(false)
+ g.depth_func(gl.GREATER)
+ g.uniform1i(u.pass,2)
+ g.draw_arrays(gl.TRIANGLE_STRIP,0,(route.steps*2) as i32)
+ g.depth_func(gl.LEQUAL)
+ g.uniform1i(u.pass,3)
+ g.draw_arrays(gl.TRIANGLE_STRIP,0,(route.steps*2) as i32)
+ g.depth_mask(true)
+ g.disable(gl.BLEND)
+ animate
+
+main() uses state alloc:
+ for i..terrain.COUNT: terrain.populate(i)
+ route.build()
+ for k..3: summits[k]=terrain.peak(k as word)
+ goal=summits[1]
+ _=route.select(goal)
+ flight.plan()
+ camera.frame(1,1)
+ camera.pose=camera.aim
+ camera.trace=1

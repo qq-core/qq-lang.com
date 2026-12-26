@@ -1,0 +1,74 @@
+/// The orbit is integrated once for both discs. The stars trace the
+/// resulting field but do not pull on each other or the two cores.
+import std/math: sqrt,clamp_f,sin,cos,abs,min_f,max_f
+
+const SECONDARY=0.435
+const MASS=1.8
+const SOFT2=0.105
+
+struct Pair:
+ x,y,z,vx,vy,vz f64
+
+new(mode word) Pair:
+ match mode:
+  0: Pair{3.08,0.64,-0.23,-0.47,0.28,0.08}
+  1: Pair{3.03,-0.42,0.46,-0.61,-0.47,-0.13}
+  _: Pair{}
+
+_kick(use p *Pair,dt f64):
+ r2=x*x+y*y+z*z+SOFT2
+ a=-dt*MASS/(r2*sqrt(r2))
+ vx+=x*a
+ vy+=y*a
+ vz+=z*a
+
+/// Drift to midstep, kick, then finish the step. The shader uses the same midpoint.
+Pair.step(dt f64) (f64,f64,f64):
+ half_dt=0.5*dt
+ x+=half_dt*vx
+ y+=half_dt*vy
+ z+=half_dt*vz
+ mid=(x,y,z)
+ _kick(self,dt)
+ x+=half_dt*vx
+ y+=half_dt*vy
+ z+=half_dt*vz
+ mid
+
+struct Axis: x,y,z f64
+struct Camera:
+ yaw,tilt,zoom,aim f64
+ right,up Axis
+
+/// Project the separation vector through the same axes used by the GPU.
+/// Keep both cores in shot even when the orbit turns edge-on.
+Camera.fit(w,h,x,y,z,t f64,alone bool) f64:
+ zoom+=(aim-zoom)*0.27
+ az=yaw+0.19*sin(t*0.23)
+ el=tilt+0.12*sin(t*0.38)
+ roll=if alone: 0.0 else: clamp_f(1.6-w/h,0,1.2)*1.03
+ a,b=(cos(az),sin(az))
+ c,d=(cos(el),sin(el))
+ e,f=(cos(roll),sin(roll))
+ right=Axis{e*a+f*d*b,-f*c,-e*b+f*d*a}
+ up=Axis{f*a-e*d*b,e*c,-f*b-e*d*a}
+ if alone: return min_f(w,h)*zoom/2.63
+ dx=abs(right.x*x+right.y*y+right.z*z)
+ dy=abs(up.x*x+up.y*y+up.z*z)
+ sx=w/max_f(1.65,1.30+0.58*dx)
+ sy=h/max_f(1.76,1.15+0.58*dy)
+ min_f(sx,sy)*zoom
+
+Camera.orbit(dx,dy f64):
+ yaw-=dx
+ tilt=clamp_f(tilt+dy,-1.56,1.56)
+
+Camera.dolly(factor f64):
+ aim=clamp_f(aim*factor,0.58,4.6)
+
+test "core orbit conserves angular momentum through the first close pass":
+ p=new(0)
+ lz=p.x*p.vy - p.y*p.vx
+ for i..1800:
+  _=p.step(0.004)
+  assert(math.abs(p.x*p.vy - p.y*p.vx - lz)<0.000001)

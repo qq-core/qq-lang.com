@@ -1,0 +1,72 @@
+/// Bake the cloud deck once. A mip chain keeps the zonal jets stable on the limb.
+const FRAGMENT=r"#version 300 es
+precision highp float;
+uniform sampler2D noiseMap;
+in vec2 uv;
+out vec4 image;
+
+vec4 eddy(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = fract(p);
+    return textureLod(noiseMap, (cell + f*f*(3.0-2.0*f) + 0.5)/256.0, 0.0) - 0.5;
+}
+float storm(inout vec2 p, vec2 center, vec2 size, float spin) {
+    vec2 diff = (p-center)/size;
+    float r2 = dot(diff,diff);
+    if (r2 > 4.0) return 0.0;
+    float t = spin * exp(-1.75*r2);
+    float c = cos(t), s = sin(t);
+    p = center + mat2(c,s,-s,c)*diff*size;
+    return exp(-2.2*r2);
+}
+vec4 clouds(vec2 p) {
+    vec2 q = p+eddy(p*vec2(12.0,23.0)).xy*0.019;
+    vec4 shear = eddy(q*vec2(37.0,39.0));
+    p += (0.008*shear.xy+0.015*eddy(q*vec2(19.0,27.0)).wz);
+    float eye = storm(p, vec2(0.341,0.233),vec2(0.207,0.122),5.53);
+    float squall = storm(p, vec2(-0.15,0.238),vec2(0.086,0.063),-4.9);
+    squall += storm(p, vec2(0.82,-0.18),vec2(0.147,0.08),6.7);
+    squall += storm(p, vec2(0.093,0.586),vec2(0.066,0.05),-7.9);
+    squall += storm(p, vec2(1.74,0.33),vec2(0.196,0.101),-8.3);
+    squall += storm(p, vec2(-1.34,-0.46),vec2(0.31,0.165),7.7);
+    squall += storm(p, vec2(-2.26,0.48),vec2(0.125,0.099),5.2);
+    squall += storm(p, vec2(2.42,-0.58),vec2(0.148,0.092),4.8);
+
+    // Advect each scale by the one above it, shearing the jets longitudinally.
+    vec4 jet = eddy(vec2(31.0*p.y,11.0));
+    vec2 flow = p*vec2(6.9,22.0);
+    flow.x += jet.x*2.7;
+    vec4 detail = vec4(0.0);
+    float scale = 1.0;
+    float gain = 0.495;
+    for (int i=0;i<7;i++) {
+        vec4 n = eddy(flow*scale);
+        detail += gain*n;
+        flow += vec2(n.x,n.y)*1.98/scale;
+        scale *= 2.08;
+        gain *= 0.765;
+    }
+    float y = mix(p.y,flow.y/22.0,0.38+0.31*jet.z+0.39*eye);
+    vec4 zones = eddy(vec2(8.7*y,2.0));
+    vec4 bands = eddy(vec2(29.0*y,3.0));
+    vec4 wisps = eddy(vec2(102.0*y,7.0));
+    float line = eddy(vec2(251.0*y,14.0)).r;
+    float cloud = 0.5 + 0.51*zones.x + 0.51*bands.y + 0.24*wisps.z + 0.10*line;
+    cloud += 0.24*detail.z + 0.136*detail.y + 0.22*exp(-86.0*y*y);
+    cloud += (0.25+detail.x)*squall - 0.35*eye;
+    float frost = smoothstep(0.13,0.79, 0.37 + 0.62*zones.y+0.28*bands.z+0.19*detail.w+0.28*abs(y)-0.57*eye);
+    vec3 russet = mix(vec3(0.34,0.125,0.072),vec3(0.95,0.58,0.292),cloud);
+    vec3 slate = mix(vec3(0.106,0.203,0.245),vec3(0.68,0.78,0.81),cloud);
+    vec3 col = mix(russet,slate,frost);
+    col = mix(col,vec3(1.0,0.906,0.735),0.81*smoothstep(0.46,0.87,cloud));
+    col *= 1.0 + 0.142*detail.w + 0.132*detail.x + 0.081*wisps.x + 0.056*line;
+    col *= 1.0 - 0.36*smoothstep(0.76,1.58,abs(p.y));
+    return vec4(col,clamp(0.5*cloud+0.25+0.34*detail.w,0.0,1.0));
+}
+
+void main() {
+    vec2 p = (uv-0.5)*vec2(6.2831853,3.14159265);
+    image = clouds(p);
+    if (p.x > 2.78) image = mix(image,clouds(p-vec2(6.2831853,0.0)),smoothstep(2.78,3.14,p.x));
+    image.rgb = mix(image.rgb,vec3(0.34,0.4,0.425),smoothstep(1.31,1.57,abs(p.y)));
+}"

@@ -367,6 +367,18 @@ function checkGuideLinks() {
   }
 }
 
+async function showcases(page,origin) {
+  for (const slug of Object.keys(require('../showcase/catalog.cjs'))) {
+    await page.goto(origin+'/'+slug+'/')
+    await page.waitForSelector('.instrument[data-ready=true]')
+    assert.equal(await page.textContent('#startup-error'),'',slug)
+    await page.click('#source summary')
+    await page.waitForSelector('#source code:not(:empty)')
+    const main = fs.readFileSync(path.join(root,'showcase',slug,'main.qq'),'utf8')
+    assert.equal(await page.textContent('#source code'),main,slug+' source differs from the program')
+  }
+}
+
 // Links written in HTML can point to sections generated from a different qq checkout.
 async function checkSections(page, sitemap) {
   const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>new URL(url).pathname)
@@ -484,6 +496,7 @@ async function main() {
     assert.equal(await page.textContent('#out'),'Cocoa')
     await benchmarks(page,origin)
     await lessons(page,origin)
+    await showcases(page,origin)
     await page.goto(origin+'/examples/')
     assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
     assert.equal(await page.locator('article a[href="ui/"]').count(),1)

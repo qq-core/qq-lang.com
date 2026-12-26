@@ -1,0 +1,18 @@
+<div class="stage">
+  <canvas id="screen" tabindex="0" aria-label="Ringed planet. Use the arrow keys to orbit and plus or minus to zoom. Press Space to pause or play."></canvas>
+</div>
+<div class="bar">
+  <button class="primary" id="play" title="Play or pause (Space)">Pause</button>
+  <div class="passes" role="group" aria-label="Camera pass">
+    <button id="flyby" aria-pressed="true" title="Flyby (1)">Flyby</button>
+    <button id="dive" aria-pressed="false" title="Ring dive (2)">Ring dive</button>
+    <button id="eclipse" aria-pressed="false" title="Eclipse (3)">Eclipse</button>
+  </div>
+  <span class="gesture">Drag to orbit<span>Scroll to zoom</span><span>Pinch to zoom</span></span>
+  <button id="reset" title="Reset (R)">Reset</button>
+  <button id="expand" aria-label="Full screen">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/>
+    </svg>
+  </button>
+</div>
