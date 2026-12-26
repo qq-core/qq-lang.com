@@ -286,6 +286,7 @@ async function benchmarks(page, origin) {
 }
 
 async function lessons(page, origin) {
+  await require('./install.cjs')(page)
   await page.goto(origin+'/learn/')
   await page.click('[data-os=windows]')
   await page.check('#ci')

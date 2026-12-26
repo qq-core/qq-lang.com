@@ -23,7 +23,7 @@
   let os
   function show(save = false) {
     if (!save) {
-      const params = new URLSearchParams(history.state?.setup ?? location.search)
+      const params = new URLSearchParams(location.search)
       os = Object.hasOwn(labels, params.get('os')) ? params.get('os') : system
       ci.checked = params.get('mode') === 'ci'
     }
@@ -33,14 +33,12 @@
     if (ci.checked) choice.set('mode', 'ci')
     for (const link of links) link.search = choice
     if (save) {
-      if (base) {
-        const url = new URL(location.href)
-        for (const key of ['os','mode']) {
-          if (choice.has(key)) url.searchParams.set(key,choice.get(key))
-          else url.searchParams.delete(key)
-        }
-        history.replaceState(null,'',url)
-      } else history.replaceState({setup:choice.toString()},'')
+      const url = new URL(location.href)
+      for (const key of ['os','mode']) {
+        if (choice.has(key)) url.searchParams.set(key,choice.get(key))
+        else url.searchParams.delete(key)
+      }
+      history.replaceState(null,'',url)
     }
     if (agentLink) {
       choice.set('mode','ci')
