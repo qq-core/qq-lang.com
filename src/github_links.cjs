@@ -1,7 +1,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
+const {execFileSync, spawnSync} = require('node:child_process')
 
-const base = 'https://github.com/qq-core/qq'
+const repository = '/qq-core/qq'
 const routes = new Set(['actions','blob','commit','compare','issues','pull','raw','releases','tree','wiki'])
 const roots = new Set(['actions','compare','issues','pull','releases','wiki'])
 
@@ -11,28 +12,69 @@ function files(root) {
     for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
       const file = path.join(dir,entry.name)
       if (entry.isDirectory()) visit(file)
-      else if (/\.(?:html|js|txt|xml)$/.test(entry.name)) out.push(file)
+      else if (/\.(?:html|js|md|txt|xml)$/.test(entry.name)) out.push(file)
     }
   }
   visit(root)
   return out
 }
 
-function checkGitHubLinks(root) {
-  const found = new Set()
-  for (const file of files(root)) {
+// Check file links against the commit in the URL. A shallow checkout can
+// still build pages that refer to older revisions it did not download.
+function sourcePaths(root, revision, release) {
+  const checkout = fs.existsSync(path.join(root,'.git'))
+  const options = {cwd:root,encoding:'utf8'}
+  const shallow = checkout && execFileSync('git',['rev-parse','--is-shallow-repository'],options).trim() === 'true'
+  const snapshots = new Map()
+  return (ref, segments, type) => {
+    const parts = segments.map(decodeURIComponent)
+    if (parts.some(part => part === '.' || part === '..' || /[\/\\\0]/.test(part))) return false
+    const file = parts.join('/')
+    if (!file) return type === 'tree'
+    if (!checkout) {
+      if (ref !== revision) return true
+      const stat = fs.statSync(path.join(root,file),{throwIfNoEntry:false})
+      return type === 'tree' ? stat?.isDirectory() : stat?.isFile()
+    }
+    if (!snapshots.has(ref)) {
+      const res = spawnSync('git',['rev-parse','--verify','--quiet','--end-of-options',ref+'^{commit}'],options)
+      if (res.error) throw res.error
+      if (res.status === 1 && ref !== revision) snapshots.set(ref,shallow || ref === release ? null : new Map())
+      else {
+        if (res.status !== 0) throw new Error('Cannot resolve qq source revision '+ref)
+        const tree = execFileSync('git',['ls-tree','-r','-t','-z',res.stdout.trim()],options)
+        const entries = tree.split('\0').filter(Boolean).map(entry => {
+          const tab = entry.indexOf('\t')
+          return [entry.slice(tab+1),entry.slice(0,tab).split(' ')[1]]
+        })
+        snapshots.set(ref,new Map(entries))
+      }
+    }
+    const entries = snapshots.get(ref)
+    return entries === null || entries.get(file) === type
+  }
+}
+
+function checkGitHubLinks(dir, root, revision, release) {
+  const found = new Map()
+  for (const file of files(dir)) {
     const text = fs.readFileSync(file,'utf8')
-    for (const match of text.matchAll(/https:\/\/github\.com\/qq-core\/qq(?:\/[^\s"'<>)]*)?/g)) {
-      found.add(match[0].replace(/[.,]$/,''))
+    for (const match of text.matchAll(/https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/qq-core\/qq(?![\w.-])(?:\/[^\s"'<>)]*)?/g)) {
+      found.set(match[0].replace(/[.,]$/,''),file)
     }
   }
-  for (const link of found) {
+  const hasPath = sourcePaths(root,revision,release)
+  for (const [link,file] of found) {
     const url = new URL(link)
-    const rest = url.pathname.slice('/qq-core/qq'.length)
-    if (!rest || rest === '/') continue
-    const parts = rest.split('/').filter(Boolean)
-    if (!routes.has(parts[0]) || (parts.length < 2 && !roots.has(parts[0])) || (parts.length >= 2 && parts[1].length === 0)) {
-      throw new Error(`Broken qq GitHub URL in ${root}: ${link}`)
+    const parts = url.pathname.slice(repository.length).split('/').filter(Boolean)
+    const github = url.hostname === 'github.com'
+    if (github && !parts.length) continue
+    const [route,encodedRef,...segments] = github ? parts : ['raw',...parts]
+    const ref = encodedRef && decodeURIComponent(encodedRef)
+    const validRoute = routes.has(route) && (ref || roots.has(route))
+    const kind = route === 'tree' ? 'tree' : route === 'blob' || route === 'raw' ? 'blob' : null
+    if (!validRoute || (kind && !hasPath(ref,segments,kind))) {
+      throw new Error(`Broken qq GitHub URL in ${file}: ${link}`)
     }
   }
   return found.size

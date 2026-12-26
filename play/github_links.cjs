@@ -1,0 +1,52 @@
+const assert = require('node:assert/strict')
+const {execFileSync} = require('node:child_process')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const test = require('node:test')
+const {checkGitHubLinks} = require('../src/github_links.cjs')
+
+const repo = 'https://github.com/qq-core/qq/'
+const raw = 'https://raw.githubusercontent.com/qq-core/qq/'
+function fixture(t) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-site-links-'))
+  t.after(() => fs.rmSync(tmp,{recursive:true,force:true}))
+  const source = path.join(tmp,'source'), output = path.join(tmp,'public')
+  fs.mkdirSync(path.join(source,'std'),{recursive:true})
+  fs.mkdirSync(output)
+  fs.writeFileSync(path.join(source,'std','some file.qq'),'')
+  const check = (revision,...urls) => {
+    fs.writeFileSync(path.join(output,'guide.html'),urls.map(url=>`<a href="${url}">Go</a>`).join('\n'))
+    return checkGitHubLinks(output,source,revision,'v0.8.19')
+  }
+  return {source,check}
+}
+
+test('file and directory links resolve in the pinned revision',t => {
+  const {source,check} = fixture(t)
+  const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
+  git('init','-q')
+  git('add','std')
+  const revision = git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
+  fs.writeFileSync(path.join(source,'std','new.qq'),'')
+  const blob = repo+'blob/'+revision+'/', tree = repo+'tree/'+revision+'/'
+  assert.equal(check(revision,blob+'std/some%20file.qq#L1',tree+'std/',repo+'blob/v0.8.19/std/missing-locally.qq'),3)
+  assert.equal(check(revision,raw+revision+'/std/some%20file.qq'),1)
+  assert.throws(() => check(revision,raw+revision+'/std/new.qq'),/Broken qq GitHub URL/)
+  assert.throws(() => check(revision,blob+'std/new.qq'),/Broken qq GitHub URL/)
+  const encoded = '%'+revision.charCodeAt(0).toString(16)+revision.slice(1)
+  assert.throws(() => check(revision,repo+'blob/'+encoded+'/std/new.qq'),/Broken qq GitHub URL/)
+  assert.throws(() => check(revision,tree+'std/some%20file.qq'),/Broken qq GitHub URL/)
+  const older = repo+'blob/'+revision.slice(0,-1)+(revision.endsWith('a') ? 'b' : 'a')+'/std/some%20file.qq'
+  assert.throws(() => check(revision,older),/Broken qq GitHub URL/)
+  fs.writeFileSync(path.join(source,'.git','shallow'),revision+'\n')
+  assert.equal(check(revision,older),1)
+  assert.throws(() => check(revision,blob+'std/new.qq'),/Broken qq GitHub URL/)
+})
+
+test('a source archive checks the release it contains',t => {
+  const {check} = fixture(t)
+  const revision = 'v0.8.19', blob = repo+'blob/'+revision+'/'
+  assert.equal(check(revision,blob+'std/some%20file.qq'),1)
+  assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
+})

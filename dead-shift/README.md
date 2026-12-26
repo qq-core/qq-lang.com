@@ -43,7 +43,9 @@ node build.mjs
 node test.mjs
 ```
 
-The playground recompiles the first four files in your browser. Try changing `GRAVITY` or `DELAY` in `game.qq`, or `SKIN` in `art.qq`, then rebuild. The `guns` table sets magazine sizes, prices, firing intervals and reload times. The replay uses the original settings.
+Run the replay on the stock game before changing its settings. It checks the original movement and fights.
+
+The playground recompiles the first four files in your browser. Try changing `GRAVITY` or `DELAY` in `game.qq`, or `SKIN` in `art.qq`, then rebuild. The `guns` table sets magazine sizes, prices, firing intervals and reload times.
 
 Download the project to edit the renderer, shaders or player. `node build.mjs` compiles the game and renderer separately and writes `game.wasm` and a standalone `index.html`.
 

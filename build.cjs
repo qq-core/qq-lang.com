@@ -387,7 +387,7 @@ async function main() {
   fs.writeFileSync(path.join(site,'.nojekyll'),'')
   checkTree(site)
   checkTree(out)
-  const links = checkGitHubLinks(site) + checkGitHubLinks(out)
+  const links = checkGitHubLinks(site,root,revision,version) + checkGitHubLinks(out,root,revision,version)
   assert(links > 0, 'No qq GitHub links checked')
   for (const [dir,target] of outputs) {
     if (fs.existsSync(target)) fs.renameSync(target,dir+'.old')
