@@ -1,5 +1,31 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=5035388fb04f","worker.js":"worker.js?v=6f24f7d8472e","reader.wasm":"reader.wasm?v=f53acd5ee8d1","read-worker.js":"read-worker.js?v=5d82195315c6","dead-shift.js":"dead-shift.js?v=0ea24b7cbd74"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=f982f5a46024","worker.js":"worker.js?v=6f24f7d8472e","reader.wasm":"reader.wasm?v=b5406cee2625","read-worker.js":"read-worker.js?v=e9b08d29a8a9","dead-shift.js":"dead-shift.js?v=5d367c60fa8b"}
 const columnSection="qq.character-columns"
+const runEncoder = new TextEncoder()
+function utf8Length(text) {
+  return /[^\x00-\x7f]/.test(text) ? runEncoder.encode(text).length : text.length
+}
+function exceedsLimit(text, limit) {
+  return typeof text !== 'string' || text.length > limit ||
+    (text.length * 3 > limit && utf8Length(text) > limit)
+}
+function runInputError(source, arg) {
+  if (Array.isArray(source)) {
+    if (source.length !== 4) return 'Expected four qq files.'
+    let units = 0
+    for (const text of source) {
+      if (typeof text !== 'string') return 'Expected four qq files.'
+      units += text.length
+    }
+    if (units > 65536 || (units * 3 > 65536 && source.reduce((n,text) => n+utf8Length(text),0) > 65536)) {
+      return 'The four qq files are limited to 64 KiB in total.'
+    }
+  } else if (exceedsLimit(source,16384)) return 'Source is limited to 16 KiB.'
+  if (arg !== undefined && exceedsLimit(arg,16384)) return 'Program input is limited to 16 KiB.'
+}
+function runFailure(stderr) {
+  return {ok:false,stdout:'',stderr,output:stderr,result:null}
+}
+
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
 function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
   return new Promise((resolve, reject) => {
@@ -17,16 +43,8 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg
       stop()
       resolve(value)
     }
-    const fail = stderr => finish({ok: false, stdout: '', stderr, output: stderr, result: null})
+    const fail = stderr => finish(runFailure(stderr))
     if (signal?.aborted) return abort()
-    if (Array.isArray(source)) {
-      if (source.length !== 4 || source.some(s => typeof s !== 'string' || s.length > 65536)) {
-        return fail('Expected four qq files of up to 64 KiB in total.')
-      }
-    } else if (typeof source !== 'string' || source.length > 16384) return fail('Source is limited to 16 KiB.')
-    if (arg !== undefined && (typeof arg !== 'string' || arg.length > 16384)) {
-      return fail('Program input is limited to 16 KiB.')
-    }
     try {
       worker = new Worker(workerURL)
       signal?.addEventListener('abort', abort, {once: true})
@@ -57,43 +75,101 @@ function load(src) {
     document.head.append(s)
   })
 }
-async function assets(name) {
+async function fetchAsset(file,signal) {
+  const response = await fetch(browserFiles[file], {mode:'same-origin',signal})
+  if (!response.ok) throw new Error('Could not load '+file)
+  return response
+}
+async function withAssetDeadline(read,signal) {
+  const downloads = new AbortController()
+  const abort = () => downloads.abort()
+  signal?.addEventListener('abort',abort,{once:true})
+  if (signal?.aborted) abort()
+  const timer = setTimeout(abort,30_000)
+  try { return await read(downloads.signal) }
+  finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort',abort)
+    abort()
+  }
+}
+async function loadGameScript() {
+  if (location.protocol === 'file:') return load('dead-shift.js')
+  const script = await withAssetDeadline(signal => fetchAsset('dead-shift.js',signal).then(r=>r.blob()))
+  // Only complete downloads can run.
+  const url = URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+  try { await load(url) }
+  finally { URL.revokeObjectURL(url) }
+}
+async function assets(name,downloadSignal) {
   const compiler = name === 'compiler'
   const compile = bytes => compiler ? WebAssembly.compile(bytes) : bytes
-  async function download(file) {
-    const response = await fetch(browserFiles[file], {mode:'same-origin'})
-    if (!response.ok) throw new Error('Could not load '+file)
-    return response
-  }
-  async function binary() {
-    const response = await download(name+'.wasm')
+  async function binary(signal) {
+    const response = await fetchAsset(name+'.wasm',signal)
     if (compiler && WebAssembly.compileStreaming && response.headers.get('content-type') === 'application/wasm') {
       return WebAssembly.compileStreaming(response)
     }
     return compile(await response.arrayBuffer())
   }
-
-  let script, data
-  if (location.protocol === 'file:') {
+  async function bundled() {
     const key = compiler ? 'localCompiler' : 'localReader'
     if (!window[key]) await load('local-'+name+'.js')
-    script = new Blob([window[key].worker],{type:'text/javascript'})
-    data = compile(decodeBytes(window[key].bytes))
-  } else {
-    // Finish both downloads before starting the worker's execution timer.
-    script = download(compiler ? 'worker.js' : 'read-worker.js').then(r=>r.blob())
-    data = binary()
+    const script = new Blob([window[key].worker],{type:'text/javascript'})
+    return [script,await compile(decodeBytes(window[key].bytes))]
   }
-  const [blob,wasm] = await Promise.all([script,data])
+  function hosted() {
+    // Download both assets before starting the worker.
+    return withAssetDeadline(signal => Promise.all([
+      fetchAsset(compiler ? 'worker.js' : 'read-worker.js',signal).then(r=>r.blob()), binary(signal)
+    ]),downloadSignal)
+  }
+  const [blob,wasm] = await (location.protocol === 'file:' ? bundled() : hosted())
   const workerURL = URL.createObjectURL(blob)
   return compiler
     ? {workerURL, wasm, byteColumns:WebAssembly.Module.customSections(wasm,columnSection).length === 0}
     : {workerURL, bytes:wasm}
 }
 
+function compilerAssets(signal) {
+  signal?.throwIfAborted()
+  if (!runtime) {
+    const download = location.protocol === 'file:' ? null : new AbortController()
+    const load = runtime = {download,waiting:0}
+    load.ready = assets('compiler',download?.signal).then(value=>{
+      if (download?.signal.aborted) {
+        URL.revokeObjectURL(value.workerURL)
+        throw download.signal.reason
+      }
+      load.download = null
+      return value
+    },error=>{
+      if (runtime === load) runtime = null
+      throw error
+    })
+  }
+  const load = runtime
+  if (!load.download) return load.ready
+  load.waiting++
+  function abort() {
+    // Leave the download running if another example is waiting for it.
+    if (--load.waiting || !load.download || runtime !== load) return
+    runtime = null
+    load.download.abort()
+  }
+  signal?.addEventListener('abort',abort,{once:true})
+  return load.ready.finally(()=>{
+    signal?.removeEventListener('abort',abort)
+    if (!signal?.aborted) load.waiting--
+  })
+}
+
 async function runProgram(text, options) {
-  runtime ??= assets('compiler').catch(err=>{runtime=null;throw err})
-  const {wasm,workerURL,byteColumns} = await runtime
+  const problem = runInputError(text,options?.arg)
+  if (problem) {
+    options?.signal?.throwIfAborted()
+    return runFailure(problem)
+  }
+  const {wasm,workerURL,byteColumns} = await compilerAssets(options?.signal)
   return Object.assign(await runQQ(wasm,text,{...options,workerURL}),{byteColumns})
 }
 
@@ -148,7 +224,6 @@ const source = el('source'), input = el('input'), output = el('out'), reading = 
 const drafts = new Map()
 let name, current, running, style = 1, revision = 0
 el('copy-code').onclick = () => copy(source.value,'Code copied')
-
 // A direct link to an example starts a separate draft for that history entry.
 const documentStart = performance.timeOrigin
 const linkedExample = new URLSearchParams(location.search).get('example')
@@ -167,7 +242,7 @@ const exampleDraft = tabDraft('playground'+draftEntry,()=>{
 function restoreExamples(saved) {
   for (const [key,p] of Object.entries(programs)) {
     const code = draftText(saved?.[key]?.source,source.maxLength,p.source)
-    const arg = p.input === null ? null : draftText(saved?.[key]?.input,input.maxLength,p.input)
+    const arg = draftText(saved?.[key]?.input,input.maxLength,p.input)
     const existing = drafts.get(key) || p
     if (existing.source === code && existing.input === arg) continue
     if (code === p.source && arg === p.input) drafts.delete(key)
@@ -286,9 +361,14 @@ el('run').onclick=run
 el('run').dataset.shortcut=/Mac|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl ↵'
 
 const options = document.querySelectorAll('[data-example]')
-const styles = document.querySelectorAll('[data-style]')
+const styles = document.querySelectorAll('[data-style]'), readStatus = el('read-status')
 const languages = ['qq','Python','JavaScript','Go']
 let worker, loading, debounce, pending, queued, lines = []
+function readingBusy(on) {
+  if (reading.getAttribute('aria-busy') === String(on)) return
+  reading.setAttribute('aria-busy',on)
+  readStatus.textContent = on ? readStatus.dataset.message : ''
+}
 function finishRead() {
   clearTimeout(pending?.deadline)
   pending = null
@@ -307,6 +387,7 @@ function unavailable(id) {
   reading.textContent = 'Reading paused. Edit the source to try again.'
   lines = []
   matchLine(0)
+  readingBusy(false)
 }
 function draw(view) {
   moved.delete(source)
@@ -322,6 +403,7 @@ function draw(view) {
   reading.scrollLeft = 0
   align(source)
   caret()
+  readingBusy(false)
 }
 async function project(id) {
   try {
@@ -352,20 +434,17 @@ async function project(id) {
   }
 }
 function preview(immediate=false) {
-  const id = ++revision
+  const id = ++revision, p = programs[name]
   clearTimeout(debounce)
   for(const b of styles)b.setAttribute('aria-pressed',Number(b.dataset.style)===style)
   reading.setAttribute('aria-label',languages[style]+' style, read only')
-  const p = programs[name]
-  if(current.source === p.source)draw(p.views[style-1])
-  else {
-    lines = []
-    matchLine(0)
-    if (immediate) reading.textContent = 'Reading…'
-    debounce = setTimeout(()=>project(id),immediate ? 0 : 70)
-  }
+  if (current.source === p.source) return draw(p.views[style-1])
+  readingBusy(true)
+  lines = []
+  matchLine(0)
+  if (immediate) reading.textContent = 'Reading…'
+  debounce = setTimeout(()=>project(id),immediate ? 0 : 70)
 }
-
 // Keep every output row mapped to the same qq line, even when a style expands it.
 const syntax = el('syntax'), editor = syntax.parentElement
 let matched = 0, lineCount = 0
@@ -452,17 +531,22 @@ function paint(immediate = false) {
   syntax.innerHTML = highlight(current.source)+'\n'
   preview(immediate)
 }
-function edit() {
+function updateInput() {
+  input.disabled=current.input===null && current.source===programs[name].source
+  input.placeholder=input.disabled?'No input needed':''
+}
+function edit(readInput=false) {
   idle()
   current.source=source.value
-  if(current.input!==null)current.input=input.value
+  if(readInput)current.input=input.value
+  updateInput()
   exampleDraft.remember()
   current.log=null
   status('Edited locally')
   show('Run to see the result.')
 }
 source.oninput=()=>{edit();paint()}
-input.oninput=edit
+input.oninput=()=>edit(true)
 // Check the whole replacement before maxlength can silently cut off a paste.
 source.onpaste = input.onpaste = event => checkPaste(event,status)
 function checkPaste(event, report) {
@@ -481,9 +565,8 @@ function choose(n,reset=false) {
   if(reset)exampleDraft.remember()
   current=drafts.get(n)
   el('programName').textContent=n+'.qq'
-  input.disabled=p.input===null
-  input.placeholder=input.disabled?'No input needed':''
   input.value=current.input??''
+  updateInput()
   el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
@@ -503,7 +586,6 @@ const base = document.querySelector('base')
 const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
 let closingExpansion = false
-
 function revealGame() {
   if (!game.hidden && !expanded()) (play.closest('.aperture') || play).scrollIntoView()
 }
@@ -512,7 +594,7 @@ async function loadGame() {
   game.setAttribute('aria-busy',true)
   game.textContent = 'Loading Dead Shift…'
   try {
-    await load(location.protocol === 'file:' ? 'dead-shift.js' : browserFiles['dead-shift.js'])
+    await loadGameScript()
     game.focusMode(expanded())
     game.visibility()
   } catch {
@@ -538,7 +620,6 @@ function selectExample(on) {
     if (on) revealGame()
   }
 }
-
 // Keep both editors in this document when expanding. Back and Forward retain their drafts.
 function address(view, on, push=false) {
   const url = new URL(location.href)
@@ -619,6 +700,9 @@ function startPlayground(selectTab) {
   window.addEventListener('popstate',restore)
   window.addEventListener('hashchange',restore)
   restore()
+  source.readOnly = input.readOnly = false
+  const hint = el('source-hint')
+  if (hint) hint.textContent = 'Editable'
   return visit
 }
 if (!sample) startPlayground()
