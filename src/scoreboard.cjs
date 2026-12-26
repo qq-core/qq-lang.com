@@ -58,7 +58,7 @@ function table(attributes, caption, columns, rows) {
 
 function scoreboard(data) {
   check(data)
-  const {versions,method,trials} = data
+  const {date,versions,method,trials} = data
   // The download also includes a second qq setup. Compare one build per language here.
   const programs = trials.map(t=>t.arms.filter(a=>a.id!=='qq_skill'))
   const totals = programs[0].map(({id},i)=>{
@@ -71,8 +71,8 @@ function scoreboard(data) {
   })
   const limits = 'The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.'
   const text = [
-    '## Coding agent trials','',
-    'One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.',''
+    '## Earlier coding agent trials','',
+    `Historical results from ${date}. One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.`,''
   ]
   function plainTable(title, columns, rows) {
     text.push(title,columns.join('\t'),...rows.map(row=>row.join('\t')),'')

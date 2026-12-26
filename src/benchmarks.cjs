@@ -186,7 +186,8 @@ function source(key,update,html,repo) {
 function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}) {
   const report = checkedSources(root,qq,sourceRevision,read)
   const trials = read('data/trials.json')
-  const agents = scoreboard(JSON.parse(trials))
+  const trialData = JSON.parse(trials)
+  const agents = scoreboard(trialData)
   save('trials.json',trials)
   save('results.json',JSON.stringify(report,null,2)+'\n')
   save('apps.zip',archive)
@@ -213,7 +214,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
     checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
     platform:html(platform),command:html(command),
     runners:repo+'/blob/'+sourceRevision+'/bench/apps/README.md#separate-runners',
-    agents:agents.html,programCount:agents.programCount
+    agents:agents.html,programCount:agents.programCount,agentDate:html(trialData.date)
   })
   return {body,scores}
 }
