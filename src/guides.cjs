@@ -33,7 +33,7 @@ ${cmd('qq test -t interp frame.qq\nqq ownership payload --json frame.qq')}
 <h2 id="find-apis-and-verify">Review a change</h2>
 <p>Check the file for leaks and unused functions, then run its tests with strict borrow checks.</p>
 ${cmd('qq check --warn-leaks --dead frame.qq\nqq test -t interp --strict-borrows frame.qq')}
-<p>For a project with a populated package cache, <code>qq sync --locked --json</code> checks the lockfile offline. See <a href="packages.html#sync">reproducible builds</a> and the <a href="benchmarks.html#agents">agent trials</a>.</p>
+<p>Run <code>qq sync --locked --json</code> to check <code>qq.lock</code> offline. qq looks in <code>vendor/</code> before the shared cache. See <a href="packages.html#sync">reproducible builds</a> and the <a href="benchmarks.html#agents">agent trials</a>.</p>
 <script src="prompt.js"></script>`
 }
 
