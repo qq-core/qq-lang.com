@@ -22,8 +22,11 @@
 .book-turn span{display:block;font-size:14px;color:var(--soft)}
 .book-contents{grid-column:span 2;font-size:15px}
 .book-next{grid-column:2;text-align:right}
-.book-diagram{margin:22px 0;padding:10px;border:var(--rule1);border-radius:var(--round);background:var(--paper)}
-.book-diagram svg{display:block;width:100%;height:auto}
+.book-diagram{
+ margin:22px 0;padding:10px;border:var(--rule1);border-radius:var(--round);
+ background:var(--paper);overflow-x:auto
+}
+.book-diagram svg{display:block;width:max(100%,var(--diagram-width));height:auto}
 .book-diagram .node,.book-diagram .accent{fill:var(--tint);stroke:var(--fill);stroke-width:1.5}
 .book-diagram .accent{fill:var(--paper)}
 .book-diagram .edge{fill:none;stroke:var(--soft);stroke-width:2}

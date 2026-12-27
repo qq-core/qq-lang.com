@@ -64,7 +64,7 @@ function diagram(source) {
   const tag = /<(\/?)([a-z]+)((?:\s+[A-Za-z-]+\d?="[^"<>&]*")*)\s*(\/?)>|([^<]+)/gy
   const attr = /([A-Za-z-]+\d?)="([^"]*)"/g
   const stack = []
-  let view = false, titled = false, titleSeen = false, end = 0, output = ''
+  let width = 0, titled = false, titleSeen = false, end = 0, output = ''
   const invalid = 'Use a single SVG with a viewBox, a title and simple shapes in a book diagram'
   for (const m of source.trim().matchAll(tag)) {
     const [,close,name,attrs,empty,words] = m
@@ -81,7 +81,7 @@ function diagram(source) {
       output += `</${name}>`
       continue
     }
-    assert(stack.length ? name !== 'svg' : name === 'svg' && !view && !empty,invalid)
+    assert(stack.length ? name !== 'svg' : name === 'svg' && !width && !empty,invalid)
     if (name === 'title') {
       assert(stack.length === 1 && !titleSeen && !empty,invalid)
       titleSeen = true
@@ -94,7 +94,7 @@ function diagram(source) {
         assert(number.test(value),invalid)
         const dims = value.trim().split(/[\s,]+/).map(Number)
         assert(dims.length === 4 && dims.every(Number.isFinite) && dims[2] > 0 && dims[3] > 0,invalid)
-        view = true
+        width = dims[2]
       } else {
         assert((geometry.test(key) && number.test(value))
           || (key === 'd' && /^[MmZzLlHhVvCcSsQqTtAa\d., +\s-]+$/.test(value))
@@ -106,8 +106,8 @@ function diagram(source) {
     if (!empty) stack.push(name)
     output += '<'+name+attrs+(name === 'svg' ? ' role="img"' : '')+(empty ? '/>' : '>')
   }
-  assert(end === source.trim().length && view && titled && !stack.length,invalid)
-  return '<figure class="book-diagram">'+output+'</figure>\n'
+  assert(end === source.trim().length && width && titled && !stack.length,invalid)
+  return '<figure class="book-diagram" tabindex="0" style="--diagram-width:'+width+'px">'+output+'</figure>\n'
 }
 
 function bookList(book, cls) {

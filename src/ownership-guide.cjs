@@ -76,6 +76,13 @@ const changes = {
     source:samples.effects.replace('main() uses io:','main():'),
     error:"error[E105]: function 'main' performs undeclared effect(s): io",
     fix:'Even though <code>main</code> never prints a number itself, it calls a function that does. Restore <code>main() uses io:</code> and run it again.'
+  },
+  'sent-view': {
+    question:'Can you send a view and join immediately?',
+    source:samples.concurrency.replace('length(name str.Buf) uint uses alloc: name.as_str().len','length(name str) uint: name.len')
+      .replace('par.go(length,name)','par.go(length,name.as_str())'),
+    error:"error[E134]: 'par.go' requires a Send type argument, got 'str'",
+    fix:'The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Restore the <code>length</code> function from Listing 9 and pass <code>name</code> to <code>par.go</code>. The worker then owns the buffer.'
   }
 }
 
@@ -119,7 +126,8 @@ ${tryChange('missing-effect')}
 ${title(4)}
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
 ${listing(9,samples.concurrency,'Move a name to a worker and wait for its length')}
-<p><a href="library.html#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Otherwise <code>join()</code> waits for the worker and you see <code>5</code>.</p>
+<p><a href="library.html#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Otherwise <code>join()</code> waits for the worker and you see <code>5</code>, the number of bytes in the name.</p>
+${tryChange('sent-view')}
 ${table('Rules for sharing work','What you want to do','What the worker needs',[
   ['Move a value','A <code>Send</code> value '+chapterLink(book,'concurrency-and-send-sync','can move to another thread')+'.'],
   ['Share read-only access','Use <a href="library.html#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.'],

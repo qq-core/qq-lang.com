@@ -132,7 +132,16 @@ async function keyboard(browser,index,ownership,compilation,reference) {
     await indexLinks(page,reference ? file('play') : new URL('../play/',index).href)
     await follow(page,link(article(page),'Ownership'),ownership,true)
     await heading(page,'Ownership').waitFor()
-    await diagram(page).waitFor()
+    const image = diagram(page)
+    await image.waitFor()
+    const figure = image.locator('..')
+    const scale = await image.evaluate(svg=>svg.getBoundingClientRect().width/svg.viewBox.baseVal.width)
+    assert(scale >= 1,'Diagram labels should keep their authored size on a phone')
+    assert(await figure.evaluate(el=>el.scrollWidth>el.clientWidth),'The wide diagram should scroll within the figure')
+    assert.equal(await figure.getAttribute('tabindex'),'0')
+    await figure.press('ArrowRight')
+    await page.waitForFunction(()=>document.activeElement?.classList.contains('book-diagram') &&
+      document.activeElement.scrollLeft>0)
 
     async function fitsViewport() {
       const fits = await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
