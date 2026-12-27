@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
+const {packageSections,debugLink} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
   const block = sections.find(s => s.id === id)?.tokens.find(t => t.type === 'code' && t.lang === language)
@@ -46,12 +47,12 @@ function panes(fib){
 <div><div class="pane-head styles" role="group" aria-label="Read fib.qq as">${options}</div>${views.join('')}</div></div>`
 }
 
-function editor({sections},{vsix,checksums,programs,repo,version,html}) {
+function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) {
  const build=cmd(html(sample(sections,'build-from-source','sh')))
  const testing=cmd(html(sample(sections,'extension-test','sh')))
  const extension=vsix.replace('<a ', '<a class="button primary" ').replace('>Download ', '>'+download+' Download ')
  return `<h1 id="qq-for-vs-code">qq in your editor</h1>
-<p>Use the VS Code extension for compiler diagnostics as you type. For syntax highlighting in other editors, start with the <a href="#tree-sitter">Tree-sitter grammar</a>.</p>
+<p>Install the VSIX for VS Code, <a href="#cursor-and-windsurf">Cursor or Windsurf</a>. ${editors.packages.length ? 'See the <a href="#other-editors">source packages</a> for more editors. ' : ''}Use the <a href="#tree-sitter">Tree-sitter grammar</a> for syntax highlighting.</p>
 <h2 id="install">VS Code</h2>
 <p>Open a <code>.qq</code> file for syntax highlighting and indentation. In a trusted workspace, qq checks your edits as you type, even across files.</p>
 <div class="actions">${extension}${checksums}</div>
@@ -59,21 +60,47 @@ function editor({sections},{vsix,checksums,programs,repo,version,html}) {
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
 <li>Open your project folder. Use <strong>qq: Run File</strong> or <strong>qq: Test File</strong> to save and run the active file.</li></ol>
 <p>Match the extension to <code>qq --version</code>. For an older compiler, get the VSIX from its <a href="${repo}/releases">release</a>.</p>
+${editors.vscodeDebug ? '<p><a href="#vscode-debug">Debug a file or test in VS Code</a>.</p>' : ''}
+${editors.iconTheme ? `<p>The Seti theme shows the qq mark on <code>.qq</code> files. To show it on <code>qq.toml</code> too, run <strong>Preferences: File Icon Theme</strong> and choose <strong>qq File Icons</strong>. This changes the active icon theme.</p>` : ''}
+<h2 id="cursor-and-windsurf">Cursor and Windsurf</h2>
+<p>The <a href="https://windsurf.com/download">current Windsurf download</a> is called Devin Desktop. Install the same VSIX in Cursor or Devin Desktop.</p>
+<p>On Linux, run <code>cursor --install-extension qq-${version}.vsix</code> for Cursor or <code>devin-desktop --install-extension qq-${version}.vsix</code> for Devin Desktop from the folder with the downloaded VSIX.</p>
+<p>Open a <code>.qq</code> file in a trusted workspace to start the language server.</p>
 <h2 id="read-beside-the-source">Read beside the source</h2>
-<p>Click the book in the status bar or run <strong>qq: Read As…</strong> and pick a language. The right pane follows you between files and scrolls with the source.</p>
+<p>In VS Code, click the book in the status bar or run <strong>qq: Read As…</strong> and pick a language. The right pane follows you between files and scrolls with the source.</p>
 ${panes(programs.fib)}
-<p>In VS Code, edit the qq file on the left. The right pane is a read-only view generated locally. Use <strong>qq: Compare Changes</strong> to review unsaved edits.</p>
+<p>Edit the qq file on the left. The right pane is a read-only view generated locally. Use <strong>qq: Compare Changes</strong> to review unsaved edits.</p>
 <p>Toggle the pane with <kbd>Ctrl+K</kbd> then <kbd>V</kbd>. On macOS, press <kbd>⌘K</kbd> then <kbd>V</kbd>.</p>
 <h2 id="try-it">Navigate a project</h2>
-<p>Open <a href="examples.html#where-did-the-time-go"><code>examples/latency</code></a> in the qq checkout. In <code>main.qq</code>, put the cursor on <code>summarize</code>.</p>
+<p>In VS Code, open <a href="examples.html#where-did-the-time-go"><code>examples/latency</code></a> in the qq checkout. In <code>main.qq</code>, put the cursor on <code>summarize</code>.</p>
 <ul><li>Press <kbd>F12</kbd> to jump to the definition in <code>report.qq</code>. Press <kbd>Shift+F12</kbd> to see its callers.</li>
 <li>Use <strong>Go to Symbol in Workspace</strong> to find <code>summarize</code> with the file closed. Turn on inlay hints to see the inferred types.</li>
 <li>Edit the <code>///</code> comment. Hover over the call in <code>main.qq</code> before saving. You’ll see the new text.</li>
 <li>Press <kbd>F2</kbd> to rename a symbol. Preview the changes first. String lookups and <a href="stability.html#editor-refactoring-evolving">some names</a> need a manual edit.</li></ul>
+${packageSections(editors,repo,version)}
 <h2 id="tree-sitter">Tree-sitter</h2>
 <p>The <a href="${repo}/tree/${version}/editors/tree-sitter-qq">qq grammar</a> includes queries for highlighting, indentation and symbol navigation. With Tree-sitter CLI 0.27.3, Node.js and a C compiler installed, run these commands from a qq checkout to inspect a syntax tree.</p>
 ${cmd('cd editors/tree-sitter-qq\ntree-sitter generate\ntree-sitter parse --grammar-path . ../../examples/latency/main.qq')}
+${editors.queries ? `<p>Editor queries also cover folding, local names and text objects.</p>` : ''}
 <p>Use <code>qq check</code> for compiler diagnostics.</p>
+<h2 id="debugging">Debug a program</h2>
+<p>On Linux with Clang and LLDB installed, save this as <code>debug-demo.qq</code>.</p>
+${cmd(highlight('main() uses io:\n n = 6 * 7\n print_u(n)'))}
+<p>Build a native executable with debug information and open it in LLDB.</p>
+${cmd('qq build -t native -g -O0 -o debug-demo debug-demo.qq\nlldb ./debug-demo')}
+<p>Set a breakpoint on line 3 and run the program.</p>
+${cmd('breakpoint set --file debug-demo.qq --line 3\nrun')}
+<p>It stops at <code>print_u(n)</code>. Enter <code>continue</code> to print <code>42</code> and exit.</p>
+${editors.formatters ? `<p>With Python support in your debugger, copy <code>qq_debug.py</code>, <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="${repo}/tree/${version}/editors/vscode">release source</a> into one directory. In GDB run <code>source /path/to/qq_gdb.py</code>. In LLDB run <code>command script import /path/to/qq_lldb.py</code>.</p>
+<p>The formatters show strings, vectors, slices, optionals, maps and the active payload of a tagged enum.</p>` : ''}
+${editors.vscodeDebug ? `<h3 id="vscode-debug">Debug a file or test in VS Code</h3>
+<p>Open a trusted workspace. On a POSIX host, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>
+<p>Open <code>examples/latency</code>. Set a breakpoint on <code>r=Report{}</code> in <code>report.qq</code>. Open <code>main.qq</code> and press <kbd>F5</kbd>. At the breakpoint, press <kbd>F10</kbd> to step over the line.</p>
+<p>To run just one test under the debugger, put the cursor in <code>test "nearest ranks and the slow tail"</code> in <code>main.qq</code> and run <strong>qq: Debug Test</strong>.</p>` : ''}
+${editors.dap ? `<h3 id="debug-adapter">Use a debug adapter</h3>
+${editors.vscodeDebug ? '' : '<p>On a POSIX host, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>'}
+<p>Set your editor to start <code>qq dap</code> over standard input and output. Set <code>program</code> to the absolute path of a saved <code>.qq</code> file. Use <code>test</code> with the full test name to debug one test.</p>
+<p>See the <a href="${repo}/blob/${version}/docs/debugging.md">debugging guide</a> for launch arguments, debugger selection and value previews.</p>` : ''}
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="folds">
 ${fold('server','The language server won’t start',`<p>Check <strong>Output → qq</strong>. Set <code>qq.executablePath</code> to the absolute path of the compiler in User Settings, then run <strong>qq: Restart Language Server</strong>. For a source build, keep the matching <code>std/</code> beside <code>bin/</code>.</p>`)}
@@ -110,9 +137,9 @@ function contributing({sections}) {
     'Start with a Rust toolchain that supports the 2024 edition. The bootstrap compiler has no external Rust dependencies. Install Clang for C builds. To write a program, you can <a href="install.html">install qq</a> directly.') +
     '<p><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">qq logos and illustrations</a></p>'
 }
-function reference({sections}) {
+function reference({sections},{editors}) {
   return article(sections, 'Language reference',
-    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting.')
+    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors))
 }
 function stability({sections}) {
   return article(sections, 'What’s stable in qq',

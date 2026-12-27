@@ -21,7 +21,7 @@ function files(root) {
 
 // Check file links against the commit in the URL. A shallow checkout can
 // still build pages that refer to older revisions it did not download.
-function sourcePaths(root, revision, release) {
+function sourcePaths(root, revision, release, allowUnresolved = true) {
   const checkout = fs.existsSync(path.join(root,'.git'))
   const options = {cwd:root,encoding:'utf8'}
   const shallow = checkout && execFileSync('git',['rev-parse','--is-shallow-repository'],options).trim() === 'true'
@@ -32,9 +32,11 @@ function sourcePaths(root, revision, release) {
     const file = parts.join('/')
     if (!file) return type === 'tree'
     if (!checkout) {
-      if (ref !== revision) return true
+      const archiveTag = revision === release && ref === 'refs/tags/'+release
+      if (ref !== revision && !archiveTag) return allowUnresolved
       const stat = fs.statSync(path.join(root,file),{throwIfNoEntry:false})
-      return type === 'tree' ? stat?.isDirectory() : stat?.isFile()
+      if (!stat) return false
+      return type === 'tree' ? stat.isDirectory() : stat.isFile()
     }
     if (!snapshots.has(ref)) {
       const res = spawnSync('git',['rev-parse','--verify','--quiet','--end-of-options',ref+'^{commit}'],options)
@@ -51,7 +53,7 @@ function sourcePaths(root, revision, release) {
       }
     }
     const entries = snapshots.get(ref)
-    return entries === null || entries.get(file) === type
+    return entries === null ? allowUnresolved : entries.get(file) === type
   }
 }
 
@@ -80,4 +82,4 @@ function checkGitHubLinks(dir, root, revision, release) {
   return found.size
 }
 
-module.exports = {checkGitHubLinks}
+module.exports = {checkGitHubLinks, sourcePaths}

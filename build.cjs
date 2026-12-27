@@ -13,6 +13,7 @@ const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks} = require('./src/github_links.cjs')
+const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
 // comes from the compiler checkout and some files bypass save().
@@ -80,7 +81,7 @@ const descriptions = {
   library: 'Search the qq standard library by module, type or function. Follow a signature back to its definition.',
   guide: 'A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.',
   agents: 'Try qq on a task from your own project. Check platform support, run the same tests and count the edits and retries.',
-  editor: 'Use VS Code for compiler diagnostics, navigation and a reading pane. Use Tree-sitter for syntax highlighting in other editors.',
+  editor: 'Install the qq VSIX in VS Code, Cursor or Devin Desktop. Get compiler diagnostics, debug a program or use the Tree-sitter grammar.',
   examples: 'Fly over a mountain range, mix a beat or pull galaxies apart. Explore qq and WebAssembly in your browser and download the projects.',
   ...Object.fromEntries(Object.entries(catalogue).map(([id,demo])=>[id,demo.about])),
   reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
@@ -386,6 +387,9 @@ async function main() {
   const release = repo+'/releases/tag/'+version
   page('download','Download qq '+version,'downloads',
     template('download.html',{...icons,version,transfers,checksums,release,repo}),[],'welcome')
+  const editors = releaseEditors(root,revision,version)
+  const editorPackages = packageLinks(editors)
+  const editorDebug = '<p>'+debugLink(editors)+'</p>'
   const pages = docs(root, sourceLinks, origin, save)
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
   for (const slug of ['docs','tour','install','packages']) {
@@ -393,14 +397,14 @@ async function main() {
       ...icons,sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
-      tag:sourceLinks.blob,release
+      tag:sourceLinks.blob,release,editorPackages,editorDebug
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})
   }
   // Source line numbers belong to the checkout that supplied the signatures.
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
-  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,agent,prompt,programs})
+  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,agent,prompt,programs,editors})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

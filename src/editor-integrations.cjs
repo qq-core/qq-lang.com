@@ -1,0 +1,67 @@
+const {sourcePaths} = require('./github_links.cjs')
+
+const packages = {
+  zed: {
+    name:'Zed', dir:'zed', files:['extension.toml','build.py'],
+    setup:`<p>Install Python 3, Node.js, Tree-sitter, wit-bindgen and the WASI SDK. From your qq checkout, run <code>python3 editors/zed/build.py --sdk /path/to/wasi-sdk</code>.</p>
+<p>Quit Zed. Copy <code>editors/zed/dist/qq</code> into Zed’s installed extensions directory as <code>qq</code>. On Linux the bundle goes in <code>~/.local/share/zed/extensions/installed/qq</code>. Put <code>qq</code> on <code>PATH</code>, then restart Zed and open a <code>.qq</code> file in a trusted project.</p>`
+  },
+  neovim: {
+    name:'Neovim', dir:'nvim', files:['lua/qq/init.lua'],
+    setup:`<p>Put <code>qq</code> on <code>PATH</code>. In Neovim 0.11 or later, point lazy.nvim at <code>editors/nvim</code> in your qq checkout. The setup guide also covers <code>vim.pack</code> on Neovim 0.12 or later.</p>
+<p>Open a <code>.qq</code> file. Press <kbd>K</kbd> on a name for hover or run <code>:QqCheck</code> to list diagnostics.</p>`
+  },
+  'sublime-text': {
+    name:'Sublime Text', dir:'sublime', files:['qq.sublime-syntax','.python-version'],
+    setup:`<p>In Sublime Text 4, choose <strong>Preferences → Browse Packages</strong>. Copy <code>editors/sublime</code> there as <code>LSP-qq</code>, including <code>.python-version</code>. Restart and open a <code>.qq</code> file for highlighting and indentation.</p>
+<p>Put <code>qq</code> on Sublime Text’s <code>PATH</code> to run files. Install LSP 2.11 or later for diagnostics and navigation.</p>`
+  }
+}
+
+const printers = ['qq_debug.py','qq_gdb.py','qq_lldb.py']
+const editorFile = (id, file) => 'editors/'+packages[id].dir+'/'+file
+
+function releaseEditors(root, revision, version) {
+  // Omit optional instructions when the matching release cannot be checked.
+  const sourceHas = sourcePaths(root,revision,version,false)
+  const ref = 'refs/tags/'+version
+  const has = file => sourceHas(ref,file.split('/'),'blob')
+  const dap = has('selfhost/src/cli_dap.qq') && has('docs/debugging.md')
+  return {
+    packages: Object.keys(packages).filter(id => ['README.md',...packages[id].files].every(file => has(editorFile(id,file)))),
+    guide: has('editors/README.md'),
+    iconTheme: has('editors/vscode/media/qq-icon-theme.json'),
+    queries: ['folds','locals','textobjects'].every(name => has('editors/tree-sitter-qq/queries/'+name+'.scm')),
+    formatters: printers.every(file => has('editors/vscode/'+file)),
+    dap,
+    vscodeDebug: dap && has('editors/vscode/debug.js')
+  }
+}
+
+function packageLinks({packages: ids}) {
+  const links = ids.map(id => `<a href="editor.html#${id}">${packages[id].name}</a>`)
+  if (!links.length) return ''
+  const names = links.length === 1 ? links[0] : links.slice(0,-1).join(', ')+' and '+links.at(-1)
+  return `<p>Get the source packages for ${names}.</p>`
+}
+
+function packageSections({packages: ids,guide}, repo, version) {
+  if (!ids.length) return ''
+  const index = guide ? ` <a href="${repo}/blob/${version}/editors/README.md">Compare editor features</a>.` : ''
+  return `<h2 id="other-editors">Other editors</h2>
+<p>Use the source from the tag that matches <code>qq --version</code>.${index}</p>
+${ids.map(id => {
+    const {name,setup} = packages[id]
+    return `<h3 id="${id}">${name}</h3>
+${setup}
+<p><a href="${repo}/blob/${version}/${editorFile(id,'README.md')}">${name} setup</a></p>`
+  }).join('\n')}`
+}
+
+function debugLink({dap,vscodeDebug}) {
+  if (vscodeDebug) return '<a href="editor.html#vscode-debug">Debug a file or test in VS Code</a>.'
+  if (dap) return 'Use <a href="editor.html#debug-adapter"><code>qq dap</code></a> to debug from your editor.'
+  return '<a href="editor.html#debugging">Debug a program</a> with source locations.'
+}
+
+module.exports = {releaseEditors, packageLinks, packageSections, debugLink}

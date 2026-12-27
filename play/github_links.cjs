@@ -50,3 +50,28 @@ test('a source archive checks the release it contains',t => {
   assert.equal(check(revision,blob+'std/some%20file.qq'),1)
   assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
 })
+
+test('editor instructions use the exact release in an archive and a checkout',t => {
+  const {source} = fixture(t)
+  const release = 'v0.8.21'
+  const {releaseEditors} = require('../src/editor-integrations.cjs')
+  for (const file of ['editors/nvim/README.md','editors/nvim/lua/qq/init.lua','editors/README.md',
+    'selfhost/src/cli_dap.qq','docs/debugging.md','editors/vscode/debug.js']) {
+    const target = path.join(source,file)
+    fs.mkdirSync(path.dirname(target),{recursive:true})
+    fs.writeFileSync(target,'')
+  }
+  const known = {packages:['neovim'],guide:true,iconTheme:false,queries:false,formatters:false,dap:true,vscodeDebug:true}
+  const absent = {packages:[],guide:false,iconTheme:false,queries:false,formatters:false,dap:false,vscodeDebug:false}
+  assert.deepEqual(releaseEditors(source,release,release),known)
+  assert.deepEqual(releaseEditors(source,'v0.8.20',release),absent)
+
+  const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
+  git('init','-q')
+  git('add','.')
+  const revision = git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
+  git('update-ref','refs/heads/'+release,revision)
+  assert.deepEqual(releaseEditors(source,revision,release),absent)
+  git('update-ref','refs/tags/'+release,revision)
+  assert.deepEqual(releaseEditors(source,revision,release),known)
+})
