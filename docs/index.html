@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://qq-lang.com/docs/share.png?v=27c534a05097">
 <meta name="twitter:image:alt" content="qq documentation"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Documentation · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=a36b84ac8978"></script><link rel="stylesheet" href="site.css?v=5c099005ffff"><link rel="stylesheet" href="docs.css?v=d466ed90ebb0"><link rel="stylesheet" href="directory.css?v=69cb13b8b0cb"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=a36b84ac8978"></script><link rel="stylesheet" href="site.css?v=5c099005ffff"><link rel="stylesheet" href="docs.css?v=d466ed90ebb0"><link rel="stylesheet" href="directory.css?v=7b98b0e183bd"></head>
 <body><a class="skip" href="docs/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -120,14 +120,6 @@ qq doc std/bufio.Reader.read_line</code></pre><button aria-label="Copy code" tit
     <summary>Build the compiler</summary>
     <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
     <p>Start with the <a href="contributing/#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
-    <p>Use <code>.{...}</code> where qq knows the record type. An indented block after <code>else:</code> supplies a value when the optional is empty. This prints <code>12</code>.</p>
-    <div class="clip"><pre tabindex="0"><code>struct Size: w,h uint
-area(s Size) uint: s.w*s.h
-main() uses io:
- width ?uint=none
- w=width else:
-  4
- print_u(area(.{w=w h=3}))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
   </details>
   <details id="choose">
     <summary>Try qq on a project</summary>

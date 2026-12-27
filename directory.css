@@ -4,6 +4,12 @@
 .docs-page form button{min-height:44px}
 .reference-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
 .docs-page article h2{margin-bottom:8px}
+.guide-page figure{margin:18px 0}
+.guide-page figure .clip{margin:0 0 6px}
+.guide-page figcaption{font-size:15px;color:var(--soft)}
+.guide-page caption{text-align:left;padding:2px 0 8px;font-weight:600;color:var(--heading)}
+.guide-page th[scope=row]{font-weight:550;overflow-wrap:anywhere}
+.guide-page .folds code{overflow-wrap:anywhere}
 .link-list a{min-height:46px;font-size:16px;font-weight:550;border-bottom:var(--rule1);padding:10px 0;text-decoration:none}
 .link-list a:hover span,.docs article summary:hover{text-decoration:underline}
 .link-list a>code{background:none;color:var(--soft);font-size:13px;font-weight:400;padding:0}

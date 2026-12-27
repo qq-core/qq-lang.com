@@ -2,8 +2,8 @@
 <html lang="en">
 <head><base href="../">
 <link rel="canonical" href="https://qq-lang.com/guide/">
-<meta name="description" content="A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.">
-<meta property="og:description" content="A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.">
+<meta name="description" content="Write and test a log parser in qq. Try a change, read the compiler message and fix a borrow, a move or a missing effect.">
+<meta property="og:description" content="Write and test a log parser in qq. Try a change, read the compiler message and fix a borrow, a move or a missing effect.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/guide/">
 <meta property="og:title" content="Language cheatsheet · qq">
@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://qq-lang.com/guide/share.png?v=a9eb078ad90b">
 <meta name="twitter:image:alt" content="Language cheatsheet"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Language cheatsheet · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=a36b84ac8978"></script><link rel="stylesheet" href="site.css?v=5c099005ffff"><link rel="stylesheet" href="docs.css?v=d466ed90ebb0"><link rel="stylesheet" href="directory.css?v=69cb13b8b0cb"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=a36b84ac8978"></script><link rel="stylesheet" href="site.css?v=5c099005ffff"><link rel="stylesheet" href="docs.css?v=d466ed90ebb0"><link rel="stylesheet" href="directory.css?v=7b98b0e183bd"></head>
 <body><a class="skip" href="guide/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -38,11 +38,11 @@
 
 <main class="wrap docs guide-page">
 <div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="guide/" aria-current="page">Cheatsheet</a><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents" open><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="guide/#write-and-test-a-program">Write and test</a><a href="guide/#names-and-types">Names and types</a><a href="guide/#expressions-and-control-flow">Control flow</a><a href="guide/#ownership-and-effects">Ownership and effects</a><a href="guide/#standard-library">Standard library</a><a href="guide/#projects-and-dependencies">Projects and dependencies</a><a href="guide/#find-code-and-check-changes">Inspect changes</a></div></details></div>
-<article id="main" tabindex="-1"><div class="doc-top"><h1 id="qq-v0821-cheatsheet">Language cheatsheet</h1><a href="ai.txt">Plain text</a></div>
+<article id="main" tabindex="-1"><div class="doc-top"><h1 id="qq-v0821-cheatsheet">Language cheatsheet</h1><a href="ai.txt">ai.txt for agents</a></div>
 <p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
 <h2 id="write-and-test-a-program">Write and test a program</h2>
-<p>Save this as <code>sample.qq</code>. It reads a name and a time in milliseconds.</p>
-<div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
+<p>Suppose your log says <code>db=17</code>. Let’s split that line into a name and a time in milliseconds. Save this program as <code>sample.qq</code>.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
 
 <span class="fn">parse</span>(line <span class="kw">str</span>) Sample!badline|badint:
  pair=<span class="kw">str</span>.<span class="fn">split_once</span>(line,<span class="str">"="</span>) <span class="kw">else</span> badline
@@ -57,40 +57,56 @@
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
  s=<span class="fn">parse</span>(<span class="str">"db=17"</span>) !_: <span class="kw">return</span>
  <span class="fn">puts</span>(<span class="str">f"{s.key} took {s.ms}ms"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<div class="clip"><pre tabindex="0"><code>qq check --json sample.qq
+<figcaption>Listing 1. Read one timing from a log</figcaption></figure>
+<p>First, check the program. Then run its test and the program itself.</p>
+<div class="clip"><pre tabindex="0"><code>qq check sample.qq
 qq test -t interp sample.qq
 qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>The test passes and the program prints <code>db took 17ms</code>.</p>
-<p><code>split_once</code> gives you two views into the original line. If there’s no <code>=</code>, <code>else badline</code> returns an error. If the time isn’t an unsigned integer, <code>?</code> passes <code>badint</code> back to the caller.</p>
-<p>Run <code>qq ownership parse --json sample.qq</code> to see how <code>key</code> borrows from <code>line</code>.</p>
-<p><code>main() int</code> returns the exit status. <code>exit(code)</code> and <code>os.exit(code)</code> stop the program immediately. Unhandled errors exit with status 1.</p>
+<p>The test passes and the program prints <code>db took 17ms</code>. Look at the two places where <code>parse</code> can stop early.</p>
+<div tabindex="0" class="scroll-table"><table><caption>What happens inside parse</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Result</th></tr></thead>
+<tbody><tr><th scope="row"><code>db=17</code></th><td><code>split_once</code> finds <code>=</code>. <code>parse_u64</code> reads <code>17</code>. You get a <code>Sample</code>.</td></tr><tr><th scope="row"><code>bad</code></th><td>There’s no <code>=</code>. The <code>else badline</code> branch reports <code>badline</code>.</td></tr><tr><th scope="row"><code>db=slow</code></th><td>The split succeeds. <code>?</code> passes the <code>badint</code> error back to the caller.</td></tr></tbody></table></div>
+<h3 id="test-an-error">Test an error</h3>
+<p>How do you know the parser rejects a line for the right reason? Add this test to <code>sample.qq</code>.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"missing separator"</span>:
+ _=<span class="fn">parse</span>(<span class="str">"bad"</span>) <span class="kw">catch</span> { badline: <span class="kw">return</span> }?
+ <span class="fn">assert</span>(<span class="kw">false</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<figcaption>Listing 2. Check that a missing separator gives you badline</figcaption></figure>
+<p>Run <code>qq test -t interp sample.qq</code> again. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
+<p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference/#statements--expressions">control flow</a> works with optionals and errors.</p>
 <h2 id="names-and-types">Names and types</h2>
-<ul>
-<li>Function declarations start with the name, not <code>fn</code>. Top-level names default to public. Prefix a function, method, type or explicit <code>const</code> with <code>pkg</code> for package access. <code>_name</code> stays file-local. Fields omit <code>pub</code>. In <code>struct Row: n uint, pkg stamp,count uint</code>, <code>stamp</code> and <code>count</code> are visible within the package. Only the declaring file can read, write or explicitly initialise <code>_field</code>. Other files get <code>E113</code> on access. Use a constructor or method there.</li>
-<li><code>mod.sym</code> resolves siblings before std. Disambiguate with <code>import std/iter as it</code>. Select names with <code>import m: A, B</code> or <code>import m.*</code>. Use <code>pub import m: A, B</code> to re-export listed public names. <code>Vec</code> and <code>Buf</code> are preloaded.</li>
-<li>Bind <code>x=e</code> or <code>x T=e</code>. Local bindings are mutable by default and reject the <code>mut</code> prefix. <code>xs Vec&lt;uint&gt;=[1,2,3]</code> builds a vector. <code>xs=[1,2,3]</code> builds an array. Declare <code>buf byte[4096]</code> for a zeroed fixed array. Globals include <code>mut g=0</code>, <code>LIMIT=255</code>, <code>const K byte[_]=[1,2]</code>. <code>K[..]</code> is read-only. A trailing type applies to the group in <code>f(a,b *T)</code>. Untyped <code>a,b</code> default to <code>uint</code>.</li>
-<li><code>byte half word uint</code> are unsigned 8/16/32/64-bit. <code>i8 i16 i32 int</code> are signed. Also <code>f32 f64 bool void</code>. <code>str</code> is a read-only byte view, <code>bytes</code> a writable one. <code>T[N]</code> is an array, <code>[]T</code> a writable slice, <code>const []T</code> a read-only slice. Pointers are <code>*T</code> or <code>const *T</code>.</li>
-<li><code>(A,B)</code> has <code>.0</code> and <code>.1</code>. Destructure with <code>a,b=f()</code>. <code>fn(A)R</code> is a function pointer. <code>Fn(A)R</code> is a scoped closure such as <code>|x uint|x+1</code>. Write <code>move |p *uint| { *p+=1 }</code> or indent the body after <code>move ||:</code> for an owned closure. Move closures accept value types, including owners, and can return values or <code>void</code>. Keep <code>Fn</code> callbacks scoped. Compatible top-level functions coerce to non-capturing <code>Fn</code> closures. Generic types nest, e.g. <code>Box&lt;Pair&lt;uint,int&gt;&gt;</code>.</li>
-<li>Define <code>struct Pt: x,y int</code>, <code>enum E: a b(int)</code> or <code>iface W: write(s str) int uses io</code>. Put methods at column zero. <code>Pt.d2() int: x*x+y*y</code> uses fields through <code>self *Pt</code>. <code>f(use p Pt)</code> and <code>with(p)</code> bring fields into scope. <code>f(use: Pt)</code> names a parameter <code>use</code>. Constructors are module functions such as <code>vec.new&lt;T&gt;()</code>.</li>
-<li>Construct <code>Pt{1,2}</code>, <code>Pt{=x y}</code> or <code>Pt{x=1 =y}</code>. Use <code>.{...}</code> when the type is known from context, e.g. <code>p Pt=.{1,2}</code>. Named arguments evaluate left to right. Trailing defaults are constant, e.g. <code>scale(x,k=3) uint: x*k</code>.</li>
-</ul>
-<h2 id="expressions-and-control-flow">Expressions and control flow</h2>
-<ul>
-<li>After <code>:</code> write one statement or indent a block by one space. A branch or closure body can use braces. Use <code>if true:</code> to give a local owner a shorter scope. The last expression returns its value. <code>defer cleanup()</code> runs at scope exit.</li>
-<li>Write <code>v=if ok: a else: b</code> for a value. <code>if</code>, <code>elif</code>, <code>else</code>, <code>while x=opt:</code> and <code>for x in xs:</code> use the same block rules. <code>for i..n</code> excludes <code>n</code>, <code>for i..=n</code> includes it. Use <code>==</code> or <code>!=</code> to compare values of the same fieldless enum. Use <code>match</code> for enums with payloads. <code>match</code> accepts literals, ranges, strings, <code>.V(a,b)</code> and <code>a|b</code> with identical bindings. Use <code>_</code> for the remaining case. <code>for v in T.variants</code> exposes <code>name</code>, <code>index</code> and <code>field_count</code>.</li>
-<li><code>?T</code> holds <code>none</code> or a value. Use <code>if x=opt:</code>, <code>x=opt else return v</code> or <code>opt ?? v</code>. On <code>none</code>, <code>opt ?? return v</code>, <code>opt ?? fail tag</code>, <code>opt ?? break</code> and <code>opt ?? continue</code> take the named exit. To run setup before a direct exit, write <code>opt ?? { report(); fail bad }</code>. A bare brace after <code>?? return</code> starts the enclosing body. Use <code>.{...}</code> to return a record when its type is known. <code>opt?</code> returns <code>none</code> from a <code>?R</code> function or fails the current test. <code>opt==none</code> checks the tag without moving it.</li>
-<li>Declare errors with <code>type E=a|b</code> and return <code>R!E</code>. Use <code>fail a</code> to raise an error. Write <code>return f()?</code> or a final <code>f()?</code> to propagate, even when both functions declare the same errors. Handle one tag with <code>!tag: ...</code> or any tag with <code>!_: ...</code>. Use <code>catch</code> for multiple arms. <code>read() uint!bad(uint): fail bad(3)</code> and <code>read() !bad(n): n</code> bind the payload to <code>n</code>. In executables, <code>uint</code> payloads work on direct calls to non-generic functions with all arguments supplied. Use bare tags for other runtime cases.</li>
-<li><code>+ - *</code> wrap on integers. Division by zero traps. Shift counts are masked. Use <code>lo&lt;=x&lt;=hi</code>, <code>x in 1,2</code>, <code>s?[i]</code> for optional indexing, <code>s[a..b]</code> for slicing. Updates include <code>max=</code>, <code>min=</code> and <code>??=</code>.</li>
-<li>Constants narrow in range and promote to floats when exact. Comparisons can widen. For <code>x uint</code>, <code>b byte=x&amp;255</code>, <code>x&gt;&gt;56</code> and <code>x%256</code> fit. Use <code>as</code> for intentional truncation. <code>f32</code> widens to <code>f64</code>.</li>
-<li><code>r&quot;raw&quot;</code>, <code>&#39;\x7f&#39;</code>, <code>f&quot;{x:04x} {y:.2}&quot;</code>. F-strings create a <code>Buf</code> and require the <code>alloc</code> effect even when passed directly to <code>puts</code>. Integer and float format specifiers support bases, padding and precision.</li>
-</ul>
-<section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
+<p>In <code>struct Sample: key str,ms uint</code>, each field has a name and a type. When two fields have the same type, you can write it once. Save this example as <code>size.qq</code>.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Size: w,h <span class="kw">uint</span>
 
-<p>Save each example as <code>example.qq</code> in turn. Run it with <code>qq run -t interp example.qq</code>.</p>
+<span class="fn">area</span>(s Size) <span class="kw">uint</span>: s.w*s.h
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ width ?<span class="kw">uint</span>=<span class="kw">none</span>
+ w=width ?? <span class="num">4</span>
+ <span class="fn">print_u</span>(<span class="fn">area</span>(.{w=w h=<span class="num">3</span>}))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<figcaption>Listing 3. Use a default width when you have no measurement</figcaption></figure>
+<p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. The width is missing, so <code>??</code> picks <code>4</code>. The parameter of <code>area</code> tells qq that <code>.{w=w h=3}</code> is a <code>Size</code>.</p>
+<div tabindex="0" class="scroll-table"><table><caption>Read a declaration</caption>
+<thead><tr><th scope="col">Spelling</th><th scope="col">Meaning</th></tr></thead>
+<tbody><tr><th scope="row"><code>w,h uint</code></th><td>Both fields hold unsigned 64-bit integers.</td></tr><tr><th scope="row"><code>width ?uint</code></th><td>The width can be a number or <code>none</code>. A width of zero is still a number.</td></tr><tr><th scope="row"><code>area(s Size) uint</code></th><td>Pass a <code>Size</code> by value. The last expression gives you the result.</td></tr><tr><th scope="row"><code>parse(line str) Sample!badline|badint</code></th><td>Pass a read-only view of bytes. You get a record or one of the two named errors.</td></tr></tbody></table></div>
+<p>Use <code>pkg</code> to keep a declaration within its package. A name starting with <code>_</code> stays in its file. See the reference for <a href="reference/#declarations">declarations</a> and <a href="reference/#types">types</a>.</p>
+<h2 id="expressions-and-control-flow">Expressions and control flow</h2>
+<p>Now let’s count the times that took at least 20 milliseconds. Does a time of exactly 20 count? Save this as <code>times.qq</code>.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ times <span class="kw">uint</span>[<span class="num">3</span>]=[<span class="num">17</span>,<span class="num">20</span>,<span class="num">25</span>]
+ slow=<span class="num">0</span>
+ <span class="kw">for</span> ms <span class="kw">in</span> times:
+  <span class="kw">if</span> ms&gt;=<span class="num">20</span>: slow+=<span class="num">1</span>
+ <span class="fn">print_u</span>(slow)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<figcaption>Listing 4. Count readings at or above the limit</figcaption></figure>
+<p>Run <code>qq run -t interp times.qq</code>. The loop visits all three elements of the fixed array. It adds one for <code>20</code> and one for <code>25</code>, so you see <code>2</code>. Change <code>&gt;=</code> to <code>&gt;</code> and run it again. Only <code>25</code> counts.</p>
+<p>Indent a block by one space after <code>:</code>. You can also put a single statement on the same line, as we did with <code>if</code>. For a range, <code>for i..n</code> stops before <code>n</code> and <code>for i..=n</code> includes it.</p>
+<section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
+<p>Let’s print a passenger’s name and then change it. Who owns the bytes? Save each example in turn as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a></nav>
 <h3 id="views-and-borrowing">Views and borrowing</h3>
-<p>A <code>str</code> view borrows the buffer's bytes. Finish reading it before appending to the buffer.</p>
-<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
+<p>Start with one buffer. The line <code>view str=buf</code> borrows its bytes. You can read the name without making a copy.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
@@ -98,10 +114,23 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">puts</span>(view)
  buf.<span class="fn">push</span>(<span class="str">"!"</span>)
  <span class="fn">puts</span>(buf)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>This prints <code>Cocoa</code> and then <code>Cocoa!</code>. Move the append above <code>puts(view)</code> and <code>qq check</code> reports <code>E130</code>. Try the <a href="safety/">ferry booking example</a> to see the same rule in the browser.</p>
-<h3 id="move-and-cleanup">Move and cleanup</h3>
-<p><code>show</code> takes a <code>str.Buf</code> by value. The call moves the buffer into <code>show</code>, which prints <code>Cocoa</code>.</p>
+<figcaption>Listing 5. Read a name before you change it</figcaption></figure>
+<p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety/">ferry booking example</a> in your browser.</p>
+<div class="folds"><details id="live-view"><summary>What if you change the buffer first?</summary>
+<p>Try this version with <code>qq check example.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ view <span class="kw">str</span>=buf
+ buf.<span class="fn">push</span>(<span class="str">"!"</span>)
+ <span class="fn">puts</span>(view)
+ <span class="fn">puts</span>(buf)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler stops here.<br><code>error[E130]: use of 'view' invalidated by mutation of 'buf'</code></p>
+<p>Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.</p></details></div>
+<h3 id="move-and-cleanup">Move and cleanup</h3>
+<p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
 
 <span class="fn">show</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  <span class="fn">puts</span>(name)
@@ -109,10 +138,24 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
  <span class="fn">show</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>You can’t use <code>name</code> again in <code>main</code>. The buffer closes when <code>show</code> returns, which requires <code>alloc</code>. To lend the bytes to a function, take a <code>str</code> parameter.</p>
+<figcaption>Listing 6. Hand the buffer to the printer</figcaption></figure>
+<p>You see <code>Cocoa</code>. The buffer closes when <code>show</code> returns. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+<div class="folds"><details id="moved-buffer"><summary>Can you still print the name in main?</summary>
+<p>Try this version with <code>qq check example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
+
+<span class="fn">show</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ <span class="fn">puts</span>(name)
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ <span class="fn">show</span>(name)
+ <span class="fn">puts</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler stops here.<br><code>error[E123]: use of moved owning value 'name'</code></p>
+<p>The call handed the buffer to <code>show</code>. To keep it in <code>main</code>, change the first line of the function to <code>show(name str) uses io:</code>. Now the function borrows the bytes and you see <code>Cocoa</code> twice.</p></details></div>
 <h3 id="disjoint-writes">Disjoint writes</h3>
-<p>Split a local array of integers at one unchanged <code>uint</code> bound. Pass the adjacent slices in one direct call. Here <code>paint</code> writes through both slices and keeps neither.</p>
-<div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
+<p>Suppose you want to update two cells in one call. Split the array at the same <code>uint</code> index for both arguments. The function can write through each slice and keeps neither.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
  left[<span class="num">0</span>]=<span class="num">6</span>
  right[<span class="num">0</span>]=<span class="num">7</span>
 
@@ -121,20 +164,45 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  split <span class="kw">uint</span>=<span class="num">1</span>
  <span class="fn">paint</span>(cells[..split],cells[split..])
  <span class="fn">print_u</span>(cells[<span class="num">0</span>]+cells[<span class="num">1</span>])</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>The program prints <code>13</code>. Pass <code>cells[..split]</code> twice and <code>qq check</code> reports <code>E132</code> because the writes overlap.</p>
+<figcaption>Listing 7. Write to adjacent slices of one array</figcaption></figure>
+<p>The two slices each have a first element. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. You get <code>6 + 7</code>, so the program prints <code>13</code>.</p>
+<div class="folds"><details id="overlapping-slices"><summary>What if both arguments start at the first cell?</summary>
+<p>Try this version with <code>qq check example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
+ left[<span class="num">0</span>]=<span class="num">6</span>
+ right[<span class="num">0</span>]=<span class="num">7</span>
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ cells <span class="kw">uint</span>[<span class="num">2</span>]=[<span class="num">0</span>,<span class="num">0</span>]
+ split <span class="kw">uint</span>=<span class="num">1</span>
+ <span class="fn">paint</span>(cells[..split],cells[..split])
+ <span class="fn">print_u</span>(cells[<span class="num">0</span>]+cells[<span class="num">1</span>])</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler stops here.<br><code>error[E132]: cannot borrow 'cells' as mutable while also borrowed in the same call</code></p>
+<p>Both arguments let <code>paint</code> change the same cell. Pass <code>cells[split..]</code> as the second argument. It starts where the first slice ends.</p></details></div>
 <h3 id="effects-and-trust">Effects and trust</h3>
-<p><code>print_first</code> declares <code>io</code> because it writes to the terminal. <code>main</code> declares <code>io</code> to call it.</p>
-<div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+<p>An effect tells you what a function can do. In the next example, <code>print_first</code> declares <code>io</code> because it writes to the terminal.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
  <span class="kw">if</span> values.len&gt;<span class="num">0</span>: <span class="fn">print_u</span>(values[<span class="num">0</span>])
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  values <span class="kw">uint</span>[<span class="num">1</span>]=[<span class="num">42</span>]
  <span class="fn">print_first</span>(values)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>This prints <code>42</code>. Remove <code>uses io</code> from <code>main</code> and <code>qq check</code> reports <code>E105</code>.</p>
-<p>The slice access is bounds-checked. Indexing a raw pointer or doing pointer arithmetic needs <code>mem</code> or a <code>trust</code> block. Inside the block, you take responsibility for those memory operations. The compiler still checks other effects. See the <a href="reference/#trusted-base--threat-model">trust boundaries</a> in the language reference.</p>
+<figcaption>Listing 8. Follow an effect through a call</figcaption></figure>
+<p>You see <code>42</code>. Notice that <code>main</code> declares <code>io</code> too.</p>
+<div class="folds"><details id="missing-effect"><summary>Can you leave uses io off main?</summary>
+<p>Try this version with <code>qq check example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+ <span class="kw">if</span> values.len&gt;<span class="num">0</span>: <span class="fn">print_u</span>(values[<span class="num">0</span>])
+
+<span class="fn">main</span>():
+ values <span class="kw">uint</span>[<span class="num">1</span>]=[<span class="num">42</span>]
+ <span class="fn">print_first</span>(values)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler stops here.<br><code>error[E105]: function 'main' performs undeclared effect(s): io</code></p>
+<p>Even though <code>main</code> never prints a number itself, it calls a function that does. Restore <code>main() uses io:</code> and run it again.</p></details></div>
+<p>The slice carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. See the <a href="reference/#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 <h3 id="concurrency-and-send-sync">Concurrency and Send/Sync</h3>
-<p><a href="library/#par.go"><code>par.go</code></a> takes ownership of the buffer even if the thread fails to start. <code>?</code> passes back that error. On success, <code>join()</code> waits for the result and the program prints <code>5</code>.</p>
-<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/par
+<p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
+<figure><div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/par
 <span class="kw">import</span> std/<span class="kw">str</span>
 
 <span class="fn">length</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uint</span> <span class="kw">uses</span> <span class="kw">alloc</span>: name.<span class="fn">as_str</span>().len
@@ -143,39 +211,27 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
  worker=par.<span class="fn">go</span>(length,name)?
  <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>A <code>Send</code> value can move to another thread. A <code>Sync</code> value can be shared across threads through a read-only reference. Use <a href="library/#par.shared"><code>par.shared</code></a> for shared reads of a value that is both <code>Send</code> and <code>Sync</code>. Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to share a value under a lock. The browser playground is single-threaded.</p>
-</section><h2 id="standard-library">Standard library</h2>
-<ul>
-<li><code>qq doc --compact std/MOD</code> prints compact signatures and effects. Use <code>qq guide std</code> for curated patterns, <code>qq std MOD</code> for full module docs and <code>qq doc std/MOD.symbol</code> for one declaration.</li>
-<li><code>bytes.reader(s)</code> reads bounded views without <code>mem</code>. <code>json.obj_iter</code> and <code>json.arr_iter</code> return raw views. Check <code>it.ok()</code> after exhaustion. <code>csv.writer</code> streams fields and <code>csv.Reader.next_row</code> reuses a row.</li>
-<li><code>url.decode(s)</code> decodes percent escapes and leaves <code>+</code> unchanged. <code>url.query(&amp;buf)</code> appends encoded fields. <code>io.read_stdin()</code> is chunked. <code>io.read_line()</code> reads one byte at a time, so use <code>bufio.reader_stdin().read_line_into(&amp;buf)</code> for buffered input.</li>
-<li><code>gzip_enc.encoder(level=6)</code> streams compression. <code>Buf.take()</code>, <code>Vec.take()</code> and <code>Obj.into_buf()</code> transfer storage. Use <code>OwnedStrMap.get_or_put_with</code> to build a value only on a miss.</li>
-<li>Web apps can upload typed pixels through <code>webgl</code>, snapshot mono samples with <code>webaudio.pcm()</code>, handle keyup and poll gamepads through <code>web</code>, and hand an OffscreenCanvas to a WebGL2 worker.</li>
-<li>Start at <code>i=0</code>. In <code>while unicode.next(s,&amp;i)? as cp: ...</code>, each scalar is a <code>uint</code>. Use <code>unicode.is_id_start(cp as u32)</code> for the first scalar of a Unicode 17 identifier and <code>unicode.is_id_continue(cp as u32)</code> for the rest.</li>
-<li><code>unicode.floor_char_boundary(s,n)</code> rounds a byte offset down to a scalar boundary. To borrow whole grapheme clusters, start at <code>i=0</code> and use <code>while unicode.next_grapheme(s,&amp;i)? as part: ...</code>.</li>
-<li><code>unicode.case_fold_eq(&quot;Straße&quot;,&quot;STRASSE&quot;)</code> is true. Case folding skips normalization. <code>unicode.nfc(s)?</code> returns an owned <code>Buf</code> in NFC.</li>
-</ul>
+<figcaption>Listing 9. Move a name to a worker and wait for its length</figcaption></figure>
+<p><a href="library/#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Otherwise <code>join()</code> waits for the worker and you see <code>5</code>.</p>
+<div tabindex="0" class="scroll-table"><table><caption>Rules for sharing work</caption>
+<thead><tr><th scope="col">What you want to do</th><th scope="col">What the worker needs</th></tr></thead>
+<tbody><tr><th scope="row">Move a value</th><td>A <code>Send</code> value can move to another thread.</td></tr><tr><th scope="row">Share read-only access</th><td>Use <a href="library/#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.</td></tr><tr><th scope="row">Take turns making changes</th><td>Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.</td></tr></tbody></table></div>
+<p>When a function needs only the bytes, lend it a view. When it should take over cleanup, give it the buffer.</p></section>
+<h2 id="standard-library">Standard library</h2>
+<p>Go back to the log parser. Where does <code>key</code> get its bytes? Open <a href="library/#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/str.split_once</code>. Both halves of the pair borrow from the line you passed in.</p>
+<div tabindex="0" class="scroll-table"><table><caption>Read data without losing your place</caption>
+<thead><tr><th scope="col">Task</th><th scope="col">Function</th></tr></thead>
+<tbody><tr><th scope="row">Read one line</th><td><a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code></a> gives you an owned buffer or <code>none</code> at the end of the input.</td></tr><tr><th scope="row">Read a fixed number of bytes</th><td><a href="library/#bytes.Reader.take_str"><code>Reader.take_str</code></a> returns a view. Try the <a href="docs/#changes">packet reader</a>.</td></tr><tr><th scope="row">Read a number</th><td><a href="library/#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.</td></tr></tbody></table></div>
+<p>Use <code>qq find "read line"</code> to search by task. For a list of names and signatures, run <code>qq doc --compact std/str</code> or <a href="library/">browse the library</a>.</p>
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
-<ul>
-<li><code>qq init demo</code> creates an app. <code>qq init --lib units</code> creates a library. Work in the directory containing <code>qq.toml</code>.</li>
-<li>Preview <code>qq add github.com/owner/units@v0.1.0 --dry-run --json</code>. Check <code>pkgs[0]</code> for the commit, hash and effects. Replace the tag with that commit and drop <code>--dry-run</code> to add. Import <code>units/lib</code>. Commit <code>qq.toml</code> and <code>qq.lock</code> together.</li>
-<li>Dependencies need explicit grants for trust blocks (<code>trust</code>), memory effects (<code>mem</code>), FFI declarations (<code>extern</code>) and memory-mapped I/O (<code>mmio</code>). Review each dependency, including transitive ones. Under <code>[allow-unsafe]</code>, <code>units = [&quot;trust&quot;]</code> permits only trust blocks for <code>units</code>. Calling an <code>extern</code> declaration also requires <code>mem</code>. <code>units = [&quot;all&quot;]</code> grants all four. <code>--allow-effects</code> can restrict this further.</li>
-<li><code>qq sync --json</code> fills the shared cache. Check the lockfile diff. <code>qq sync --locked --json</code> requires the lockfile and cache, never fetches or rewrites the lock. <code>qq pkg-verify --json</code> checks the dependency graph, sources and effects offline. <code>qq info units --json</code> shows the resolution.</li>
-</ul>
+<p>When you’re ready for a second file, run <code>qq init demo</code>. Open <code>demo/qq.toml</code> to see which file starts the program. Run <code>qq test</code> from the <code>demo</code> directory.</p>
+<p>To reuse the parser, <a href="packages/#library">make a library</a> and <a href="packages/#import">import it from your app</a>. Before you add a dependency, <a href="packages/#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages/#sync">reproduce the build</a>.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
-<ul>
-<li><code>qq find &quot;read line&quot; &quot;parse u64&quot;</code> searches names and notes. <code>qq help COMMAND</code> lists flags. Inspect a method with <code>qq ownership Reader.take --json std/bytes</code>.</li>
-<li><code>qq s --json FILE</code> lists declarations even on type errors. <code>--pub</code> hides <code>_</code> and <code>pkg</code> names. <code>qq x NAME -b 512 FILE</code> caps context at 512 bytes. Use <code>qq refs NAME FILE</code>, <code>qq m FILE</code> and <code>qq impact NAME --tests FILE</code>.</li>
-<li><code>qq c --json FILE</code> exits 0 clean, 1 errors, 2 usage. <code>--warn-leaks</code> adds leak checks. <code>qq explain E130 --json</code> works offline. <code>--fix --dry-run</code> previews edits even at exit 1. <code>--fix --atomic</code> rechecks before writing.</li>
-<li><code>qq t FILE</code> runs inline tests. Failed assertions report file and line, and fallible tests name their error tags in human and JSON output. <code>qq test specs</code> scans a source directory recursively. You can mix files and directories. With no paths, <code>qq test</code> runs the manifest entry and all <code>.qq</code> files under the source directory. <code>-k TEXT</code> filters names. <code>--affected NAME</code> takes one root and supports <code>-k</code>. <code>qq d FILE</code> compares backends. Use <code>-t interp</code> with <code>--strict-borrows</code>. <code>qq t -t interp --interleave=16 FILE</code> explores thread schedules.</li>
-<li>To test one expected error tag, write <code>_=parse(&quot;bad&quot;) catch { invalid: return }?</code> and then <code>assert(false)</code> in a dedicated test. The expected tag returns from the test. Other tags propagate and a successful parse reaches the assertion.</li>
-<li>Add <code>--no-cache</code> to <code>qq check</code> or <code>qq test</code> for a fresh compile, or set <code>QQ_NO_CACHE=1</code>. Tests always run. <code>QQ_CACHE_DIR</code> selects a private absolute directory for clean check results and native test drivers.</li>
-<li><code>qq fmt FILE</code> prints, <code>-w</code> writes and <code>--check</code> lists changes. <code>qq v --json FILE</code> reports proof status. Check <code>qq safety --json FILE</code> for unresolved or assumed obligations.</li>
-<li><code>qq cost --json FILE</code> reports effects and direct allocation sites. Add <code>--fn NAME</code> to select a declaration, including imports. For generics, quote a checked <code>name</code> from that result, e.g. <code>qq ownership &#39;main.id&lt;uint&gt;&#39; --full --json main.qq</code>.</li>
-<li><code>qq serve FILE</code> reuses compiler state. Send one UTF-8 request per line (≤4096 bytes before LF). Read one JSON reply per line. Use <code>c</code>, <code>s</code>, <code>x NAME -b 512</code>, <code>safety</code>, <code>cost [--fn NAME]</code>, <code>refs NAME</code>, <code>impact NAME --tests</code>, <code>ownership NAME [--full]</code> or <code>find WORDS</code>. Paste names without shell quotes. Close stdin to finish.</li>
-<li><code>qq build -t native --release -o app FILE</code> uses Clang. C-linked targets accept <code>-L DIR</code> and <code>-l LIB</code> for linker paths and libraries. <code>--release</code> keeps unproved bounds, <code>req</code> and <code>ens</code> checks. It skips loop invariants (<code>inv</code>). <code>qq help build</code> covers direct targets, Wasm and C libraries. <a href="reference/">Rules</a> · <a href="stability/">Tool contracts</a>.</li>
-</ul>
-<p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/306644171a39473ed7f32eafa94659cff49e8047/ai.txt">qq 3066441</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.21/ai.txt">v0.8.21 release</a></p></article>
+<p>Return to the folder with <code>sample.qq</code>. Suppose you want to change <code>parse</code>. Start by finding its callers.</p>
+<div tabindex="0" class="scroll-table"><table><caption>Check a change to the parser</caption>
+<thead><tr><th scope="col">What you want to know</th><th scope="col">Command</th></tr></thead>
+<tbody><tr><th scope="row">Where is the function used?</th><td><code>qq refs parse sample.qq</code></td></tr><tr><th scope="row">Which input does the result borrow from?</th><td><code>qq ownership parse --json sample.qq</code></td></tr><tr><th scope="row">Does the missing separator test still pass?</th><td><code>qq test -t interp -k "missing separator" sample.qq</code></td></tr><tr><th scope="row">What does a borrow error mean?</th><td><code>qq explain E130</code></td></tr></tbody></table></div>
+<p>Run all the tests again with <code>qq test -t interp sample.qq</code>. Use <code>qq help test</code> for the other options.</p><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/306644171a39473ed7f32eafa94659cff49e8047/ai.txt">qq 3066441</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.21/ai.txt">v0.8.21 release</a></p></article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
