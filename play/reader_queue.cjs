@@ -123,6 +123,8 @@ self.onmessage = e => e.data.resume ? resume() : held.then(() => read(e))`})
       window.project = async id => { await start(id); reads.attempts++ }
       Worker.prototype.postMessage = function(data,...args) {
         if (data.id) {
+          // This fixture holds the first reply until the edits reach the queue.
+          if (!reads.posts.length) clearTimeout(pending.deadline)
           reads.posts.push([data.source,data.style])
           reads.resume = () => post.call(this,{resume:true})
         }
