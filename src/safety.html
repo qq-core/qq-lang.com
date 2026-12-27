@@ -28,7 +28,7 @@
 <div class="borrow">
   <div class="reason">
     <<!--subheading--> id="graph-title">How qq checks memory</<!--subheading-->>
-    <p>The ticket example uses an experimental checker that builds a safety control-flow graph (SCFG). It follows each branch to see if the borrow is still valid when the printer reads it. Opt in with <code>qq check --safety-cfg-cutover main.qq</code>.</p>
+    <p>qq checks each branch before the program runs. The borrow must still be valid on every path that reaches <code>*name</code>.</p>
     <p>When a buffer goes out of scope, qq frees it, even on an early return or error. Move the buffer and its new owner takes over.</p>
   </div>
   <div class="trace">

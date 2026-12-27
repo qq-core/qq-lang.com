@@ -52,7 +52,7 @@ export function boundMemory(bytes, pages = 1024) {
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
-export function run({compiler, source, arg, scfg = false}) {
+export function run({compiler, source, arg}) {
   const output = new Uint8Array(16384)
   const out = [], err = []
   let size = 0
@@ -130,7 +130,10 @@ export function run({compiler, source, arg, scfg = false}) {
     // A precompiled module must come from the trusted, bounded build.
     const mod = compiler instanceof WebAssembly.Module
       ? compiler : new WebAssembly.Module(boundMemory(new Uint8Array(compiler)))
-    function compile(checkOnly) {
+    const start = performance.now()
+    {
+      // Select the normal check if a cached compiler still asks for a mode.
+      const checkOnly = false
       const cc = instance(mod, {
         ...io(() => cc.memory),
         scfg() { return Number(checkOnly) },
@@ -148,11 +151,8 @@ export function run({compiler, source, arg, scfg = false}) {
         },
       })
       cc.__qq_init?.()
-      return cc.main() === 0n
+      if (cc.main() !== 0n || !guest) return finish(false, null, err.length ? '' : 'Compilation failed.')
     }
-    const start = performance.now()
-    if (scfg && !compile(true)) return finish(false, null, err.length ? '' : 'SCFG check incomplete.')
-    if (!compile(false) || !guest) return finish(false, null, err.length ? '' : 'Compilation failed.')
 
     const bytes = boundMemory(guest, 512)
     if (game) return {...finish(true), bytes}

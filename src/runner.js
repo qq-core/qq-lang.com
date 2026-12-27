@@ -25,7 +25,7 @@ function runFailure(stderr) {
 }
 
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
-function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
+function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL} = {}) {
   return new Promise((resolve, reject) => {
     let worker, timer
     function stop() {
@@ -54,7 +54,7 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg
       const limit = Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 1), 15000) : 3000
       timer = setTimeout(() => fail('Time limit reached. Check your loops or try a smaller example.'), limit)
       const start = performance.now()
-      worker.postMessage({compiler, source, arg, scfg})
+      worker.postMessage({compiler, source, arg})
     } catch {
       fail('This browser could not start the local qq worker.')
     }

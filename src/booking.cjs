@@ -28,7 +28,7 @@ function render({run,compiler,template,highlight}) {
   for (const [name,source] of Object.entries(programs)) {
     const line = {rejected:6,continued:7}[name]
     for (const arg of ['swap','keep']) {
-      const result = run({compiler,source,arg,scfg:true})
+      const result = run({compiler,source,arg})
       if (line) {
         assert(!result.ok && !result.stdout)
         assert(result.stderr.includes('main.qq:'+line+':9: error[E130]'),result.stderr)
