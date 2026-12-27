@@ -156,6 +156,105 @@ self.onmessage = e => e.data.resume ? resume() : held.then(() => read(e))`})
   } finally { await page.close() }
 }
 
+const vector = `step(n uint) uint: n+1
+demo() uint uses alloc:
+ ids Vec<uint>=[1]
+ ids.push(
+  // 🌲 argument
+  step(6)
+ )
+ ids[1]
+`
+const python = `_apply(a Fn(uint) uint,b Fn(uint) uint) uint: a(2)+b(5)
+main() int:
+ result=_apply( // call
+  // before first
+  |x uint| { // first header
+   first=x+1
+   first+1 // first tail
+   // first trailer
+  }, // separator
+  // before second
+  |y uint| { // second header
+   second=y+2
+   second+3
+   // second trailer
+  }) // closing
+ (result-14) as int
+`
+const moved = `import std/par
+struct Counter: total uint
+main() int uses alloc sync:
+ lock=par.shared_lock(Counter{})
+ shared=lock.clone()
+ use group=par.scope()
+ group.spawn(move || { // entry 🚦
+  // before lock λ
+  label="λ🚦} // literal"
+  _=label
+  shared.mutate(|c *Counter| {
+   c.total++ // one increment
+  }) // released
+ }) !thread: return 7 // spawn failure
+ group.wait() // joined
+ (lock.get().total-1) as int
+`
+const rowCases = [
+  {name:'vector', style:3, source:vector, mixed:false, rows:[
+    ['  step(6)', /\bstep\(6\)/]
+  ]},
+  {name:'headers', style:1, source:python, mixed:false, rows:[
+    ['|x uint|', /^\s*def \w+\(x: uint\):/],
+    ['|y uint|', /^\s*def \w+\(y: uint\):/],
+    ['// closing', /^\s*result = _apply\(/]
+  ]},
+  {name:'moved', style:3, source:moved, mixed:true,
+    projected:/^\s*defer group\.close\(\)\s*$/, rows:[
+      ['c.total++', /^\s*c\.total\+\+ \/\/ one increment\s*$/]
+    ]}
+]
+
+function placeCaret(source, offset) {
+  return source.evaluate((source,offset) => {
+    source.focus()
+    source.setSelectionRange(offset,offset)
+    source.dispatchEvent(new Event('selectionchange'))
+  },offset)
+}
+
+async function checkSourceRows(browser,origin) {
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror',error=>errors.push(error.message))
+  try {
+    await page.goto(origin+'/play/')
+    const source = page.locator('#source')
+    for (const {name,style,source:code,mixed,projected,rows} of rowCases) {
+      await source.evaluate((source,[style,code])=>{
+        document.querySelector('[data-style="'+style+'"]').click()
+        source.value = code
+        source.dispatchEvent(new InputEvent('input'))
+      },[style,code])
+      await page.locator('#reading[aria-busy=false]').waitFor()
+      assert.equal(await page.locator('#mixed').evaluate(el=>!el.hidden),mixed,name)
+      const reading = page.locator('#reading > span')
+      if (projected) assert.equal(await reading.filter({hasText:projected}).count(),1,'The enclosing function must remain projected')
+      for (const [anchor,pattern] of rows) {
+        const offset = code.indexOf(anchor)
+        assert(offset >= 0 && offset === code.lastIndexOf(anchor),anchor)
+        const row = code.slice(0,offset).split('\n').length
+        await placeCaret(source,offset+anchor.length-1)
+        const match = reading.filter({hasText:pattern})
+        const label = name+' at qq row '+row
+        assert.equal(await match.count(),1,label)
+        assert(await match.evaluate(row=>row.classList.contains('peer')),label+' did not highlight its reading')
+      }
+    }
+    assert.deepEqual(errors,[])
+    console.log('SITE_READER_ROWS_OK multiline calls, hoisted callback headers and mixed Go reading')
+  } finally { await page.close() }
+}
+
 async function checkWords(browser,origin,file = path.join(__dirname,'../out/play.html')) {
   const program = 'import std/str\n// a NUL \0 in a comment\nprobe(s str) bool:\n str.ends_with(s,"🌲")||str.starts_with(s,"𝄞")\n'
   for (const url of [origin+'/play/',origin+'/offline/play.html',pathToFileURL(file).href]) {
@@ -165,11 +264,7 @@ async function checkWords(browser,origin,file = path.join(__dirname,'../out/play
     try {
       await page.goto(url)
       const source = page.locator('#source')
-      const place = offset => source.evaluate((source,offset) => {
-        source.focus()
-        source.setSelectionRange(offset,offset)
-        source.dispatchEvent(new Event('selectionchange'))
-      },offset)
+      const place = offset => placeCaret(source,offset)
       const words = () => page.evaluate(() => Array.from(CSS.highlights.get('reading-word') ?? [],range=>range.toString()))
       await source.evaluate((source,program) => {
         source.value = program
@@ -243,5 +338,7 @@ async function checkWords(browser,origin,file = path.join(__dirname,'../out/play
 module.exports = async function readerChecks(browser,origin) {
   await readQueue(browser,origin)
   await checkWords(browser,origin)
+  await checkSourceRows(browser,origin)
 }
 module.exports.checkWords = checkWords
+module.exports.checkSourceRows = checkSourceRows
