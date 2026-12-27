@@ -97,6 +97,7 @@ ${cmd('breakpoint set --file debug-demo.qq --line 3\nrun')}
 <p>It stops at <code>print_u(n)</code>. Enter <code>continue</code> to print <code>42</code> and exit.</p>
 ${editors.formatters ? `<h3 id="value-formatters">Show qq values in your debugger</h3>
 ${editors.sdkFormatters ? '<p>On macOS and Linux, the default install puts the formatters in <code>~/.qq/current/share/qq/debug/</code>. In an extracted SDK, look under <code>share/qq/debug/</code>.</p>' : ''}
+${editors.sdkFormatters && version === 'v0.8.21' ? '<p>If you upgraded from v0.8.20 to v0.8.21 on Linux and the formatters are missing, run <code>qq update --version 0.8.21</code> with the new compiler. For a custom install directory, use its <code>bin/qq</code>.</p>' : ''}
 <p>To get them from source, copy <code>qq_debug.py</code>, <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="${repo}/tree/${version}/editors/vscode">release source</a> into one directory.</p>
 <p>Build with <code>-g -O0</code>. Optimised builds can leave local values unavailable.</p>
 <p>Use a debugger with Python support. In GDB run <code>source /path/to/qq_gdb.py</code>. In LLDB run <code>command script import /path/to/qq_lldb.py</code>.</p>
