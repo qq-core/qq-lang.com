@@ -64,7 +64,7 @@ function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) 
 <ol><li><a href="install.html">Install qq</a> and restart VS Code. The compiler includes the language server.</li>
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
 <li>Open your project folder. Use <strong>qq: Run File</strong> or <strong>qq: Test File</strong> to save and run the active file.</li></ol>
-<p>Match the extension to <code>qq --version</code>. For an older compiler, get the VSIX from its <a href="${repo}/releases">release</a>.</p>
+<p>After updating qq, install the matching VSIX through the same menu, even if VS Code shows the same extension version. Run <code>qq --version</code> to find the right download in the <a href="${repo}/releases">release list</a>.</p>
 <p>${debugLink(editors,version,'')}</p>
 ${editors.iconTheme ? `<p>The Seti theme shows the qq mark on <code>.qq</code> files. To show it on <code>qq.toml</code> too, run <strong>Preferences: File Icon Theme</strong> and choose <strong>qq File Icons</strong>. This changes the active icon theme.</p>` : ''}
 <h2 id="cursor-and-windsurf">Cursor and Windsurf</h2>
