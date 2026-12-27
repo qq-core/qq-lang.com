@@ -68,6 +68,14 @@ node play/book.cjs /path/to/playwright chromium /path/to/chromium
 
 The test follows links under the domain root and a project path. It also opens the offline files and runs a chapter listing in the playground. Use `firefox` in place of `chromium` to check that browser.
 
+After building a full site, pass the same compiler checkout to check the Book edition.
+
+```sh
+node play/book.cjs --edition ../qq /path/to/playwright chromium /path/to/chromium
+```
+
+The edition check follows the chapter order in the checkout. It runs every playground listing at the domain root, then runs one under a project path and one from the offline files. When the checkout has no Book, as in v0.8.21, the test checks that the build omits its pages and links.
+
 ## Browser examples
 
 [Galaxy collision](https://qq-lang.com/galaxy/), [Ink tank](https://qq-lang.com/inks/), [High country](https://qq-lang.com/ridge/), [Beat studio](https://qq-lang.com/studio/) and [Ring flight](https://qq-lang.com/rings/) live in [showcase/](showcase/). Each page displays its source and offers a ZIP you can build offline.

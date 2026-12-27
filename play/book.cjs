@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const siteServer = require('./site_server.cjs')
@@ -44,11 +45,12 @@ async function references(page,ownership,reference,keyboard = false) {
   await page.locator('#compilers--targets:target').waitFor()
 }
 
-async function playground(page,url,keyboard = false) {
-  const example = 'book-ownership-1'
-  await follow(page,link(article(page),'Open in playground'),url+'?example='+example,keyboard)
+async function playground(page,target,url,example,expected,keyboard = false) {
+  await follow(page,target,url+'?example='+example,keyboard)
   assert.equal(await page.locator('#programName').textContent(),example+'.qq')
-  assert.match(await page.getByRole('textbox',{name:'qq source'}).inputValue(),/\bmain\(\)/)
+  const source = await page.getByRole('textbox',{name:'qq source'}).inputValue()
+  if (typeof expected.source === 'string') assert.equal(source,expected.source,example)
+  else assert.match(source,expected.source,example)
   const initialStatus = await page.locator('#status').textContent()
   const run = page.getByRole('button',{name:/^Run\b/})
   if (keyboard) await run.press('Enter')
@@ -59,8 +61,12 @@ async function playground(page,url,keyboard = false) {
     return status !== initial && !document.getElementById('run').classList.contains('busy')
   },initialStatus,{timeout:15000})
   assert.match(await page.locator('#status').textContent(),/^(Compile |Ran in this browser)/)
-  assert.equal((await page.getByRole('region',{name:'Output',exact:true}).textContent()).trim(),'7')
+  assert.equal((await page.getByRole('region',{name:'Output',exact:true}).textContent()).trimEnd(),
+    expected.output.trimEnd(),example)
 }
+
+const fixturePlayground = (page,url,keyboard) => playground(page,link(article(page),'Open in playground'),url,
+  'book-ownership-1',{source:/\bmain\(\)/,output:'7'},keyboard)
 
 async function checkPage(browser,label,options,check) {
   const page = await browser.newPage(options)
@@ -96,7 +102,8 @@ async function hosted(browser,origin) {
     await page.goto(origin+'/docs/')
     const book = link(article(page),'The qq Book')
     assert.equal(await book.count(),1,'Docs should link to The qq Book')
-    assert.equal(await article(page).locator('.folds + .book-overview:last-child .reference-links .link-list').count(),2)
+    assert.equal(await article(page).locator('.folds + .book-overview:last-child .reference-links .link-list').count(),2,
+      'The fixture has two parts. Use --edition QQ_CHECKOUT to test the site against a compiler checkout.')
     assert.equal(await chapterTree(page).evaluate(group=>group.matches(':last-child')),true)
     await follow(page,book,index)
     await heading(page,'The qq Book').waitFor()
@@ -136,7 +143,7 @@ async function hosted(browser,origin) {
     await references(page,ownership,origin+'/reference/')
     await page.goBack()
     await page.waitForURL(ownership+'#move-a-value')
-    await playground(page,origin+'/play/')
+    await fixturePlayground(page,origin+'/play/')
   })
 }
 
@@ -196,7 +203,7 @@ async function keyboard(browser,index,ownership,compilation,reference) {
       await references(page,ownership,reference,true)
       await page.goBack()
       await page.waitForURL(ownership+'#move-a-value')
-      await playground(page,file('play'),true)
+      await fixturePlayground(page,file('play'),true)
     }
   })
 }
@@ -214,6 +221,111 @@ async function explicitIndex(browser,origin) {
   })
 }
 
+function readEdition(checkout) {
+  assert(fs.existsSync(path.join(checkout,'ai.txt')),'Pass the compiler checkout used to build the site')
+  const manifest = path.join(checkout,'docs/book/SUMMARY.json')
+  const parts = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest,'utf8')).parts : []
+  const chapters = parts.flatMap(part=>part.chapters)
+  const hosted = path.join(root,'public/book')
+  const offline = fs.readdirSync(path.join(root,'out')).filter(name=>/^book(?:-[\w-]+)?\.html$/.test(name))
+  assert.equal(fs.existsSync(hosted),Boolean(parts.length),'Hosted Book presence must match the compiler checkout')
+  if (parts.length) {
+    const routes = fs.readdirSync(hosted,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name)
+    assert.deepEqual(routes.sort(),[...chapters].sort(),'Hosted chapter routes')
+  }
+  const expectedFiles = parts.length ? ['book.html',...chapters.map(slug=>'book-'+slug+'.html')] : []
+  assert.deepEqual(offline.sort(),expectedFiles.sort(),'Offline chapter pages')
+  function programs(area) {
+    const asset = path.join(root,area,'book-programs.js')
+    if (!fs.existsSync(asset)) return {}
+    assert(parts.length,'A checkout without a Book must not publish Book programs')
+    const text = fs.readFileSync(asset,'utf8').trimEnd()
+    const start = 'Object.assign(programs,'
+    assert(text.startsWith(start) && text.endsWith(')'),asset)
+    return JSON.parse(text.slice(start.length,-1))
+  }
+  const examples = programs('public')
+  assert.deepEqual(programs('out'),examples,'Hosted and offline Book programs')
+  return {parts,chapters,examples}
+}
+
+async function checkEdition(browser,edition,origin = '',project = false) {
+  const {parts,chapters,examples} = edition
+  const url = slug => origin ? origin+'/'+slug+'/' : file(slug)
+  const index = url('book')
+  const route = slug => origin ? index+slug+'/' : file('book-'+slug)
+  const width = project ? 360 : origin ? 1440 : 375
+  const label = project ? 'project path' : origin ? 'domain root' : 'offline files'
+  await checkPage(browser,'edition '+label,{viewport:{width,height:850}},async page => {
+    const body = article(page)
+    const targets = links => links.evaluateAll(anchors=>anchors.map(a=>a.href))
+    for (const name of ['docs','learn']) {
+      await page.goto(url(name))
+      const nav = page.locator('#navbar a')
+      assert.deepEqual((await nav.allTextContents()).map(text=>text.trim()),['Learn','Docs','GitHub'],name)
+      assert.deepEqual(await targets(nav),[url('learn'),url('docs'),'https://github.com/qq-core/qq'],name)
+      if (name === 'learn') {
+        assert(!(await targets(page.locator('a'))).some(link=>link === index || chapters.some(slug=>link === route(slug))),
+          'Keep Book navigation out of Learn')
+      }
+    }
+    await page.goto(url('docs'))
+    const overview = body.locator('.book-overview')
+    const browse = page.locator('.chapters .book-group')
+    if (!parts.length) {
+      assert.equal(await overview.count(),0,'Docs must omit the Book without a manifest')
+      assert.equal(await browse.count(),0,'Browse docs must omit the Book without a manifest')
+      return
+    }
+    assert.equal(await body.locator('.folds + .book-overview:last-child').count(),1,'Place The qq Book below Guides')
+    assert(await browse.evaluate(group=>group.matches(':last-child')),'The Book must be the last group in Browse docs')
+    assert.deepEqual(await overview.locator('h3').allTextContents(),
+      parts.map(part=>`Part ${part.number} · ${part.title}`),'Book parts on Docs')
+    const routes = chapters.map(route)
+    assert.deepEqual(await targets(overview.locator('a')),[index,...routes],'Book links on Docs')
+    assert.deepEqual(await targets(browse.locator('a')),[index,...routes],'Book links in Browse docs')
+    await follow(page,link(overview,'The qq Book'),index,true)
+    await heading(page,'The qq Book').waitFor()
+    assert.deepEqual(await targets(body.locator('.book-list a')),routes,'Book chapter order')
+    if (width >= 791) await currentChapterInView(page)
+    await follow(page,body.locator('.book-list a').first(),routes[0],true)
+
+    const seen = new Set()
+    let ran = 0
+    for (const [i,address] of routes.entries()) {
+      await body.getByRole('heading',{level:1}).waitFor()
+      assert.equal(await browse.locator('a[aria-current="page"]').evaluate(a=>a.href),address,'Current Book chapter')
+      if (width >= 791) await currentChapterInView(page)
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Book overflow at '+address)
+      const previous = body.locator('a[rel="prev"]')
+      assert.deepEqual(await targets(previous),i ? [routes[i-1]] : [],'Previous chapter')
+      for (const target of await body.locator('a.book-play').all()) {
+        const link = new URL(await target.evaluate(a=>a.href))
+        const key = link.searchParams.get('example')
+        assert(Object.hasOwn(examples,key) && !seen.has(key),'Unexpected Book example '+key)
+        assert.equal(link.href,url('play')+'?example='+key,key)
+        const source = await target.evaluate(a=>a.previousElementSibling?.querySelector('code')?.textContent)
+        assert.equal(source,examples[key].source,key+' listing')
+        seen.add(key)
+        // Run every listing at the domain root and smoke test the other layouts.
+        if (!ran || (origin && !project)) {
+          await playground(page,target,url('play'),key,examples[key],true)
+          ran++
+          await page.goBack()
+          await page.waitForURL(address)
+        }
+      }
+      const next = body.locator('a[rel="next"]')
+      assert.deepEqual(await targets(next),routes[i+1] ? [routes[i+1]] : [],'Next chapter')
+      if (routes[i+1]) await follow(page,next,routes[i+1],true)
+    }
+    if (routes.length > 1) await follow(page,body.locator('a[rel="prev"]'),routes.at(-2),true)
+    await follow(page,body.locator('a.book-contents'),index,true)
+    assert.deepEqual([...seen].sort(),Object.keys(examples).sort(),'Book examples linked from chapters')
+    console.log(`${label} checked ${chapters.length} chapters and ran ${ran} listings`)
+  })
+}
+
 async function serve(prefix,check) {
   const server = siteServer(root)
   if (prefix) server.prependListener('request',request=>{
@@ -225,13 +337,24 @@ async function serve(prefix,check) {
 }
 
 async function main() {
-  const playwright = require(process.argv[2] || 'playwright')
-  const engine = process.argv[3] || 'chromium'
+  let args = process.argv.slice(2), edition
+  if (args[0] === '--edition') {
+    assert(args[1],'Usage: node play/book.cjs --edition QQ_CHECKOUT [PLAYWRIGHT] [chromium|firefox] [BROWSER]')
+    edition = readEdition(args[1])
+    args = args.slice(2)
+  }
+  const [playwrightPath = 'playwright',engine = 'chromium',executablePath] = args
+  const playwright = require(playwrightPath)
   assert(['chromium','firefox'].includes(engine),'Choose chromium or firefox')
-  const executablePath = process.argv[4]
   const browser = await playwright[engine].launch(executablePath ? {executablePath} : {})
   try {
     console.log('Browser '+engine+' '+browser.version())
+    if (edition) {
+      await serve('',origin=>checkEdition(browser,edition,origin))
+      await serve('/project',origin=>checkEdition(browser,edition,origin,true))
+      await checkEdition(browser,edition)
+      return
+    }
     await serve('',async origin => {
       await hosted(browser,origin)
       await keyboard(browser,origin+'/book/',origin+'/book/ownership/',origin+'/book/compilation/')
