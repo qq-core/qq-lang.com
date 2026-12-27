@@ -41,6 +41,15 @@ To check the generated site, supply a local Playwright package and a Chromium ex
 node play/demos.cjs /path/to/playwright /path/to/chromium
 ```
 
+## Language cheatsheet
+
+The [guide](https://qq-lang.com/guide/) uses the parser from the compiler’s `ai.txt`. The explanations, worked examples and exercises live in `src/language-guide.cjs` and `src/ownership-guide.cjs`. To check the examples and the compiler messages, use the compiler and `std/` from one SDK. After building the site, check the rendered listings and links in a browser.
+
+```sh
+node play/ownership-guide.cjs ../qq-sdk/bin/qq ../qq-sdk/std
+node play/language-guide.cjs /path/to/playwright chromium
+```
+
 ## The qq Book
 
 The site builds the book when the compiler checkout contains `docs/book/SUMMARY.json`. The manifest lists `parts` in number order. Each part has a `number`, a `title` and a `chapters` array of lowercase names such as `borrowing`. Put the introduction in `docs/book/README.md` and each chapter in `docs/book/<name>.md`. Use one level-one heading per file. Link to another chapter by its Markdown filename. Link to the specification or stability policy with `../../SPEC.md` or `../../STABILITY.md`.

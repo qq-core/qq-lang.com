@@ -3,6 +3,7 @@ const {spawnSync} = require('node:child_process')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {ownershipGuide} = require('./ownership-guide.cjs')
+const {syntaxGuide,toolsGuide} = require('./language-guide.cjs')
 const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
@@ -144,29 +145,12 @@ cat "$out/stacks.folded"`)}
 }
 
 function guide({sections,notice},{html,book}) {
- const parser=cmd(highlight(sample(sections,'write-and-test-a-program','qq')))
- let ownership = false
- const rest = sections.slice(1).map(s=>{
-  if (s.id === 'write-and-test-a-program') return ''
-  if (s.id === 'ownership-and-effects') {
-   ownership = true
-   return ownershipGuide(s.head,book)
-  }
-  if (ownership && !/^<h[12] /.test(s.head)) return ''
-  ownership = false
-  return s.head+s.body
- }).join('')
- return `<div class="doc-top"><h1 id="${sections[0].id}">Language cheatsheet</h1><a href="ai.txt">Plain text</a></div>
+ const parser=sample(sections,'write-and-test-a-program','qq')
+ return `<div class="doc-top"><h1 id="${sections[0].id}">Language cheatsheet</h1><a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}<p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
-<h2 id="write-and-test-a-program">Write and test a program</h2>
-<p>Save this as <code>sample.qq</code>. It reads a name and a time in milliseconds.</p>
-${parser}
-${cmd('qq check --json sample.qq\nqq test -t interp sample.qq\nqq run -t interp sample.qq')}
-<p>The test passes and the program prints <code>db took 17ms</code>.</p>
-<p><code>split_once</code> gives you two views into the original line. If there’s no <code>=</code>, <code>else badline</code> returns an error. If the time isn’t an unsigned integer, <code>?</code> passes <code>badint</code> back to the caller.</p>
-<p>Run <code>qq ownership parse --json sample.qq</code> to see how <code>key</code> borrows from <code>line</code>.</p>
-<p><code>main() int</code> returns the exit status. <code>exit(code)</code> and <code>os.exit(code)</code> stop the program immediately. Unhandled errors exit with status 1.</p>
-${rest}`
+${syntaxGuide(parser,book)}
+${ownershipGuide(book)}
+${toolsGuide()}`
 }
 
 function article([first,...sections],title,intro) {

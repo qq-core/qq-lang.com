@@ -3,12 +3,31 @@ const {spawnSync} = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const {samples} = require('../src/ownership-guide.cjs')
+const {ownershipGuide,samples,changes} = require('../src/ownership-guide.cjs')
+const {examples} = require('../src/language-guide.cjs')
+const {Marked} = require('marked')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
+const chapters = ['borrowing-and-views','ownership-and-cleanup','trust-and-auditing','concurrency-and-send-sync']
+const edition = names => ({byFile:new Map(names.map(name=>['docs/book/'+name+'.md',{slug:'book-'+name}]))})
+function chapterLinks(book) {
+  return [...ownershipGuide(book).matchAll(/href="book-([a-z-]+)\.html"/g)].map(match=>match[1])
+}
+assert.deepEqual(chapterLinks(null),[])
+assert.deepEqual(chapterLinks(edition(chapters.slice(0,2))),chapters.slice(0,2))
+assert.deepEqual(chapterLinks(edition(chapters)),chapters)
+console.log('Ownership chapter links match the selected edition')
+const guide = fs.readFileSync(path.resolve(std,'../ai.txt'),'utf8')
+const parser = new Marked().lexer(guide).find(token=>token.type==='code' && token.lang==='qq').text
+const sample = parser+'\n\n'+examples.missing
+const fixedMove = changes['moved-buffer'].source.replace('show(name str.Buf) uses alloc io:', 'show(name str) uses io:')
+const programs = {sample,size:examples.size,times:examples.slow,strict:examples.slow.replace('>=','>'),fixedMove,...samples}
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
-const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'}
+const outputs = {
+  sample:'db took 17ms',size:'12',times:'2',strict:'1',fixedMove:'Cocoa\nCocoa',
+  borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'
+}
 
 function call(file,args) {
   const result = spawnSync(path.resolve(compiler),[...args,file],{
@@ -24,7 +43,7 @@ function put(name,text) {
   return file
 }
 try {
-  for (const [name,source] of Object.entries(samples)) {
+  for (const [name,source] of Object.entries(programs)) {
     const file = put(name,source)
     const check = call(file,['check'])
     assert.equal(check.status,0,check.stderr)
@@ -33,17 +52,21 @@ try {
     assert.equal(run.stdout.trimEnd(),outputs[name],name)
     console.log(name+' passed on interp')
   }
-  const edits = {
-    'live-view':['E130',samples.borrowing.replace(' puts(view)\n buf.push("!")',' buf.push("!")\n puts(view)')],
-    'moved-buffer':['E123',samples.move+'\n puts(name)'],
-    'overlapping-slices':['E132',samples.disjoint.replace('cells[split..]','cells[..split]')],
-    'missing-effect':['E105',samples.effects.replace('main() uses io:','main():')],
-  }
-  for (const [name,[code,source]] of Object.entries(edits)) {
+  for (const [name,{error,source}] of Object.entries(changes)) {
     const check = call(put(name,source),['check'])
     assert.equal(check.status,1,check.stderr)
-    assert(check.stderr.includes('error['+code+']:'),check.stderr)
-    console.log(name+' rejected with '+code)
+    assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
+    console.log(name+' rejected with '+error)
+  }
+  for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
+    const file = put('sample',sample.replace('parse("bad")','parse("'+input+'")'))
+    const test = call(file,['test','-t','interp','--json'])
+    assert.equal(test.status,failure ? 1 : 0,test.stdout+test.stderr)
+    const {total,passed,cases} = JSON.parse(test.stdout)
+    assert.equal(total,2)
+    assert.equal(passed,failure ? 1 : 2)
+    if (failure) assert(cases.find(t=>t.name==='missing separator').detail.startsWith(failure),test.stdout)
+    console.log(input+' produced '+(failure || 'two passing tests'))
   }
 } finally {
   fs.rmSync(temp,{recursive:true,force:true})

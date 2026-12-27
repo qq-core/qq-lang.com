@@ -88,7 +88,7 @@ const descriptions = {
   safety: 'Change a ferry booking to see when the qq compiler will let you reuse a borrowed name.',
   tour: 'Walk through a ten-line qq program. Extract links from HTML, handle a missing attribute and see what the compiler checks.',
   library: 'Search the qq standard library by module, type or function. Follow a signature back to its definition.',
-  guide: 'A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.',
+  guide: 'Write and test a log parser in qq. Try a change, read the compiler message and fix a borrow, a move or a missing effect.',
   agents: 'Try qq on a task from your own project. Check platform support, run the same tests and count the edits and retries.',
   editor: 'Install the qq VSIX in VS Code, Cursor or Devin Desktop. Get compiler diagnostics, debug a program or use the Tree-sitter grammar.',
   examples: 'Fly over a mountain range, mix a beat or pull galaxies apart. Explore qq and WebAssembly in your browser and download the projects.',
