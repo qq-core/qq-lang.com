@@ -146,7 +146,7 @@ cat "$out/stacks.folded"`)}
 
 function guide({sections,notice},{html,book}) {
  const parser=sample(sections,'write-and-test-a-program','qq')
- return `<div class="doc-top"><h1 id="${sections[0].id}">Language cheatsheet</h1><a href="ai.txt">ai.txt for agents</a></div>
+ return `<div class="doc-top"><h1 id="${sections[0].id}">Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}<p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
 ${syntaxGuide(parser,book)}
 ${ownershipGuide(book)}

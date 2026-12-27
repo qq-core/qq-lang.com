@@ -5,11 +5,11 @@ const {bookList,bookRail,turnPage} = require('./book.cjs')
 
 const chapters = {
   'Getting started': {docs:'Overview',install:'Installation',editor:'Editors',agents:'For agents'},
-  'Guides': {tour:'Extract links',examples:'Examples',packages:'Packages',contributing:'Build from source'},
-  'Reference': {guide:'Cheatsheet',library:'Standard library',reference:'Language reference',stability:'What’s stable',benchmarks:'Benchmarks'}
+  'Guides': {guide:'Language guide',tour:'Extract links',examples:'Examples',packages:'Packages',contributing:'Build from source'},
+  'Reference': {library:'Standard library',reference:'Language reference',stability:'What’s stable',benchmarks:'Benchmarks'}
 }
 const titles = Object.assign({}, ...Object.values(chapters), {
-  docs:'Documentation', editor:'qq in your editor', tour:'Extract links from HTML', guide:'Language cheatsheet'
+  docs:'Documentation', editor:'qq in your editor', tour:'Extract links from HTML'
 })
 const wide = new Set(['docs','library','benchmarks','examples','book'])
 const directory = new Set(['docs','examples','editor','guide','agents','book'])

@@ -12,5 +12,10 @@
 <pre><code id="empty-href">  href=match href { "": "(empty)", _: href }</code></pre>
 <p>Run it again. You’ll get <code>Read the docs -&gt; (empty)</code>.</p>
 <h2 id="checks">Ask the compiler</h2>
-<p>Remove <code>io</code> from the first line and press <strong>Run</strong>. The compiler reports <code>E105</code> at the first call that needs it. Both <code>arg(1)</code> and <code>puts</code> use <code>io</code>. Put it back or press <strong>Reset</strong>.</p>
+<p>Remove <code>io</code> from the first line and press <strong>Run</strong>. The compiler points to <code>main</code> in its declaration and names the first call that needs the effect.</p>
+<pre><code id="missing-io-diagnostic">error[E105]: function 'main' performs undeclared effect(s): io
+note: calling builtin 'arg' requires io</code></pre>
+<p>Both <code>arg(1)</code> and <code>puts</code> use <code>io</code>. Restore it on the first line.</p>
+<pre><code id="restore-io">main() uses io alloc:</code></pre>
+<p>Run it again to get your links back. If you want the original program and HTML, press <strong>Reset</strong>.</p>
 <div class="actions"><a href="play.html?example=links">Edit this program</a><a href="guide.html#ownership-and-effects">Ownership and effects</a></div>

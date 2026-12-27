@@ -41,7 +41,7 @@ To check the generated site, supply a local Playwright package and a Chromium ex
 node play/demos.cjs /path/to/playwright /path/to/chromium
 ```
 
-## Language cheatsheet
+## Language guide
 
 The [guide](https://qq-lang.com/guide/) uses the parser from the compiler’s `ai.txt`. The explanations, worked examples and exercises live in `src/language-guide.cjs` and `src/ownership-guide.cjs`. To check the examples and the compiler messages, use the compiler and `std/` from one SDK. After building the site, check the rendered listings and links in a browser.
 
