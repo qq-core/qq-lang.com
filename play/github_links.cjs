@@ -115,7 +115,7 @@ test('the release build requires the tag and a clean checkout',t => {
 test('optional editor instructions require a Git tag and DAP needs a working command',t => {
   const {source} = fixture(t)
   const release = 'v0.8.21'
-  const {debugPackageLinks,releaseEditors} = require('../src/editor-integrations.cjs')
+  const {debugLink,debugPackageLinks,releaseEditors} = require('../src/editor-integrations.cjs')
   for (const file of ['editors/nvim/README.md','editors/nvim/lua/qq/init.lua','editors/README.md',
     'editors/nvim/lua/qq/dap.lua','editors/zed/README.md','editors/zed/extension.toml','editors/zed/build.py',
     'editors/zed/debug_adapter_schemas/qq.json','editors/sublime/README.md','editors/sublime/qq.sublime-syntax',
@@ -146,6 +146,7 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   git('update-ref','refs/tags/'+release,revision)
   const withoutCommands = {...known,vscodeDebug:false}
   assert.deepEqual(get(),withoutCommands)
+  assert.match(debugLink(get(),release),/href="editor\.html#debug-adapter"/)
   const manifest = path.join(source,'editors/vscode/package.json')
   const commands = ['qq.debugFile','qq.debugTest'].map(command => ({command}))
   fs.writeFileSync(manifest,JSON.stringify({contributes:{debuggers:[{type:'qq'}],commands:commands.slice(0,1)}}))
@@ -157,6 +158,7 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   git('add','editors/vscode')
   git('update-ref','refs/tags/'+release,snapshot())
   assert.deepEqual(get(),known)
+  assert.match(debugLink(get(),release),/href="editor\.html#vscode-debug"/)
   const links = state => debugPackageLinks(state,repo.slice(0,-1),release)
   assert.match(links(get()),/editors\/zed\/README\.md#debug"[^<]+Zed/)
   fs.writeFileSync(path.join(source,'editors/nvim/README.md'),'## Debugging\n')
@@ -166,6 +168,9 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   fs.writeFileSync(qq,'#!/bin/sh\nexit 2\n')
   assert.deepEqual(get(),noAdapter)
   assert.equal(links(get()),'')
+  const terminal = debugLink(get(),release,'')
+  assert.match(terminal,/href="#debugging"/)
+  assert(terminal.includes('VS Code debugging is unavailable with the '+release+' downloads.'))
 })
 
 test('installed formatter instructions require all three files from the release',t => {

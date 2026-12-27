@@ -65,7 +65,7 @@ function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) 
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
 <li>Open your project folder. Use <strong>qq: Run File</strong> or <strong>qq: Test File</strong> to save and run the active file.</li></ol>
 <p>Match the extension to <code>qq --version</code>. For an older compiler, get the VSIX from its <a href="${repo}/releases">release</a>.</p>
-<p>${debugLink(editors,'')}</p>
+<p>${debugLink(editors,version,'')}</p>
 ${editors.iconTheme ? `<p>The Seti theme shows the qq mark on <code>.qq</code> files. To show it on <code>qq.toml</code> too, run <strong>Preferences: File Icon Theme</strong> and choose <strong>qq File Icons</strong>. This changes the active icon theme.</p>` : ''}
 <h2 id="cursor-and-windsurf">Cursor and Windsurf</h2>
 <p>The <a href="https://windsurf.com/download">current Windsurf download</a> is called Devin Desktop. Install the same VSIX in Cursor or Devin Desktop.</p>
@@ -167,9 +167,9 @@ function contributing({sections}) {
     'Start with a Rust toolchain that supports the 2024 edition. The bootstrap compiler has no external Rust dependencies. Install Clang for C builds. To write a program, you can <a href="install.html">install qq</a> directly.') +
     '<p><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">qq logos and illustrations</a></p>'
 }
-function reference({sections},{editors,profile}) {
+function reference({sections},{editors,profile,version}) {
   return article(sections, 'Language reference',
-    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors) +
+    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors,version) +
     (profile ? ' <a href="docs.html#profile">Profile a program</a> on Linux.' : ''))
 }
 function stability({sections}) {

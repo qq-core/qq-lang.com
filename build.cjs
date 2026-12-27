@@ -406,7 +406,7 @@ async function main() {
     template('download.html',{...icons,version,transfers,checksums,release,repo}),[],'welcome')
   const editors = releaseEditors(hasReleaseFile,root,version,qq)
   const editorPackages = packageLinks(editors)
-  const editorDebug = '<p>'+debugLink(editors)+'</p>'
+  const editorDebug = '<p>'+debugLink(editors,version)+'</p>'
   const editorFormatters = editors.sdkFormatters
     ? '<p>The macOS and Linux SDKs include GDB and LLDB value formatters. <a href="editor.html#value-formatters">Load the scripts</a> to inspect qq values.</p>'
     : ''

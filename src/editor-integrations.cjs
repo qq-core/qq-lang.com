@@ -99,11 +99,11 @@ ${setup}
   }).join('\n')}`
 }
 
-function debugLink({dap,vscodeDebug}, page = 'editor.html') {
+function debugLink({dap,vscodeDebug}, version, page = 'editor.html') {
   if (vscodeDebug) return `<a href="${page}#vscode-debug">Debug a file or test in VS Code</a> on Linux.`
   const need = 'VS Code debug commands need a compiler with <code>qq dap</code> and a matching VSIX with debugger support.'
   if (dap) return `On Linux, use <a href="${page}#debug-adapter"><code>qq dap</code></a> to debug from your editor. ${need}`
-  return `On Linux, <a href="${page}#debugging">debug from a terminal with LLDB</a>. ${need}`
+  return `On Linux, <a href="${page}#debugging">debug from a terminal with LLDB</a>. VS Code debugging is unavailable with the ${version} downloads. To try it, build a compiler with <code>qq dap</code> and a matching VSIX.`
 }
 
 module.exports = {releaseEditors, packageLinks, packageSections, debugLink, debugPackageLinks}
