@@ -67,11 +67,13 @@ main() uses alloc io panic:
   <!--profileGuide-->
   <details id="lookup">
     <summary>Look up a function</summary>
-    <p>Search by name in the <a href="library.html">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Quote a phrase to narrow the search.</p>
+    <p>Search by name in the <a href="library.html">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Put several words in quotes to make one query.</p>
     <pre><code>qq find "read line"
-qq std xml</code></pre>
-    <p>Start with <code>qq guide std bytes</code> for common signatures. Use <code>qq std bytes</code> for the full module or <code>qq doc std/bytes.Reader.take_str</code> for one method.</p>
-    <p><code>qq find --all read</code> shows every match. Compact output for large modules lists names. Run <code>qq doc --compact --all std/fs</code> for signatures and effects or <code>qq doc std/xml.Scanner</code> for a type and its methods. To look up more than one symbol, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
+qq doc std/bufio.Reader.read_line</code></pre>
+    <p>The second command shows the signature, effects and errors for <a href="library.html#bufio.Reader.read_line"><code>Reader.read_line</code></a>. It returns an owned buffer or <code>none</code> at end of input.</p>
+    <p><code>qq guide std bytes</code> shows common signatures. <code>qq std bytes</code> lists public signatures with inline notes. <code>qq doc --no-deps std/bytes</code> prints the module documentation as Markdown.</p>
+    <p><code>qq find --all read</code> removes the 20-result limit. For large modules, <code>qq doc --compact std/fs</code> gives a short listing. Add <code>--all</code> to see every public signature with its effects.</p>
+    <p>Use <code>qq doc std/xml.Scanner</code> for a type and its methods. To look up two symbols at once, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
     <p><a href="library.html#xml.normalize_text"><code>xml.normalize_text</code></a> normalises line endings and decodes entities. <a href="library.html#xml.unescape_attr"><code>xml.unescape_attr</code></a> normalises XML attribute values.</p>
   </details>
   <details id="source">
