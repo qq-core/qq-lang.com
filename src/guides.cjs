@@ -64,7 +64,7 @@ function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) 
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
 <li>Open your project folder. Use <strong>qq: Run File</strong> or <strong>qq: Test File</strong> to save and run the active file.</li></ol>
 <p>Match the extension to <code>qq --version</code>. For an older compiler, get the VSIX from its <a href="${repo}/releases">release</a>.</p>
-${editors.vscodeDebug ? '<p><a href="#vscode-debug">Debug a file or test in VS Code</a> on Linux.</p>' : ''}
+<p>${debugLink(editors,'')}</p>
 ${editors.iconTheme ? `<p>The Seti theme shows the qq mark on <code>.qq</code> files. To show it on <code>qq.toml</code> too, run <strong>Preferences: File Icon Theme</strong> and choose <strong>qq File Icons</strong>. This changes the active icon theme.</p>` : ''}
 <h2 id="cursor-and-windsurf">Cursor and Windsurf</h2>
 <p>The <a href="https://windsurf.com/download">current Windsurf download</a> is called Devin Desktop. Install the same VSIX in Cursor or Devin Desktop.</p>

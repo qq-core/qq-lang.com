@@ -37,6 +37,15 @@ function sdkHasFormatters(root, version, qq) {
   })
 }
 
+function vsixHasDebugger(has, root, version) {
+  const manifest = 'editors/vscode/package.json'
+  if (!has(manifest) || !has('editors/vscode/debug.js')) return false
+  const {contributes} = JSON.parse(taggedFile(root,version,manifest))
+  const commands = new Set(contributes?.commands?.map(entry => entry.command))
+  return contributes?.debuggers?.some(entry => entry.type === 'qq') === true &&
+    commands.has('qq.debugFile') && commands.has('qq.debugTest')
+}
+
 function releaseEditors(has, root, version, qq) {
   const dap = has('selfhost/src/cli_dap.qq') && has('docs/debugging.md') &&
     spawnSync(qq,['help','dap'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
@@ -55,7 +64,7 @@ function releaseEditors(has, root, version, qq) {
     formatters,
     sdkFormatters: formatters && sdkHasFormatters(root,version,qq),
     dap,
-    vscodeDebug: dap && has('editors/vscode/debug.js')
+    vscodeDebug: dap && vsixHasDebugger(has,root,version)
   }
 }
 
@@ -90,10 +99,11 @@ ${setup}
   }).join('\n')}`
 }
 
-function debugLink({dap,vscodeDebug}) {
-  if (vscodeDebug) return '<a href="editor.html#vscode-debug">Debug a file or test in VS Code</a> on Linux.'
-  if (dap) return 'On Linux, use <a href="editor.html#debug-adapter"><code>qq dap</code></a> to debug from your editor.'
-  return '<a href="editor.html#debugging">Debug a program</a> with source locations.'
+function debugLink({dap,vscodeDebug}, page = 'editor.html') {
+  if (vscodeDebug) return `<a href="${page}#vscode-debug">Debug a file or test in VS Code</a> on Linux.`
+  const need = 'VS Code debug commands need a compiler with <code>qq dap</code> and a matching VSIX with debugger support.'
+  if (dap) return `On Linux, use <a href="${page}#debug-adapter"><code>qq dap</code></a> to debug from your editor. ${need}`
+  return `On Linux, <a href="${page}#debugging">debug from a terminal with LLDB</a>. ${need}`
 }
 
 module.exports = {releaseEditors, packageLinks, packageSections, debugLink, debugPackageLinks}
