@@ -26,7 +26,16 @@ const short={
  'surface-classification-matrix':'What the tests cover'
 }
 
+function addPreviewNotice(text, notice) {
+  if (!notice) return text
+  const heading = /^(?:---\r?\n(?:[^\r\n]*\r?\n)*?---\r?\n(?:\r?\n)*)?#[ \t]+[^\r\n]+(\r?\n)/
+  return text.replace(heading, (prefix, line) => prefix + line + notice + line)
+}
+
 function docs(repo, sources, origin, save, preview) {
+  const previewNotice = preview
+    ? "This preview documents the source used for this build. The published SDK may have different commands."
+    : ""
   const url = (file, hash = "") => {
     const folder = fs.statSync(path.join(repo, file)).isDirectory()
     return (folder ? sources.tree : sources.blob) + "/" + file + hash
@@ -46,7 +55,7 @@ function docs(repo, sources, origin, save, preview) {
       })
     save(file, raw)
   }
-  saveText(skill, fs.readFileSync(path.join(repo, skill), "utf8"))
+  saveText(skill, addPreviewNotice(fs.readFileSync(path.join(repo, skill), "utf8"), previewNotice))
   const anchors = new Set(), fragments = []
   const result = Array.from(pages, ([file, slug]) => {
     const toc = []
@@ -102,11 +111,9 @@ function docs(repo, sources, origin, save, preview) {
     })
     const text = fs.readFileSync(path.join(repo, file), "utf8")
     const plain = file.endsWith(".txt")
-    const notice = preview && plain
-      ? "This preview documents the source used for this build. The published SDK may have different commands."
-      : ""
+    const notice = plain ? previewNotice : ""
     const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [Coding agent trials](${origin}benchmarks/#agents)\n` : ""
-    if (plain) saveText(file, (notice ? text.replace("\n", `\n\n${notice}\n`) : text) + extra)
+    if (plain) saveText(file, addPreviewNotice(text, notice) + extra)
     // Keep source sections and code samples available for the interactive guides.
     const tokens = md.lexer(text + extra)
     md.walkTokens(tokens, md.defaults.walkTokens)

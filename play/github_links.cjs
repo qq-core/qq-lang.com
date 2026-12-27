@@ -51,6 +51,39 @@ test('a source archive checks the release it contains',t => {
   assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
 })
 
+test('preview notices preserve downloaded guide headings and skill metadata',t => {
+  const {source} = fixture(t)
+  const {docs} = require('../src/markdown.cjs')
+  const guides = ['ai.txt','llms.txt','skills/qq/SKILL.md']
+  const frontmatter = '---\r\nname: qq\r\n# Skill metadata\r\n---\r\n\r\n'
+  const body = 'Use the same SDK as your project.'
+  for (const file of ['SPEC.md','STABILITY.md','CONTRIBUTING.md','examples/README.md',
+    'editors/vscode/README.md',...guides]) {
+    const target = path.join(source,file)
+    fs.mkdirSync(path.dirname(target),{recursive:true})
+    const text = file === guides[2] ? frontmatter+'# Working in qq\r\n\r\n'+body+'\r\n' : '# Guide\n\n'+body+'\n'
+    fs.writeFileSync(target,text)
+  }
+  const build = preview => {
+    const saved = new Map()
+    const pages = docs(source,{},'https://qq-lang.com/',(file,text)=>saved.set(file,text),preview)
+    return {saved,notice:pages.find(page=>page.slug==='guide').notice}
+  }
+  const release = build(false), preview = build(true)
+  assert.equal(release.notice,'')
+  assert.match(preview.notice,/^This preview documents /)
+  for (const file of guides) {
+    const skill = file === guides[2]
+    const eol = skill ? '\r\n' : '\n'
+    const heading = skill ? frontmatter+'# Working in qq' : '# Guide'
+    const releaseText = release.saved.get(file)
+    assert(releaseText.startsWith(heading+eol+eol+body+eol),file)
+    assert(!releaseText.includes(preview.notice),file)
+    const tail = releaseText.slice(heading.length)
+    assert.equal(preview.saved.get(file),heading+eol+eol+preview.notice+tail,file)
+  }
+})
+
 test('the release build requires the tag and a clean checkout',t => {
   const {source} = fixture(t)
   const release = 'v0.8.21', file = path.join(source,'std','some file.qq')
