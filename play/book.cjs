@@ -23,6 +23,20 @@ async function follow(page,target,url,keyboard = false) {
   await Promise.all([page.waitForURL(url),keyboard ? target.press('Enter') : target.click()])
 }
 
+async function indexLinks(page,play) {
+  const body = article(page)
+  assert.equal(await link(body,'packet reader').evaluate(a=>a.href),play+'?example=packet')
+  assert.equal(await body.getByRole('heading',{level:2,name:'Chapters',exact:true}).count(),1)
+  const markdown = link(body,'View Markdown')
+  if (await markdown.count()) {
+    assert.match(await markdown.getAttribute('href'),/\/blob\/[a-f0-9]{40}\/docs\/book\/README\.md$/)
+  } else {
+    assert.equal(await body.locator('.edition').textContent(),'Source preview')
+    assert.equal(await link(body,'selfhost/src/main.qq').count(),0)
+    assert.equal(await body.locator('code').filter({hasText:'selfhost/src/main.qq'}).count(),1)
+  }
+}
+
 async function references(page,ownership,reference,keyboard = false) {
   await follow(page,link(article(page),'Move a value'),ownership+'#move-a-value',keyboard)
   await page.locator('#move-a-value:target').waitFor()
@@ -69,8 +83,11 @@ async function hosted(browser,origin) {
     await page.goto(origin+'/docs/')
     const book = link(article(page),'The qq Book')
     assert.equal(await book.count(),1,'Docs should link to The qq Book')
+    assert.equal(await article(page).locator('.folds + .book-overview:last-child .reference-links .link-list').count(),2)
+    assert.equal(await chapterTree(page).evaluate(group=>group.matches(':last-child')),true)
     await follow(page,book,index)
     await heading(page,'The qq Book').waitFor()
+    await indexLinks(page,origin+'/play/')
     await follow(page,link(article(page),'Ownership'),ownership)
     await heading(page,'Ownership').waitFor()
     await diagram(page).waitFor()
@@ -105,6 +122,7 @@ async function keyboard(browser,index,ownership,compilation,reference) {
   const label = new URL(index).protocol==='file:' ? 'offline keyboard' : 'hosted keyboard'
   await checkPage(browser,label,phone,async page => {
     await page.goto(index)
+    await indexLinks(page,reference ? file('play') : new URL('../play/',index).href)
     await follow(page,link(article(page),'Ownership'),ownership,true)
     await heading(page,'Ownership').waitFor()
     await diagram(page).waitFor()

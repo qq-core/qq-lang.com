@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const highlight = require('./highlight.js')
 const {arrow} = require('./icons.cjs')
@@ -36,7 +37,10 @@ function loadBook(root) {
     }
   }
   for (const file of byFile.keys()) assert(fs.lstatSync(path.join(root,file)).isFile(),'Expected a book file at '+file)
-  return {byFile,index,chapters,examples}
+  // A source archive or an edited chapter need not match any published edition.
+  const tracked = fs.existsSync(path.join(root,'.git')) &&
+    !execFileSync('git',['--no-optional-locks','status','--porcelain','--untracked-files=all','--',folder],{cwd:root}).length
+  return {byFile,index,chapters,examples,tracked}
 }
 
 function listing(token, chapter, examples) {
@@ -109,7 +113,7 @@ function diagram(source) {
 function bookList(book, cls) {
   const groups = Map.groupBy(book.chapters,chapter=>chapter.part)
   const intro = cls === 'book-overview'
-    ? `<h2 id="book"><a href="${contents}">The qq Book</a></h2>` : ''
+    ? `<h2 id="book"><a href="${contents}">The qq Book</a></h2>` : '<h2>Chapters</h2>'
   return `<section class="${cls}">${intro}<div class="reference-links">`+[...groups].map(([part,list])=>
     `<section><h3>${escape(part)}</h3><div class="link-list">`+
     list.map(({slug,number,title})=>

@@ -55,8 +55,8 @@ function render(pages, options) {
     if (page.chapter) {
       const chapter = page.chapter
       const label = releaseBuild ? 'Edition '+version : 'Source preview'
-      const source = `<a href="${repo}/blob/${revision}/${file}">View Markdown</a>`
-      const note = `<p class="edition">${label} · ${source}</p>`
+      const source = book.tracked ? ` · <a href="${repo}/blob/${revision}/${file}">View Markdown</a>` : ''
+      const note = `<p class="edition">${label}${source}</p>`
       body = body.replace('</h1>','</h1>'+note)
       if (chapter.number) {
         const number = `<p class="book-number">${html(chapter.part)} · ${chapter.number}</p>`

@@ -112,7 +112,7 @@ function docs(repo, sources, origin, save, preview, book) {
         if (chapter && /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(token.href) && !/^(?:https?:\/\/|mailto:)/i.test(token.href)) {
           throw new Error("Use a relative link or a full web address in "+file+": "+token.href)
         }
-        const page = token.href.startsWith(origin) && /^(install|library|benchmarks)\/(#.*)?$/.exec(token.href.slice(origin.length))
+        const page = token.href.startsWith(origin) && /^(install|library|benchmarks|play)\/([?#].*)?$/.exec(token.href.slice(origin.length))
         if (page) {
           token.href = page[1] + ".html" + (page[2] || "")
           return
@@ -129,6 +129,8 @@ function docs(repo, sources, origin, save, preview, book) {
             throw new Error("Unknown book link in "+file+": "+token.href)
           }
           token.href = url(target,hash)
+          // Keep the label and inline code when the source revision is unknown.
+          if (chapter && !book.tracked) token.type = "text"
         }
       },
     })
