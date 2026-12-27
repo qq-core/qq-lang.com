@@ -22,6 +22,10 @@ struct Uniforms:
  lens,eye,turn,fx,pass,viewport,mirror,dawn,electric,reflections webgl.Uniform
 
 mut gpu webgl.Context
+mut scene_program webgl.Program
+mut depth_program webgl.Program
+mut depth_fx webgl.Uniform
+mut scene_time f32
 mut loc Uniforms
 mut indices webgl.Buffer
 mut scene webgl.Texture
@@ -41,11 +45,11 @@ mut reflect bool
 mut aspect f64
 mut weapon f64
 
-attach(p webgl.Program,kind word,body str) uses io state alloc:
+attach(p webgl.Program,kind word,prefix,body str) uses io state alloc:
  g=gpu
  s=g.create_shader(kind)
  defer: g.delete_shader(s)
- use source=f"{shaders.HEADER}{body}"
+ use source=f"{shaders.HEADER}{prefix}{body}"
  g.shader_source(s,source)
  g.compile_shader(s)
  if g.get_shader_parameter(s,gl.COMPILE_STATUS)==0:
@@ -53,6 +57,19 @@ attach(p webgl.Program,kind word,body str) uses io state alloc:
   web.log(log)
   return
  g.attach_shader(p,s)
+
+// Keep lighting and post-processing out of the shadow program.
+make_program(depth bool) webgl.Program uses io state alloc:
+ g=gpu
+ p=g.create_program()
+ attach(p,gl.VERTEX_SHADER,if depth: "#define DEPTH_ONLY\n" else: "",shaders.VERTEX)
+ attach(p,gl.FRAGMENT_SHADER,"",if depth: shaders.DEPTH_FRAGMENT else: shaders.FRAGMENT)
+ g.link_program(p)
+ if g.get_program_parameter(p,gl.LINK_STATUS)==0:
+  use log=g.get_program_info_log(p)
+  web.log(log)
+  return webgl.Program{}
+ p
 
 edges() uses io state:
  for axis in [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]:
@@ -126,14 +143,13 @@ main() uses io alloc state:
   web.log("Dead Shift requires WebGL 2. Check that hardware acceleration is enabled.")
   return
  gpu=g
- p=g.create_program()
- attach(p,gl.VERTEX_SHADER,shaders.VERTEX)
- attach(p,gl.FRAGMENT_SHADER,shaders.FRAGMENT)
- g.link_program(p)
- if g.get_program_parameter(p,gl.LINK_STATUS)==0:
-  use log=g.get_program_info_log(p)
-  web.log(log)
-  return
+ p=make_program(false)
+ if !p.valid(): return
+ scene_program=p
+ depth_program=make_program(true)
+ if !depth_program.valid(): return
+ depth_fx=g.get_uniform_location(depth_program,"fx")
+ scene_time=0.0
  g.use_program(p)
  loc.lens=g.get_uniform_location(p,"lens")
  loc.eye=g.get_uniform_location(p,"eye")
@@ -202,10 +218,13 @@ mesh() Mesh uses io state:
   g.vertex_attrib_divisor(k,1)
  m
 
-draw(m Mesh,pass i32) uses io state:
+draw_mesh(m Mesh) uses io state:
  gpu.bind_vertex_array(m.vao)
- gpu.uniform1i(loc.pass,pass)
  gpu.draw_elements_instanced(gl.TRIANGLES,INDICES,gl.UNSIGNED_BYTE,0,m.count)
+
+draw(m Mesh,pass i32) uses io state:
+ gpu.uniform1i(loc.pass,pass)
+ draw_mesh(m)
 
 // Bake fixed masonry into the sun's depth buffer once per context.
 bake(m Mesh) uses io state:
@@ -218,7 +237,10 @@ bake(m Mesh) uses io state:
  g.enable(gl.POLYGON_OFFSET_FILL)
  g.polygon_offset(1.8,3)
  g.clear(gl.DEPTH_BUFFER_BIT)
- draw(m,4)
+ g.use_program(depth_program)
+ g.uniform4f(depth_fx,scene_time,0.0,0.0,0.0)
+ draw_mesh(m)
+ g.use_program(scene_program)
  g.disable(gl.POLYGON_OFFSET_FILL)
  g.enable(gl.CULL_FACE)
  g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
@@ -246,7 +268,8 @@ view(x,y,z,yaw,pitch,lens,time,kick,hurt,gate,dawn,scale f64) uses io state:
  weapon=lens
  fov=lens*scale
  g.uniform3f(loc.eye,x as f32,y as f32,z as f32)
- g.uniform4f(loc.fx,time as f32,kick as f32,hurt as f32,gate as f32)
+ scene_time=time as f32
+ g.uniform4f(loc.fx,scene_time,kick as f32,hurt as f32,gate as f32)
  g.uniform1f(loc.dawn,dawn as f32)
  g.uniform2f(loc.lens,(fov*aspect) as f32,fov as f32)
  g.uniform4f(loc.turn,cos(yaw) as f32,sin(yaw) as f32,sin(pitch) as f32,cos(pitch) as f32)

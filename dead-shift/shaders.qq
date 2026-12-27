@@ -15,9 +15,10 @@ layout(location=0) in vec4 a;
 layout(location=1) in vec4 b;
 layout(location=2) in vec4 radii;
 layout(location=3) in vec4 axis;
+uniform vec4 fx;
+#ifndef DEPTH_ONLY
 uniform vec3 eye;
 uniform vec4 turn;
-uniform vec4 fx;
 uniform vec2 lens;
 uniform int pass;
 out vec3 p,local;
@@ -25,8 +26,10 @@ out vec2 texel;
 flat out vec3 tint;
 flat out float flash;
 flat out int mat;
+#endif
 void main(){
  int i=gl_VertexID;
+#ifndef DEPTH_ONLY
  if(pass<0){
   vec2 v=vec2(i&2,(i<<1)&2)*2.-1.;
   gl_Position=vec4(v,1,1);
@@ -37,13 +40,21 @@ void main(){
   mat=-1;
   return;
  }
+#endif
  float e=axis.z;
  vec2 ring[8]=vec2[8](vec2(1,e),vec2(e,1),vec2(-e,1),vec2(-1,e),vec2(-1,-e),vec2(-e,-1),vec2(e,-1),vec2(1,-e));
  float h=float(i>>3);
  vec3 bottom=a.xyz,top=b.xyz;
- mat=int(a.w);
+ int material=int(a.w);
+#ifdef DEPTH_ONLY
+ if(material>=6||material==2){
+  gl_Position=vec4(2,2,2,1);
+  return;
+ }
+#else
+ mat=material;
  flash=axis.w;
- if((pass==4&&(mat>=6||mat==2))||(mirror&&(mat==2||mat==8||mat==9))){
+ if(mirror&&(mat==2||mat==8||mat==9)){
   gl_Position=vec4(2,2,2,1);
   return;
  }
@@ -71,18 +82,23 @@ void main(){
   }
   flash=0.;
  }
+ material=mat;
+#endif
  vec3 y=normalize(top-bottom);
- vec3 x=mat==20?vec3(turn.x,0,-turn.y):vec3(axis.x,0,-axis.y);
+ vec3 x=vec3(axis.x,0,-axis.y);
+#ifndef DEPTH_ONLY
+ if(mat==20)x=vec3(turn.x,0,-turn.y);
+#endif
  if(abs(dot(x,y))>.999) x=vec3(0,1,0);
  x=normalize(x-y*dot(x,y));
  vec2 u=ring[i&7];
  vec2 size=mix(radii.xy,radii.zw,h)*u;
- p=mix(bottom,top,h)+x*size.x+cross(x,y)*size.y;
- if(mat==5)p.xz+=axis.yx*(1.-h)*(.078*sin(2.4*fx.x+a.x+a.z)-.035);
- if(pass==4){
-  gl_Position=vec4(lightUV(p)*2.-1.,1.);
-  return;
- }
+ vec3 point=mix(bottom,top,h)+x*size.x+cross(x,y)*size.y;
+ if(material==5)point.xz+=axis.yx*(1.-h)*(.078*sin(2.4*fx.x+a.x+a.z)-.035);
+#ifdef DEPTH_ONLY
+ gl_Position=vec4(lightUV(point)*2.-1.,1.);
+#else
+ p=point;
  if(mat==15){
   // Orbit the belfry. Each wing tip travels farther than its joint.
   float j=axis.w,t=fx.x*(.43+.012*j)+j*1.81;
@@ -111,7 +127,10 @@ void main(){
   v.yz=mat2(turn.w,turn.z,-turn.z,turn.w)*v.yz;
  }
  gl_Position=vec4(v.xy*lens,1.00045*v.z-.047,v.z);
+#endif
 }"
+
+const DEPTH_FRAGMENT=r"void main(){}"
 
 const FRAGMENT=r"uniform vec3 eye;
 uniform vec4 fx;
@@ -403,7 +422,6 @@ vec4 surface(){
  return vec4(c,1.);
 }
 void main(){
- if(pass==4){color=vec4(1);return;}
  if(pass!=-2){
   color=mat<0?vec4(sky(normalize(p)),1.):surface();
   return;
