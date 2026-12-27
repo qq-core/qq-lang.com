@@ -103,7 +103,7 @@ qq run -t interp -- hello</pre>
 <p>For syntax highlighting in other editors, see <a href="editor/#tree-sitter">Tree-sitter</a>.</p>
 <p>Get the source packages for <a href="editor/#zed">Zed</a>, <a href="editor/#neovim">Neovim</a> and <a href="editor/#sublime-text">Sublime Text</a>.</p>
 <p>Use the same VSIX in <a href="editor/#cursor-and-windsurf">Cursor or Windsurf</a>.</p>
-<p>On Linux, <a href="editor/#debugging">debug from a terminal with LLDB</a>. VS Code debug commands need a compiler with <code>qq dap</code> and a matching VSIX with debugger support.</p>
+<p>On Linux, <a href="editor/#debugging">debug from a terminal with LLDB</a>. VS Code debugging is unavailable with the v0.8.21 downloads. To try it, build a compiler with <code>qq dap</code> and a matching VSIX.</p>
 <p>The macOS and Linux SDKs include GDB and LLDB value formatters. <a href="editor/#value-formatters">Load the scripts</a> to inspect qq values.</p>
 <h2 id="remove">Uninstall</h2>
 <p>These commands remove the default SDK and its PATH entry. If you chose another directory, replace <code>~/.qq</code> or <code>$HOME\.qq</code> with that directory. Your projects and the package cache in <code>~/.qq/pkg</code> stay where they are.</p>
