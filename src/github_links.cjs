@@ -19,12 +19,18 @@ function files(root) {
   return out
 }
 
-function gitSnapshot(options, ref) {
+function gitRevision(options, ref) {
   const res = spawnSync('git',['rev-parse','--verify','--quiet','--end-of-options',ref+'^{commit}'],options)
   if (res.error) throw res.error
   if (res.status === 1) return null
   if (res.status !== 0) throw new Error('Cannot resolve qq source revision '+ref)
-  const tree = execFileSync('git',['ls-tree','-r','-t','-z',res.stdout.trim()],options)
+  return res.stdout.trim()
+}
+
+function gitSnapshot(options, ref) {
+  const revision = gitRevision(options, ref)
+  if (revision === null) return null
+  const tree = execFileSync('git',['ls-tree','-r','-t','-z',revision],options)
   const entries = new Map()
   for (const entry of tree.split('\0')) {
     if (!entry) continue
@@ -70,6 +76,16 @@ function releaseFiles(root, release) {
   return {tagAvailable:entries !== null,has:file => entries?.get(file) === 'blob'}
 }
 
+function requireReleaseCheckout(root, release) {
+  const options = {cwd:root,encoding:'utf8'}
+  const tag = fs.existsSync(path.join(root,'.git')) && gitRevision(options,'refs/tags/'+release)
+  if (!tag) throw new Error(`The release build needs a Git checkout with the ${release} tag.`)
+  if (gitRevision(options,'HEAD') !== tag) throw new Error(`Check out ${release} to build the release site.`)
+  const status = execFileSync('git',['--no-optional-locks','status','--porcelain=v1','--untracked-files=all'],options)
+  if (status) throw new Error(`Use a clean checkout of ${release} to build the release site.`)
+  return tag
+}
+
 function checkGitHubLinks(dir, root, revision, release) {
   const found = new Map()
   for (const file of files(dir)) {
@@ -95,4 +111,4 @@ function checkGitHubLinks(dir, root, revision, release) {
   return found.size
 }
 
-module.exports = {checkGitHubLinks, releaseFiles, sourcePaths}
+module.exports = {checkGitHubLinks, releaseFiles, requireReleaseCheckout, sourcePaths}

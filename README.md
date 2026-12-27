@@ -19,11 +19,13 @@ The build checks the SDK version, runs the examples in WebAssembly and checks al
 
 The build uses the first checkout for documentation, source links and both installers. It also uses that checkout for the reader sources and JavaScript adapter unless you pass a separate reader checkout as the third argument. The same compiler builds the playground and reader. The reader must link translated words back to qq source.
 
-To build from the release, check out `v0.8.21` in `../qq-v0.8.21` and unpack the matching SDK in `../qq-sdk`.
+To build the release site, check out `v0.8.21` in `../qq-v0.8.21` and unpack the matching SDK in `../qq-sdk`. Check the SDK archive against the published `SHA256SUMS.txt`.
 
 ```sh
-npm run build -- ../qq-v0.8.21 ../qq-sdk/bin/qq
+npm run build:release -- ../qq-v0.8.21 ../qq-sdk/bin/qq
 ```
+
+The release command requires a clean checkout of the tag reported by `qq --version`. It builds the reader from that same checkout.
 
 The Learn page and installation guide share the command templates. The optional editor and profiling guides need the matching Git tag. Builds without the tag print a warning and leave those instructions out. The profiling guide checks `qq profile --help` and the debug adapter guide checks `qq help dap`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 

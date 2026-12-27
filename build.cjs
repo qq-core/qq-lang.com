@@ -12,7 +12,7 @@ const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 const readSpans = require('./src/read-worker.js')
-const {checkGitHubLinks,releaseFiles} = require('./src/github_links.cjs')
+const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
 const {profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
@@ -55,11 +55,15 @@ function checkTree(dir, source = false) {
   }
 }
 
-const root = path.resolve(process.argv[2] || '..')
-const qq = path.resolve(process.argv[3] || path.join(root, 'bin/qq'))
-checkTree(__dirname,true)
-
-const view = path.resolve(process.argv[4] || root)
+const args = process.argv.slice(2)
+const releaseBuild = args[0] === '--release'
+if (releaseBuild) {
+  args.shift()
+  if (args.length !== 2) throw new Error('Usage: npm run build:release -- QQ_CHECKOUT QQ_COMPILER')
+}
+const root = path.resolve(args[0] || '..')
+const qq = path.resolve(args[1] || path.join(root, 'bin/qq'))
+const view = path.resolve(args[2] || root)
 const repository = 'qq-core/qq'
 const repo = 'https://github.com/' + repository
 const gameRepo = 'https://github.com/qq-core/qq-lang.com/tree/main/dead-shift'
@@ -155,8 +159,10 @@ const number = execFileSync(qq,['--version'], {
   encoding:'utf8', env:{...process.env,QQ_STD:path.join(root,'std')}
 }).trim().match(/^qq (\d+\.\d+\.\d+)$/)[1]
 const version = 'v'+number
-const revision = fs.existsSync(path.join(root,'.git'))
-  ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
+const revision = releaseBuild ? requireReleaseCheckout(root,version)
+  : fs.existsSync(path.join(root,'.git'))
+    ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
+checkTree(__dirname,true)
 const {tagAvailable,has:hasReleaseFile} = releaseFiles(root,version)
 if (!tagAvailable) {
   console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)

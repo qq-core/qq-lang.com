@@ -3,6 +3,6 @@
   "private": true,
   "license": "Apache-2.0",
   "engines": { "node": ">=22.13" },
-  "scripts": { "build": "node build.cjs" },
+  "scripts": { "build": "node build.cjs", "build:release": "node build.cjs --release" },
   "devDependencies": { "marked": "18.4.2" }
 }

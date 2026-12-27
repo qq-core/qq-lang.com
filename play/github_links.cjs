@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const test = require('node:test')
-const {checkGitHubLinks,releaseFiles} = require('../src/github_links.cjs')
+const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('../src/github_links.cjs')
 
 const repo = 'https://github.com/qq-core/qq/'
 const raw = 'https://raw.githubusercontent.com/qq-core/qq/'
@@ -49,6 +49,34 @@ test('a source archive checks the release it contains',t => {
   const revision = 'v0.8.19', blob = repo+'blob/'+revision+'/'
   assert.equal(check(revision,blob+'std/some%20file.qq'),1)
   assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
+})
+
+test('the release build requires the tag and a clean checkout',t => {
+  const {source} = fixture(t)
+  const release = 'v0.8.21', file = path.join(source,'std','some file.qq')
+  const requireTag = () => requireReleaseCheckout(source,release)
+  assert.throws(requireTag,/needs a Git checkout/)
+
+  const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
+  git('init','-q')
+  git('add','std')
+  const snapshot = () => git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
+  const revision = snapshot()
+  git('update-ref','HEAD',revision)
+  git('update-ref','refs/heads/'+release,revision)
+  assert.throws(requireTag,/needs a Git checkout/)
+  git('update-ref','refs/tags/'+release,revision)
+  assert.equal(requireTag(),revision)
+
+  fs.writeFileSync(file,'changed')
+  assert.throws(requireTag,/clean checkout/)
+  git('add','std')
+  assert.throws(requireTag,/clean checkout/)
+  git('update-ref','HEAD',snapshot())
+  assert.throws(requireTag,/Check out v0\.8\.21/)
+  git('checkout','-q','--detach',revision)
+  fs.writeFileSync(path.join(source,'std','new.qq'),'')
+  assert.throws(requireTag,/clean checkout/)
 })
 
 test('optional editor instructions require a Git tag and DAP needs a working command',t => {
