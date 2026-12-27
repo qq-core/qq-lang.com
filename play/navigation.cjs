@@ -163,6 +163,23 @@ async function reopenDisclosure(browser, ...urls) {
   console.log('SITE_DISCLOSURE_OK same-fragment keyboard links reopen online and offline sections')
 }
 
+async function currentGuide(browser, origin) {
+  const page = await browser.newPage({javaScriptEnabled:false})
+  try {
+    for (const [route,label,state] of [['learn','Learn','page'],['docs','Docs','page'],['editor','Docs','true']]) {
+      const url = origin+'/'+route+'/'
+      const offline = pathToFileURL(path.join(__dirname,'..','out',route+'.html')).href
+      for (const value of [url,url+'index.html',offline]) {
+        await page.goto(value)
+        const current = page.locator('#navbar a[aria-current]')
+        assert.deepEqual(await current.allTextContents(),[label],value)
+        assert.equal(await current.getAttribute('aria-current'),state,value)
+      }
+    }
+  } finally { await page.close() }
+  console.log('SITE_CURRENT_GUIDE_OK main navigation marks the active guide without scripts')
+}
+
 async function docsHistory(browser, origin) {
   const offline = pathToFileURL(path.join(__dirname,'..','out','docs.html')).href
   for (const url of [origin+'/docs/',offline]) {
@@ -310,6 +327,7 @@ module.exports = async (browser, origin) => {
   await playgroundHistory(browser,origin)
   await require('./dead_shift_draft.cjs')(browser,origin)
   await librarySearch(browser,origin)
+  await currentGuide(browser,origin)
   await docsHistory(browser,origin)
   await reopenDisclosure(browser,origin+'/benchmarks/?versus=Python',pathToFileURL(path.join(__dirname,'..','out','benchmarks.html')).href)
 }

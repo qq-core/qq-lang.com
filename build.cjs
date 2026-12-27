@@ -174,6 +174,8 @@ const sourceLinks = {
 }
 const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')
 const header = template('nav.html',{...icons,repo,logo,version})
+const headerWithCurrent = (link, state) =>
+  header.replace(`href="${link}.html"`, `href="${link}.html" aria-current="${state}"`)
 const footer = `<footer class="end"><div class="wrap">
   <a class="end-mark" href="index.html" aria-label="qq home">${logo}</a>
   <div class="credit">© 2026 The qq contributors</div>
@@ -198,7 +200,7 @@ function page(slug, title, cls, body, scripts, style='home') {
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="${style}.css">
 </head>
-<body class="${cls}"><a class="skip" href="#main">Skip to content</a>${header}
+<body class="${cls}"><a class="skip" href="#main">Skip to content</a>${slug==='learn' ? headerWithCurrent('learn','page') : header}
 <main id="main" tabindex="-1">${body}</main>
 ${footer}${tags ? clipboard : ''}
 ${tags}</body></html>`)
@@ -413,7 +415,8 @@ async function main() {
   }
   // Source line numbers belong to the checkout that supplied the signatures.
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
-  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,agent,prompt,programs,editors,profile})
+  require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
+    agent,prompt,programs,editors,profile})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

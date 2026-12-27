@@ -37,11 +37,11 @@ function navigation(slug,body) {
 }
 
 function render(pages, options) {
-  const {header,footer,version,revision,repo,html,save,clipboard} = options
-  const nav = header.replace('href="docs.html"', 'href="docs.html" aria-current="true"')
+  const {headerWithCurrent,footer,version,revision,repo,html,save,clipboard} = options
   for (const asset of ['docs.css','docs.js','directory.css']) save(asset, fs.readFileSync(__dirname+'/'+asset))
   for (const page of pages) {
     const {file,slug} = page
+    const nav = headerWithCurrent('docs',slug==='docs' ? 'page' : 'true')
     const name = titles[slug] || page.title
     const benchmarks = slug === 'benchmarks'
     let body = guides[slug] ? guides[slug](page, options) : page.body
