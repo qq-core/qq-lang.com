@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict')
 const {spawnSync} = require('node:child_process')
-const {releaseFiles} = require('./github_links.cjs')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {packageSections,debugLink} = require('./editor-integrations.cjs')
@@ -120,8 +119,7 @@ ${fold('extension-test','Test the extension',`<p>From <code>editors/vscode</code
 
 const profileDocs = 'bench/qq_profile/README.md'
 
-function profileAvailable(root,revision,version,qq) {
-  const has = releaseFiles(root,revision,version)
+function profileAvailable(has,root,qq) {
   return ['selfhost/src/cli_profile.qq',profileDocs].every(has) &&
     spawnSync(qq,['profile','--help'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
 }

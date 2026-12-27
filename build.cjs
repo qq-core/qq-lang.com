@@ -12,7 +12,7 @@ const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 const readSpans = require('./src/read-worker.js')
-const {checkGitHubLinks} = require('./src/github_links.cjs')
+const {checkGitHubLinks,releaseFiles} = require('./src/github_links.cjs')
 const {profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
@@ -157,7 +157,11 @@ const number = execFileSync(qq,['--version'], {
 const version = 'v'+number
 const revision = fs.existsSync(path.join(root,'.git'))
   ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
-const profile = profileAvailable(root,revision,version,qq)
+const {tagAvailable,has:hasReleaseFile} = releaseFiles(root,version)
+if (!tagAvailable) {
+  console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)
+}
+const profile = profileAvailable(hasReleaseFile,root,qq)
 const guide = read('llms.txt',root)
 assert.equal(guide.split('\n',1)[0], '# qq '+version)
 for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
@@ -389,7 +393,7 @@ async function main() {
   const release = repo+'/releases/tag/'+version
   page('download','Download qq '+version,'downloads',
     template('download.html',{...icons,version,transfers,checksums,release,repo}),[],'welcome')
-  const editors = releaseEditors(root,revision,version,qq)
+  const editors = releaseEditors(hasReleaseFile,root,version,qq)
   const editorPackages = packageLinks(editors)
   const editorDebug = '<p>'+debugLink(editors)+'</p>'
   const editorFormatters = editors.sdkFormatters

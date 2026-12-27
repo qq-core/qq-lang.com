@@ -1,7 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const {execFileSync,spawnSync} = require('node:child_process')
-const {releaseFiles} = require('./github_links.cjs')
 
 const packages = {
   zed: {
@@ -34,8 +33,7 @@ function sdkHasFormatters(root, version, qq) {
   })
 }
 
-function releaseEditors(root, revision, version, qq) {
-  const has = releaseFiles(root,revision,version)
+function releaseEditors(has, root, version, qq) {
   const dap = has('selfhost/src/cli_dap.qq') && has('docs/debugging.md') &&
     spawnSync(qq,['help','dap'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
   const formatters = printers.every(file => has('editors/vscode/'+file))

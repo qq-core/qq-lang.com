@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const test = require('node:test')
-const {checkGitHubLinks} = require('../src/github_links.cjs')
+const {checkGitHubLinks,releaseFiles} = require('../src/github_links.cjs')
 
 const repo = 'https://github.com/qq-core/qq/'
 const raw = 'https://raw.githubusercontent.com/qq-core/qq/'
@@ -64,22 +64,25 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   }
   const qq = path.join(source,'qq')
   fs.writeFileSync(qq,'#!/bin/sh\ntest "$*" = "help dap"\n',{mode:0o755})
-  const known = {packages:['zed','neovim'],guide:true,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:true,vscodeDebug:true}
-  const absent = {packages:[],guide:false,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:false,vscodeDebug:false}
-  assert.deepEqual(releaseEditors(source,release,release,qq),absent)
-  assert.deepEqual(releaseEditors(source,'v0.8.20',release,qq),absent)
+  const known = {tagAvailable:true,packages:['zed','neovim'],guide:true,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:true,vscodeDebug:true}
+  const absent = {tagAvailable:false,packages:[],guide:false,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:false,vscodeDebug:false}
+  const get = () => {
+    const {tagAvailable,has} = releaseFiles(source,release)
+    return {tagAvailable,...releaseEditors(has,source,release,qq)}
+  }
+  assert.deepEqual(get(),absent)
 
   const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
   git('init','-q')
   git('add','.')
   const revision = git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
   git('update-ref','refs/heads/'+release,revision)
-  assert.deepEqual(releaseEditors(source,revision,release,qq),absent)
+  assert.deepEqual(get(),absent)
   git('update-ref','refs/tags/'+release,revision)
-  assert.deepEqual(releaseEditors(source,revision,release,qq),known)
+  assert.deepEqual(get(),known)
   const noAdapter = {...known,dap:false,vscodeDebug:false}
   fs.writeFileSync(qq,'#!/bin/sh\nexit 2\n')
-  assert.deepEqual(releaseEditors(source,revision,release,qq),noAdapter)
+  assert.deepEqual(get(),noAdapter)
 })
 
 test('installed formatter instructions require all three files from the release',t => {
@@ -101,7 +104,7 @@ test('installed formatter instructions require all three files from the release'
   git('add','.')
   const revision = git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
   git('update-ref','refs/tags/'+release,revision)
-  const get = () => releaseEditors(source,revision,release,qq)
+  const get = () => releaseEditors(releaseFiles(source,release).has,source,release,qq)
   assert.equal(get().formatters,true)
   assert.equal(get().sdkFormatters,false)
   for (const file of files) fs.copyFileSync(path.join(tagged,file),path.join(installed,file))
@@ -120,6 +123,8 @@ test('profiling instructions require a matching Git tag and a working command',t
   const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
   const fakeQQ = path.join(source,'qq')
   fs.writeFileSync(fakeQQ,'#!/bin/sh\ntest "$*" = "profile --help"\n',{mode:0o755})
+  const get = () => profileAvailable(releaseFiles(source,version).has,source,fakeQQ)
+  assert.equal(get(),false)
   git('init','-q')
   git('add','std')
   const snapshot = () => git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
@@ -131,10 +136,9 @@ test('profiling instructions require a matching Git tag and a working command',t
   }
   git('add','selfhost','bench')
   const revision = snapshot()
-  assert.equal(profileAvailable(source,revision,version,fakeQQ),false)
-  assert.equal(profileAvailable(source,version,version,fakeQQ),false)
+  assert.equal(get(),false)
   git('update-ref','refs/tags/'+version,revision)
-  assert.equal(profileAvailable(source,revision,version,fakeQQ),true)
+  assert.equal(get(),true)
   fs.writeFileSync(fakeQQ,'#!/bin/sh\nexit 1\n')
-  assert.equal(profileAvailable(source,revision,version,fakeQQ),false)
+  assert.equal(get(),false)
 })

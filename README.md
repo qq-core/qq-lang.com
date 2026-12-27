@@ -25,7 +25,7 @@ To build from the release, check out `v0.8.21` in `../qq-v0.8.21` and unpack the
 npm run build -- ../qq-v0.8.21 ../qq-sdk/bin/qq
 ```
 
-The Learn page and installation guide share the command templates. The optional editor and profiling guides need the matching Git tag. The profiling guide checks `qq profile --help` and the debug adapter guide checks `qq help dap`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
+The Learn page and installation guide share the command templates. The optional editor and profiling guides need the matching Git tag. Builds without the tag print a warning and leave those instructions out. The profiling guide checks `qq profile --help` and the debug adapter guide checks `qq help dap`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
 Each successful build replaces `out/` and `public/`. Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
 

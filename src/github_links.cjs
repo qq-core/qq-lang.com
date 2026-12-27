@@ -19,6 +19,21 @@ function files(root) {
   return out
 }
 
+function gitSnapshot(options, ref) {
+  const res = spawnSync('git',['rev-parse','--verify','--quiet','--end-of-options',ref+'^{commit}'],options)
+  if (res.error) throw res.error
+  if (res.status === 1) return null
+  if (res.status !== 0) throw new Error('Cannot resolve qq source revision '+ref)
+  const tree = execFileSync('git',['ls-tree','-r','-t','-z',res.stdout.trim()],options)
+  const entries = new Map()
+  for (const entry of tree.split('\0')) {
+    if (!entry) continue
+    const tab = entry.indexOf('\t')
+    entries.set(entry.slice(tab+1),entry.slice(0,tab).split(' ')[1])
+  }
+  return entries
+}
+
 // Check file links against the commit in the URL. A shallow checkout can
 // still build pages that refer to older revisions it did not download.
 function sourcePaths(root, revision, release, allowUnresolved = true) {
@@ -39,29 +54,20 @@ function sourcePaths(root, revision, release, allowUnresolved = true) {
       return type === 'tree' ? stat.isDirectory() : stat.isFile()
     }
     if (!snapshots.has(ref)) {
-      const res = spawnSync('git',['rev-parse','--verify','--quiet','--end-of-options',ref+'^{commit}'],options)
-      if (res.error) throw res.error
-      if (res.status === 1 && ref !== revision) snapshots.set(ref,shallow || ref === release ? null : new Map())
-      else {
-        if (res.status !== 0) throw new Error('Cannot resolve qq source revision '+ref)
-        const tree = execFileSync('git',['ls-tree','-r','-t','-z',res.stdout.trim()],options)
-        const entries = tree.split('\0').filter(Boolean).map(entry => {
-          const tab = entry.indexOf('\t')
-          return [entry.slice(tab+1),entry.slice(0,tab).split(' ')[1]]
-        })
-        snapshots.set(ref,new Map(entries))
-      }
+      const entries = gitSnapshot(options,ref)
+      if (entries === null && ref === revision) throw new Error('Cannot resolve qq source revision '+ref)
+      snapshots.set(ref,entries)
     }
     const entries = snapshots.get(ref)
-    return entries === null ? allowUnresolved : entries.get(file) === type
+    return entries === null ? allowUnresolved && (shallow || ref === release) : entries.get(file) === type
   }
 }
 
-function releaseFiles(root, revision, release) {
-  // An archive has no tag to distinguish release files from newer source.
-  if (revision === release) return () => false
-  const has = sourcePaths(root,revision,release,false)
-  return file => has('refs/tags/'+release,file.split('/'),'blob')
+function releaseFiles(root, release) {
+  // A source archive cannot establish what the release tag contains.
+  const entries = fs.existsSync(path.join(root,'.git'))
+    ? gitSnapshot({cwd:root,encoding:'utf8'},'refs/tags/'+release) : null
+  return {tagAvailable:entries !== null,has:file => entries?.get(file) === 'blob'}
 }
 
 function checkGitHubLinks(dir, root, revision, release) {
