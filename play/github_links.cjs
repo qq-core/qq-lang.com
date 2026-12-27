@@ -54,18 +54,21 @@ test('a source archive checks the release it contains',t => {
 test('optional editor instructions require a Git tag and DAP needs a working command',t => {
   const {source} = fixture(t)
   const release = 'v0.8.21'
-  const {releaseEditors} = require('../src/editor-integrations.cjs')
+  const {debugPackageLinks,releaseEditors} = require('../src/editor-integrations.cjs')
   for (const file of ['editors/nvim/README.md','editors/nvim/lua/qq/init.lua','editors/README.md',
-    'editors/zed/README.md','editors/zed/extension.toml','editors/zed/build.py',
-    'selfhost/src/cli_dap.qq','docs/debugging.md','editors/vscode/debug.js']) {
+    'editors/nvim/lua/qq/dap.lua','editors/zed/README.md','editors/zed/extension.toml','editors/zed/build.py',
+    'editors/zed/debug_adapter_schemas/qq.json','editors/sublime/README.md','editors/sublime/qq.sublime-syntax',
+    'editors/sublime/.python-version','selfhost/src/cli_dap.qq','docs/debugging.md','editors/vscode/debug.js']) {
     const target = path.join(source,file)
     fs.mkdirSync(path.dirname(target),{recursive:true})
     fs.writeFileSync(target,'')
   }
+  fs.writeFileSync(path.join(source,'editors/zed/README.md'),'## Debug\n')
+  fs.writeFileSync(path.join(source,'editors/sublime/README.md'),'## Edit and debug\n')
   const qq = path.join(source,'qq')
   fs.writeFileSync(qq,'#!/bin/sh\ntest "$*" = "help dap"\n',{mode:0o755})
-  const known = {tagAvailable:true,packages:['zed','neovim'],guide:true,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:true,vscodeDebug:true}
-  const absent = {tagAvailable:false,packages:[],guide:false,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:false,vscodeDebug:false}
+  const known = {tagAvailable:true,packages:['zed','neovim','sublime-text'],debugPackages:['zed'],guide:true,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:true,vscodeDebug:true}
+  const absent = {tagAvailable:false,packages:[],debugPackages:[],guide:false,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:false,vscodeDebug:false}
   const get = () => {
     const {tagAvailable,has} = releaseFiles(source,release)
     return {tagAvailable,...releaseEditors(has,source,release,qq)}
@@ -80,9 +83,15 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   assert.deepEqual(get(),absent)
   git('update-ref','refs/tags/'+release,revision)
   assert.deepEqual(get(),known)
-  const noAdapter = {...known,dap:false,vscodeDebug:false}
+  const links = state => debugPackageLinks(state,repo.slice(0,-1),release)
+  assert.match(links(get()),/editors\/zed\/README\.md#debug"[^<]+Zed/)
+  fs.writeFileSync(path.join(source,'editors/nvim/README.md'),'## Debugging\n')
+  fs.writeFileSync(path.join(source,'editors/sublime/plugin.py'),'')
+  assert.deepEqual(get(),known)
+  const noAdapter = {...known,debugPackages:[],dap:false,vscodeDebug:false}
   fs.writeFileSync(qq,'#!/bin/sh\nexit 2\n')
   assert.deepEqual(get(),noAdapter)
+  assert.equal(links(get()),'')
 })
 
 test('installed formatter instructions require all three files from the release',t => {

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const {spawnSync} = require('node:child_process')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
-const {packageSections,debugLink} = require('./editor-integrations.cjs')
+const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
   const block = sections.find(s => s.id === id)?.tokens.find(t => t.type === 'code' && t.lang === language)
@@ -51,6 +51,7 @@ function panes(fib){
 function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) {
  const build=cmd(html(sample(sections,'build-from-source','sh')))
  const testing=cmd(html(sample(sections,'extension-test','sh')))
+ const debugSetups=debugPackageLinks(editors,repo,version)
  const extension=vsix.replace('<a ', '<a class="button primary" ').replace('>Download ', '>'+download+' Download ')
  const dapSetup = `<p>On Linux, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>
 <p>If LLDB 18 aborts when you end a session, try a newer LLDB or GDB.</p>`
@@ -107,7 +108,7 @@ ${dapSetup}
 ${editors.dap ? `<h3 id="debug-adapter">Use a debug adapter</h3>
 ${editors.vscodeDebug ? '' : dapSetup}
 <p>Set your editor to start <code>qq dap</code> over standard input and output. Set <code>program</code> to the absolute path of a saved <code>.qq</code> file. Use <code>test</code> with the full test name to debug one test.</p>
-<p>See the <a href="${repo}/blob/${version}/docs/debugging.md">debugging guide</a> for launch arguments, debugger selection and value previews.</p>` : ''}
+<p>See the <a href="${repo}/blob/${version}/docs/debugging.md">debugging guide</a> for launch arguments, debugger selection and value previews.</p>${debugSetups ? '\n'+debugSetups : ''}` : ''}
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="folds">
 ${fold('server','The language server won’t start',`<p>Check <strong>Output → qq</strong>. Set <code>qq.executablePath</code> to the absolute path of the compiler in User Settings, then run <strong>qq: Restart Language Server</strong>. For a source build, keep the matching <code>std/</code> beside <code>bin/</code>.</p>`)}
