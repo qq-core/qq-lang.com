@@ -79,13 +79,18 @@ units = ["trust"]</code></pre><button aria-label="Copy code" title="Copy code" h
 <p>The preview may fill the cache. Only the second command changes your project. The import stays the same. You can also use <code>gitlab.com</code>, <code>codeberg.org</code> or <code>git:URL#REV</code>. Use <code>--as units</code> if the repository has a different name.</p>
 <h2 id="sync">Reproduce a build</h2>
 <p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. The lock records the exact Git commit and the source tree’s SHA-256. Run <code>qq cache dir</code> to find the shared cache. It defaults to <code>~/.qq/pkg</code>. Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
-<ul>
-  <li>On a fresh machine, <code>qq sync --json</code> restores dependencies. In CI, run <code>git diff --exit-code -- qq.lock</code> to catch unexpected changes.</li>
-  <li>To build without a shared cache, run <code>qq vendor</code> and commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</li>
-  <li><code>qq sync --locked --json</code> checks the lockfile and local sources offline. For each package it checks <code>vendor/NAME</code> and uses the shared cache only if that directory is missing.</li>
-  <li>Run <code>qq pkg-verify --json</code> to check the manifest, lockfile, package sources and effects.</li>
-  <li>Use <code>qq list --json</code> to see what’s locked. Run <code>qq why units</code> to see the shortest dependency chain to <code>units</code>. To remove a direct dependency, run <code>qq rm units</code>.</li>
-</ul>
+<div tabindex="0" class="scroll-table"><table>
+  <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Restore on a fresh machine</td><td><code>qq sync --json</code></td><td>Fetches the locked dependencies.</td></tr>
+    <tr><td>Check the lockfile in CI</td><td><code>git diff --exit-code -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
+    <tr><td>Build without a shared cache</td><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</td></tr>
+    <tr><td>Restore with the lockfile offline</td><td><code>qq sync --locked --json</code></td><td>Checks the lockfile and local sources. Uses <code>vendor/NAME</code> when present, then the shared cache if that directory is missing.</td></tr>
+    <tr><td>Check package sources and effects</td><td><code>qq pkg-verify --json</code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
+    <tr><td>Inspect the dependency graph</td><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <code>units</code>.</td></tr>
+    <tr><td>Remove a direct dependency</td><td><code>qq rm units</code></td><td>Removes <code>units</code> from the app.</td></tr>
+  </tbody>
+</table></div>
 <h2 id="workspace">Use a workspace</h2>
 <p>To keep several packages in one repository, list member directories in a root <code>qq.toml</code>.</p>
 <div class="clip"><pre tabindex="0"><code>[workspace]
