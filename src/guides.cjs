@@ -112,7 +112,8 @@ ${fold('server','The language server won’t start',`<p>Check <strong>Output →
 ${fold('reader','The reading pane stopped updating',`<p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p><p>To compare a saved file with <code>HEAD</code> in a terminal, run <code>qq view --style go --diff examples/frames.qq</code>. Use <code>python</code> or <code>js</code> for the other views.</p>`)}
 </div>
 <h2 id="development">Extension development</h2><div class="folds">
-${fold('build-from-source','Build from source',`<p>Check out the tag matching <code>qq --version</code>. From <code>editors/vscode</code> with qq, Node.js, Python 3 and the VS Code CLI on your path, run the following commands.</p>${build}`)}
+${fold('build-from-source','Build from source',`<p>With a released SDK, use the Git tag matching <code>qq --version</code>. If you built qq from source, build the extension from that checkout and set <code>qq.executablePath</code> in VS Code to the absolute path of that compiler.</p>
+<p>Put that compiler, Node.js, Python 3 and the VS Code CLI on your path. Run these commands from <code>editors/vscode</code>.</p>${build}`)}
 ${fold('extension-test','Test the extension',`<p>From <code>editors/vscode</code>, run <code>npm ci</code> first. The test checks a compiler fix, diagnostics, hover, formatting and navigation back to the qq source.</p>${testing}`)}
 </div>`
 }
