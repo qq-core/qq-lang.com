@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const {spawnSync} = require('node:child_process')
-const {sourcePaths} = require('./github_links.cjs')
+const {releaseFiles} = require('./github_links.cjs')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {packageSections,debugLink} = require('./editor-integrations.cjs')
@@ -117,11 +117,8 @@ ${fold('extension-test','Test the extension',`<p>From <code>editors/vscode</code
 const profileDocs = 'bench/qq_profile/README.md'
 
 function profileAvailable(root,revision,version,qq) {
-  // An archive can contain newer source while the compiler still reports the old version.
-  if (revision === version) return false
-  const has = sourcePaths(root,revision,version,false)
-  const ref = 'refs/tags/'+version
-  return ['selfhost/src/cli_profile.qq',profileDocs].every(file => has(ref,file.split('/'),'blob')) &&
+  const has = releaseFiles(root,revision,version)
+  return ['selfhost/src/cli_profile.qq',profileDocs].every(has) &&
     spawnSync(qq,['profile','--help'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
 }
 

@@ -1,4 +1,5 @@
-const {sourcePaths} = require('./github_links.cjs')
+const {spawnSync} = require('node:child_process')
+const {releaseFiles} = require('./github_links.cjs')
 
 const packages = {
   zed: {
@@ -21,12 +22,10 @@ const packages = {
 const printers = ['qq_debug.py','qq_gdb.py','qq_lldb.py']
 const editorFile = (id, file) => 'editors/'+packages[id].dir+'/'+file
 
-function releaseEditors(root, revision, version) {
-  // Omit optional instructions when the matching release cannot be checked.
-  const sourceHas = sourcePaths(root,revision,version,false)
-  const ref = 'refs/tags/'+version
-  const has = file => sourceHas(ref,file.split('/'),'blob')
-  const dap = has('selfhost/src/cli_dap.qq') && has('docs/debugging.md')
+function releaseEditors(root, revision, version, qq) {
+  const has = releaseFiles(root,revision,version)
+  const dap = has('selfhost/src/cli_dap.qq') && has('docs/debugging.md') &&
+    spawnSync(qq,['help','dap'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
   return {
     packages: Object.keys(packages).filter(id => ['README.md',...packages[id].files].every(file => has(editorFile(id,file)))),
     guide: has('editors/README.md'),

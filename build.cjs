@@ -389,7 +389,7 @@ async function main() {
   const release = repo+'/releases/tag/'+version
   page('download','Download qq '+version,'downloads',
     template('download.html',{...icons,version,transfers,checksums,release,repo}),[],'welcome')
-  const editors = releaseEditors(root,revision,version)
+  const editors = releaseEditors(root,revision,version,qq)
   const editorPackages = packageLinks(editors)
   const editorDebug = '<p>'+debugLink(editors)+'</p>'
   const pages = docs(root, sourceLinks, origin, save)

@@ -57,6 +57,13 @@ function sourcePaths(root, revision, release, allowUnresolved = true) {
   }
 }
 
+function releaseFiles(root, revision, release) {
+  // An archive has no tag to distinguish release files from newer source.
+  if (revision === release) return () => false
+  const has = sourcePaths(root,revision,release,false)
+  return file => has('refs/tags/'+release,file.split('/'),'blob')
+}
+
 function checkGitHubLinks(dir, root, revision, release) {
   const found = new Map()
   for (const file of files(dir)) {
@@ -82,4 +89,4 @@ function checkGitHubLinks(dir, root, revision, release) {
   return found.size
 }
 
-module.exports = {checkGitHubLinks, sourcePaths}
+module.exports = {checkGitHubLinks, releaseFiles, sourcePaths}

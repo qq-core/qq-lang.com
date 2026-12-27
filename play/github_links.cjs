@@ -51,29 +51,35 @@ test('a source archive checks the release it contains',t => {
   assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
 })
 
-test('editor instructions use the exact release in an archive and a checkout',t => {
+test('optional editor instructions require a Git tag and DAP needs a working command',t => {
   const {source} = fixture(t)
   const release = 'v0.8.21'
   const {releaseEditors} = require('../src/editor-integrations.cjs')
   for (const file of ['editors/nvim/README.md','editors/nvim/lua/qq/init.lua','editors/README.md',
+    'editors/zed/README.md','editors/zed/extension.toml','editors/zed/build.py',
     'selfhost/src/cli_dap.qq','docs/debugging.md','editors/vscode/debug.js']) {
     const target = path.join(source,file)
     fs.mkdirSync(path.dirname(target),{recursive:true})
     fs.writeFileSync(target,'')
   }
-  const known = {packages:['neovim'],guide:true,iconTheme:false,queries:false,formatters:false,dap:true,vscodeDebug:true}
+  const qq = path.join(source,'qq')
+  fs.writeFileSync(qq,'#!/bin/sh\ntest "$*" = "help dap"\n',{mode:0o755})
+  const known = {packages:['zed','neovim'],guide:true,iconTheme:false,queries:false,formatters:false,dap:true,vscodeDebug:true}
   const absent = {packages:[],guide:false,iconTheme:false,queries:false,formatters:false,dap:false,vscodeDebug:false}
-  assert.deepEqual(releaseEditors(source,release,release),known)
-  assert.deepEqual(releaseEditors(source,'v0.8.20',release),absent)
+  assert.deepEqual(releaseEditors(source,release,release,qq),absent)
+  assert.deepEqual(releaseEditors(source,'v0.8.20',release,qq),absent)
 
   const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
   git('init','-q')
   git('add','.')
   const revision = git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
   git('update-ref','refs/heads/'+release,revision)
-  assert.deepEqual(releaseEditors(source,revision,release),absent)
+  assert.deepEqual(releaseEditors(source,revision,release,qq),absent)
   git('update-ref','refs/tags/'+release,revision)
-  assert.deepEqual(releaseEditors(source,revision,release),known)
+  assert.deepEqual(releaseEditors(source,revision,release,qq),known)
+  const noAdapter = {...known,dap:false,vscodeDebug:false}
+  fs.writeFileSync(qq,'#!/bin/sh\nexit 2\n')
+  assert.deepEqual(releaseEditors(source,revision,release,qq),noAdapter)
 })
 
 test('profiling instructions require a matching Git tag and a working command',t => {
