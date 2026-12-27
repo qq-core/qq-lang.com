@@ -24,8 +24,8 @@
 <table><thead><tr><th>System</th><th>Processor</th><th>Download</th></tr></thead><tbody>
 <!--downloads-->
 </tbody></table>
-<p>Extract the archive and keep <code>bin</code> and <code>std</code> together. From the extracted directory, run <code>sh scripts/install.sh</code> or <code>.\scripts\install.ps1</code> for a local install. Add <code>--modify-path</code> or <code>-ModifyPath</code> to set up your user PATH.</p>
-<p>If your Windows policy blocks PowerShell scripts, extract the zip and run <code>.\bin\qq.exe</code> directly. Replace the extracted folder to update a portable copy.</p>
+<p>You can run qq from the extracted archive. Keep <code>bin</code> and <code>std</code> together. From that directory, run <code>./bin/qq --version</code> on macOS or Linux, or <code>.\bin\qq.exe --version</code> in Windows PowerShell. Replace the folder to update a portable copy.</p>
+<p>To install from the archive, run <code>sh scripts/install.sh</code> on macOS or Linux, or <code>.\scripts\install.ps1</code> in Windows PowerShell. Add <code>--modify-path</code> or <code>-ModifyPath</code> to put qq on your user PATH.</p>
 <p>For other hosts, try the <a href="contributing.html#build-and-test">Rust bootstrap compiler</a> or <a href="play.html">the playground</a>. The <a href="reference.html#compilers--targets">target list</a> covers the platforms qq can build for.</p>
 <h3 id="vscode">Editor setup</h3>
 <p><!--vsix-->. In VS Code, open Extensions, choose <strong>Install from VSIX…</strong> and select the file. <a href="editor.html#try-it">Try it on a project</a>.</p>
