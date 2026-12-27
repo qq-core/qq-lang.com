@@ -30,7 +30,8 @@ function decodeBytes(s) {
       main.focus({preventScroll:true})
       main.scrollIntoView()
     }
-    document.getElementById('theme').onclick = () => {
+    const theme = document.getElementById('theme')
+    theme.onclick = () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
       mode = next === preferred() ? null : next
       try {
@@ -54,7 +55,8 @@ function decodeBytes(s) {
     document.addEventListener('focusin', e => {
       if (!menu.contains(e.target) && !links.contains(e.target)) close()
     })
-    matchMedia('(max-width:850px)').addEventListener('change', e => { if (!e.matches) close() })
+    const narrow = matchMedia('(max-width:850px)')
+    narrow.addEventListener('change', e => { if (!e.matches) close() })
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && links.classList.contains('open')) { toggle(false); menu.focus() }
     })
@@ -86,6 +88,9 @@ function decodeBytes(s) {
       if (source) source.open=true
     }
     refresh()
+    if (narrow.matches && links.contains(document.activeElement)) toggle(true)
+    menu.hidden=false
+    theme.hidden=false
   })
 })()
 
