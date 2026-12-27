@@ -37,13 +37,13 @@ units = ["trust"]</code></pre>
 <table>
   <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
   <tbody>
-    <tr><td>Restore on a fresh machine</td><td><code>qq sync --json</code></td><td>Fetches the locked dependencies.</td></tr>
-    <tr><td>Check the lockfile in CI</td><td><code>git diff --exit-code -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
-    <tr><td>Build without a shared cache</td><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</td></tr>
-    <tr><td>Restore with the lockfile offline</td><td><code>qq sync --locked --json</code></td><td>Checks the lockfile and local sources. Uses <code>vendor/NAME</code> when present, then the shared cache if that directory is missing.</td></tr>
-    <tr><td>Check package sources and effects</td><td><code>qq pkg-verify --json</code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
-    <tr><td>Inspect the dependency graph</td><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <code>units</code>.</td></tr>
-    <tr><td>Remove a direct dependency</td><td><code>qq rm units</code></td><td>Removes <code>units</code> from the app.</td></tr>
+    <tr><th scope="row">Restore on a fresh machine</th><td><code>qq sync --json</code></td><td>Fetches the locked dependencies.</td></tr>
+    <tr><th scope="row">Check the lockfile in CI</th><td><code>git diff --exit-code -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
+    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</td></tr>
+    <tr><th scope="row">Restore with the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks the lockfile and local sources. Uses <code>vendor/NAME</code> when present, then the shared cache if that directory is missing.</td></tr>
+    <tr><th scope="row">Check package sources and effects</th><td><code>qq pkg-verify --json</code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
+    <tr><th scope="row">Inspect the dependency graph</th><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <code>units</code>.</td></tr>
+    <tr><th scope="row">Remove a direct dependency</th><td><code>qq rm units</code></td><td>Removes <code>units</code> from the app.</td></tr>
   </tbody>
 </table>
 <h2 id="workspace">Use a workspace</h2>

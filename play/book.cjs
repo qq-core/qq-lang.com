@@ -16,6 +16,7 @@ const article = page => page.getByRole('article')
 const diagram = page => article(page).getByRole('img',{name:'A value moves to a new name',exact:true})
 const file = name => pathToFileURL(path.join(root,'out',name+'.html')).href
 const phone = {viewport:{width:375,height:820}}
+const compilationTitle = 'Compilation and machine-code verification'
 
 async function follow(page,target,url,keyboard = false) {
   await target.waitFor()
@@ -89,8 +90,8 @@ async function hosted(browser,origin) {
       await targetedHeading(page,name).waitFor()
     }
 
-    await follow(page,link(browse,'Compilation'),compilation)
-    await heading(page,'Compilation').waitFor()
+    await follow(page,link(browse,compilationTitle),compilation)
+    await heading(page,compilationTitle).waitFor()
     await follow(page,article(page).locator('a[rel="prev"]'),ownership)
     await follow(page,article(page).locator('a[rel="next"]'),compilation)
     await references(page,ownership,origin+'/reference/')
@@ -109,13 +110,14 @@ async function keyboard(browser,index,ownership,compilation,reference) {
     await diagram(page).waitFor()
 
     async function fitsViewport() {
-      const overflow = await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)
-      assert.equal(overflow,false,'The chapter should fit a 375px viewport')
+      const fits = await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+        [...document.querySelectorAll('.book-turn a')].every(link=>link.scrollWidth<=link.clientWidth))
+      assert(fits,'Chapter navigation should fit a 375px viewport')
     }
     await fitsViewport()
 
     const browse = summary(page,'Browse docs'), contents = summary(page,'On this page')
-    const next = link(chapterTree(page),'Compilation')
+    const next = link(chapterTree(page),compilationTitle)
     const move = link(rail(page,'On this page'),'Move a value')
 
     async function escape(toggle,target) {
@@ -133,7 +135,7 @@ async function keyboard(browser,index,ownership,compilation,reference) {
     await escape(browse,next)
     await browse.press('Enter')
     await follow(page,next,compilation,true)
-    await heading(page,'Compilation').waitFor()
+    await heading(page,compilationTitle).waitFor()
     await follow(page,article(page).locator('a[rel="prev"]'),ownership,true)
     await escape(contents,move)
     await contents.press('Enter')

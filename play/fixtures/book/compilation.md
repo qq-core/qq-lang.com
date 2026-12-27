@@ -1,4 +1,4 @@
-# Compilation
+# Compilation and machine-code verification
 
 ## Build a program
 

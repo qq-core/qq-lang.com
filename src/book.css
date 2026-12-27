@@ -17,6 +17,7 @@
  margin-top:38px;padding-top:16px;border-top:var(--rule1);
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px
 }
+.book-turn a{white-space:normal;overflow-wrap:anywhere}
 .book-turn span{display:block;font-size:14px;color:var(--soft)}
 .book-contents{grid-column:span 2;font-size:15px}
 .book-next{grid-column:2;text-align:right}
