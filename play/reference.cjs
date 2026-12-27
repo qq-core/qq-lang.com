@@ -5,18 +5,20 @@ const path = require('node:path')
 const test = require('node:test')
 const {library} = require('../src/library.cjs')
 
-test('selected re-exports keep their public anchors and defining links', t => {
+test('the library index preserves module notes and links to the defining source', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qq-site-reference-'))
   t.after(() => fs.rmSync(root, {recursive:true, force:true}))
   const std = path.join(root, 'std')
   fs.mkdirSync(std)
   const files = {
     'unicode.qq': {
-      source: ['/// Unicode scalar operations.', 'pub import std/_bridge: next, Scalar',
+      source: ['/// Unicode scalar operations.', '///', '/// Read and check a value.',
+        '/// - `next` reads a scalar.', '///   It advances by one value.', '/// - `valid` checks `cp < 128`.',
+        '///', '/// See the public signatures below.', 'pub import std/_bridge: next, Scalar',
         'pub import "./_relay.qq": next, Scalar', '', '/// Check one value.',
         'valid(cp uint) bool: cp<128', 'Scalar.is_zero() bool: self.cp==0'],
-      rows: ['pub import "std/_bridge": next, Scalar:2', 'pub import "./_relay.qq": next, Scalar:3',
-        'valid(cp uint) bool:6', 'Scalar.is_zero() bool:7']
+      rows: ['pub import "std/_bridge": next, Scalar:9', 'pub import "./_relay.qq": next, Scalar:10',
+        'valid(cp uint) bool:13', 'Scalar.is_zero() bool:14']
     },
     '_bridge.qq': {
       source: ['pub import std/_codec: next, Scalar'],
@@ -48,15 +50,18 @@ test('selected re-exports keep their public anchors and defining links', t => {
   ].join('\n') + '\n'
   fs.writeFileSync(qq, script, {mode:0o755})
 
-  const {body} = library(root, qq, 'https://example.test/source', value => value)
+  const html = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const {body} = library(root, qq, 'https://example.test/source', html)
   const entry = name => (body.split('<div id="unicode.' + name + '">')[1] || '').split('</div>', 1)[0]
-  assert.match(body, /<p>Unicode scalar operations\.<\/p>/)
-  assert.match(entry('valid'), /\/std\/unicode\.qq#L6/)
+  assert.match(body, /<p>Unicode scalar operations\.<\/p><p>Read and check a value\.<\/p><ul>/)
+  assert.match(body, /<li><code>next<\/code> reads a scalar\.\s+It advances by one value\.<\/li>/)
+  assert.match(body, /<li><code>valid<\/code> checks <code>cp &lt; 128<\/code>\.<\/li><\/ul><p>See the public signatures below\.<\/p>/)
+  assert.match(entry('valid'), /\/std\/unicode\.qq#L13/)
   assert.equal(body.match(/id="unicode\.next"/g)?.length, 1)
   assert.match(entry('next'), /<code>next\(cp uint\) uint<\/code>/)
   assert.match(entry('next'), /\/std\/_codec\.qq#L2">source<\/a><\/dt><dd>Read the next scalar\.<\/dd>/)
   assert.match(entry('Scalar'), /\/std\/_codec\.qq#L4/)
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
-  assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L7/)
+  assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L14/)
   assert.doesNotMatch(body, /id="_(?:codec|bridge|relay)"|id="unicode\.other"/)
 })

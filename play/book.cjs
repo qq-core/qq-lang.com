@@ -77,9 +77,22 @@ async function checkPage(browser,label,options,check) {
   } finally { await page.close() }
 }
 
+async function currentChapterInView(page) {
+  const current = chapterTree(page).locator('a[aria-current="page"]')
+  const {contained,scroll} = await current.evaluate(async anchor=>{
+    await document.fonts.ready
+    const row = anchor.getBoundingClientRect()
+    const rail = anchor.closest('.rail')
+    const top = rail.getBoundingClientRect().top
+    return {contained:row.top>=top && row.bottom<=Math.min(innerHeight,top+rail.clientHeight),scroll:scrollY}
+  })
+  assert(contained,'The current Book page should be visible in Browse docs')
+  assert.equal(scroll,0,'Opening a Book page should leave the article at the top')
+}
+
 async function hosted(browser,origin) {
   const index = origin+'/book/', ownership = index+'ownership/', compilation = index+'compilation/'
-  await checkPage(browser,'hosted '+new URL(index).pathname,{viewport:{width:1366,height:900}},async page => {
+  await checkPage(browser,'hosted '+new URL(index).pathname,{viewport:{width:1366,height:650}},async page => {
     await page.goto(origin+'/docs/')
     const book = link(article(page),'The qq Book')
     assert.equal(await book.count(),1,'Docs should link to The qq Book')
@@ -87,6 +100,7 @@ async function hosted(browser,origin) {
     assert.equal(await chapterTree(page).evaluate(group=>group.matches(':last-child')),true)
     await follow(page,book,index)
     await heading(page,'The qq Book').waitFor()
+    await currentChapterInView(page)
     await indexLinks(page,origin+'/play/')
     await follow(page,link(article(page),'Ownership'),ownership)
     await heading(page,'Ownership').waitFor()
@@ -95,6 +109,7 @@ async function hosted(browser,origin) {
     const browse = chapterTree(page)
     assert.equal(await link(browse,'The qq Book').evaluate(anchor=>anchor.href),index)
     assert.equal(await link(browse,'Ownership').getAttribute('aria-current'),'page')
+    await currentChapterInView(page)
     const contents = rail(page,'On this page')
     await follow(page,link(contents,'Move a value'),ownership+'#move-a-value')
     await page.locator('#move-a-value:target').waitFor()

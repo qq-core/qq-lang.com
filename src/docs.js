@@ -2,7 +2,22 @@
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {
   const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
-  const resize=()=>{rail.open=!small.matches}
+  const current=rail.querySelector('.book-group a[aria-current="page"]')
+  function revealCurrentChapter(){
+    if(!rail.open)return
+    const row=current.getBoundingClientRect()
+    const offset=row.top-rail.getBoundingClientRect().top
+    const height=rail.clientHeight
+    if(offset<0||offset+row.height>height){
+      // Keep nearby chapters in view without scrolling the article.
+      rail.scrollTop+=offset-(height-row.height)/2
+    }
+  }
+  const resize=()=>{
+    rail.open=!small.matches
+    // Wait for the web font to settle wrapped chapter titles.
+    if(rail.open&&current)document.fonts.ready.then(revealCurrentChapter)
+  }
   resize()
   small.addEventListener('change',resize)
   rail.addEventListener('toggle',()=>{

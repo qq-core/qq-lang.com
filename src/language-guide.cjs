@@ -56,14 +56,13 @@ ${listing(2,examples.missing,'Check that a missing separator gives you badline')
 <p>Run <code>qq test -t interp sample.qq</code> again. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference.html#statements--expressions">control flow</a> works with ${chapterLink(book,'optionals-and-errors','optionals and errors')}.</p>
 <h2 id="names-and-types">Names and types</h2>
-<p>In <code>struct Sample: key str,ms uint</code>, each field has a name and a type. When two fields have the same type, you can write it once. Save this example as <code>size.qq</code>.</p>
+<p>In Listing 1, <code>Sample</code> groups a name and a time. Now let’s group two measurements in a <code>Size</code>. Its width and height have the same type, so you can write <code>uint</code> once. Save this example as <code>size.qq</code>.</p>
 ${listing(3,examples.size,'Use a default width when you have no measurement')}
 <p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. The width is missing, so <code>??</code> picks <code>4</code>. The parameter of <code>area</code> tells qq that <code>.{w=w h=3}</code> is a <code>Size</code>.</p>
 ${table('Read a declaration','Spelling','Meaning',[
   ['<code>w,h uint</code>','Both fields hold unsigned 64-bit integers.'],
   ['<code>width ?uint</code>','The width can be a number or <code>none</code>. A width of zero is still a number.'],
-  ['<code>area(s Size) uint</code>','Pass a <code>Size</code> by value. The last expression gives you the result.'],
-  ['<code>parse(line str) Sample!badline|badint</code>','Pass a read-only view of bytes. You get a record or one of the two named errors.']
+  ['<code>area(s Size) uint</code>','Pass a <code>Size</code> by value. The last expression gives you the result.']
 ])}
 <p>Use <code>pkg</code> to keep a declaration within its package. A name starting with <code>_</code> stays in its file. See the reference for <a href="reference.html#declarations">declarations</a> and <a href="reference.html#types">types</a>.</p>
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>

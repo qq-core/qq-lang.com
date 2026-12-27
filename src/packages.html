@@ -1,5 +1,5 @@
 <h1>Use a library in another project</h1>
-<p>Make a library and a small app that imports it. The first part runs locally with <a href="install.html">qq</a>. You’ll need Git only if you want to share the library.</p>
+<p>Start with <a href="#library">a local library</a> and <a href="#import">use it from a small app</a>. You only need <a href="install.html">qq</a> for those steps. You can then <a href="#git">share the library through Git</a> and use the lockfile to <a href="#sync">reproduce the build</a> on another machine.</p>
 <h2 id="library">Make a library</h2>
 <p>Start in an empty directory. The first command creates a library with <code>src/lib.qq</code>. The second creates an app with <code>src/main.qq</code>.</p>
 <pre>qq init --lib units
