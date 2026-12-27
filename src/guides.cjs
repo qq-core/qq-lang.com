@@ -87,10 +87,10 @@ ${editors.queries ? `<p>Editor queries also cover folding, local names and text 
 <p>Use <code>qq check</code> for compiler diagnostics.</p>
 <h2 id="debugging">Debug a program</h2>
 <p>On Linux with Clang and LLDB installed, save this as <code>debug-demo.qq</code>.</p>
-${cmd(highlight('main() uses io:\n n = 6 * 7\n print_u(n)'))}
+${cmd(highlight('show_total() uses io:\n n = 6 * 7\n print_u(n)\n\nmain() uses io:\n show_total()'))}
 <p>Build a native executable with debug information and open it in LLDB.</p>
 ${cmd('qq build -t native -g -O0 -o debug-demo debug-demo.qq\nlldb ./debug-demo')}
-<p>Set a breakpoint on line 3 and run the program.</p>
+<p>Set a breakpoint on line 3 inside <code>show_total</code> and run the program.</p>
 ${cmd('breakpoint set --file debug-demo.qq --line 3\nrun')}
 <p>It stops at <code>print_u(n)</code>. Enter <code>continue</code> to print <code>42</code> and exit.</p>
 ${editors.formatters ? `<h3 id="value-formatters">Show qq values in your debugger</h3>
