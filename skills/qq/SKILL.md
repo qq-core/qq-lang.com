@@ -122,4 +122,4 @@ test "each worker increments once":
 - Use `qq fmt --check FILE` to validate formatting and `qq fmt -w FILE` to rewrite it. Add `--no-cache` for a fresh compile. Inspect `qq safety --json FILE` for unresolved obligations.
 - For packages, run `qq add SOURCE --dry-run --json`, grant only needed effects under `[allow-unsafe]` and verify with `qq pkg-verify --json`.
 
-Read [SPEC.md](https://raw.githubusercontent.com/qq-core/qq/v0.8.21/SPEC.md) for language rules and [STABILITY.md](https://raw.githubusercontent.com/qq-core/qq/v0.8.21/STABILITY.md) for module contracts.
+Read [SPEC.md](https://raw.githubusercontent.com/qq-core/qq/306644171a39473ed7f32eafa94659cff49e8047/SPEC.md) for language rules and [STABILITY.md](https://raw.githubusercontent.com/qq-core/qq/306644171a39473ed7f32eafa94659cff49e8047/STABILITY.md) for module contracts.

@@ -69,12 +69,15 @@ function decodeBytes(s) {
       const initial=query.get(picker.dataset.picker)
       if (initial) buttons.find(b=>b.dataset.show===initial)?.click()
     }
-    if (location.search) {
-      // Keep the page query on fragment links resolved through <base>.
-      for (const link of document.querySelectorAll('.contents a[href*="#"],.measures a[href*="#"]')) {
-        if (link.origin===location.origin && link.pathname===location.pathname && !link.search) {
-          link.search=location.search
-        }
+    const indexPage = document.querySelector('base[href]') && location.pathname.endsWith('/index.html')
+    const pagePath = indexPage ? location.pathname.slice(0,-'index.html'.length) : location.pathname
+    if (location.search || indexPage) {
+      // Keep fragment links resolved through <base> on the current document.
+      for (const link of document.querySelectorAll('a[href*="#"]')) {
+        if (link.origin!==location.origin || link.search) continue
+        if (link.pathname!==location.pathname && link.pathname!==pagePath) continue
+        if (indexPage) link.pathname=location.pathname
+        if (location.search) link.search=location.search
       }
     }
     if (query.has('versus')) {
