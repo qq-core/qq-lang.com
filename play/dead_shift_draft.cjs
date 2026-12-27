@@ -67,9 +67,13 @@ async function deniedStorage(browser,url) {
     await page.goto(url)
     const game = page.locator('qq-game'), file = game.getByRole('textbox',{name:'game.qq source'})
     const original = await file.inputValue()
-    await file.fill(original+'\n// Local edit\n')
+    // Append a short edit through browser input on the existing draft.
+    const edit = '\n// Local edit\n'
+    await file.click()
+    await file.evaluate(editor=>editor.setSelectionRange(editor.value.length,editor.value.length))
+    await page.keyboard.insertText(edit)
     await game.locator('#status[data-state=edit]').waitFor()
-    assert((await file.inputValue()).endsWith('// Local edit\n'))
+    assert.equal(await file.inputValue(),original+edit)
     page.once('dialog',dialog=>dialog.accept())
     await game.getByRole('button',{name:'Reset',exact:true}).click()
     assert(await file.inputValue()===original)
