@@ -70,8 +70,8 @@ ${setup}
 }
 
 function debugLink({dap,vscodeDebug}) {
-  if (vscodeDebug) return '<a href="editor.html#vscode-debug">Debug a file or test in VS Code</a>.'
-  if (dap) return 'Use <a href="editor.html#debug-adapter"><code>qq dap</code></a> to debug from your editor.'
+  if (vscodeDebug) return '<a href="editor.html#vscode-debug">Debug a file or test in VS Code</a> on Linux.'
+  if (dap) return 'On Linux, use <a href="editor.html#debug-adapter"><code>qq dap</code></a> to debug from your editor.'
   return '<a href="editor.html#debugging">Debug a program</a> with source locations.'
 }
 

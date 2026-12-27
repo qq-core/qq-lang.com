@@ -52,6 +52,8 @@ function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) 
  const build=cmd(html(sample(sections,'build-from-source','sh')))
  const testing=cmd(html(sample(sections,'extension-test','sh')))
  const extension=vsix.replace('<a ', '<a class="button primary" ').replace('>Download ', '>'+download+' Download ')
+ const dapSetup = `<p>On Linux, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>
+<p>If LLDB 18 aborts when you end a session, try a newer LLDB or GDB.</p>`
  return `<h1 id="qq-for-vs-code">qq in your editor</h1>
 <p>Install the VSIX for VS Code, <a href="#cursor-and-windsurf">Cursor or Windsurf</a>. ${editors.packages.length ? 'See the <a href="#other-editors">source packages</a> for more editors. ' : ''}Use the <a href="#tree-sitter">Tree-sitter grammar</a> for syntax highlighting.</p>
 <h2 id="install">VS Code</h2>
@@ -61,7 +63,7 @@ function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) 
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
 <li>Open your project folder. Use <strong>qq: Run File</strong> or <strong>qq: Test File</strong> to save and run the active file.</li></ol>
 <p>Match the extension to <code>qq --version</code>. For an older compiler, get the VSIX from its <a href="${repo}/releases">release</a>.</p>
-${editors.vscodeDebug ? '<p><a href="#vscode-debug">Debug a file or test in VS Code</a>.</p>' : ''}
+${editors.vscodeDebug ? '<p><a href="#vscode-debug">Debug a file or test in VS Code</a> on Linux.</p>' : ''}
 ${editors.iconTheme ? `<p>The Seti theme shows the qq mark on <code>.qq</code> files. To show it on <code>qq.toml</code> too, run <strong>Preferences: File Icon Theme</strong> and choose <strong>qq File Icons</strong>. This changes the active icon theme.</p>` : ''}
 <h2 id="cursor-and-windsurf">Cursor and Windsurf</h2>
 <p>The <a href="https://windsurf.com/download">current Windsurf download</a> is called Devin Desktop. Install the same VSIX in Cursor or Devin Desktop.</p>
@@ -99,11 +101,11 @@ ${editors.sdkFormatters ? '<p>On macOS and Linux, the default install puts the f
 <p>Use a debugger with Python support. In GDB run <code>source /path/to/qq_gdb.py</code>. In LLDB run <code>command script import /path/to/qq_lldb.py</code>.</p>
 <p>The formatters show strings, vectors, slices, optionals, maps and the active payload of a tagged enum.</p>` : ''}
 ${editors.vscodeDebug ? `<h3 id="vscode-debug">Debug a file or test in VS Code</h3>
-<p>Open a trusted workspace. On a POSIX host, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>
-<p>Open <code>examples/latency</code>. Set a breakpoint on <code>r=Report{}</code> in <code>report.qq</code>. Open <code>main.qq</code> and press <kbd>F5</kbd>. At the breakpoint, press <kbd>F10</kbd> to step over the line.</p>
+${dapSetup}
+<p>Open the <code>examples/latency</code> folder in a trusted VS Code workspace. In <code>report.qq</code>, set a breakpoint on <code>line=str.buf_new()</code>. Open <code>main.qq</code> and press <kbd>F5</kbd> or run <strong>qq: Debug File</strong>. At the breakpoint, press <kbd>F10</kbd> to step over the line.</p>
 <p>To run just one test under the debugger, put the cursor in <code>test "nearest ranks and the slow tail"</code> in <code>main.qq</code> and run <strong>qq: Debug Test</strong>.</p>` : ''}
 ${editors.dap ? `<h3 id="debug-adapter">Use a debug adapter</h3>
-${editors.vscodeDebug ? '' : '<p>On a POSIX host, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>'}
+${editors.vscodeDebug ? '' : dapSetup}
 <p>Set your editor to start <code>qq dap</code> over standard input and output. Set <code>program</code> to the absolute path of a saved <code>.qq</code> file. Use <code>test</code> with the full test name to debug one test.</p>
 <p>See the <a href="${repo}/blob/${version}/docs/debugging.md">debugging guide</a> for launch arguments, debugger selection and value previews.</p>` : ''}
 <h2 id="troubleshooting">Troubleshooting</h2>
