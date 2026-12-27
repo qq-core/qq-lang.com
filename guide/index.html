@@ -212,7 +212,20 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  worker=par.<span class="fn">go</span>(length,name)?
  <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 9. Move a name to a worker and wait for its length</figcaption></figure>
-<p><a href="library/#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Otherwise <code>join()</code> waits for the worker and you see <code>5</code>.</p>
+<p><a href="library/#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Otherwise <code>join()</code> waits for the worker and you see <code>5</code>, the number of bytes in the name.</p>
+<div class="folds"><details id="sent-view"><summary>Can you send a view and join immediately?</summary>
+<p>Try this version with <code>qq check example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/par
+<span class="kw">import</span> std/<span class="kw">str</span>
+
+<span class="fn">length</span>(name <span class="kw">str</span>) <span class="kw">uint</span>: name.len
+
+<span class="fn">main</span>()!thread <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">sync</span>:
+ name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ worker=par.<span class="fn">go</span>(length,name.<span class="fn">as_str</span>())?
+ <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler stops here.<br><code>error[E134]: 'par.go' requires a Send type argument, got 'str'</code></p>
+<p>The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Restore the <code>length</code> function from Listing 9 and pass <code>name</code> to <code>par.go</code>. The worker then owns the buffer.</p></details></div>
 <div tabindex="0" class="scroll-table"><table><caption>Rules for sharing work</caption>
 <thead><tr><th scope="col">What you want to do</th><th scope="col">What the worker needs</th></tr></thead>
 <tbody><tr><th scope="row">Move a value</th><td>A <code>Send</code> value can move to another thread.</td></tr><tr><th scope="row">Share read-only access</th><td>Use <a href="library/#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.</td></tr><tr><th scope="row">Take turns making changes</th><td>Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.</td></tr></tbody></table></div>
