@@ -39,7 +39,7 @@ units = ["trust"]</code></pre>
   <li>To build without a shared cache, run <code>qq vendor</code> and commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</li>
   <li><code>qq sync --locked --json</code> checks the lockfile and local sources offline. For each package it checks <code>vendor/NAME</code> and uses the shared cache only if that directory is missing.</li>
   <li>Run <code>qq pkg-verify --json</code> to check the manifest, lockfile, package sources and effects.</li>
-  <li>Use <code>qq list --json</code> to see what’s locked and <code>qq rm units</code> to remove a dependency.</li>
+  <li>Use <code>qq list --json</code> to see what’s locked. Run <code>qq why units</code> to see the shortest dependency chain to <code>units</code>. To remove a direct dependency, run <code>qq rm units</code>.</li>
 </ul>
 <h2 id="workspace">Use a workspace</h2>
 <p>To keep several packages in one repository, list member directories in a root <code>qq.toml</code>.</p>
