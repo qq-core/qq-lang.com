@@ -22,7 +22,6 @@ async function holdBuild(page, rebuild) {
 module.exports = async function staleGameBuild(page, game, frame) {
   const rebuild = game.locator('#rebuild'), ready = game.locator('#status[data-state=ready]')
   async function checkDraft(editor, draft, state) {
-    await editor.fill(draft)
     await page.evaluate(() => heldGameBuild.resolve())
     await game.locator('#rebuild:enabled').waitFor()
     assert(await game.locator('#error').isHidden(),'An earlier build should not report an error on the new draft')
@@ -36,7 +35,9 @@ module.exports = async function staleGameBuild(page, game, frame) {
   const originalSound = await sound.inputValue()
   await sound.fill(originalSound+'\nextra() int: missing_value\n')
   assert.match((await holdBuild(page,rebuild)).stderr,/sound\.qq:.*missing_value/s)
-  await checkDraft(sound,originalSound+'\n// Latest draft\n','edit')
+  const latestSound = originalSound+'\n// Latest draft\n'
+  await sound.fill(latestSound)
+  await checkDraft(sound,latestSound,'edit')
   await sound.fill(originalSound)
   await ready.waitFor()
   console.log('SITE_DEAD_SHIFT_BUILD_OK old diagnostics stay with their source')
@@ -44,10 +45,16 @@ module.exports = async function staleGameBuild(page, game, frame) {
   await game.getByRole('tab',{name:'game.qq'}).click()
   const source = game.getByRole('textbox',{name:'game.qq source'})
   const originalGame = await source.inputValue()
-  const missingAttach = originalGame.replace(/^ attach\(.*\)\n/m,'')
-  assert.notEqual(missingAttach,originalGame)
-  await source.fill(missingAttach)
+  const attach = /^ attach\(.*\)\n/m.exec(originalGame)
+  assert(attach,'The game must attach the renderer')
+  // A whole-file fill can repaint the editor for each inserted line.
+  const start = attach.index, end = start+attach[0].length
+  await source.focus()
+  await source.evaluate((input,[from,to])=>input.setSelectionRange(from,to),[start,end])
+  await source.press('Backspace')
+  assert.equal(await source.inputValue(),originalGame.slice(0,start)+originalGame.slice(end))
   assert((await holdBuild(page,rebuild)).ok,'The edited game must compile before startup fails')
+  await source.press('ControlOrMeta+z')
   await checkDraft(source,originalGame,'ready')
   console.log('SITE_DEAD_SHIFT_STARTUP_OK old startup failures stay with their source')
 
