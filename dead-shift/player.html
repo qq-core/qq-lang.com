@@ -251,17 +251,24 @@ function openRenderer(canvas,module,notify){
   try{r.main();notify({restored:true})}
   catch(e){notify({error:e.message||'Cannot restore the scene.'})}
  })
+ function waitingForFrame(submitted){
+  const status=r.busy(submitted)
+  if(status<0&&!gl.isContextLost())throw Error('Cannot finish the graphics frame.')
+  return status!==0
+ }
  // Pace the animated title and the game alike, on the page or in a worker.
  function poll(){
-  if(!gl.isContextLost()&&r.busy(0))pollTimer=setTimeout(poll,1)
-  else notify({calls:[]})
+  try{
+   if(!gl.isContextLost()&&waitingForFrame(0))pollTimer=setTimeout(poll,1)
+   else notify({calls:[],drawn:!gl.isContextLost()})
+  }catch(e){notify({error:e.message||'Cannot draw the scene.'})}
  }
  return {
   view:r.view,resize:r.resize,
   cancel(){clearTimeout(pollTimer)},
   present(electric){
    r.present(electric)
-   if(!r.busy(1))return false
+   if(!waitingForFrame(1))return false
    pollTimer=setTimeout(poll,1)
    return true
   },
@@ -544,7 +551,7 @@ function hud(...values){
 }
 // Keep editable Wasm in this worker, with bounded imports and per-frame output.
 function runGame(){
- let game,keys,input,tick,rebuild,renderer,electric=false,paused=false
+ let game,keys,input,tick,rebuild,renderer,electric=false,paused=false,lost=false
  const {sin,cos,atan2}=Math
  let calls,transfer,count
  function reserve(){
@@ -596,7 +603,8 @@ function runGame(){
    if(data.canvas){
     // A queued frame may arrive after WebGL invalidates all object handles.
     renderer=openRenderer(data.canvas,data.module,d=>{
-     if(d.lost||d.restored)paused=!!d.lost
+     if(d.lost)paused=lost=true
+     if(d.restored)lost=false
      self.postMessage(d)
     })
     self.postMessage({active:true})
@@ -617,8 +625,13 @@ function runGame(){
     game=new WebAssembly.Instance(mod,{env}).exports
     game._start()
     if(!tick)throw Error('main() must attach the game to the player.')
-   }else if(data.rebuild)rebuild()
-   else{
+   }else if(data.rebuild){
+    // Resume graphics with the geometry upload before drawing another frame.
+    if(!lost){
+     paused=false
+     rebuild()
+    }
+   }else{
     if(input?.buffer!==game.memory.buffer)input=new Float32Array(game.memory.buffer,keys,data.length)
     input.set(data)
     tick()
@@ -666,12 +679,14 @@ const draw={view,attach,hud,stock,sound,samples,
  submit:(...args)=>renderer.submit(...args),
  present(electric){
   if(renderer?.present(electric))waitForGraphics()
-  if(firstFrame){
-   firstFrame=false
-   if(renderer)signalReady()
-   else syncCanvas()
-  }
+  if(!waiting)frameDrawn()
  }
+}
+function frameDrawn(){
+ if(!firstFrame||lost||rebuildPending||action.disabled)return
+ firstFrame=false
+ if(renderer)signalReady()
+ else syncCanvas()
 }
 function signalReady(){
  if(ready||firstFrame||lost||rebuildPending||action.disabled)return
@@ -712,6 +727,7 @@ function receive(data){
     draw[name](...args)
    }
    if(lost)return
+   if(data.drawn)frameDrawn()
    if(data.rebuilt&&!rebuildPending)startDrawing()
   }
   if(rebuildPending&&!waiting){

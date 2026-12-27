@@ -420,6 +420,7 @@ async function main() {
     await navigation(browser,origin)
     await flame(browser,origin)
     await gameDownload(browser,root)
+    await require('./game_first_frame.cjs')(browser,origin)
     await rawHighlight(browser,origin)
     const page = await browser.newPage({hasTouch:true})
     const errors = []

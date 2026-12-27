@@ -29,6 +29,7 @@ mut shadow Target
 mut reflection Target
 mut latest webgl.Sync
 mut previous webgl.Sync
+mut first_fence=true
 // Slot zero holds the fortress. Each dynamic submission gets a separate buffer for both world passes.
 mut meshes Mesh[65]
 mut used=0
@@ -154,6 +155,7 @@ main() uses io alloc state:
  for i..meshes.len: meshes[i]=Mesh{}
  latest=webgl.Sync{}
  previous=webgl.Sync{}
+ first_fence=true
  used=0
  width=0
  if g.get_error()!=gl.NO_ERROR: web.log("Cannot initialise the scene.")
@@ -296,14 +298,22 @@ present(electric bool) uses io state:
  g.draw_arrays(gl.TRIANGLES,0,3)
  g.depth_func(gl.LESS)
 
-// Keep at most two frames in flight. Only poll the older fence, without blocking.
-busy(submitted bool) bool uses io state:
+// Complete the first frame before allowing two frames in flight.
+// Return 1 to poll, 0 to advance the queue and -1 if a fence fails.
+busy(submitted bool) i32 uses io state:
  if submitted:
   previous=latest
   latest=gpu.fence_sync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  if !latest.valid(): return -1
   gpu.flush()
- if !previous.valid(): return false
- if gpu.client_wait_sync(previous,0,0)==gl.TIMEOUT_EXPIRED: return true
+  if first_fence:
+   previous=latest
+   latest=webgl.Sync{}
+   first_fence=false
+ if !previous.valid(): return 0
+ result=gpu.client_wait_sync(previous,0,0)
+ if result==gl.TIMEOUT_EXPIRED: return 1
  gpu.delete_sync(previous)
  previous=webgl.Sync{}
- false
+ if result==gl.ALREADY_SIGNALED||result==gl.CONDITION_SATISFIED: return 0
+ -1

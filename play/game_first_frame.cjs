@@ -1,0 +1,165 @@
+const assert = require('node:assert/strict')
+
+async function checkFirstFrame(browser,origin) {
+  const page = await browser.newPage({viewport:{width:932,height:600}})
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.addInitScript(() => {
+      if (self===top) return
+      // Hold the page renderer's first fence without changing the game worker.
+      Object.defineProperty(HTMLCanvasElement.prototype,'transferControlToOffscreen',{value:undefined})
+      const gl = WebGL2RenderingContext.prototype
+      const fenceSync = gl.fenceSync, clientWaitSync = gl.clientWaitSync
+      const schedule = window.setTimeout
+      const gate = window.frameGate = {hold:true,polls:0}
+      let first
+      gl.fenceSync = function(...args) {
+        const fence = fenceSync.apply(this,args)
+        first ??= fence
+        return fence
+      }
+      gl.clientWaitSync = function(fence,...args) {
+        if (fence!==first || !gate.hold) return clientWaitSync.call(this,fence,...args)
+        gate.polls++
+        return gate.fail ? this.WAIT_FAILED : this.TIMEOUT_EXPIRED
+      }
+      window.setTimeout = function(run,delay,...args) {
+        const id = schedule(run,delay,...args)
+        if (delay===10000) gate.expire = () => { clearTimeout(id); run(...args) }
+        return id
+      }
+    })
+    await page.goto(origin+'/?example=dead-shift')
+    const game = page.locator('qq-game')
+    const frame = await game.locator('iframe').elementHandle()
+    const content = await frame.contentFrame()
+    const hold = player => player.waitForFunction(() => window.frameGate?.polls>0,undefined,{polling:50})
+    const release = player => player.evaluate(() => { window.frameGate.hold=false })
+    const pending = handle => handle.evaluate(iframe => iframe.classList.contains('pending'))
+    await hold(content)
+    assert(await pending(frame),'The first frame is still waiting for graphics')
+    await release(content)
+    await game.locator('#status[data-state=ready]').waitFor()
+
+    const rebuild = game.locator('#rebuild')
+    async function replacement() {
+      await rebuild.click()
+      const candidate = await game.locator('iframe.pending').elementHandle()
+      const player = await candidate.contentFrame()
+      await hold(player)
+      assert(await pending(candidate),'A pending frame must wait for graphics')
+      assert(await frame.evaluate(iframe => iframe.isConnected),'Keep the previous game while graphics are pending')
+      return player
+    }
+    await (await replacement()).evaluate(() => window.frameGate.expire())
+    const diagnostic = game.locator('#diagnostic')
+    await diagnostic.waitFor()
+    assert.equal(await diagnostic.textContent(),'Graphics stopped responding.')
+    assert(await frame.evaluate(iframe => iframe.isConnected),'Keep the previous game after a failed first draw')
+
+    await (await replacement()).evaluate(() => { window.frameGate.fail=true })
+    await diagnostic.waitFor()
+    assert.equal(await diagnostic.textContent(),'Cannot finish the graphics frame.')
+    assert(await frame.evaluate(iframe => iframe.isConnected),'Keep the previous game after a failed fence')
+
+    await release(await replacement())
+    await game.locator('#status[data-state=ready]').waitFor()
+    assert(!(await frame.evaluate(iframe => iframe.isConnected)))
+    assert.deepEqual(errors,[])
+    console.log('SITE_DEAD_SHIFT_FIRST_FRAME_OK previous game kept until graphics complete')
+  } finally {
+    await page.close()
+  }
+}
+
+async function checkWorkerRestore(browser,origin) {
+  const page = await browser.newPage({viewport:{width:932,height:600}})
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.addInitScript(() => {
+      if (self===top) return
+      const gate = window.restoreGate = {}
+      const NativeBlob = Blob, NativeWorker = Worker
+      function arrangeRestore() {
+        const gl = WebGL2RenderingContext.prototype
+        const fenceSync = gl.fenceSync, clientWaitSync = gl.clientWaitSync
+        let canvas, rebuilt=false, released=false, held
+        gl.fenceSync = function(...args) {
+          const fence = fenceSync.apply(this,args)
+          if (rebuilt && !held) {
+            held=fence
+            postMessage({heldRebuiltFrame:true})
+          }
+          return fence
+        }
+        gl.clientWaitSync = function(fence,...args) {
+          if (!rebuilt) return this.ALREADY_SIGNALED
+          if (fence===held && !released) return this.TIMEOUT_EXPIRED
+          return clientWaitSync.call(this,fence,...args)
+        }
+        addEventListener('message', event => {
+          const data=event.data
+          if (data?.canvas) canvas=data.canvas
+          if (data?.rebuild) rebuilt=true
+          if (data?.queuedFrame) {
+            // Deliver the queued tick before the worker can handle the rebuild.
+            event.stopImmediatePropagation()
+            canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}))
+            canvas.dispatchEvent(new Event('webglcontextrestored'))
+            self.onmessage({data:data.queuedFrame})
+          }
+          if (data?.releaseRebuiltFrame) {
+            event.stopImmediatePropagation()
+            released=true
+          }
+        })
+      }
+      window.Blob = class extends NativeBlob {
+        constructor(parts,options) {
+          const script=parts?.[0]
+          const player=options?.type==='text/javascript' && typeof script==='string' && script.includes('runGame()')
+          super(player ? ['('+arrangeRestore.toString()+')()\n',...parts] : parts,options)
+        }
+      }
+      window.Worker = class extends NativeWorker {
+        constructor(...args) {
+          super(...args)
+          this.addEventListener('message', event => {
+            if (event.data?.heldRebuiltFrame) {
+              event.stopImmediatePropagation()
+              gate.release=()=>this.postMessage({releaseRebuiltFrame:true})
+            } else if (gate.release && gate.busy===undefined && event.data?.calls?.some(([name])=>name==='present')) {
+              gate.busy=event.data.busy
+            }
+          })
+        }
+        postMessage(data,...args) {
+          if (ArrayBuffer.isView(data) && !this.sentFrame) {
+            this.sentFrame=true
+            super.postMessage({queuedFrame:data},...args)
+          } else super.postMessage(data,...args)
+        }
+      }
+    })
+    await page.goto(origin+'/?example=dead-shift')
+    const game = page.locator('qq-game')
+    const frame = await game.locator('iframe').elementHandle()
+    const content = await frame.contentFrame()
+    await content.waitForFunction(() => typeof window.restoreGate?.busy==='boolean',undefined,{polling:50})
+    assert(await content.evaluate(() => window.restoreGate.busy),'A queued tick must leave the first fence for the rebuilt scene')
+    assert(await frame.evaluate(iframe => iframe.classList.contains('pending')))
+    await content.evaluate(() => window.restoreGate.release())
+    await game.locator('#status[data-state=ready]').waitFor()
+    assert.deepEqual(errors,[])
+    console.log('SITE_DEAD_SHIFT_RESTORED_FRAME_OK the rebuilt scene waits for graphics')
+  } finally {
+    await page.close()
+  }
+}
+
+module.exports = async function checkGameFrame(browser,origin) {
+  await checkFirstFrame(browser,origin)
+  await checkWorkerRestore(browser,origin)
+}
