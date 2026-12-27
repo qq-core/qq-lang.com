@@ -132,7 +132,7 @@ function times(key) {
   return `<div class="table-scroll" tabindex="0">${table(head,rows,names[key])}</div>`
 }
 
-function forAgents(origin, agents) {
+function forAgents(origin, agents, applicationComparison) {
   const lines = [
     `# ${snapshot.versions.qq} benchmarks · ${method.runs} runs`,'',
     'Median run time in ms. Peak memory in KiB from a separate run. The comparison counts o200k_base tokens after qq fmt --pretty for qq and on the original files for the other languages. Full file counts use the original source for all four.','',
@@ -144,7 +144,8 @@ function forAgents(origin, agents) {
         p.peak_kib,p.prod_o200k,p.test_o200k,p.qq_pretty_prod_o200k ?? ''].join('\t'))
     })
   }
-  lines.push('',agents.text,origin+'results.json',origin+'trials.json',origin+'apps.zip','')
+  lines.push('', '15-application comparison. Build turns, model output tokens and production source tokens.', applicationComparison, '',
+    agents.text,origin+'results.json',origin+'trials.json',origin+'apps.zip','')
   return lines.join('\n')
 }
 
@@ -251,7 +252,8 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
   save('benchmarks.css',read('src/benchmarks.css'))
-  save('benchmarks.txt',forAgents(origin,agents))
+  const applicationComparison = repo+'/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/friction.md#building-15-applications'
+  save('benchmarks.txt',forAgents(origin,agents,applicationComparison))
 
   const scores = Object.fromEntries(languages.map(lang=>{
     const p = tasks.reports.programs[lang]
@@ -272,7 +274,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
     checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
     platform:html(platform),command:html(command),
     runners:repo+'/blob/'+sourceRevision+'/bench/apps/README.md#separate-runners',
-    agents:agents.html,programCount:agents.programCount,agentDate:html(trialData.date)
+    applicationComparison,agents:agents.html,programCount:agents.programCount,agentDate:html(trialData.date)
   })
   return {body,scores}
 }
