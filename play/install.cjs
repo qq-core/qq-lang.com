@@ -5,6 +5,12 @@ const {pathToFileURL} = require('node:url')
 module.exports = async function install(page) {
   const file = pathToFileURL(path.join(__dirname,'..','out','install.html'))
   await page.goto(file.href)
+  const launcher = page.getByRole('link',{name:'installed v0.8.21 launcher',exact:true})
+  if (await page.locator('h1').textContent() === 'Install qq v0.8.21') {
+    assert(await launcher.isVisible(),'The v0.8.21 macOS workaround is missing')
+    assert.equal(await launcher.getAttribute('href'),'https://github.com/qq-core/qq/issues/49')
+    assert.match(await launcher.locator('..').textContent(),/DYLD_LIBRARY_PATH.*\.\/bin\/qq.*Apple Silicon SDK/)
+  } else assert.equal(await launcher.count(),0)
   const mac = page.locator('[data-os=macos]')
   const system = await mac.getAttribute('aria-pressed') === 'true' ? 'linux' : 'macos'
   file.search = 'os=windows&mode=ci&from=guide'

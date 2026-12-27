@@ -365,6 +365,9 @@ async function main() {
     const label = `${format} for ${os} ${cpu}, qq ${version}`
     return `<tr><td>${os}</td><td>${cpu}</td><td><a href="${assets}/qq-${version}-${file}" aria-label="${label}">${format}</a></td></tr>`
   }).join('')
+  const macosLauncherNote = version === 'v0.8.21'
+    ? `<p>With System Integrity Protection enabled, macOS clears <code>DYLD_LIBRARY_PATH</code> when the <a href="${repo}/issues/49">installed v0.8.21 launcher</a> starts <code>/bin/sh</code>. If your native runs or tests need that variable, run <code>./bin/qq</code> from the extracted Apple Silicon SDK.</p>`
+    : ''
   const shell = (id,title,label='',code='') => template('shell.html',{id,title,label,code,copy:icons.copy})
   const commands = shell('commands','install commands')
   const setup = template('setup.html',{number,commands})
@@ -414,7 +417,7 @@ async function main() {
       ...icons,sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
-      tag:sourceLinks.blob,release,editorPackages,editorDebug,editorFormatters,profileGuide:profile ? profileGuide(repo,version) : ''
+      tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,editorFormatters,profileGuide:profile ? profileGuide(repo,version) : ''
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})
