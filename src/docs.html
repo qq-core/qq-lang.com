@@ -40,6 +40,23 @@
 qq run -t interp sample.qq</code></pre>
     <p>Try changing the expected time to 18. The test should fail and point to the assertion.</p>
   </details>
+  <details id="compression">
+    <summary>Read compressed data in chunks</summary>
+    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. It splits a Zstandard frame after four bytes and prints <code>cocoa</code>.</p>
+    <pre><code>import std/str
+import std/zstd
+
+main() uses alloc io panic:
+ wire=zstd.compress("cocoa")
+ use reader=zstd.decoder(5)
+ result=str.buf_new()
+ reader.write(wire.as_str()[..4],&amp;result)?
+ reader.write(wire.as_str()[4..],&amp;result)?
+ reader.finish(&amp;result)?
+ puts(result)</code></pre>
+    <p><a href="library.html#zstd.decoder"><code>zstd.decoder(5)</code></a> caps the decoded output at five bytes. Call <code>finish</code> at the end of the stream to check the final frame boundary.</p>
+    <p>Use <a href="library.html#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
+  </details>
   <details id="editor-setup">
     <summary>Set up your editor</summary>
     <p>Install the <a href="editor.html#install">VS Code extension</a> for diagnostics and navigation. Use the <a href="editor.html#tree-sitter">Tree-sitter grammar</a> for syntax highlighting in other editors.</p>
