@@ -107,7 +107,14 @@ async function hosted(browser,origin) {
       await targetedHeading(page,name).waitFor()
     }
 
-    await follow(page,link(browse,compilationTitle),compilation)
+    const compile = link(browse,compilationTitle)
+    const lines = await compile.locator('span').evaluate(number=>{
+      const range = document.createRange()
+      range.selectNodeContents(number)
+      return range.getClientRects().length
+    })
+    assert.equal(lines,1,'Keep the chapter number together when its title wraps')
+    await follow(page,compile,compilation)
     await heading(page,compilationTitle).waitFor()
     await follow(page,article(page).locator('a[rel="prev"]'),ownership)
     await follow(page,article(page).locator('a[rel="next"]'),compilation)
