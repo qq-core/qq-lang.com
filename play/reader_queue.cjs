@@ -76,8 +76,9 @@ async function retryAssets(browser,origin) {
       return () => { window.setTimeout = schedule }
     })
     const source = page.locator('#source')
-    await source.fill(sample('retry'))
+    // Choose the reading before the edit starts its first download.
     await page.locator('[data-style="3"]').click()
+    await source.fill(sample('retry'))
     await page.locator('#run').click()
     await page.waitForFunction(() => /Could not load the qq compiler/.test(document.getElementById('out').textContent),null,{timeout:4000})
     await page.waitForFunction(() => /^Reading paused/.test(document.getElementById('reading').textContent),null,{timeout:4000})
