@@ -80,6 +80,23 @@
 qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Try changing the expected time to 18. The test should fail and point to the assertion.</p>
   </details>
+  <details id="compression">
+    <summary>Read compressed data in chunks</summary>
+    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. It splits a Zstandard frame after four bytes and prints <code>cocoa</code>.</p>
+    <div class="clip"><pre tabindex="0"><code>import std/str
+import std/zstd
+
+main() uses alloc io panic:
+ wire=zstd.compress("cocoa")
+ use reader=zstd.decoder(5)
+ result=str.buf_new()
+ reader.write(wire.as_str()[..4],&amp;result)?
+ reader.write(wire.as_str()[4..],&amp;result)?
+ reader.finish(&amp;result)?
+ puts(result)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p><a href="library/#zstd.decoder"><code>zstd.decoder(5)</code></a> caps the decoded output at five bytes. Call <code>finish</code> at the end of the stream to check the final frame boundary.</p>
+    <p>Use <a href="library/#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
+  </details>
   <details id="editor-setup">
     <summary>Set up your editor</summary>
     <p>Install the <a href="editor/#install">VS Code extension</a> for diagnostics and navigation. Use the <a href="editor/#tree-sitter">Tree-sitter grammar</a> for syntax highlighting in other editors.</p>
