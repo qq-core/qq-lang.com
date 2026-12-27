@@ -51,6 +51,8 @@
 .docs .edition{padding-top:16px;margin-top:32px;border-top:var(--rule1);font-size:14px;color:var(--soft)}
 .docs .edition a{white-space:nowrap}
 .docs h1+.edition{margin:0;padding:0;border:0}
+/* A trailing list already draws the divider above Source. */
+.docs article>:is(details,.folds,#modules):nth-last-child(2 of :not(script))~.edition{margin-top:14px;padding-top:0;border-top:0}
 .docs code{font-size:.875em}
 .docs :not(pre)>code{padding:.06em .2em;background:var(--tint);border-radius:3px}
 .docs :is(p,li,td)>code{display:inline-block;max-inline-size:100%}
