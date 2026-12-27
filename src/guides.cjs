@@ -93,7 +93,10 @@ ${cmd('qq build -t native -g -O0 -o debug-demo debug-demo.qq\nlldb ./debug-demo'
 <p>Set a breakpoint on line 3 and run the program.</p>
 ${cmd('breakpoint set --file debug-demo.qq --line 3\nrun')}
 <p>It stops at <code>print_u(n)</code>. Enter <code>continue</code> to print <code>42</code> and exit.</p>
-${editors.formatters ? `<p>With Python support in your debugger, copy <code>qq_debug.py</code>, <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="${repo}/tree/${version}/editors/vscode">release source</a> into one directory. In GDB run <code>source /path/to/qq_gdb.py</code>. In LLDB run <code>command script import /path/to/qq_lldb.py</code>.</p>
+${editors.formatters ? `<h3 id="value-formatters">Show qq values in your debugger</h3>
+${editors.sdkFormatters ? '<p>On macOS and Linux, the default install puts the formatters in <code>~/.qq/current/share/qq/debug/</code>. In an extracted SDK, look under <code>share/qq/debug/</code>.</p>' : ''}
+<p>To get them from source, copy <code>qq_debug.py</code>, <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="${repo}/tree/${version}/editors/vscode">release source</a> into one directory.</p>
+<p>Use a debugger with Python support. In GDB run <code>source /path/to/qq_gdb.py</code>. In LLDB run <code>command script import /path/to/qq_lldb.py</code>.</p>
 <p>The formatters show strings, vectors, slices, optionals, maps and the active payload of a tagged enum.</p>` : ''}
 ${editors.vscodeDebug ? `<h3 id="vscode-debug">Debug a file or test in VS Code</h3>
 <p>Open a trusted workspace. On a POSIX host, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>

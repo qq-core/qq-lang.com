@@ -1,4 +1,6 @@
-const {spawnSync} = require('node:child_process')
+const fs = require('node:fs')
+const path = require('node:path')
+const {execFileSync,spawnSync} = require('node:child_process')
 const {releaseFiles} = require('./github_links.cjs')
 
 const packages = {
@@ -22,16 +24,28 @@ const packages = {
 const printers = ['qq_debug.py','qq_gdb.py','qq_lldb.py']
 const editorFile = (id, file) => 'editors/'+packages[id].dir+'/'+file
 
+function sdkHasFormatters(root, version, qq) {
+  const dir = path.resolve(fs.realpathSync(qq),'../../share/qq/debug')
+  return printers.every(name => {
+    const installed = path.join(dir,name)
+    if (!fs.statSync(installed,{throwIfNoEntry:false})?.isFile()) return false
+    const source = execFileSync('git',['show','refs/tags/'+version+':editors/vscode/'+name],{cwd:root})
+    return fs.readFileSync(installed).equals(source)
+  })
+}
+
 function releaseEditors(root, revision, version, qq) {
   const has = releaseFiles(root,revision,version)
   const dap = has('selfhost/src/cli_dap.qq') && has('docs/debugging.md') &&
     spawnSync(qq,['help','dap'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
+  const formatters = printers.every(file => has('editors/vscode/'+file))
   return {
     packages: Object.keys(packages).filter(id => ['README.md',...packages[id].files].every(file => has(editorFile(id,file)))),
     guide: has('editors/README.md'),
     iconTheme: has('editors/vscode/media/qq-icon-theme.json'),
     queries: ['folds','locals','textobjects'].every(name => has('editors/tree-sitter-qq/queries/'+name+'.scm')),
-    formatters: printers.every(file => has('editors/vscode/'+file)),
+    formatters,
+    sdkFormatters: formatters && sdkHasFormatters(root,version,qq),
     dap,
     vscodeDebug: dap && has('editors/vscode/debug.js')
   }

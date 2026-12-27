@@ -64,8 +64,8 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   }
   const qq = path.join(source,'qq')
   fs.writeFileSync(qq,'#!/bin/sh\ntest "$*" = "help dap"\n',{mode:0o755})
-  const known = {packages:['zed','neovim'],guide:true,iconTheme:false,queries:false,formatters:false,dap:true,vscodeDebug:true}
-  const absent = {packages:[],guide:false,iconTheme:false,queries:false,formatters:false,dap:false,vscodeDebug:false}
+  const known = {packages:['zed','neovim'],guide:true,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:true,vscodeDebug:true}
+  const absent = {packages:[],guide:false,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:false,vscodeDebug:false}
   assert.deepEqual(releaseEditors(source,release,release,qq),absent)
   assert.deepEqual(releaseEditors(source,'v0.8.20',release,qq),absent)
 
@@ -80,6 +80,37 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   const noAdapter = {...known,dap:false,vscodeDebug:false}
   fs.writeFileSync(qq,'#!/bin/sh\nexit 2\n')
   assert.deepEqual(releaseEditors(source,revision,release,qq),noAdapter)
+})
+
+test('installed formatter instructions require all three files from the release',t => {
+  const {source} = fixture(t)
+  const release = 'v0.8.21'
+  const {releaseEditors} = require('../src/editor-integrations.cjs')
+  const files = ['qq_debug.py','qq_gdb.py','qq_lldb.py']
+  const tagged = path.join(source,'editors/vscode')
+  fs.mkdirSync(tagged,{recursive:true})
+  for (const file of files) fs.writeFileSync(path.join(tagged,file),'# '+file)
+  const qq = path.resolve(source,'../sdk/bin/qq')
+  const installed = path.resolve(source,'../sdk/share/qq/debug')
+  fs.mkdirSync(path.dirname(qq),{recursive:true})
+  fs.mkdirSync(installed,{recursive:true})
+  fs.writeFileSync(qq,'#!/bin/sh\nexit 2\n',{mode:0o755})
+
+  const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
+  git('init','-q')
+  git('add','.')
+  const revision = git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
+  git('update-ref','refs/tags/'+release,revision)
+  const get = () => releaseEditors(source,revision,release,qq)
+  assert.equal(get().formatters,true)
+  assert.equal(get().sdkFormatters,false)
+  for (const file of files) fs.copyFileSync(path.join(tagged,file),path.join(installed,file))
+  assert.equal(get().sdkFormatters,true)
+  assert.equal(get().dap,false)
+  fs.writeFileSync(path.join(tagged,files[0]),'# newer source')
+  assert.equal(get().sdkFormatters,true)
+  fs.writeFileSync(path.join(installed,files[0]),'# older formatter')
+  assert.equal(get().sdkFormatters,false)
 })
 
 test('profiling instructions require a matching Git tag and a working command',t => {
