@@ -46,14 +46,15 @@ function panes(fib){
 <div><div class="pane-head styles" role="group" aria-label="Read fib.qq as">${options}</div>${views.join('')}</div></div>`
 }
 
-function editor({sections},{vsix,checksums,programs,repo,html}) {
+function editor({sections},{vsix,checksums,programs,repo,version,html}) {
  const build=cmd(html(sample(sections,'build-from-source','sh')))
  const testing=cmd(html(sample(sections,'extension-test','sh')))
  const extension=vsix.replace('<a ', '<a class="button primary" ').replace('>Download ', '>'+download+' Download ')
- return `<h1 id="qq-for-vs-code">qq for VS Code</h1>
+ return `<h1 id="qq-for-vs-code">qq in your editor</h1>
+<p>Use the VS Code extension for compiler diagnostics as you type. For syntax highlighting in other editors, start with the <a href="#tree-sitter">Tree-sitter grammar</a>.</p>
+<h2 id="install">VS Code</h2>
 <p>Open a <code>.qq</code> file for syntax highlighting and indentation. In a trusted workspace, qq checks your edits as you type, even across files.</p>
 <div class="actions">${extension}${checksums}</div>
-<h2 id="install">Install the extension</h2>
 <ol><li><a href="install.html">Install qq</a> and restart VS Code. The compiler includes the language server.</li>
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
 <li>Open your project folder. Use <strong>qq: Run File</strong> or <strong>qq: Test File</strong> to save and run the active file.</li></ol>
@@ -69,6 +70,10 @@ ${panes(programs.fib)}
 <li>Use <strong>Go to Symbol in Workspace</strong> to find <code>summarize</code> with the file closed. Turn on inlay hints to see the inferred types.</li>
 <li>Edit the <code>///</code> comment. Hover over the call in <code>main.qq</code> before saving. You’ll see the new text.</li>
 <li>Press <kbd>F2</kbd> to rename a symbol. Preview the changes first. String lookups and <a href="stability.html#editor-refactoring-evolving">some names</a> need a manual edit.</li></ul>
+<h2 id="tree-sitter">Tree-sitter</h2>
+<p>The <a href="${repo}/tree/${version}/editors/tree-sitter-qq">qq grammar</a> includes queries for highlighting, indentation and symbol navigation. With Tree-sitter CLI 0.27.3, Node.js and a C compiler installed, run these commands from a qq checkout to inspect a syntax tree.</p>
+${cmd('cd editors/tree-sitter-qq\ntree-sitter generate\ntree-sitter parse --grammar-path . ../../examples/latency/main.qq')}
+<p>Use <code>qq check</code> for compiler diagnostics.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="folds">
 ${fold('server','The language server won’t start',`<p>Check <strong>Output → qq</strong>. Set <code>qq.executablePath</code> to the absolute path of the compiler in User Settings, then run <strong>qq: Restart Language Server</strong>. For a source build, keep the matching <code>std/</code> beside <code>bin/</code>.</p>`)}
@@ -107,7 +112,7 @@ function contributing({sections}) {
 }
 function reference({sections}) {
   return article(sections, 'Language reference',
-    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release.')
+    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting.')
 }
 function stability({sections}) {
   return article(sections, 'What’s stable in qq',

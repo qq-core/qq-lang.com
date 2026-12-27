@@ -12,7 +12,7 @@ const titles = module.exports = {
   docs: ['qq','documentation'],
   download: ['Download','qq'],
   install: ['Install','qq'],
-  editor: ['qq for','VS Code'],
+  editor: ['qq in your','editor'],
   examples: ['Explore','qq examples'],
   safety: ['Memory','safety'],
   benchmarks: ['Compare','performance'],

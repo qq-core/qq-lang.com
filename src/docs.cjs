@@ -3,12 +3,12 @@ const guides = require('./guides.cjs')
 const {chevron,copy} = require('./icons.cjs')
 
 const chapters = {
-  'Getting started': {docs:'Overview',install:'Installation',editor:'VS Code',agents:'For agents'},
+  'Getting started': {docs:'Overview',install:'Installation',editor:'Editors',agents:'For agents'},
   'Guides': {tour:'Extract links',examples:'Examples',packages:'Packages',contributing:'Build from source'},
   'Reference': {guide:'Cheatsheet',library:'Standard library',reference:'Language reference',stability:'What’s stable',benchmarks:'Benchmarks'}
 }
 const titles = Object.assign({}, ...Object.values(chapters), {
-  docs:'Documentation', editor:'qq for VS Code', tour:'Extract links from HTML', guide:'Language cheatsheet'
+  docs:'Documentation', editor:'qq in your editor', tour:'Extract links from HTML', guide:'Language cheatsheet'
 })
 const wide = new Set(['docs','library','benchmarks','examples'])
 const directory = new Set(['docs','examples','editor','guide','agents'])

@@ -80,7 +80,7 @@ const descriptions = {
   library: 'Search the qq standard library by module, type or function. Follow a signature back to its definition.',
   guide: 'A qq cheatsheet for coding agents. Start with a working program, then look up syntax, ownership rules and compiler commands.',
   agents: 'Try qq on a task from your own project. Check platform support, run the same tests and count the edits and retries.',
-  editor: 'Set up qq in VS Code. Jump to definitions across files, apply compiler fixes and review a diff in a familiar syntax.',
+  editor: 'Use VS Code for compiler diagnostics, navigation and a reading pane. Use Tree-sitter for syntax highlighting in other editors.',
   examples: 'Fly over a mountain range, mix a beat or pull galaxies apart. Explore qq and WebAssembly in your browser and download the projects.',
   ...Object.fromEntries(Object.entries(catalogue).map(([id,demo])=>[id,demo.about])),
   reference: 'Look up qq types, syntax, borrowing, effects and compilation targets in the language specification.',
@@ -170,7 +170,7 @@ const header = template('nav.html',{...icons,repo,logo,version})
 const footer = `<footer class="end"><div class="wrap">
   <a class="end-mark" href="index.html" aria-label="qq home">${logo}</a>
   <div class="credit">© 2026 The qq contributors</div>
-  <div class="end-links"><a href="examples.html">Examples</a><a href="agents.html">For agents</a><a href="editor.html">VS Code</a></div>
+  <div class="end-links"><a href="examples.html">Examples</a><a href="agents.html">For agents</a><a href="editor.html">Editors</a></div>
   <img src="wave.svg" width="51" height="44" alt="">
 </div></footer>`
 const clipboard = template('clipboard.html',icons)
