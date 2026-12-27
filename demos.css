@@ -21,6 +21,7 @@
 #ui{margin:auto;max-width:100%;height:auto!important;aspect-ratio:4/3}
 #ui~pre{font-size:13px}
 .flame-app{--limit:912px;--page:var(--paper);--panel:var(--paper);--sub:var(--soft);--edge:var(--rule);--accent:var(--fill);--ink:var(--heading)}
+.flame-app .back{flex-wrap:wrap;column-gap:8px}
 .flame-app .nav{display:block;font:inherit}
 .flame-app .nav button{background:none;color:var(--heading);padding:0}
 .flame-app .nav button:hover{background:var(--rail)}

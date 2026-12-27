@@ -69,13 +69,28 @@ function offsets(s) {
 
 function mapSites(source, view) {
   const src = offsets(source), dst = offsets(view.text)
-  view.sites = view.sites.map(([v, s, n]) => {
+  // The two streams are ordered by rendered position. Source order can differ.
+  const sites = view.sites, links = view.links
+  const merged = links ? new Array(sites.length + links.length) : sites
+  let i = 0, j = 0
+  for (let k = 0; k < merged.length; k++) {
+    const translated = links && j < links.length && (i === sites.length || links[j][0] < sites[i][0])
+    const span = translated ? links[j++] : sites[i++]
+    const v = span[0], s = span[1], n = span[2]
     const at = dst(v), start = src(s)
-    const value = view.text.slice(at, dst(v + n))
-    const symbol = /^[a-zA-Z_]\w*$/.test(value) && value !== 'true' && value !== 'false' &&
-      value === source.slice(start, src(s + n))
-    return { at, start, value, symbol }
-  })
+    const value = view.text.slice(at, dst(v + (translated ? span[3] : n)))
+    if (translated) {
+      merged[k] = { at, start, value, symbol: false, sourceValue: source.slice(start, src(s + n)) }
+    } else {
+      const symbol = /^[a-zA-Z_]\w*$/.test(value) && value !== 'true' && value !== 'false' &&
+        value.length === n && source.startsWith(value, start)
+      merged[k] = { at, start, value, symbol }
+    }
+  }
+  if (links) {
+    view.sites = merged
+    delete view.links
+  }
 }
 
 function starts(text) {
@@ -95,15 +110,27 @@ function bound(items, test) {
 
 module.exports = { makeReader, starts, bound }
 
-let reader
-self.onmessage = async ({data:{id,source,style,bytes}}) => {
-  try {
-    reader ??= module.exports.makeReader(bytes, {linesOnly:true})
-    const project = await reader
-    const {text, lines, mixed, paused} = project(source,style)
-    self.postMessage({id,text:text.trimEnd(),lines,mixed,paused})
-  } catch {
-    reader = null
-    self.postMessage({id,unavailable:true})
+function readSpans(sites = []) {
+  const spans = []
+  for (const {start,at,value,symbol,sourceValue} of sites) {
+    const word = sourceValue ?? (symbol ? value : '')
+    if (word && value) spans.push([start,start+word.length,at,at+value.length])
+  }
+  return spans.sort((a,b)=>a[0]-b[0])
+}
+
+if (typeof self === 'undefined') module.exports = readSpans
+else {
+  let reader
+  self.onmessage = async ({data:{id,source,style,words,bytes}}) => {
+    try {
+      reader ??= module.exports.makeReader(bytes, {linesOnly:!words})
+      const project = await reader
+      const {text,lines,mixed,paused,sites} = project(source,style)
+      self.postMessage({id,text:text.trimEnd(),lines,mixed,paused,words:words ? readSpans(sites) : undefined})
+    } catch {
+      reader = null
+      self.postMessage({id,unavailable:true})
+    }
   }
 }

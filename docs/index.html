@@ -25,7 +25,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.20</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.21</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -37,7 +37,7 @@
 </header>
 
 <main class="wrap docs wide docs-page">
-<div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/" aria-current="page">Overview</a><a href="install/">Installation</a><a href="editor/">VS Code</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="guide/">Cheatsheet</a><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details></div>
+<div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/" aria-current="page">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="guide/">Cheatsheet</a><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details></div>
 <article id="main" tabindex="-1"><div class="doc-top"><h1>Documentation</h1><a class="text-link" href="learn/">Get started <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
 <form role="search" aria-label="Standard library" action="library/">
   <input type="search" name="q" aria-label="Module or function" placeholder="Find a module or function" autocapitalize="off" spellcheck="false">
@@ -61,6 +61,7 @@
     </div>
   </section>
 </div>
+<p>The <a href="https://github.com/qq-core/qq/blob/v0.8.21/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>
 <h2>Guides</h2>
 <div class="folds">
   <details id="changes">
@@ -79,12 +80,20 @@
 qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Try changing the expected time to 18. The test should fail and point to the assertion.</p>
   </details>
+  <details id="editor-setup">
+    <summary>Set up your editor</summary>
+    <p>Install the <a href="editor/#install">VS Code extension</a> for diagnostics and navigation. Use the <a href="editor/#tree-sitter">Tree-sitter grammar</a> for syntax highlighting in other editors.</p>
+    
+    <p>Use the same VSIX in <a href="editor/#cursor-and-windsurf">Cursor or Windsurf</a>.</p>
+    <p><a href="editor/#debugging">Debug a program</a> with source locations.</p>
+  </details>
+  
   <details id="lookup">
     <summary>Look up a function</summary>
     <p>Search by name in the <a href="library/">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Quote a phrase to narrow the search.</p>
     <div class="clip"><pre tabindex="0"><code>qq find "read line"
 qq std xml</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Use <code>qq doc --compact std/bytes</code> for a quick overview, <code>qq doc std/bytes.Reader.take_str</code> for one method or <code>qq std bytes</code> for signatures and notes.</p>
+    <p>Start with <code>qq guide std bytes</code> for common signatures. Use <code>qq std bytes</code> for the full module or <code>qq doc std/bytes.Reader.take_str</code> for one method.</p>
     <p><code>qq find --all read</code> shows every match. Compact output for large modules lists names. Run <code>qq doc --compact --all std/fs</code> for signatures and effects or <code>qq doc std/xml.Scanner</code> for a type and its methods. To look up more than one symbol, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
     <p><a href="library/#xml.normalize_text"><code>xml.normalize_text</code></a> normalises line endings and decodes entities. <a href="library/#xml.unescape_attr"><code>xml.unescape_attr</code></a> normalises XML attribute values.</p>
   </details>
@@ -117,7 +126,7 @@ main() uses io:
 </svg>
 </a>
   <div class="credit">© 2026 The qq contributors</div>
-  <div class="end-links"><a href="examples/">Examples</a><a href="agents/">For agents</a><a href="editor/">VS Code</a></div>
+  <div class="end-links"><a href="examples/">Examples</a><a href="agents/">For agents</a><a href="editor/">Editors</a></div>
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>

@@ -24,7 +24,7 @@
   const v=steps[next],source=programs[next]
   panel.setAttribute('aria-busy','true')
   for(const b of [action,early])b.setAttribute('aria-disabled','true')
-  const result=await runProgram(source,{arg:next==='keep'?'keep':'swap',scfg:true}).catch(()=>null)
+  const result=await runProgram(source,{arg:next==='keep'?'keep':'swap'}).catch(()=>null)
   panel.removeAttribute('aria-busy')
   for(const b of [action,early])b.removeAttribute('aria-disabled')
   const checked=v.line ? result?.stderr?.includes('main.qq:'+v.line+':9: error[E130]') : result?.ok

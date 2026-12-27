@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=f0fbaa67a524","worker.js":"worker.js?v=6f24f7d8472e","reader.wasm":"reader.wasm?v=1a025a7fbdb8","read-worker.js":"read-worker.js?v=e9b08d29a8a9","dead-shift.js":"dead-shift.js?v=5d367c60fa8b"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=86101b14ccd9","worker.js":"worker.js?v=44e5ef781632","reader.wasm":"reader.wasm?v=661a5ab0438f","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=c7bc82a0c3ff"}
 const columnSection="qq.character-columns"
 const runEncoder = new TextEncoder()
 function utf8Length(text) {
@@ -27,7 +27,7 @@ function runFailure(stderr) {
 }
 
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
-function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
+function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL} = {}) {
   return new Promise((resolve, reject) => {
     let worker, timer
     function stop() {
@@ -56,7 +56,7 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg
       const limit = Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 1), 15000) : 3000
       timer = setTimeout(() => fail('Time limit reached. Check your loops or try a smaller example.'), limit)
       const start = performance.now()
-      worker.postMessage({compiler, source, arg, scfg})
+      worker.postMessage({compiler, source, arg})
     } catch {
       fail('This browser could not start the local qq worker.')
     }

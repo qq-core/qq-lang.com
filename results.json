@@ -592,5 +592,18 @@
   "width": 768,
   "height": 512,
   "archive_sha256": "f180548985500dc651a55dc871456026f53d884733a6c5c66451961b85e5d30f",
-  "source_updates": {}
+  "source_updates": {
+    "reports": {
+      "file": "bench/apps/reports/reports.qq",
+      "revision": "v0.8.21",
+      "sha256": "50976b8efbe1130275ce117d80e49002f5e3ca591c526dff6a56b42bad9caeb1",
+      "code": "struct Report: errors,total uint,times Vec<uint>\n\nReport.pct(p uint) uint: times[(times.len * p - 1)/100]\n\nReport.print(route str) uses io alloc:\n times.sort()\n puts(f\"{route}\\t{times.len}\\t{errors}\\t{total}\\t{pct(50)}\\t{pct(95)}\\t{pct(99)}\")\n\n!main() uses io alloc:\n input=fs.read_buf(arg(1))?\n routes=map.new<str,uint>()\n reports=vec.new<Report>()\n for line in str.lines(input.as_str()):\n  sep=str.index_of_byte(line,'\\t') else fail badint\n  fields=str.split_by(line[sep+1..],'\\t')\n  route=line[..sep]\n  status=fields.next_u64()?\n  size=fields.next_u64()?\n  latency=fields.next_u64()?\n  index=*routes.get_or_put(route,reports.len)\n  if index==reports.len: reports.push(Report{})\n  r=&reports[index]\n  if status>=500: r.errors++\n  r.total+=size\n  r.times.push(latency)\n\n rows=routes.into_entries()\n rows.sort_by_key(|a|a.0)\n for route,index in rows.into_iter(): reports[index].print(route)\n"
+    },
+    "terrain": {
+      "file": "bench/apps/terrain/terrain.qq",
+      "revision": "v0.8.21",
+      "sha256": "6817a4ab8edb5c68267743a3138d14d7ff024cf45724392c5bf359989ac7eed0",
+      "code": "// The pending costs lie between the current cost and current + 9.\ndistances(grid bytes,stride uint) Vec<word> uses alloc:\n cost=vec.filled<word>(grid.len,0xffff_ffff)\n buckets Vec<uint>[10]\n start=stride+1\n cost[start]=0\n grid[start]=0\n buckets[0].push(start)\n distance=0\n pending=1\n while pending>0:\n  slot=distance%10\n  while cell=buckets[slot].pop():\n   pending--\n   for next in [cell-1,cell+1,cell-stride,cell+stride]:\n    weight=grid[next]\n    if weight==0: continue\n    // Every way into this cell costs the same, so first discovery is final.\n    grid[next]=0\n    candidate=distance+weight\n    cost[next]=candidate as word\n    buckets[candidate%10].push(next)\n    pending++\n  distance++\n cost\n\nmain() int uses io alloc:\n file=fs.read_buf(arg(1)) !_: return 1\n data=file.as_str()\n width=bytes.read_u32_le(data,0)\n height=bytes.read_u32_le(data,4)\n if !(1<=width<=2048&&1<=height<=2048)||data.len!=8+width*height: return 1\n // A blocked border keeps row ends from connecting.\n stride=width+2\n grid=vec.zeros<byte>(stride*(height+2))\n for y..height:\n  src=8+y*width\n  dst=(y+1)*stride+1\n  for x..width: grid[dst+x]=data[src+x]\n cost=distances(grid[..],stride)\n // Pack rows in place. Every destination starts before its source.\n for y..height: mem.copy_within(cost[..],y*width,(y+1)*stride+1,width)\n if io.write_all_fd(1,bytes.u32_le_view(cost[..width*height])): 0 else: 1\n"
+    }
+  }
 }

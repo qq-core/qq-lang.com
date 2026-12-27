@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=f0fbaa67a524","worker.js":"worker.js?v=6f24f7d8472e","reader.wasm":"reader.wasm?v=1a025a7fbdb8","read-worker.js":"read-worker.js?v=e9b08d29a8a9","dead-shift.js":"dead-shift.js?v=5d367c60fa8b"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=86101b14ccd9","worker.js":"worker.js?v=44e5ef781632","reader.wasm":"reader.wasm?v=661a5ab0438f","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=c7bc82a0c3ff"}
 const columnSection="qq.character-columns"
 const runEncoder = new TextEncoder()
 function utf8Length(text) {
@@ -27,7 +27,7 @@ function runFailure(stderr) {
 }
 
 // Each request owns one worker. Termination also interrupts a non-yielding Wasm loop.
-function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg} = {}) {
+function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL} = {}) {
   return new Promise((resolve, reject) => {
     let worker, timer
     function stop() {
@@ -56,7 +56,7 @@ function runQQ(compiler, source, {arg, signal, timeoutMs = 3000, workerURL, scfg
       const limit = Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 1), 15000) : 3000
       timer = setTimeout(() => fail('Time limit reached. Check your loops or try a smaller example.'), limit)
       const start = performance.now()
-      worker.postMessage({compiler, source, arg, scfg})
+      worker.postMessage({compiler, source, arg})
     } catch {
       fail('This browser could not start the local qq worker.')
     }
@@ -220,6 +220,83 @@ function draftText(value, limit, fallback) {
   return typeof value === 'string' && value.length <= limit ? value.replace(/\r\n?/g,'\n') : fallback
 }
 
+// Convert the compiler's byte or character column to a UTF-16 textarea offset.
+function sourceOffset(text,row,col,byteColumns = true) {
+  const lines = text.split('\n')
+  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
+  let remaining = col-1
+  for (const ch of lines[row-1] || '') {
+    const cp = ch.codePointAt(0)
+    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
+    if (remaining < width) break
+    remaining -= width
+    offset += ch.length
+  }
+  return offset
+}
+
+// Ranges use the text node offsets after the syntax colours have been painted.
+function textPositions(node) {
+  const walker = document.createTreeWalker(node,NodeFilter.SHOW_TEXT)
+  const positions = []
+  let length = 0
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    if (!text.length) continue
+    positions.push([length,text])
+    length += text.length
+  }
+  return (start,end) => {
+    if (start<0 || end>length || start>=end) return
+    const [from,first] = positions[after(positions,start)-1]
+    const [to,last] = positions[after(positions,end-1)-1]
+    const range = document.createRange()
+    range.setStart(first,start-from)
+    range.setEnd(last,end-to)
+    return range
+  }
+}
+function after(positions,offset) {
+  let lo = 0, hi = positions.length
+  while (lo<hi) {
+    const mid = (lo+hi)>>>1
+    if (positions[mid][0]<=offset) lo = mid+1
+    else hi = mid
+  }
+  return lo
+}
+function readingWords(node) {
+  const highlights = globalThis.CSS?.highlights
+  if (!highlights || typeof Highlight !== 'function') return
+  const name = 'reading-word'
+  let words = [], locate, active = 0
+  function clear() {
+    if (active) highlights.delete(name)
+    active = 0
+  }
+  return {
+    replace(next = []) {
+      clear()
+      words = next
+      locate = undefined
+    },
+    select(offset) {
+      const next = after(words,offset)
+      if (!next || offset>=words[next-1][1]) return clear()
+      if (next===active) return
+      locate ??= textPositions(node)
+      const ranges = []
+      // A renderer can print the same source name in several places.
+      const start = words[next-1][0]
+      for (let i=next-1; i>=0 && words[i][0]===start; i--) {
+        const range = locate(words[i][2],words[i][3])
+        if (range) ranges.push(range)
+      }
+      highlights.set(name,new Highlight(...ranges))
+      active = next
+    }
+  }
+}
+
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
 let name, current, running, style = 1, revision = 0
@@ -252,20 +329,6 @@ function restoreExamples(saved) {
 }
 restoreExamples(exampleDraft.saved)
 
-// Convert the compiler's byte or character column to a UTF-16 textarea offset.
-function sourceOffset(text,row,col,byteColumns = true) {
-  const lines = text.split('\n')
-  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
-  let remaining = col-1
-  for (const ch of lines[row-1] || '') {
-    const cp = ch.codePointAt(0)
-    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
-    if (remaining < width) break
-    remaining -= width
-    offset += ch.length
-  }
-  return offset
-}
 // Read the painted text positions so tabs and fallback glyphs keep their widths.
 function revealSourceRange(start, end) {
   const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
@@ -363,6 +426,7 @@ el('run').dataset.shortcut=/Mac|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctr
 const options = document.querySelectorAll('[data-example]')
 const styles = document.querySelectorAll('[data-style]'), readStatus = el('read-status')
 const languages = ['qq','Python','JavaScript','Go']
+const mappedWords = readingWords(reading)
 let worker, loading, debounce, pending, queued, lines = []
 function readingBusy(on) {
   if (reading.getAttribute('aria-busy') === String(on)) return
@@ -385,6 +449,7 @@ function unavailable(id) {
   if (id !== revision) return nextRead()
   el('mixed').hidden = true
   reading.textContent = 'Reading paused. Edit the source to try again.'
+  mappedWords?.replace()
   lines = []
   matchLine(0)
   readingBusy(false)
@@ -398,6 +463,7 @@ function draw(view) {
     const indent = line.match(/^\s*/)[0].replaceAll('\t','    ').length
     return '<span style="--indent:'+Math.min(indent+3,16)+'ch">'+line+'</span>'
   }).join('\n')
+  mappedWords?.replace(view.words)
   reading.style.setProperty('--digits',String(reading.childElementCount).length)
   el('mixed').hidden = !view.mixed
   reading.scrollLeft = 0
@@ -427,7 +493,7 @@ async function project(id) {
       }
     }
     pending = {id,deadline:setTimeout(() => unavailable(id), 1500)}
-    worker.postMessage({id,source:current.source,style,bytes:first ? bytes : undefined})
+    worker.postMessage({id,source:current.source,style,words:!!mappedWords,bytes:first ? bytes : undefined})
   } catch {
     loading = null
     if (id === revision) unavailable(id)
@@ -440,6 +506,7 @@ function preview(immediate=false) {
   reading.setAttribute('aria-label',languages[style]+' style, read only')
   if (current.source === p.source) return draw(p.views[style-1])
   readingBusy(true)
+  mappedWords?.replace()
   lines = []
   matchLine(0)
   if (immediate) reading.textContent = 'Reading…'
@@ -447,7 +514,7 @@ function preview(immediate=false) {
 }
 // Keep every output row mapped to the same qq line, even when a style expands it.
 const syntax = el('syntax'), editor = syntax.parentElement
-let matched = 0, lineCount = 0
+let matched = 0, lineCount = 0, caretRow = 0, caretOffset = 0
 function scrollSource() {
   editor.style.setProperty('--shift', -source.scrollTop + 'px')
   syntax.style.setProperty('--pan', source.scrollLeft + 'px')
@@ -471,9 +538,14 @@ function matchLine(row) {
   const range = last>hits[0] && last-hits[0]+1===hits.length ? hits[0]+'–'+last : hits.join(', ')
   status.textContent = 'qq '+row+' → '+languages[style]+' '+range
 }
+function follow(row) {
+  matchLine(row)
+  mappedWords?.select(row && row===caretRow ? caretOffset : -1)
+}
 function caret() {
-  const pos = source.selectionDirection === 'backward' ? source.selectionStart : source.selectionEnd
-  matchLine(document.activeElement===source ? source.value.slice(0,pos).split('\n').length : 0)
+  caretOffset = source.selectionDirection === 'backward' ? source.selectionStart : source.selectionEnd
+  caretRow = document.activeElement === source ? source.value.slice(0,caretOffset).split('\n').length : 0
+  follow(caretRow)
 }
 source.onfocus = source.onblur = source.onselectionchange = caret
 editor.onpointerleave = reading.onpointerleave = caret
@@ -481,12 +553,12 @@ editor.onpointermove = event => {
   if (event.pointerType!=='mouse' || !lines.length) return
   const css = getComputedStyle(source)
   const y = event.clientY-source.getBoundingClientRect().top + source.scrollTop
-  matchLine(1+Math.floor(y/parseFloat(css.lineHeight)))
+  follow(1+Math.floor(y/parseFloat(css.lineHeight)))
 }
 reading.onpointerover = event => {
   if (event.pointerType!=='mouse') return
   const row = event.target.closest('#reading>span')
-  matchLine(row ? lines[Array.prototype.indexOf.call(reading.children,row)] || 0 : 0)
+  follow(row ? lines[Array.prototype.indexOf.call(reading.children,row)] || 0 : 0)
 }
 
 // The reader returns one 1-based source row per output row.

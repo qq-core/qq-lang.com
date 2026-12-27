@@ -121,7 +121,7 @@ release() {
     say "Available: qq $tag"
     return
   fi
-  if [ -n "$old" ] && [ "$(cat "$old/.qq-installed")" = "$sha" ]; then
+  if [ -n "$old" ] && [ "$(cat "$old/.qq-installed")" = "$sdk_layout:$sha" ]; then
     version=$(verify "$old")
     return
   fi
@@ -174,6 +174,20 @@ verify_current() {
   requested='' verify "$prefix"
 }
 
+stage_debug_formatters() (
+  src=$root/share/qq/debug
+  if [ -f "$root/selfhost/bootstrap.sh" ]; then src=$root/editors/vscode; fi
+  exists "$src" || return 0
+  [ -d "$src" ] && [ ! -L "$src" ] || die "invalid formatter directory: $src"
+  dest=$stage/share/qq/debug
+  mkdir -p "$dest"
+  for file in qq_debug.py qq_lldb.py qq_gdb.py; do
+    path=$src/$file
+    [ -f "$path" ] && [ -s "$path" ] && [ ! -L "$path" ] || die "invalid formatter: $path"
+    cp "$path" "$dest/"
+  done
+)
+
 activate() {
   if [ "$download" = yes ]; then
     release
@@ -196,11 +210,12 @@ activate() {
       tar -cf "$lock/stdlib.tar" -T "$lock/modules")
     tar -xf "$lock/stdlib.tar" -C "$stage/std"
   fi
+  stage_debug_formatters
   launcher qq
   if [ -x "$stage/libexec/qq-a64" ]; then launcher qq-a64; fi
   cp "$root/scripts/install.sh" "$stage/bin/qqup"
   chmod 755 "$stage/bin/qqup"
-  printf '%s\n' "$sha" > "$stage/.qq-installed"
+  printf '%s:%s\n' "$sdk_layout" "$sha" > "$stage/.qq-installed"
   version=$(verify "$stage")
   # BSD mv -h and GNU mv -T both replace a directory symlink without following it.
   ! exists "$lock/current" || die 'unexpected staging entry'
@@ -287,6 +302,8 @@ main() {
   json=no changed=false version='' available=''
   docs='ai.txt llms.txt STABILITY.md SPEC.md LICENSE skills/qq/SKILL.md'
   links='bin libexec std skills ai.txt llms.txt STABILITY.md SPEC.md LICENSE'
+  # Restage releases first installed by an updater that omitted share/.
+  sdk_layout=2
   stage='' root='' requested='' sha=local
   prefix=${HOME:-}/.qq
   case "$0" in
