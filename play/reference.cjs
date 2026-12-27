@@ -1,0 +1,62 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const test = require('node:test')
+const {library} = require('../src/library.cjs')
+
+test('selected re-exports keep their public anchors and defining links', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qq-site-reference-'))
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}))
+  const std = path.join(root, 'std')
+  fs.mkdirSync(std)
+  const files = {
+    'unicode.qq': {
+      source: ['/// Unicode scalar operations.', 'pub import std/_bridge: next, Scalar',
+        'pub import "./_relay.qq": next, Scalar', '', '/// Check one value.',
+        'valid(cp uint) bool: cp<128', 'Scalar.is_zero() bool: self.cp==0'],
+      rows: ['pub import "std/_bridge": next, Scalar:2', 'pub import "./_relay.qq": next, Scalar:3',
+        'valid(cp uint) bool:6', 'Scalar.is_zero() bool:7']
+    },
+    '_bridge.qq': {
+      source: ['pub import std/_codec: next, Scalar'],
+      rows: ['pub import "std/_codec": next, Scalar:1']
+    },
+    '_relay.qq': {
+      source: ['pub import std/_codec: next, Scalar'],
+      rows: ['pub import "std/_codec": next, Scalar:1']
+    },
+    '_codec.qq': {
+      source: ['/// Read the next scalar.', 'next(cp uint) uint: cp+1', '',
+        'struct Scalar: cp uint', 'Scalar.value() uint: self.cp',
+        'Scalar.is_zero() bool: false', 'other() uint: 0'],
+      rows: ['next(cp uint) uint:2', 'struct Scalar:4', 'Scalar.value() uint:5',
+        'Scalar.is_zero() bool:6', 'other() uint:7']
+    }
+  }
+  const rows = {}
+  for (const [file, fixture] of Object.entries(files)) {
+    fs.writeFileSync(path.join(std, file), fixture.source.join('\n') + '\n')
+    rows['std/' + file] = fixture.rows
+  }
+  const qq = path.join(root, 'qq')
+  const script = [
+    '#!/usr/bin/env node',
+    'const rows = ' + JSON.stringify(rows),
+    'console.log("# dir: std")',
+    'for (const file of process.argv.slice(6)) console.log([file.slice(4), ...rows[file]].join("\\n"))'
+  ].join('\n') + '\n'
+  fs.writeFileSync(qq, script, {mode:0o755})
+
+  const {body} = library(root, qq, 'https://example.test/source', value => value)
+  const entry = name => (body.split('<div id="unicode.' + name + '">')[1] || '').split('</div>', 1)[0]
+  assert.match(body, /<p>Unicode scalar operations\.<\/p>/)
+  assert.match(entry('valid'), /\/std\/unicode\.qq#L6/)
+  assert.equal(body.match(/id="unicode\.next"/g)?.length, 1)
+  assert.match(entry('next'), /<code>next\(cp uint\) uint<\/code>/)
+  assert.match(entry('next'), /\/std\/_codec\.qq#L2">source<\/a><\/dt><dd>Read the next scalar\.<\/dd>/)
+  assert.match(entry('Scalar'), /\/std\/_codec\.qq#L4/)
+  assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
+  assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L7/)
+  assert.doesNotMatch(body, /id="_(?:codec|bridge|relay)"|id="unicode\.other"/)
+})

@@ -10,15 +10,14 @@ function doc(lines, end) {
   return lines.slice(start, end).map(s => s.replace(/^\s*\/\/\/ ?/, '').trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
-function reference(root, qq = path.resolve(root, 'bin/qq')) {
+function signatures(root, qq, files) {
   const std = path.resolve(root, 'std')
-  const files = fs.readdirSync(std).filter(f => !f.startsWith('_') && f.endsWith('.qq')).sort().map(f => 'std/' + f)
   // Text mode renders complete signatures, including error aliases and externs.
   const text = execFileSync(qq, ['sigs', '--pub', '--no-deps', '--lines', ...files], {
     cwd: root, env: {...process.env, QQ_STD: std}, encoding: 'utf8'
   })
   const modules = []
-  let lines, symbols, names
+  let lines, module, names
   for (const row of text.trimEnd().split(/\r?\n/)) {
     if (row === '# dir: std') continue
     if (row.endsWith('.qq')) {
@@ -26,13 +25,23 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
       assert.equal(file, files[modules.length])
       lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/)
       const first = lines.findIndex(s => !docLine.test(s))
-      const summary = /^(?:\s*$|import |\/\/)/.test(lines[first]) ? doc(lines, first) : ''
-      symbols = []
+      const summary = /^(?:\s*$|(?:pub )?import |\/\/)/.test(lines[first]) ? doc(lines, first) : ''
       names = new Set()
-      modules.push({name, file, doc: summary, symbols})
+      module = {name, file, doc: summary, symbols: [], reexports: new Map()}
+      modules.push(module)
       continue
     }
     const sep = row.lastIndexOf(':'), sig = row.slice(0, sep), line = Number(row.slice(sep + 1))
+    if (sig.startsWith('pub import ')) {
+      const item = /^pub import "(?:std\/|\.\/)?([A-Za-z_]\w*)(?:\.qq)?": (\w+(?:, \w+)*)$/.exec(sig)
+      assert(item, 'Unsupported standard library re-export in ' + module.file + ' ' + row)
+      const file = 'std/' + item[1] + '.qq'
+      for (const name of item[2].split(', ')) {
+        if (!module.reexports.has(name)) module.reexports.set(name, new Set())
+        module.reexports.get(name).add(file)
+      }
+      continue
+    }
     const head = sig.replace(/^(?:@non_exhaustive (?=enum )|packed (?=struct ))/, '').split('(', 1)[0].replace(/<[^>]+>/g, '')
     const decl = /^(const|type|struct|enum|iface|mut|extern) (?:".*?" )?(\w+)/.exec(head)
     const name = decl ? decl[2] : head
@@ -45,11 +54,62 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
     }
     assert.match(declaration ?? '', new RegExp('\\b' + name.split('.').at(-1) + '\\b'), row)
     names.add(name)
-    symbols.push({name, kind, sig, doc: doc(lines, line - 1), line})
+    module.symbols.push({name, kind, sig, doc: doc(lines, line - 1), file: module.file, line})
   }
   assert(modules.length && modules.length === files.length)
   for (const m of modules) m.symbols.sort((a, b) => a.line - b.line)
   return modules
+}
+
+function exportOwner(modules, file, name) {
+  const pending = [file], seen = new Set()
+  let owner
+  while (pending.length) {
+    const origin = pending.pop()
+    if (seen.has(origin)) continue
+    seen.add(origin)
+    const module = modules.get(origin)
+    const imports = module.reexports.get(name)
+    if (module.symbols.some(s => s.name === name)) {
+      assert(!owner || owner === module, 'Conflicting re-export of ' + name + ' in ' + file)
+      owner = module
+    } else {
+      assert(imports, 'No public declaration for ' + name + ' in ' + origin)
+    }
+    if (imports) pending.push(...imports)
+  }
+  assert(owner, 'No public declaration for ' + name + ' re-exported by ' + file)
+  return owner
+}
+
+function reference(root, qq = path.resolve(root, 'bin/qq')) {
+  const std = path.resolve(root, 'std')
+  const files = fs.readdirSync(std).filter(f => !f.startsWith('_') && f.endsWith('.qq')).sort().map(f => 'std/' + f)
+  const modules = new Map()
+  for (let batch = files; batch.length;) {
+    const next = new Set()
+    for (const module of signatures(root, qq, batch)) {
+      modules.set(module.file, module)
+      for (const imports of module.reexports.values()) {
+        for (const file of imports) next.add(file)
+      }
+    }
+    batch = [...next].filter(file => !modules.has(file)).sort()
+  }
+  return files.map(file => {
+    const {reexports, ...module} = modules.get(file)
+    if (!reexports.size) return module
+    const symbols = new Map(module.symbols.map(s => [s.name, s]))
+    for (const name of reexports.keys()) {
+      const owner = exportOwner(modules, file, name)
+      for (const symbol of owner.symbols) {
+        if ((symbol.name === name || symbol.name.startsWith(name + '.')) && !symbols.has(symbol.name)) {
+          symbols.set(symbol.name, symbol)
+        }
+      }
+    }
+    return {...module, symbols: [...symbols.values()]}
+  })
 }
 
 module.exports = {reference}
