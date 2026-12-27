@@ -11,6 +11,50 @@ async function skip(page) {
   assert.equal(page.url(),url)
 }
 
+async function mobileMenu(browser, origin) {
+  const offline = pathToFileURL(path.join(__dirname,'..','out','editor.html')).href
+  const editor = origin+'/editor/'
+  const viewport = {width:320,height:900}
+  for (const [url,blocked] of [[editor,false],[offline,false],[editor,true]]) {
+    const page = await browser.newPage({viewport,javaScriptEnabled:blocked})
+    try {
+      if (blocked) await page.route(/\/site\.js\b/,route=>route.abort())
+      await page.goto(url)
+      const nav = page.getByRole('navigation',{name:'Main'})
+      assert.equal(await nav.getByRole('link').count(),3)
+      assert(await page.locator('#menu').isHidden() && await page.locator('#theme').isHidden())
+      const box = await nav.boundingBox()
+      assert(box && box.x >= 0 && box.x+box.width <= viewport.width)
+      await page.locator('.skip').focus()
+      for (let i=0;i<3;i++) await page.keyboard.press('Tab')
+      assert.equal(await page.locator(':focus').textContent(),'Learn')
+      const learn = url===offline ? new URL('learn.html',offline).href : origin+'/learn/'
+      await Promise.all([page.waitForURL(learn),page.keyboard.press('Enter')])
+    } finally { await page.close() }
+  }
+  const page = await browser.newPage({viewport})
+  try {
+    await page.goto(editor)
+    const menu = page.getByRole('button',{name:'Navigation'})
+    const nav = page.locator('#navbar')
+    assert(await nav.isHidden())
+    await menu.press('Enter')
+    assert.equal(await menu.getAttribute('aria-expanded'),'true')
+    await page.keyboard.press('Tab')
+    assert.equal(await page.locator(':focus').textContent(),'Learn')
+    await page.keyboard.press('Escape')
+    assert(await nav.isHidden())
+    assert.equal(await page.locator(':focus').getAttribute('id'),'menu')
+    await page.addInitScript(() => {
+      addEventListener('DOMContentLoaded',()=>document.querySelector('#navbar a').focus(),{capture:true,once:true})
+    })
+    await page.reload()
+    assert.equal(await menu.getAttribute('aria-expanded'),'true')
+    assert.equal(await page.locator(':focus').textContent(),'Learn')
+  } finally { await page.close() }
+  console.log('SITE_MOBILE_MENU_OK keyboard navigation survives disabled and missing scripts')
+}
+
 async function earlyLibrarySearch(browser, ...urls) {
   const prior = 'std/xml.normalize_text', typed = 'std/bytes.Reader.take'
   for (const base of urls) for (const clear of [false,true]) {
@@ -235,6 +279,7 @@ module.exports = async (browser, origin) => {
   await plain.keyboard.press('Enter')
   await plain.waitForURL(origin+'/play/#main')
   await plain.close()
+  await mobileMenu(browser,origin)
 
   const offline = await browser.newPage({viewport:{width:768,height:900}})
   const offlineErrors = []

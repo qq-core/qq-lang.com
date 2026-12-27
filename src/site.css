@@ -135,11 +135,12 @@ body>main{flex:1}
   .styles{gap:13px}
 }
 @media(max-width:850px){
-  .nav .wrap{min-height:58px;gap:14px}
+  .nav .wrap{min-height:58px;gap:0 14px;flex-wrap:wrap}
   #theme{margin-left:auto}
   #menu{display:flex;order:2}
-  nav{display:none;position:absolute;top:100%;inset-inline:calc(-1 * var(--pad));z-index:25;background:var(--paper);border-block:var(--rule1);padding:8px var(--pad) 14px;box-shadow:0 10px 12px #1735290f}
-  nav.open{display:grid;grid-template-columns:1fr}
+  #menu[hidden] + #navbar{flex:1 0 100%;margin-left:0}
+  #menu:not([hidden]) + #navbar{display:none;position:absolute;top:100%;inset-inline:calc(-1 * var(--pad));z-index:25;background:var(--paper);border-block:var(--rule1);padding:8px var(--pad) 14px;box-shadow:0 10px 12px #1735290f}
+  #menu:not([hidden]) + #navbar.open{display:grid;grid-template-columns:1fr}
   nav a{padding:11px 0;font-size:16px}
  .end{font-size:13px}
  .end .wrap{gap:12px}
@@ -154,10 +155,10 @@ body>main{flex:1}
   .shell pre[id]{padding:12px 10px;font-size:12px}
 }
 @media(max-width:600px){
- .nav .wrap{gap:10px}
+ .nav .wrap{column-gap:10px}
  .release a{font-size:14px}
  .nav .release code{font-size:12px}
- .nav nav{box-shadow:0 10px 16px #0001}
+ #menu:not([hidden]) + #navbar{box-shadow:0 10px 16px #0001}
  .brand svg{width:36px}
  .start-row{gap:10px;margin-top:20px}
  .start-row .button{font-size:15px;padding-inline:15px;gap:8px;min-height:44px}
