@@ -75,7 +75,7 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>Run <code>qq test -t interp sample.qq</code> again. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference/#statements--expressions">control flow</a> works with optionals and errors.</p>
 <h2 id="names-and-types">Names and types</h2>
-<p>In <code>struct Sample: key str,ms uint</code>, each field has a name and a type. When two fields have the same type, you can write it once. Save this example as <code>size.qq</code>.</p>
+<p>In Listing 1, <code>Sample</code> groups a name and a time. Now let’s group two measurements in a <code>Size</code>. Its width and height have the same type, so you can write <code>uint</code> once. Save this example as <code>size.qq</code>.</p>
 <figure><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Size: w,h <span class="kw">uint</span>
 
 <span class="fn">area</span>(s Size) <span class="kw">uint</span>: s.w*s.h
@@ -88,7 +88,7 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. The width is missing, so <code>??</code> picks <code>4</code>. The parameter of <code>area</code> tells qq that <code>.{w=w h=3}</code> is a <code>Size</code>.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Read a declaration</caption>
 <thead><tr><th scope="col">Spelling</th><th scope="col">Meaning</th></tr></thead>
-<tbody><tr><th scope="row"><code>w,h uint</code></th><td>Both fields hold unsigned 64-bit integers.</td></tr><tr><th scope="row"><code>width ?uint</code></th><td>The width can be a number or <code>none</code>. A width of zero is still a number.</td></tr><tr><th scope="row"><code>area(s Size) uint</code></th><td>Pass a <code>Size</code> by value. The last expression gives you the result.</td></tr><tr><th scope="row"><code>parse(line str) Sample!badline|badint</code></th><td>Pass a read-only view of bytes. You get a record or one of the two named errors.</td></tr></tbody></table></div>
+<tbody><tr><th scope="row"><code>w,h uint</code></th><td>Both fields hold unsigned 64-bit integers.</td></tr><tr><th scope="row"><code>width ?uint</code></th><td>The width can be a number or <code>none</code>. A width of zero is still a number.</td></tr><tr><th scope="row"><code>area(s Size) uint</code></th><td>Pass a <code>Size</code> by value. The last expression gives you the result.</td></tr></tbody></table></div>
 <p>Use <code>pkg</code> to keep a declaration within its package. A name starting with <code>_</code> stays in its file. See the reference for <a href="reference/#declarations">declarations</a> and <a href="reference/#types">types</a>.</p>
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>
 <p>Now let’s count the times that took at least 20 milliseconds. Does a time of exactly 20 count? Save this as <code>times.qq</code>.</p>
@@ -258,5 +258,5 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=93fa5db6b9d1" async></script>
+<script src="docs.js?v=90c5940d41d8" async></script>
 </body></html>

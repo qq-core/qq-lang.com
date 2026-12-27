@@ -77,7 +77,7 @@
   <div class="reason">
     <h2 id="graph-title">How qq checks memory</h2>
     <p>qq checks each branch before the program runs. The borrow must still be valid on every path that reaches <code>*name</code>.</p>
-    <p>When a buffer goes out of scope, qq frees it, even on an early return or error. Move the buffer and its new owner takes over.</p>
+    <p>See <a href="guide/#move-and-cleanup">Move and cleanup</a> to follow a buffer when you hand it to another function.</p>
   </div>
   <div class="trace">
     <div class="flow" data-path="keep" aria-hidden="true"><code>"Cocoa"</code><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="rejected" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code class="use">*name</code></div><div class="flow" data-path="moved" aria-hidden="true" hidden><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><i></i><code>&amp;seat</code><i></i><code class="use">*name</code></div><div class="flow" data-path="early" aria-hidden="true" hidden><code>&amp;seat</code><svg viewBox="0 0 52 52"><path d="M0 26H9C30 26 21 8 42 8H52M9 26C30 26 21 44 42 44H52"/></svg><span>Cocoa stays<span>Pip takes 1A</span></span><div class="branches"><i></i><code class="use">*name</code><i></i><code>return</code></div></div>
