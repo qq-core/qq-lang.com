@@ -16,6 +16,9 @@ terrain	Rust	58	607	6.36	6.19	6.48	4080	607	0
 terrain	Go	72	596	6.05	5.79	7.20	4080	596	0	
 terrain	Python	61	479	83.82	82.71	88.19	14160	479	0	
 
+15-application comparison. Build turns, model output tokens and production source tokens.
+https://github.com/qq-core/qq/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/friction.md#building-15-applications
+
 ## Earlier coding agent trials
 
 Historical results from 2026-12-24. One run per task and language. The qq runs used ai.txt. Blood’s queue task includes a reported 760-second stall.

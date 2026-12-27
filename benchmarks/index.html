@@ -628,7 +628,9 @@ GOTOOLCHAIN=go1.27.5 taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss 
     <p><a href="https://github.com/qq-core/qq/blob/d3f06a0ce5b467498e909a1daaaa01b53416da64/bench/apps/data/README.md#run">Read the programs and run instructions at d3f06a0c</a> · <a href="qq-data.json" download>Raw samples and build receipts</a>. Recorded sizes are for stripped executables only and exclude shared libraries. Go links statically in this run.</p>
   </details>
 </div>
-<h2 id="agents">Earlier coding agent trials</h2>
+<h2 id="agents">Coding agent comparisons</h2>
+<p>The <a href="https://github.com/qq-core/qq/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/friction.md#building-15-applications">15-application comparison</a> records build turns, model output tokens and production source tokens for qq, Rust, Go and Blood.</p>
+<h3>Earlier coding agent trials</h3>
 <p>Historical results from 2026-12-24. Agents built three tools in qq, Rust, Go and Blood. All 12 programs passed.</p>
 <div class="folds agent-trials"><p id="agent-method">The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.</p>
 <details id="totals"><summary>Build totals across three tasks</summary>
