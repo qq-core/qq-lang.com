@@ -192,9 +192,9 @@ module.exports = async (browser, origin) => {
     await skip(page)
     assert.equal(await source.inputValue(),packet)
   }
-  const editorPages = [origin+'/editor/',pathToFileURL(path.join(__dirname,'..','out','editor.html')).href]
+  const editorPages = [origin+'/editor/',origin+'/editor/index.html',pathToFileURL(path.join(__dirname,'..','out','editor.html')).href]
   for (const base of editorPages) {
-    const url = base+'?style=Go', hash = '#read-beside-the-source'
+    const url = base+'?style=Go'
     const editor = await browser.newPage()
     try {
       await editor.goto(url)
@@ -205,16 +205,25 @@ module.exports = async (browser, origin) => {
         assert.equal(await picker.locator('[aria-pressed="true"]').getAttribute('data-show'),'Go')
         assert.equal(await editor.evaluate(()=>window.editorNavigationProbe),true)
       }
-      const link = editor.locator('.contents a[href$="'+hash+'"]')
-      await Promise.all([editor.waitForURL(next=>next.hash===hash),link.press('Enter')])
-      await samePage(hash)
+      const reading = '#read-beside-the-source', grammar = '#tree-sitter'
+      const contents = editor.locator('.contents a[href$="'+reading+'"]')
+      const inline = editor.getByRole('link',{name:'Tree-sitter grammar',exact:true})
+      assert.equal(await editor.getByRole('link',{name:'examples/latency',exact:true}).evaluate(link=>link.search),'')
+      for (const [link,hash] of [[contents,reading],[inline,grammar]]) {
+        await Promise.all([editor.waitForURL(next=>next.hash===hash),link.press('Enter')])
+        await samePage(hash)
+      }
+      await editor.goBack()
+      await samePage(reading)
       await editor.goBack()
       await samePage('')
       await editor.goForward()
-      await samePage(hash)
+      await samePage(reading)
+      await editor.goForward()
+      await samePage(grammar)
     } finally { await editor.close() }
   }
-  console.log('SITE_EDITOR_SECTION_OK contents links preserve the reading style and document')
+  console.log('SITE_EDITOR_SECTION_OK contents and inline links preserve the reading style and document')
   await page.goto(origin+'/benchmarks/?versus=python')
   await skip(page)
   assert.deepEqual(errors,[])
