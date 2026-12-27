@@ -11,11 +11,12 @@ function sample(sections,id,language) {
 }
 const cmd=text=>`<pre><code>${text}</code></pre>`
 const fold=(id,label,body)=>`<details id="${id}"><summary>${label}</summary>${body}</details>`
+const previewNotice=(notice,html)=>notice ? `<p>${html(notice)}</p>\n` : ''
 
-function agents({sections},{agent,prompt,version,html}) {
+function agents({sections,notice},{agent,prompt,version,html}) {
  const packet=cmd(highlight(sample(sections,'first-task','qq')))
  return `<h1 id="${sections[0].id}">Using qq with an agent</h1>
-<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
+${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
 <h2 id="more">Files for your agent</h2>
 <div class="link-list">
@@ -141,11 +142,11 @@ cat "$out/stacks.folded"`)}
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 
-function guide({sections}) {
+function guide({sections,notice},{html}) {
  const parser=cmd(highlight(sample(sections,'write-and-test-a-program','qq')))
  const rest=sections.slice(1).filter(s=>s.id!=='write-and-test-a-program')
  return `<div class="doc-top"><h1 id="${sections[0].id}">Language cheatsheet</h1><a href="ai.txt">Plain text</a></div>
-<p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
+${previewNotice(notice,html)}<p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
 <h2 id="write-and-test-a-program">Write and test a program</h2>
 <p>Save this as <code>sample.qq</code>. It reads a name and a time in milliseconds.</p>
 ${parser}

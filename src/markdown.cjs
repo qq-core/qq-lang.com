@@ -26,7 +26,7 @@ const short={
  'surface-classification-matrix':'What the tests cover'
 }
 
-function docs(repo, sources, origin, save) {
+function docs(repo, sources, origin, save, preview) {
   const url = (file, hash = "") => {
     const folder = fs.statSync(path.join(repo, file)).isDirectory()
     return (folder ? sources.tree : sources.blob) + "/" + file + hash
@@ -101,8 +101,12 @@ function docs(repo, sources, origin, save) {
       },
     })
     const text = fs.readFileSync(path.join(repo, file), "utf8")
+    const plain = file.endsWith(".txt")
+    const notice = preview && plain
+      ? "This preview documents the source used for this build. The published SDK may have different commands."
+      : ""
     const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [Coding agent trials](${origin}benchmarks/#agents)\n` : ""
-    if (file.endsWith(".txt")) saveText(file, text + extra)
+    if (plain) saveText(file, (notice ? text.replace("\n", `\n\n${notice}\n`) : text) + extra)
     // Keep source sections and code samples available for the interactive guides.
     const tokens = md.lexer(text + extra)
     md.walkTokens(tokens, md.defaults.walkTokens)
@@ -124,7 +128,7 @@ function docs(repo, sources, origin, save) {
       section.body = md.parser(section.tokens)
       return section.head + section.body
     }).join("")
-    return { file, slug, title, body, toc, sections }
+    return { file, slug, title, body, toc, sections, notice }
   })
   for (const [file, href] of fragments) {
     if (!anchors.has(decodeURI(href))) throw new Error(`Broken link in ${file}: ${href}`)

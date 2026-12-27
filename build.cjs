@@ -407,7 +407,7 @@ async function main() {
   const editorFormatters = editors.sdkFormatters
     ? '<p>The macOS and Linux SDKs include GDB and LLDB value formatters. <a href="editor.html#value-formatters">Load the scripts</a> to inspect qq values.</p>'
     : ''
-  const pages = docs(root, sourceLinks, origin, save)
+  const pages = docs(root, sourceLinks, origin, save, !releaseBuild)
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
