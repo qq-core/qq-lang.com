@@ -2,17 +2,21 @@ const assert = require('node:assert/strict')
 const siteServer = require('./site_server.cjs')
 
 module.exports = async function gameDownload(browser,root) {
-  let requests = 0, incomplete, sent
-  const started = new Promise(resolve=>{sent = resolve})
+  const gamePath = '/dead-shift.js'
+  let incomplete
   const server = siteServer(root,(pathname,res) => {
-    if (pathname !== '/dead-shift.js' || ++requests !== 1) return false
+    if (pathname !== gamePath || incomplete) return false
     incomplete = res
     const start = 'window.incompleteGameRan = true\n'
     res.writeHead(200,{'Content-Type':'text/javascript','Content-Length':start.length+32})
-    res.write(start,sent)
+    res.write(start)
     return true
   })
   const page = await browser.newPage()
+  const gameAsset = event => new URL(event.url()).pathname === gamePath
+  // Chromium can retry a GET on a new connection without a new page request.
+  let requests = 0
+  page.on('request',req => { if (gameAsset(req)) requests++ })
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
     await page.addInitScript(() => {
@@ -23,15 +27,15 @@ module.exports = async function gameDownload(browser,root) {
       }
     })
     await page.goto('http://127.0.0.1:'+server.address().port+'/play/')
-    const request = page.waitForRequest(req=>new URL(req.url()).pathname==='/dead-shift.js')
+    const response = page.waitForResponse(gameAsset)
     await page.locator('#open-game').press('Enter')
-    await request
-    await started
+    await response
     assert.equal(await page.locator('#shift').getAttribute('aria-busy'),'true')
     await page.evaluate(() => window.expireDownload?.())
     const retry = page.getByRole('button',{name:'Try again',exact:true})
     await retry.waitFor({timeout:3000})
     assert.equal(await page.locator('#shift').getAttribute('aria-busy'),null)
+    assert.equal(requests,1)
     await retry.press('Enter')
     await page.locator('#shift iframe:not(.pending)').waitFor()
     assert.equal(requests,2)
