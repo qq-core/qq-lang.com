@@ -29,6 +29,14 @@ const short={
  'surface-classification-matrix':'What the tests cover'
 }
 
+function orderReference(sections) {
+  const targets = sections.findIndex(({id, depth}) => depth === 2 && id === "compilers--targets")
+  const principles = sections.findIndex(({id, depth}) => depth === 2 && id === "core-design-principles")
+  if (targets < 0 || targets >= principles) return
+  const end = sections.findIndex(({depth}, i) => i > targets && depth <= 2)
+  sections.push(...sections.splice(targets, end - targets))
+}
+
 function addPreviewNotice(text, notice) {
   if (!notice) return text
   const heading = /^(?:---\r?\n(?:[^\r\n]*\r?\n)*?---\r?\n(?:\r?\n)*)?#[ \t]+[^\r\n]+(\r?\n)/
@@ -65,7 +73,6 @@ function docs(repo, sources, origin, save, preview, book) {
   const result = Array.from(allPages, ([file, slug]) => {
     const chapter = book?.byFile.get(file)
     if (chapter) chapter.snippets = 0
-    const toc = []
     let title, titleCount = 0
     const md = new Marked({
       renderer: {
@@ -90,7 +97,6 @@ function docs(repo, sources, origin, save, preview, book) {
           token.id = id
           token.label = label
           if (depth === 1) title = label
-          if (depth === 2) toc.push({ id, title: label })
           const name = !chapter && short[id]
           const inline = this.parser.parseInline(tokens)
           const status = inline.match(/ \(<code>[^<]+<\/code>\)$/)?.[0] || ""
@@ -155,12 +161,14 @@ function docs(repo, sources, origin, save, preview, book) {
       }
       if (token.type === "heading") {
         const head = md.parser([token])
-        sections.push({ id:token.id, title:token.label, head, tokens:[] })
+        sections.push({ id:token.id, title:token.label, depth:token.depth, head, tokens:[] })
         continue
       }
       if (!sections.length) sections.push({head:"",tokens:[]})
       sections.at(-1).tokens.push(token)
     }
+    if (slug === "reference") orderReference(sections)
+    const toc = sections.filter(({depth}) => depth === 2).map(({id, title}) => ({id, title}))
     const body = sections.map(section => {
       section.body = md.parser(section.tokens)
       return section.head + section.body
