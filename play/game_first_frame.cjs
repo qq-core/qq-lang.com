@@ -6,13 +6,48 @@ async function checkFirstFrame(browser,origin) {
   page.on('pageerror', error => errors.push(error.message))
   try {
     await page.addInitScript(() => {
-      if (self===top) return
+      if (self===top) {
+        // Hold the swap so a pending resize can run before the parent reacts.
+        addEventListener('message', function holdReady(event) {
+          if (event.data?.game!=='ready') return
+          event.stopImmediatePropagation()
+          removeEventListener('message',holdReady)
+          window.finishSwap=()=>dispatchEvent(new MessageEvent('message',{source:event.source,data:event.data}))
+        })
+        return
+      }
       // Hold the page renderer's first fence without changing the game worker.
       Object.defineProperty(HTMLCanvasElement.prototype,'transferControlToOffscreen',{value:undefined})
       const gl = WebGL2RenderingContext.prototype
       const fenceSync = gl.fenceSync, clientWaitSync = gl.clientWaitSync
       const schedule = window.setTimeout
       const gate = window.frameGate = {hold:true,polls:0}
+      const frame=window.requestAnimationFrame, cancel=window.cancelAnimationFrame
+      let heldFrames=0, frameId=2**30
+      addEventListener('message',event=>{
+        if (event.source!==parent) return
+        if (event.data?.pauseProbe) schedule(()=>{ gate.pauseSeen=event.data.pauseProbe },0)
+        if (event.data?.pauseDemo===false && gate.holdPaint) {
+          heldFrames=2
+          gate.holdPaint=false
+        }
+      },true)
+      window.requestAnimationFrame=callback=>{
+        if (!heldFrames) return frame(callback)
+        if (gate.paint) throw Error('Overlapping held frames')
+        heldFrames--
+        gate.paint=callback
+        return ++frameId
+      }
+      window.cancelAnimationFrame=id=>{
+        if (gate.paint && id===frameId) gate.paint=null
+        else cancel(id)
+      }
+      gate.releasePaint=()=>{
+        const callback=gate.paint
+        gate.paint=null
+        if (callback) return new Promise(resolve=>frame(time=>{ callback(time); resolve() }))
+      }
       let first
       gl.fenceSync = function(...args) {
         const fence = fenceSync.apply(this,args)
@@ -39,8 +74,46 @@ async function checkFirstFrame(browser,origin) {
     const pending = handle => handle.evaluate(iframe => iframe.classList.contains('pending'))
     await hold(content)
     assert(await pending(frame),'The first frame is still waiting for graphics')
+    const size = () => {
+      const canvas = document.querySelector('#screen')
+      return [innerWidth,canvas.width,canvas.height]
+    }
+    const [viewport,...originalSize] = await content.evaluate(size)
+    await page.setViewportSize({width:810,height:600})
+    await content.waitForFunction(width => innerWidth!==width,viewport,{polling:50})
+    await content.evaluate(() => dispatchEvent(new Event('resize')))
     await release(content)
+    await page.waitForFunction(() => Boolean(window.finishSwap),undefined,{polling:50})
+    assert(await pending(frame),'The swap must still be pending')
+    assert.deepEqual((await content.evaluate(size)).slice(1),originalSize,'Keep the completed backing buffer until the parent swaps the frame')
+    await content.evaluate(() => { window.frameGate.holdPaint=true })
+    await page.evaluate(() => window.finishSwap())
     await game.locator('#status[data-state=ready]').waitFor()
+    const waitForPaint = () => content.waitForFunction(() => Boolean(window.frameGate.paint),undefined,{polling:50})
+    const releasePaint = () => content.evaluate(() => window.frameGate.releasePaint())
+    await waitForPaint()
+    assert.deepEqual((await content.evaluate(size)).slice(1),originalSize,'Keep the completed backing buffer until the visible player can paint')
+    await releasePaint()
+    await waitForPaint()
+    // Pause after the first animation frame, while the second is pending.
+    async function changePause(pauseDemo,pauseProbe) {
+      await frame.evaluate((iframe,message)=>iframe.contentWindow.postMessage(message,'*'),{pauseDemo,pauseProbe})
+      await content.waitForFunction(probe => window.frameGate.pauseSeen===probe,pauseProbe,{polling:50})
+    }
+    await changePause(true,'pause')
+    await releasePaint()
+    assert.deepEqual((await content.evaluate(size)).slice(1),originalSize,'Pausing before the first visible paint keeps the backing buffer')
+    await content.evaluate(() => { window.frameGate.holdPaint=true })
+    await changePause(false,'resume')
+    assert.deepEqual((await content.evaluate(size)).slice(1),originalSize,'A resumed player must still paint before resizing')
+    await waitForPaint()
+    await releasePaint()
+    await waitForPaint()
+    await releasePaint()
+    await content.waitForFunction(([width,height])=>{
+      const canvas=document.querySelector('#screen')
+      return canvas.width!==width || canvas.height!==height
+    },originalSize,{polling:50})
 
     const rebuild = game.locator('#rebuild')
     async function replacement() {

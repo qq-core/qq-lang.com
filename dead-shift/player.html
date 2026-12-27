@@ -649,6 +649,8 @@ function runGame(){
 
 let worker,renderer,waiting,redraw=false,ready=false
 let lost=false,rebuildPending=false,firstFrame=true,pendingSize
+const embeddedPlayer=location.href==='about:srcdoc'
+let promoted=!embeddedPlayer,promotionFrame=null
 const input=new Float32Array(14)
 function waitForGraphics(data){
  if(data)worker.postMessage(data)
@@ -804,7 +806,8 @@ function size(){
  resumeDrawing()
 }
 function resumeDrawing(){
- if(waiting||action.disabled||lost||resting&&!firstFrame)return
+ // Keep the completed frame until the parent swaps in this player.
+ if(waiting||action.disabled||lost||!firstFrame&&(resting||!promoted))return
  // Keep only the latest size. Do not time a game tick behind a canvas resize.
  if(pendingSize){
   const resize=pendingSize
@@ -838,15 +841,32 @@ let resting=false
 addEventListener('message',e=>{
  if(e.source!==parent||typeof e.data?.pauseDemo!=='boolean')return
  resting=e.data.pauseDemo
- if(resting)stop()
- else resumeDrawing()
+ if(resting){
+  if(promotionFrame!==null){
+   cancelAnimationFrame(promotionFrame)
+   promotionFrame=null
+  }
+  stop()
+ }
+ else if(promoted)resumeDrawing()
+ else if(promotionFrame===null){
+  // Give the newly visible canvas a paint before applying a deferred resize.
+  promotionFrame=requestAnimationFrame(()=>{
+   promotionFrame=requestAnimationFrame(()=>{
+    promotionFrame=null
+    if(resting)return
+    promoted=true
+    resumeDrawing()
+   })
+  })
+ }
 })
 function schedule(){
- if(!waiting&&!resting&&!scheduled){scheduled=true;requestAnimationFrame(frame)}
+ if(!waiting&&!resting&&!scheduled&&(firstFrame||promoted)){scheduled=true;requestAnimationFrame(frame)}
 }
 function frame(ms){
  scheduled=false
- if(resting||action.disabled||state!=='playing'&&state!=='title')return
+ if(resting||action.disabled||!firstFrame&&!promoted||state!=='playing'&&state!=='title')return
  if(!waiting&&(state==='playing'||ms-last>=33)){
   const elapsed=Math.max(0,ms-last)
   // A worker can deliver frames in bursts. Count time over budget, capped per stall.
@@ -1150,7 +1170,7 @@ function fail(e){
 try{
  let program=screen.program
  delete screen.program
- if(location.href==='about:srcdoc'){
+ if(embeddedPlayer){
   program=await new Promise(resolve=>{
    function receive(e){
     if(e.source!==parent||!(e.data?.code instanceof Uint8Array)||!(e.data.gpu instanceof Uint8Array))return
