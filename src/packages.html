@@ -54,4 +54,6 @@ c_sources = ["src/bridge.c"]
 include_dirs = ["include"]</code></pre>
 <p>With Clang on your path, run <code>qq build -t native</code>. To use installed headers, install the development files and <code>pkg-config</code> or <code>pkgconf</code>. List the module in <code>pkg_config_headers</code>. Use <code>pkg_config</code> separately if you also need to link the library. The lockfile covers the dependency’s bundled files. Installed headers and libraries come from the build machine.</p>
 <p>A dependency that declares native code needs the app’s <code>extern</code> grant. Run <code>qq safety --json src/main.qq</code> to inspect link declarations. For test-only dependencies, use <code>qq safety --tests --json src/db_test.qq</code>.</p>
+<h2 id="document-a-library">Document a library</h2>
+<p>Give coding agents an index in <code>llms.txt</code> and runnable examples in <code>ai.txt</code>. The <a href="https://github.com/qq-core/qq/blob/1c928108af214f0b3fb219461d4b9ffb588d89ef/docs/ai-txt-spec.md">guide to documenting a qq library</a> shows how to check the examples from a separate app.</p>
 <p><a href="stability.html#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide.html#projects-and-dependencies">Cheatsheet</a> · <a href="agents.html">Agent guide</a></p>
