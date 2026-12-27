@@ -41,6 +41,24 @@ To check the generated site, supply a local Playwright package and a Chromium ex
 node play/demos.cjs /path/to/playwright /path/to/chromium
 ```
 
+## The qq Book
+
+The site builds the book when the compiler checkout contains `docs/book/SUMMARY.json`. The manifest lists `parts` in number order. Each part has a `number`, a `title` and a `chapters` array of lowercase names such as `borrowing`. Put the introduction in `docs/book/README.md` and each chapter in `docs/book/<name>.md`. Use one level-one heading per file. Link to another chapter by its Markdown filename. Link to the specification or stability policy with `../../SPEC.md` or `../../STABILITY.md`.
+
+Mark qq listings with `qq run`, `qq test`, `qq check` or `qq expect-error: E130`. Add `playground` after `qq run` to offer a browser run. The site compiles and runs those listings with its WebAssembly compiler. Use a `svg diagram` fence for diagrams. Include a `viewBox` and a `title`. The renderer supports simple shapes and labels with the classes `node`, `accent`, `edge`, `label` and `note`.
+
+To check the book reader against the small fixture, use the compiler and source for the same release. From this directory, run
+
+```sh
+source=$(mktemp -d)
+git -C ../qq archive v0.8.21 | tar -x -C "$source"
+cp -R play/fixtures/book "$source/docs/book"
+npm run build -- "$source" ../qq-sdk/bin/qq
+node play/book.cjs /path/to/playwright chromium /path/to/chromium
+```
+
+The test follows links under the domain root and a project path. It also opens the offline files and runs a chapter listing in the playground. Use `firefox` in place of `chromium` to check that browser.
+
 ## Browser examples
 
 [Galaxy collision](https://qq-lang.com/galaxy/), [Ink tank](https://qq-lang.com/inks/), [High country](https://qq-lang.com/ridge/), [Beat studio](https://qq-lang.com/studio/) and [Ring flight](https://qq-lang.com/rings/) live in [showcase/](showcase/). Each page displays its source and offers a ZIP you can build offline.

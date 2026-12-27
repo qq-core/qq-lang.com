@@ -11,6 +11,7 @@ const {build, buildReader, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
+const {loadBook,bookList} = require('./src/book.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
 const {profileAvailable,profileGuide} = require('./src/guides.cjs')
@@ -72,6 +73,9 @@ const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'u
 const mark = read('brand/qq.svg')
 const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base64')
 
+const book = loadBook(root)
+const bookPages = new Map(Array.from(book?.byFile.values() || [], chapter=>[chapter.slug,chapter]))
+const pageRoute = slug => bookPages.get(slug)?.route || (slug === 'index' ? '' : slug+'/')
 const urls = []
 const descriptions = {
   index: 'A general-purpose language for coding agents. Try qq in your browser, see what the compiler checks and compare run times and source tokens.',
@@ -113,26 +117,31 @@ function save(file, contents) {
   if (file.startsWith('local-')) return
   if (file.endsWith('.html')) {
     const slug = file.slice(0,-5)
-    const route = slug === 'index' ? '' : slug+'/'
+    const chapter = bookPages.get(slug)
+    const route = pageRoute(slug)
     urls.push(origin + route)
     contents = contents.replace(/(data-src|src|href)="([\w-]+\.(?:css|js|svg|png|jpg))"/g, (_,attr,file) => attr+'="'+assetURL(file)+'"')
-    assert(Object.hasOwn(descriptions,slug), 'Missing page description for '+slug)
-    const description = html(descriptions[slug])
+    const summary = chapter?.number ? chapter.title+' from The qq Book.' : chapter
+      ? 'Read The qq Book chapter by chapter.' : descriptions[slug]
+    assert(summary,'Missing page description for '+slug)
+    const description = html(summary)
     const title = contents.match(/<title>(.*?)<\/title>/)[1]
     let image = origin+'share.png?v=summit'
     let alt = 'qq. A general-purpose language for coding agents. Cocoa the quokka plants the qq flag at the summit.'
     if (route) {
-      assert(Object.hasOwn(cards,slug), 'Missing link preview for '+slug)
-      const png = fs.readFileSync(path.join(__dirname,'brand/cards',slug+'.png'))
-      assert(png.readUInt32BE(16)===1200 && png.readUInt32BE(20)===630, 'Invalid preview size for '+slug)
+      const card = chapter ? 'docs' : slug
+      assert(Object.hasOwn(cards,card), 'Missing link preview for '+slug)
+      const png = fs.readFileSync(path.join(__dirname,'brand/cards',card+'.png'))
+      assert(png.readUInt32BE(16)===1200 && png.readUInt32BE(20)===630, 'Invalid preview size for '+card)
       fs.mkdirSync(path.join(site,route), {recursive:true})
-      fs.writeFileSync(path.join(site,route,'share.png'),png)
-      image = origin+route+'share.png?v='+hash('sha256',png).slice(0,12)
-      alt = html(cards[slug].join(' '))
+      if (!chapter) fs.writeFileSync(path.join(site,route,'share.png'),png)
+      image = origin+pageRoute(card)+'share.png?v='+hash('sha256',png).slice(0,12)
+      alt = html(cards[card].join(' '))
       file = route+'index.html'
-      contents = contents.replaceAll('href="#', 'href="'+route+'#')
+      contents = contents.replace(/(<a\b[^>]*?\s)href="#/g,'$1href="'+route+'#')
     }
-    contents = contents.replace('<head>', `<head><base href="${route ? '../' : './'}">
+    const base = '../'.repeat(route.split('/').length-1) || './'
+    contents = contents.replace('<head>', `<head><base href="${base}">
 <link rel="canonical" href="${origin}${route}">
 <meta name="description" content="${description}">
 <meta property="og:description" content="${description}">
@@ -146,7 +155,7 @@ function save(file, contents) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${image}">
 <meta name="twitter:image:alt" content="${alt}">`)
-    contents = contents.replace(/(href|action)="([\w-]+)\.html(?=["?#])/g, (_, attr, name) => attr+'="'+(name === 'index' ? './' : name+'/'))
+    contents = contents.replace(/(href|action)="([\w-]+)\.html(?=["?#])/g, (_, attr, name) => attr+'="'+(pageRoute(name) || './'))
   }
   fs.writeFileSync(path.join(site, file), contents)
 }
@@ -311,6 +320,7 @@ async function main() {
       'Expected a generated directory at '+target)
     fs.mkdirSync(path.join(dir,'skills','qq'),{recursive:true})
   }
+  const pages = docs(root, sourceLinks, origin, save, !releaseBuild, book)
   for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','ticket.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
@@ -332,22 +342,30 @@ async function main() {
   showcase.render({page,save,qq,root,html,stage,revision})
   const mod = await WebAssembly.compile(compiler)
   runtime(compiler,reader,diagnosticsUseBytes(mod))
-  const programs = {}
-  const buttons = []
-  for (const [name, [title,label,input,output]] of Object.entries(examples)) {
-    const source = read('src/'+name+'.qq').trimEnd()
+  function example(name,source,label,input,expected) {
     const result = run({compiler:mod,source,arg:input ?? undefined})
-    assert(result.ok, result.stderr)
-    assert.equal([result.stdout.trimEnd(),result.result].filter(Boolean).join('\n'),output,name)
+    assert(result.ok,name+': '+result.stderr)
+    const output = [result.stdout.trimEnd(),result.result].filter(Boolean).join('\n')
+    if (expected !== undefined) assert.equal(output,expected,name)
     const views = [1,2,3].map(style => {
       const {text,lines,mixed,paused,sites} = project(source,style)
-      assert(!mixed && !paused, name+' '+style)
-      return {text:text.trimEnd(),lines,words:readSpans(sites)}
+      assert(!paused && (!mixed || expected === undefined), name+' '+style)
+      return {text:text.trimEnd(),lines,words:readSpans(sites),...(mixed ? {mixed} : {})}
     })
-    programs[name] = {source,label,input,output,views}
+    return {source,label,input,output,views}
+  }
+  const programs = {}, buttons = []
+  for (const [name, [title,label,input,output]] of Object.entries(examples)) {
+    programs[name] = example(name,read('src/'+name+'.qq').trimEnd(),label,input,output)
     buttons.push(`<button data-example="${name}" aria-pressed="${name==='links'}">${title}</button>`)
   }
   save('programs.js','const programs='+JSON.stringify(programs)+'\n')
+  const bookScripts = []
+  if (book?.examples.size) {
+    const bookPrograms = Object.fromEntries(Array.from(book.examples,([name,source])=>[name,example(name,source,"",null)]))
+    save('book-programs.js','Object.assign(programs,'+JSON.stringify(bookPrograms)+')\n')
+    bookScripts.push('book-programs')
+  }
   const p = programs.links
   const {body,scores} = require('./src/benchmarks.cjs')({save,read,html,template,repo,origin,sourceRevision:revision,root,qq})
   for (const file of ['install.sh','install.ps1']) save(file,read('scripts/'+file,root))
@@ -390,7 +408,7 @@ async function main() {
     options:Object.entries(examples).map(([name,[title]])=>`<option value="${name}">${title}</option>`).join('')
   })
   page('index','The qq Programming Language','tabs-home',home,[...scripts,'prompt','ticket','tabs'])
-  page('play','Playground · qq','solo',playground(false),scripts)
+  page('play','Playground · qq','solo',playground(false),['highlight','programs',...bookScripts,'playground'])
   page('safety','Memory safety · qq','memory-page',ticket(false)+
     '<div class="wrap next-read"><a href="learn.html">Back to Learn</a> · <a href="guide.html#ownership-and-effects">Ownership and effects</a></div>',
     ['highlight','runtime','ticket'])
@@ -410,14 +428,14 @@ async function main() {
   const editorFormatters = editors.sdkFormatters
     ? '<p>The macOS and Linux SDKs include GDB and LLDB value formatters. <a href="editor.html#value-formatters">Load the scripts</a> to inspect qq values.</p>'
     : ''
-  const pages = docs(root, sourceLinks, origin, save, !releaseBuild)
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
       ...icons,sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
-      tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,editorFormatters,profileGuide:profile ? profileGuide(repo,version) : ''
+      tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,editorFormatters,profileGuide:profile ? profileGuide(repo,version) : '',
+      book:slug === 'docs' && book ? '\n'+bookList(book,'book-overview') : ''
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})
@@ -425,7 +443,7 @@ async function main() {
   // Source line numbers belong to the checkout that supplied the signatures.
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
   require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
-    agent,prompt,programs,editors,profile})
+    agent,prompt,programs,editors,profile,book,releaseBuild})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')
@@ -443,6 +461,7 @@ async function main() {
       throw error
     }
   }
+  if (book) console.log(book.chapters.length,"book chapters and",book.examples.size,"book playground examples checked")
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
 }
 main().catch(e => {console.error(e);process.exitCode=1})

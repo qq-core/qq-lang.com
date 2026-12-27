@@ -1,0 +1,196 @@
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const {pathToFileURL} = require('node:url')
+const siteServer = require('./site_server.cjs')
+
+const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
+const link = (parent,name) => parent.getByRole('link',{name,exact:true})
+const rail = (page,name) => page.getByRole('navigation',{name,exact:true})
+const chapterTree = page => rail(page,'Browse docs').locator('section').filter({
+  has:page.getByRole('heading',{name:'Book',exact:true})
+})
+const heading = (page,name) => page.getByRole('heading',{name,level:1,exact:true})
+const targetedHeading = (page,name) => page.getByRole('heading',{name,level:2,exact:true}).and(page.locator(':target'))
+const summary = (page,name) => page.locator('summary').filter({hasText:new RegExp('^'+name+'\\s*$')})
+const article = page => page.getByRole('article')
+const diagram = page => article(page).getByRole('img',{name:'A value moves to a new name',exact:true})
+const file = name => pathToFileURL(path.join(root,'out',name+'.html')).href
+const phone = {viewport:{width:375,height:820}}
+
+async function follow(page,target,url,keyboard = false) {
+  await target.waitFor()
+  await Promise.all([page.waitForURL(url),keyboard ? target.press('Enter') : target.click()])
+}
+
+async function references(page,ownership,reference,keyboard = false) {
+  await follow(page,link(article(page),'Move a value'),ownership+'#move-a-value',keyboard)
+  await page.locator('#move-a-value:target').waitFor()
+  await follow(page,link(article(page),'Supported targets'),reference+'#compilers--targets',keyboard)
+  await page.locator('#compilers--targets:target').waitFor()
+}
+
+async function playground(page,url,keyboard = false) {
+  const example = 'book-ownership-1'
+  await follow(page,link(article(page),'Open in playground'),url+'?example='+example,keyboard)
+  assert.equal(await page.locator('#programName').textContent(),example+'.qq')
+  assert.match(await page.getByRole('textbox',{name:'qq source'}).inputValue(),/\bmain\(\)/)
+  const initialStatus = await page.locator('#status').textContent()
+  const run = page.getByRole('button',{name:/^Run\b/})
+  if (keyboard) await run.press('Enter')
+  else await run.click()
+  // The example can include output from the build before Run is pressed.
+  await page.waitForFunction(initial => {
+    const status = document.getElementById('status').textContent
+    return status !== initial && !document.getElementById('run').classList.contains('busy')
+  },initialStatus,{timeout:15000})
+  assert.match(await page.locator('#status').textContent(),/^(Compile |Ran in this browser)/)
+  assert.equal((await page.getByRole('region',{name:'Output',exact:true}).textContent()).trim(),'7')
+}
+
+async function checkPage(browser,label,options,check) {
+  const page = await browser.newPage(options)
+  const errors = []
+  page.on('pageerror',error=>errors.push(error.message))
+  page.on('response',response=>{
+    const url = new URL(response.url())
+    if (url.hostname==='127.0.0.1' && response.status()>=400) errors.push(`${response.status()} ${url.pathname}`)
+  })
+  try {
+    await check(page)
+    assert.deepEqual(errors,[],label)
+    console.log('SITE_BOOK_OK '+label)
+  } finally { await page.close() }
+}
+
+async function hosted(browser,origin) {
+  const index = origin+'/book/', ownership = index+'ownership/', compilation = index+'compilation/'
+  await checkPage(browser,'hosted '+new URL(index).pathname,{viewport:{width:1366,height:900}},async page => {
+    await page.goto(origin+'/docs/')
+    const book = link(article(page),'The qq Book')
+    assert.equal(await book.count(),1,'Docs should link to The qq Book')
+    await follow(page,book,index)
+    await heading(page,'The qq Book').waitFor()
+    await follow(page,link(article(page),'Ownership'),ownership)
+    await heading(page,'Ownership').waitFor()
+    await diagram(page).waitFor()
+
+    const browse = chapterTree(page)
+    assert.equal(await link(browse,'The qq Book').evaluate(anchor=>anchor.href),index)
+    assert.equal(await link(browse,'Ownership').getAttribute('aria-current'),'page')
+    const contents = rail(page,'On this page')
+    await follow(page,link(contents,'Move a value'),ownership+'#move-a-value')
+    await page.locator('#move-a-value:target').waitFor()
+    for (const name of ['Main','Résumé']) {
+      const section = link(contents,name)
+      const url = new URL(await section.evaluate(anchor=>anchor.href))
+      assert.equal(url.pathname,new URL(ownership).pathname)
+      assert(url.hash,name+' needs a fragment link')
+      await follow(page,section,url.href)
+      await targetedHeading(page,name).waitFor()
+    }
+
+    await follow(page,link(browse,'Compilation'),compilation)
+    await heading(page,'Compilation').waitFor()
+    await follow(page,article(page).locator('a[rel="prev"]'),ownership)
+    await follow(page,article(page).locator('a[rel="next"]'),compilation)
+    await references(page,ownership,origin+'/reference/')
+    await page.goBack()
+    await page.waitForURL(ownership+'#move-a-value')
+    await playground(page,origin+'/play/')
+  })
+}
+
+async function keyboard(browser,index,ownership,compilation,reference) {
+  const label = new URL(index).protocol==='file:' ? 'offline keyboard' : 'hosted keyboard'
+  await checkPage(browser,label,phone,async page => {
+    await page.goto(index)
+    await follow(page,link(article(page),'Ownership'),ownership,true)
+    await heading(page,'Ownership').waitFor()
+    await diagram(page).waitFor()
+
+    async function fitsViewport() {
+      const overflow = await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)
+      assert.equal(overflow,false,'The chapter should fit a 375px viewport')
+    }
+    await fitsViewport()
+
+    const browse = summary(page,'Browse docs'), contents = summary(page,'On this page')
+    const next = link(chapterTree(page),'Compilation')
+    const move = link(rail(page,'On this page'),'Move a value')
+
+    async function escape(toggle,target) {
+      await target.waitFor({state:'hidden'})
+      await toggle.press('Enter')
+      await target.waitFor()
+      await fitsViewport()
+      await page.keyboard.press('Tab')
+      assert.equal(await page.locator(':focus').evaluate(el => el.matches('a') && !!el.closest('details.rail')),true)
+      await page.keyboard.press('Escape')
+      await target.waitFor({state:'hidden'})
+      assert.equal(await toggle.evaluate(el=>document.activeElement===el),true)
+    }
+
+    await escape(browse,next)
+    await browse.press('Enter')
+    await follow(page,next,compilation,true)
+    await heading(page,'Compilation').waitFor()
+    await follow(page,article(page).locator('a[rel="prev"]'),ownership,true)
+    await escape(contents,move)
+    await contents.press('Enter')
+    await follow(page,move,ownership+'#move-a-value',true)
+    await page.locator('#move-a-value:target').waitFor()
+    await move.waitFor({state:'hidden'})
+    if (reference) {
+      await follow(page,article(page).locator('a[rel="next"]'),compilation,true)
+      await references(page,ownership,reference,true)
+      await page.goBack()
+      await page.waitForURL(ownership+'#move-a-value')
+      await playground(page,file('play'),true)
+    }
+  })
+}
+
+async function explicitIndex(browser,origin) {
+  await checkPage(browser,'nested index with query',phone,async page => {
+    const chapter = origin+'/book/ownership/index.html?source=contents'
+    await page.goto(chapter)
+    const started = await page.evaluate(()=>performance.timeOrigin)
+    await summary(page,'On this page').press('Enter')
+    const address = new URL('#résumé',chapter).href
+    await follow(page,link(rail(page,'On this page'),'Résumé'),address,true)
+    await targetedHeading(page,'Résumé').waitFor()
+    assert.equal(await page.evaluate(()=>performance.timeOrigin),started)
+  })
+}
+
+async function serve(prefix,check) {
+  const server = siteServer(root)
+  if (prefix) server.prependListener('request',request=>{
+    request.url = request.url.startsWith(prefix+'/') ? request.url.slice(prefix.length) : '/outside-project'
+  })
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
+  try { await check(`http://127.0.0.1:${server.address().port}${prefix}`) }
+  finally { await new Promise(resolve=>server.close(resolve)) }
+}
+
+async function main() {
+  const playwright = require(process.argv[2] || 'playwright')
+  const engine = process.argv[3] || 'chromium'
+  assert(['chromium','firefox'].includes(engine),'Choose chromium or firefox')
+  const executablePath = process.argv[4]
+  const browser = await playwright[engine].launch(executablePath ? {executablePath} : {})
+  try {
+    console.log('Browser '+engine+' '+browser.version())
+    await serve('',async origin => {
+      await hosted(browser,origin)
+      await keyboard(browser,origin+'/book/',origin+'/book/ownership/',origin+'/book/compilation/')
+    })
+    await serve('/project',async origin => {
+      await hosted(browser,origin)
+      await explicitIndex(browser,origin)
+    })
+    await keyboard(browser,file('book'),file('book-ownership'),file('book-compilation'),file('reference'))
+  } finally { await browser.close() }
+}
+
+if (require.main === module) main().catch(error=>{console.error(error);process.exitCode=1})

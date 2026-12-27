@@ -43,8 +43,12 @@ if (disclosures.length) {
   addEventListener('pagehide',rememberSections)
   rememberSections()
 }
+function fragmentId(hash){
+  try{return decodeURIComponent(hash.slice(1))}
+  catch{return hash.slice(1)}
+}
 function revealSection(){
-  const target=document.getElementById(location.hash.slice(1))
+  const target=document.getElementById(fragmentId(location.hash))
   if(!target||target.closest('#modules'))return
   const closed='article details:not([open])'
   let fold=target.closest(closed)
@@ -83,7 +87,7 @@ if(terrain?.dataset.src && window.DecompressionStream){
 }
 
 const sections=Array.from(document.querySelectorAll('.contents a'),link=>({
-  link,heading:document.getElementById(link.hash.slice(1))
+  link,heading:document.getElementById(fragmentId(link.hash))
 }))
 if(sections.length){
   let active
