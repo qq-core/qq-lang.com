@@ -25,7 +25,7 @@ To build from the `v0.8.20` tag with the published SDK, check out [reader revisi
 npm run build -- ../qq-v0.8.20 ../qq-sdk/bin/qq ../qq-reader
 ```
 
-The Learn page and installation guide share the command templates. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
+The Learn page and installation guide share the command templates. The profiling guide needs the matching Git tag and a compiler that supports `qq profile`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
 Each successful build replaces `out/` and `public/`. Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
 

@@ -13,6 +13,7 @@ const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks} = require('./src/github_links.cjs')
+const {profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
@@ -156,6 +157,7 @@ const number = execFileSync(qq,['--version'], {
 const version = 'v'+number
 const revision = fs.existsSync(path.join(root,'.git'))
   ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
+const profile = profileAvailable(root,revision,version,qq)
 const guide = read('llms.txt',root)
 assert.equal(guide.split('\n',1)[0], '# qq '+version)
 for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
@@ -309,7 +311,7 @@ async function main() {
   save('OFL.txt',read('brand/ibmplexmono-OFL.txt'))
   save('LICENSE.txt',read('LICENSE'))
 
-  const {compiler, flame, orbit, ui, wave} = build(root, qq, header, icons.arrow)
+  const {compiler, flame, orbit, ui, wave} = build(root, qq, header, icons.arrow, profile)
   save('flame.html',flame)
   save('orbit.html',orbit)
   save('ui.html',ui)
@@ -397,14 +399,14 @@ async function main() {
       ...icons,sample:highlight(p.source), version,number,repo,setup,starter,downloads,checksums,vsix,
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
-      tag:sourceLinks.blob,release,editorPackages,editorDebug
+      tag:sourceLinks.blob,release,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : ''
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})
   }
   // Source line numbers belong to the checkout that supplied the signatures.
   pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
-  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,agent,prompt,programs,editors})
+  require('./src/docs.cjs').render(pages,{header,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,agent,prompt,programs,editors,profile})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

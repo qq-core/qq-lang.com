@@ -24,7 +24,7 @@ export function buildReader(view, qq, stage) {
   return compile(view, qq, stage, 'view')
 }
 
-export function build(repo, qq, header, arrow) {
+export function build(repo, qq, header, arrow, profile) {
   // All compiler inputs, including the generated SDK module, stay in a temporary tree.
   const stage = mkdtempSync(join(tmpdir(), 'qq-play-'))
   try {
@@ -61,12 +61,13 @@ ${rows.join('\n')}
       const wasm = compile(repo, qq, stage, file, source, release)
       const asset = name => readFileSync(join(stage, file, name), 'utf8')
       const runtime = asset('qq_web.js').replaceAll('./app.wasm', 'data:application/wasm;base64,' + wasm.toString('base64'))
+      const capture = file === 'graph' && profile ? '<a href="docs.html#profile">Record stacks</a>' : ''
       const page = asset('index.html')
         .replace(/<title>[^<]*<\/title>/, '<title>' + title + ' · qq</title><link rel="icon" href="qq.svg" type="image/svg+xml">')
         .replace(/<style>[\s\S]*?<\/style>/, '<meta name="theme-color" content="#fffaf0"><script src="site.js"></script><link rel="stylesheet" href="site.css">')
         .replace('</head>', '<link rel="stylesheet" href="demos.css"></head>')
         .replace('<body>', () => `<body class="example-app ${file==='graph'?'flame':file}-app">${header}
-          <div class="back"><a href="examples.html">${arrow} Examples</a><a href="${link}">Build instructions ${arrow}</a></div>`)
+          <div class="back"><a href="examples.html">${arrow} Examples</a>${capture}<a href="${link}">Build instructions ${arrow}</a></div>`)
         .replace('<script type="module" src="./qq_web.js">', () => '<script type="module">' + runtime)
       if (!page.includes('data:application/wasm')) throw Error('Cannot inline the generated WebAssembly module.')
       if (runtime.includes('./app.wasm')) throw Error('Cannot inline every generated WebAssembly URL.')

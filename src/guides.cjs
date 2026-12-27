@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict')
+const {spawnSync} = require('node:child_process')
+const {sourcePaths} = require('./github_links.cjs')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {packageSections,debugLink} = require('./editor-integrations.cjs')
@@ -112,6 +114,28 @@ ${fold('extension-test','Test the extension',`<p>From <code>editors/vscode</code
 </div>`
 }
 
+const profileDocs = 'bench/qq_profile/README.md'
+
+function profileAvailable(root,revision,version,qq) {
+  // An archive can contain newer source while the compiler still reports the old version.
+  if (revision === version) return false
+  const has = sourcePaths(root,revision,version,false)
+  const ref = 'refs/tags/'+version
+  return ['selfhost/src/cli_profile.qq',profileDocs].every(file => has(ref,file.split('/'),'blob')) &&
+    spawnSync(qq,['profile','--help'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
+}
+
+function profileGuide(repo,version) {
+  return fold('profile','Profile a program',`<p>On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples CPU time. Use a CPU-heavy run to collect samples. Replace <code>app.qq</code> with your entry file. Put its arguments after <code>--</code>.</p>
+${cmd(`out=$(mktemp -d)
+qq profile --save "$out/run.json" app.qq &amp;&amp;
+qq profile --report "$out/run.json" --folded "$out/stacks.folded" &amp;&amp;
+cat "$out/stacks.folded"`)}
+<p>The profiler runs your program once. A run that ends before the first sample leaves no capture to open.</p>
+<p>Paste <code>stacks.folded</code> into the <a href="flame.html">flame graph</a>. It accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
+<p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
+}
+
 function guide({sections}) {
  const parser=cmd(highlight(sample(sections,'write-and-test-a-program','qq')))
  const rest=sections.slice(1).filter(s=>s.id!=='write-and-test-a-program')
@@ -137,13 +161,14 @@ function contributing({sections}) {
     'Start with a Rust toolchain that supports the 2024 edition. The bootstrap compiler has no external Rust dependencies. Install Clang for C builds. To write a program, you can <a href="install.html">install qq</a> directly.') +
     '<p><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">qq logos and illustrations</a></p>'
 }
-function reference({sections},{editors}) {
+function reference({sections},{editors,profile}) {
   return article(sections, 'Language reference',
-    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors))
+    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors) +
+    (profile ? ' <a href="docs.html#profile">Profile a program</a> on Linux.' : ''))
 }
 function stability({sections}) {
   return article(sections, 'What’s stable in qq',
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,editor,guide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {agents,editor,guide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

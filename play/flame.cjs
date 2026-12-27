@@ -17,6 +17,11 @@ module.exports = async function flame(browser,origin) {
     try {
       await page.goto(url)
       await page.waitForFunction(()=>document.getElementById('status')?.textContent.includes('Samples 1000'))
+      const links = await page.locator('.back > a').evaluateAll(els => els.map(e => ({text:e.textContent.trim(),href:e.href})))
+      const capture = links.find(link => link.text==='Record stacks')
+      assert.equal(links.length,capture ? 3 : 2)
+      if (capture) assert(capture.href.endsWith('docs/#profile')||capture.href.endsWith('docs.html#profile'),capture.href)
+      assert(links.at(-1).href.endsWith('examples'+(url.startsWith('file:')?'.html':'/')+'#draw-a-flame-graph-in-the-browser'))
       const input = page.locator('#stacks')
       const sample = await input.inputValue()
       const bar = await page.locator('#bar1').elementHandle()
@@ -92,8 +97,16 @@ module.exports = async function flame(browser,origin) {
       await page.keyboard.press('Tab')
       assert.equal(await page.evaluate(()=>document.activeElement.id),'bar1')
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+      if (capture) {
+        await page.getByRole('link',{name:'Record stacks',exact:true}).click()
+        assert.equal(new URL(page.url()).hash,'#profile')
+        const guide = page.locator('details#profile')
+        const graph = guide.getByRole('link',{name:'flame graph',exact:true})
+        await graph.waitFor()
+        assert.equal(await graph.evaluate(link=>link.href),url)
+      }
       assert.deepEqual(errors,[])
-      console.log(`SITE_FLAME_OK width=${width} offline=${url.startsWith('file:')}`)
+      console.log(`SITE_FLAME_OK width=${width} offline=${url.startsWith('file:')} profile=${!!capture}`)
     } finally { await page.close() }
   }
 }

@@ -75,3 +75,29 @@ test('editor instructions use the exact release in an archive and a checkout',t 
   git('update-ref','refs/tags/'+release,revision)
   assert.deepEqual(releaseEditors(source,revision,release),known)
 })
+
+test('profiling instructions require a matching Git tag and a working command',t => {
+  const {source} = fixture(t)
+  const {profileAvailable} = require('../src/guides.cjs')
+  const version = 'v0.8.20'
+  const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
+  const fakeQQ = path.join(source,'qq')
+  fs.writeFileSync(fakeQQ,'#!/bin/sh\ntest "$*" = "profile --help"\n',{mode:0o755})
+  git('init','-q')
+  git('add','std')
+  const snapshot = () => git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',git('write-tree'),'-m','Fixture')
+  git('update-ref','refs/tags/'+version,snapshot())
+  for (const file of ['selfhost/src/cli_profile.qq','bench/qq_profile/README.md']) {
+    const target = path.join(source,file)
+    fs.mkdirSync(path.dirname(target),{recursive:true})
+    fs.writeFileSync(target,'')
+  }
+  git('add','selfhost','bench')
+  const revision = snapshot()
+  assert.equal(profileAvailable(source,revision,version,fakeQQ),false)
+  assert.equal(profileAvailable(source,version,version,fakeQQ),false)
+  git('update-ref','refs/tags/'+version,revision)
+  assert.equal(profileAvailable(source,revision,version,fakeQQ),true)
+  fs.writeFileSync(fakeQQ,'#!/bin/sh\nexit 1\n')
+  assert.equal(profileAvailable(source,revision,version,fakeQQ),false)
+})
