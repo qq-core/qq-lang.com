@@ -19,6 +19,8 @@ The build checks the SDK version, runs the examples in WebAssembly and checks al
 
 The build uses the first checkout for documentation, source links and both installers. It also uses that checkout for the reader sources and JavaScript adapter unless you pass a separate reader checkout as the third argument. The same compiler builds the playground and reader. The reader must link translated words back to qq source.
 
+Open `out/index.html` for an offline preview. To try clean URLs, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory preview` and open `http://127.0.0.1:8080/`. A preview build leaves `public/` alone.
+
 To build the release site, check out a [published tag](https://github.com/qq-core/qq/releases) in `../qq-release`. Check that release's SDK archive against its `SHA256SUMS.txt` and unpack the SDK in `../qq-sdk`.
 
 ```sh
@@ -29,7 +31,7 @@ The release command requires a clean checkout of the tag reported by `qq --versi
 
 Learn and Install share the installer commands. Learn walks you through your first project. Install covers updates and downloads. The optional editor and profiling guides need the matching Git tag. Builds without the tag print a warning and leave those instructions out. The profiling guide checks `qq profile --help` and the debug adapter guide checks `qq help dap`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
-Each successful build replaces `out/` and `public/`. Open `out/index.html` directly for an offline preview. To check clean URLs over HTTP, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/`. Serve only `public/` on a static host. Relative links work under a domain root or a GitHub Pages project path.
+The release build replaces `out/` and `public/`. Publish only the `public/` directory from a successful release build. Relative links work under a domain root or a GitHub Pages project path.
 
 If a build publishes `compiler-characters.wasm`, keep the previous `compiler.wasm` at the same URL on the host. A tab opened before the update can still ask for it the first time you press Run.
 

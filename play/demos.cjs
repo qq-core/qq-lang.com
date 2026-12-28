@@ -207,7 +207,7 @@ async function benchmarks(page, origin) {
   let terrainRequests = 0
   const countTerrain = r => { if (new URL(r.url()).pathname.endsWith('/terrain.js')) terrainRequests++ }
   page.on('request',countTerrain)
-  const snapshot = JSON.parse(fs.readFileSync(path.join(root,'public/results.json'),'utf8'))
+  const snapshot = JSON.parse(fs.readFileSync(path.join(root,server.hosted,'results.json'),'utf8'))
   const labels = ['qq','Rust','Go','Python']
   const jobs = ['reports','stacks','terrain']
   const count = n=>n.toLocaleString('en-US')
@@ -257,7 +257,7 @@ async function benchmarks(page, origin) {
   page.off('request',countTerrain)
   await page.locator('#terrain-map').press('ArrowUp')
   assert((await page.textContent('#route')).startsWith('('+(snapshot.width-1)+', '+(snapshot.height-2)+')'))
-  await require('./agent_trials.cjs')(page,path.join(root,'public'))
+  await require('./agent_trials.cjs')(page,path.join(root,server.hosted))
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 }
 
@@ -353,9 +353,10 @@ async function lessons(page, origin) {
 
 // The agent guides can be downloaded separately from the site and checkout.
 function checkGuideLinks() {
-  for (const dir of ['public','out']) {
+  for (const dir of [server.hosted,'out']) {
     for (const file of ['ai.txt','llms.txt','skills/qq/SKILL.md']) {
       const text = fs.readFileSync(path.join(root,dir,file),'utf8')
+      assert.equal(text.includes('This preview documents '),server.hosted === 'preview',dir+'/'+file)
       for (const [,href] of text.matchAll(/\[[^\]\n]+\]\(([^)\s]+)\)/g)) {
         assert(href.startsWith('#') || URL.canParse(href), dir+'/'+file+' needs an absolute link for '+href)
       }
@@ -482,7 +483,7 @@ async function main() {
     assert.equal(await page.locator('article a[href="orbit/"]').count(),1)
     assert.equal(await page.locator('article a[href="ui/"]').count(),1)
     assert.equal(await page.locator('article a[href="wave/"]').count(),1)
-    const map = fs.readFileSync(path.join(root,'public/sitemap.xml'),'utf8')
+    const map = fs.readFileSync(path.join(root,server.hosted,'sitemap.xml'),'utf8')
     await checkSections(page,map)
     for (const name of ['orbit','ui','wave','learn','tour','download','editor','play','benchmarks']) {
       assert(map.includes('https://qq-lang.com/'+name+'/'))

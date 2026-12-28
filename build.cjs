@@ -20,7 +20,7 @@ const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integratio
 // comes from the compiler checkout and some files bypass save().
 const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[s](?:cfg[234]|tage3)|@[s]cfg|[m]odern|[m]ir|[b]randex|@[v]iew(?![-_])|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[m]3[ab]|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_(?:sub|ops))?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
 const splitRow = /\bqq(?:\s*\(\s*|\s+)(?:direct\b|native\b|c11(?:\s*\+\s*clang)?\b)|\bqq['’]s?\s+(?:direct|native|c11)\b|\bqq[-_](?:direct|native|targets)\b|\bdirectMs\b|--target\s+both\b|\b(?:direct|native)\s+(?:and|vs\.?|versus)\s+(?:native|c11|clang)\b|\bboth\s+qq\s+(?:builds?|backends?)\b/i
-const ignored = new Set(['.git','.proof','node_modules','out','public','logs','proof','tmp','__pycache__','.DS_Store'])
+const ignored = new Set(['.git','.proof','node_modules','out','preview','public','logs','proof','tmp','__pycache__','.DS_Store'])
 function checkCopy(file, text) {
   // Short codes can occur by chance in embedded programs and compressed terrain.
   const copy = text.replace(/(?:;base64,|decodeBytes\(['"]|bytes:['"])[A-Za-z0-9+/]{128,}={0,2}/g,' ')
@@ -302,7 +302,32 @@ const tmp = path.join(__dirname,'tmp')
 fs.mkdirSync(tmp,{recursive:true})
 const stage = fs.mkdtempSync(path.join(tmp,'build-'))
 const out = path.join(stage,'out')
-const site = path.join(stage,'public')
+const site = path.join(stage,releaseBuild ? 'public' : 'preview')
+let keepStage = false
+function replaceOutputs(outputs) {
+  const moves = []
+  function move(from,to) {
+    fs.renameSync(from,to)
+    moves.push([from,to])
+  }
+  try {
+    for (const [dir,target] of outputs) {
+      if (fs.existsSync(target)) move(target,dir+'.old')
+      move(dir,target)
+    }
+  } catch (error) {
+    // Restore the offline and HTTP copies together, including the preview marker.
+    const errors = [error]
+    for (const [from,to] of moves.reverse()) {
+      try { fs.renameSync(to,from) } catch (undo) { errors.push(undo) }
+    }
+    if (errors.length > 1) {
+      keepStage = true
+      throw new AggregateError(errors,'Could not restore all outputs. Check the saved files in '+stage)
+    }
+    throw error
+  }
+}
 async function main() {
   const reader = buildReader(view,qq,stage)
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader)
@@ -314,6 +339,8 @@ async function main() {
       'Expected a generated directory at '+target)
     fs.mkdirSync(path.join(dir,'skills','qq'),{recursive:true})
   }
+  // Pair the offline tests with this build when both HTTP directories exist.
+  if (!releaseBuild) fs.writeFileSync(path.join(out,'.preview'),'')
   const pages = docs(root, sourceLinks, origin, save, !releaseBuild)
   for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','ticket.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))
@@ -440,15 +467,9 @@ async function main() {
   checkTree(out)
   const links = checkGitHubLinks(site,root,revision,version) + checkGitHubLinks(out,root,revision,version)
   assert(links > 0, 'No qq GitHub links checked')
-  for (const [dir,target] of outputs) {
-    if (fs.existsSync(target)) fs.renameSync(target,dir+'.old')
-    try { fs.renameSync(dir,target) }
-    catch (error) {
-      if (fs.existsSync(dir+'.old')) fs.renameSync(dir+'.old',target)
-      throw error
-    }
-  }
+  replaceOutputs(outputs)
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
+  console.log('Open out/index.html or serve '+path.basename(site)+'/ over HTTP.')
 }
 main().catch(e => {console.error(e);process.exitCode=1})
-  .finally(()=>fs.rmSync(stage,{recursive:true,force:true}))
+  .finally(()=>{ if (!keepStage) fs.rmSync(stage,{recursive:true,force:true}) })
