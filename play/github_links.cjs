@@ -51,9 +51,10 @@ test('a source archive checks the release it contains',t => {
   assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
 })
 
-test('preview notices preserve downloaded guide headings and skill metadata',t => {
+test('the Language Guide renders independently of the downloadable cheatsheet',t => {
   const {source} = fixture(t)
   const {docs} = require('../src/markdown.cjs')
+  const {guide} = require('../src/guides.cjs')
   const guides = ['ai.txt','llms.txt','skills/qq/SKILL.md']
   const frontmatter = '---\r\nname: qq\r\n# Skill metadata\r\n---\r\n\r\n'
   const body = 'Use the same SDK as your project.'
@@ -67,7 +68,11 @@ test('preview notices preserve downloaded guide headings and skill metadata',t =
   const build = preview => {
     const saved = new Map()
     const pages = docs(source,{},'https://qq-lang.com/',(file,text)=>saved.set(file,text),preview)
-    return {saved,notice:pages.find(page=>page.slug==='guide').notice}
+    const page = pages.find(page=>page.slug==='guide')
+    const walkthrough = guide(page,{html:String,version:'v0.8.21'})
+    assert.match(walkthrough,/<figcaption>Listing 1[.] Read one timing from a log<\/figcaption>/)
+    assert(!walkthrough.includes(body),'Cheatsheet prose does not appear in the Language Guide')
+    return {saved,notice:page.notice}
   }
   const release = build(false), preview = build(true)
   assert.equal(release.notice,'')

@@ -43,7 +43,7 @@ node play/demos.cjs /path/to/playwright /path/to/chromium
 
 ## Language guide
 
-The [guide](https://qq-lang.com/guide/) uses the parser from the compiler’s `ai.txt`. The explanations, worked examples and exercises live in `src/language-guide.cjs` and `src/ownership-guide.cjs`. To check the examples and the compiler messages, use the compiler and `std/` from one SDK. After building the site, check the rendered listings and links in a browser.
+The [Language Guide](https://qq-lang.com/guide/) keeps its listings and exercises in `src/language-guide.cjs` and `src/ownership-guide.cjs`. The site publishes `ai.txt` separately as a plain-text cheatsheet. To check the examples and compiler messages, use the compiler and `std/` from one SDK. After building the site, check the rendered listings and links in a browser.
 
 ```sh
 node play/ownership-guide.cjs ../qq-sdk/bin/qq ../qq-sdk/std
