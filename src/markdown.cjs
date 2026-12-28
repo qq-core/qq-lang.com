@@ -122,7 +122,12 @@ function docs(repo, sources, origin, save, preview) {
         }
       },
     })
-    const text = fs.readFileSync(path.join(repo, file), "utf8")
+    let text = fs.readFileSync(path.join(repo, file), "utf8")
+    // Older tags list a second, compiler-specific test next to the public test runner.
+    if (slug === "stability") text = text.replace(
+      /^(\| Implicit cleanup effect checking \| `Evolving` \| )`bench\/test_\w+_drop_effects\.py`, (`bench\/safety_matrix\.py` \|)$/m, "$1$2")
+    // The released guide lists features that were already in the preceding tag.
+    if (slug === "agents") text = text.replace(/^Version 0\.8\.23 added (?=`qq dap` Linux debugging )/m, "Version 0.8.23 includes ")
     const plain = file.endsWith(".txt")
     const notice = plain ? previewNotice : ""
     const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [Coding agent trials](${origin}benchmarks/#agents)\n` : ""

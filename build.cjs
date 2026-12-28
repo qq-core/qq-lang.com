@@ -18,7 +18,7 @@ const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integratio
 
 // Check the source, including this file, and the two finished trees. Some text
 // comes from the compiler checkout and some files bypass save().
-const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[s](?:cfg[234]|tage3)|@[s]cfg|[m]odern|[m]ir|[b]randex|@[v]iew(?![-_])|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[m]3[ab]|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_(?:sub|ops))?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
+const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[s](?:cfg\d*|tage3)|[m]odern|[m]ir|[b]randex|@[v]iew(?![-_])|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[m]3[ab]|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_(?:sub|ops))?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
 const splitRow = /\bqq(?:\s*\(\s*|\s+)(?:direct\b|native\b|c11(?:\s*\+\s*clang)?\b)|\bqq['’]s?\s+(?:direct|native|c11)\b|\bqq[-_](?:direct|native|targets)\b|\bdirectMs\b|--target\s+both\b|\b(?:direct|native)\s+(?:and|vs\.?|versus)\s+(?:native|c11|clang)\b|\bboth\s+qq\s+(?:builds?|backends?)\b/i
 const ignored = new Set(['.git','.proof','node_modules','out','preview','public','logs','proof','tmp','__pycache__','.DS_Store'])
 function checkCopy(file, text) {
@@ -277,7 +277,8 @@ function runtime(compiler, reader, byteColumns) {
   // Older pages can still ask for the byte-column compiler at its original URL.
   const compilerFile = byteColumns ? 'compiler.wasm' : 'compiler-characters.wasm'
   save(compilerFile, compiler)
-  save('worker.js', worker)
+  // Keep the worker URL used by older tabs paired with their compiler.
+  save('run-worker.js', worker)
   // Offline previews cannot fetch file URLs. Load the fallback only on first use.
   save('local-compiler.js', `window.localCompiler={bytes:"${compiler.toString('base64')}",worker:${JSON.stringify(worker)}}\n`)
   const readerSource = read('editors/vscode/reading/reader.js',view)
@@ -290,8 +291,11 @@ function runtime(compiler, reader, byteColumns) {
   save('read-worker.js',script)
   save('reader.wasm',reader)
   save('local-reader.js', `window.localReader={bytes:"${reader.toString('base64')}",worker:${JSON.stringify(script)}}\n`)
-  const lazy = ['worker.js','reader.wasm','read-worker.js','dead-shift.js']
-  const files = {'compiler.wasm':assetURL(compilerFile),...Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))}
+  const lazy = ['reader.wasm','read-worker.js','dead-shift.js']
+  const files = {
+    'compiler.wasm':assetURL(compilerFile), 'worker.js':assetURL('run-worker.js'),
+    ...Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))
+  }
   const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+read('src/runner.js')+'\n'+read('src/runtime.js')
   save('runtime.js',runtime)
   save('playground.js',runtime+'\n'+read('src/draft.js')+'\n'+read('src/editor-positions.js')+'\n'+read('src/playground.js'))

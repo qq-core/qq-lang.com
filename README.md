@@ -33,7 +33,7 @@ Learn and Install share the installer commands. Learn walks you through your fir
 
 The release build replaces `out/` and `public/`. Publish only the `public/` directory from a successful release build. Relative links work under a domain root or a GitHub Pages project path.
 
-If a build publishes `compiler-characters.wasm`, keep the previous `compiler.wasm` at the same URL on the host. A tab opened before the update can still ask for it the first time you press Run.
+If the build produces `compiler-characters.wasm` and `run-worker.js`, copy the live site’s `compiler.wasm` and `worker.js` into `public/` before you publish. Keep both files unchanged at their original URLs. A tab opened before the update can still ask for them the first time you press Run.
 
 The [flame graph](https://qq-lang.com/flame/), [orbit lab](https://qq-lang.com/orbit/), [reflected UI](https://qq-lang.com/ui/) and [audio waveform](https://qq-lang.com/wave/) come from the compiler examples. Each HTML file embeds the demo’s Wasm and runtime.
 

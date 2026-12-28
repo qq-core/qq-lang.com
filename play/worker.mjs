@@ -132,11 +132,8 @@ export function run({compiler, source, arg}) {
       ? compiler : new WebAssembly.Module(boundMemory(new Uint8Array(compiler)))
     const start = performance.now()
     {
-      // Select the normal check if a cached compiler still asks for a mode.
-      const checkOnly = false
       const cc = instance(mod, {
         ...io(() => cc.memory),
-        scfg() { return Number(checkOnly) },
         file_count() { return inputs.length },
         source(id, p, cap) {
           const src = inputs[id]
