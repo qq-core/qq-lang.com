@@ -103,7 +103,11 @@ ${editors.sdkFormatters ? '<p>On macOS and Linux, the default install puts the f
 ${editors.sdkFormatters && version === 'v0.8.21' ? '<p>If you upgraded from v0.8.20 to v0.8.21 on Linux and the formatters are missing, run <code>qq update --version 0.8.21</code> with the new compiler. For a custom install directory, use its <code>bin/qq</code>.</p>' : ''}
 <p>To get them from source, copy <code>qq_debug.py</code>, <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="${repo}/tree/${version}/editors/vscode">release source</a> into one directory.</p>
 <p>Build with <code>-g -O0</code>. Optimised builds can leave local values unavailable.</p>
-<p>Use a debugger with Python support. In GDB run <code>source /path/to/qq_gdb.py</code>. In LLDB run <code>command script import /path/to/qq_lldb.py</code>.</p>
+<p>Use a debugger with Python support. Replace <code>/path/to</code> with the directory that holds the formatter files.</p>
+<p>Inside GDB, run this command.</p>
+${cmd('source /path/to/qq_gdb.py')}
+<p>Inside LLDB, keep the quotes around the path so it can contain spaces.</p>
+${cmd('command script import "/path/to/qq_lldb.py"')}
 <p>The formatters show strings, vectors, slices, optionals, maps and the active payload of a tagged enum.</p>` : ''}
 ${editors.vscodeDebug ? `<h3 id="vscode-debug">Debug a file or test in VS Code</h3>
 ${dapSetup}
