@@ -174,10 +174,15 @@ async function currentGuide(browser, origin) {
         const current = page.locator('#navbar a[aria-current]')
         assert.deepEqual(await current.allTextContents(),[label],value)
         assert.equal(await current.getAttribute('aria-current'),state,value)
+        if (route === 'learn') {
+          for (const name of ['Try an example','Build a project']) {
+            assert.equal(await page.getByRole('complementary',{name,exact:true}).count(),1,value+' '+name)
+          }
+        }
       }
     }
   } finally { await page.close() }
-  console.log('SITE_CURRENT_GUIDE_OK main navigation marks the active guide without scripts')
+  console.log('SITE_CURRENT_GUIDE_OK active navigation and named Learn landmarks without scripts')
 }
 
 async function docsHistory(browser, origin) {
