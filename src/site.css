@@ -38,6 +38,10 @@ h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.022em}
 h3{font-size:22px}
 .wrap{width:min(1190px,100% - 2 * var(--pad));margin-inline:auto}
 .wrap>*{min-width:0}
+.ownership{background:var(--tint);border-inline-start:3px solid var(--fill);padding:1px 18px}
+.wrap.ownership{margin-bottom:var(--gap);padding-block:16px;display:grid;grid-template-columns:3fr 2fr;gap:var(--gap)}
+.aperture:has(#benchmarks[hidden]) + .ownership,.expanded .wrap.ownership{display:none}
+@media(max-width:760px){.wrap.ownership{grid-template-columns:1fr;gap:12px}}
 .skip{position:absolute;top:-100px;left:16px;padding:10px;background:var(--fill);color:var(--inverse);z-index:20}
 .skip:focus{top:10px}
 .nav .wrap,.brand,nav,.icon,.styles{display:flex;align-items:center}

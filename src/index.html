@@ -38,3 +38,7 @@
     <div class="showcase"><!--showcase--></div>
   </section>
 </div>
+<aside class="wrap ownership" aria-label="Ownership in qq">
+  <p><strong>Borrowing a name.</strong> You can read a passenger’s name without copying it or writing lifetime annotations. If you build the name in a local buffer, <a href="guide.html#returned-view">return the buffer</a>. qq frees buffers you still own when you leave a scope.</p>
+  <p><strong>Sharing work.</strong> Even a <a href="guide.html#concurrency-and-send-sync">scoped worker</a> needs a <code>Send</code> input. For <a href="library.html#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
+</aside>

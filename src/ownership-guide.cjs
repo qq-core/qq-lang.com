@@ -137,8 +137,11 @@ function ownershipGuide(listing) {
   const links = topics.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')
   const title = i => `<h3 id="${topics[i][0]}">${topics[i][1]}</h3>`
   return `<section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
-<p>You can lend bytes without copying them. qq checks where the view comes from and whether it stays valid while you use it. If you hand off an owner, the recipient takes over cleanup. A worker can only take values that are safe to send to another thread.</p>
-<p>Let’s try this with a passenger’s name. Save each example in turn as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<aside class="ownership" aria-label="Who owns the name?">
+<p>Suppose you want to print a passenger’s name. Borrow a view of the bytes. You don’t need to copy them or write lifetime annotations. You can return the view only if qq can tell the bytes will stay alive. If you made the buffer inside the function, <a href="#returned-view">return the buffer</a> instead.</p>
+<p>qq frees the buffers you still own when you leave a scope. To <a href="#sent-view">hand the name to a worker</a>, move the buffer. Even a scoped worker needs a <code>Send</code> input. For <a href="library.html#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
+</aside>
+<p>Save each example in turn as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics">${links}</nav>
 ${title(0)}
 <p>The buffer owns the bytes in <code>Cocoa</code>. The line <code>view str=buf</code> lets you read those bytes without copying them.</p>

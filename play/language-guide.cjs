@@ -53,6 +53,18 @@ async function inspectTaskSearch(page,route) {
   console.log(results+' offers task search help and preserves the query on Back')
 }
 
+async function inspectOwnership(page,origin,guide) {
+  await page.goto(origin ? origin+'/' : file('index'))
+  const home = page.getByRole('complementary',{name:'Ownership in qq'})
+  await home.getByRole('link',{name:'return the buffer'}).press('Enter')
+  await page.waitForURL(guide+'#returned-view')
+  await page.locator('#returned-view[open]:target').getByText(changes['returned-view'].error,{exact:true}).waitFor()
+  const intro = page.getByRole('complementary',{name:'Who owns the name?'})
+  await intro.getByRole('link',{name:'hand the name to a worker'}).press('Enter')
+  await page.waitForURL(guide+'#sent-view')
+  await page.locator('#sent-view[open]:target').getByText(changes['sent-view'].error,{exact:true}).waitFor()
+}
+
 async function inspect(browser,origin) {
   const route = name => origin ? origin+'/'+name+'/' : file(name)
   const guide = route('guide')
@@ -65,6 +77,7 @@ async function inspect(browser,origin) {
     await page.addInitScript(()=>{
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})
     })
+    await inspectOwnership(page,origin,guide)
     await inspectTaskSearch(page,route)
     await inspectLookup(page,route)
     await page.goto(route('docs'))
