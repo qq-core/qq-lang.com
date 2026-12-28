@@ -96,17 +96,27 @@ async function checkPage(browser,label,options,check) {
   } finally { await page.close() }
 }
 
-async function currentChapterInView(page) {
-  const current = chapterTree(page).locator('a[aria-current="page"]')
-  const {contained,scroll} = await current.evaluate(async anchor=>{
-    await document.fonts.ready
+async function currentChapterInView(page,compact = false) {
+  const toggle = summary(page,'Browse docs')
+  if (compact) await toggle.press('Enter')
+  await page.waitForFunction(isCompact=>{
+    const anchor = document.querySelector('.book-group a[aria-current="page"]')
+    if (!anchor || document.fonts.status !== 'loaded') return false
+    const list = anchor.closest(isCompact ? '[role="navigation"]' : '.rail')
     const row = anchor.getBoundingClientRect()
-    const rail = anchor.closest('.rail')
-    const top = rail.getBoundingClientRect().top
-    return {contained:row.top>=top && row.bottom<=Math.min(innerHeight,top+rail.clientHeight),scroll:scrollY}
-  })
-  assert(contained,'The current Book page should be visible in Browse docs')
-  assert.equal(scroll,0,'Opening a Book page should leave the article at the top')
+    const top = list.getBoundingClientRect().top
+    return row.height>0 && row.top>=top && row.bottom<=Math.min(innerHeight,top+list.clientHeight)
+  },compact,{timeout:5000})
+  assert.equal(await page.evaluate(()=>scrollY),0,'Opening Browse docs should not scroll the article')
+  if (compact) {
+    const title = article(page).getByRole('heading',{level:1})
+    assert(await title.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Browse docs should leave the chapter title visible')
+    await page.keyboard.press('Tab')
+    await link(rail(page,'Browse docs'),'Overview').and(page.locator(':focus')).waitFor({timeout:5000})
+    await page.keyboard.press('Escape')
+    await link(rail(page,'Browse docs'),'Overview').waitFor({state:'hidden'})
+    assert(await toggle.evaluate(el=>document.activeElement===el),'Escape should return focus to Browse docs')
+  }
 }
 
 async function hosted(browser,origin) {
@@ -353,7 +363,7 @@ async function checkEdition(browser,edition,origin = '',project = false) {
       await body.getByRole('heading',{level:1}).waitFor()
       await checkEditionNote(chapters[i])
       assert.equal(await browse.locator('a[aria-current="page"]').evaluate(a=>a.href),address,'Current Book chapter')
-      if (width >= 791) await currentChapterInView(page)
+      if (width >= 791 || i === routes.length-1) await currentChapterInView(page,width < 791)
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Book overflow at '+address)
       const previous = body.locator('a[rel="prev"]')
       assert.deepEqual(await targets(previous),i ? [routes[i-1]] : [],'Previous chapter')

@@ -39,6 +39,11 @@
 .book-diagram .edge{fill:none;stroke:var(--soft);stroke-width:2}
 .book-diagram .label,.book-diagram .note{fill:var(--heading);font:600 16px var(--sans)}
 .book-diagram .note{fill:var(--soft);font-weight:400}
+@media(max-width:790px){
+ .book-page .chapters>div{
+  max-block-size:60vh;overflow:auto;scrollbar-width:thin
+ }
+}
 @media(max-width:560px){
  .book-group> a,.book-group details{grid-column:span 2}
  .book-turn{gap:8px 14px}
