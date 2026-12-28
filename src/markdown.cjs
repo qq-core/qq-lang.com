@@ -5,12 +5,12 @@ const { Marked, Renderer } = require("marked")
 const highlight = require("./highlight.js")
 const { listing } = require("./book.cjs")
 
+const cheatsheet = "ai.txt"
 const pages = new Map([
   ["SPEC.md", "reference"],
   ["STABILITY.md", "stability"],
   ["CONTRIBUTING.md", "contributing"],
   ["examples/README.md", "examples"],
-  ["ai.txt", "guide"],
   ["llms.txt", "agents"],
   ["editors/vscode/README.md", "editor"],
 ])
@@ -68,7 +68,9 @@ function docs(repo, sources, origin, save, preview, book) {
       })
     save(file, raw)
   }
-  saveText(skill, addPreviewNotice(fs.readFileSync(path.join(repo, skill), "utf8"), previewNotice))
+  for (const file of [skill, cheatsheet]) {
+    saveText(file, addPreviewNotice(fs.readFileSync(path.join(repo, file), "utf8"), previewNotice))
+  }
   const anchors = new Set(), fragments = []
   const result = Array.from(allPages, ([file, slug]) => {
     const chapter = book?.byFile.get(file)
@@ -127,7 +129,9 @@ function docs(repo, sources, origin, save, preview, book) {
         const [relative, hash = ""] = token.href.split(/(#.*)/)
         if (token.href === "benchmarks.txt") return
         const target = relative ? path.posix.join(path.posix.dirname(file), relative) : file
-        if (allPages.has(target)) {
+        if (target === cheatsheet) {
+          token.href = cheatsheet + hash
+        } else if (allPages.has(target)) {
           token.href = allPages.get(target) + ".html" + hash
           if (hash) fragments.push([file, token.href])
         } else {
@@ -179,6 +183,7 @@ function docs(repo, sources, origin, save, preview, book) {
   for (const [file, href] of fragments) {
     if (!anchors.has(decodeURI(href))) throw new Error(`Broken link in ${file}: ${href}`)
   }
+  result.push({slug:"guide",notice:previewNotice})
   return result
 }
 

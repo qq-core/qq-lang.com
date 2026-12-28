@@ -42,6 +42,9 @@ async function indexLinks(page,play) {
 async function references(page,ownership,reference,keyboard = false) {
   await follow(page,link(article(page),'Move a value'),ownership+'#move-a-value',keyboard)
   await page.locator('#move-a-value:target').waitFor()
+  const cheatsheet = new URL(reference)
+  cheatsheet.pathname = cheatsheet.pathname.replace(/reference(?:\.html|\/)$/, 'ai.txt')
+  assert.equal(await link(article(page),'ai.txt').evaluate(a=>a.href),cheatsheet.href)
   await follow(page,link(article(page),'Supported targets'),reference+'#compilers--targets',keyboard)
   await page.locator('#compilers--targets:target').waitFor()
 }

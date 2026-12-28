@@ -25,6 +25,21 @@ function exercise(id,{question,source,error,fix},file='example.qq') {
 }
 
 const examples = {
+  parser: `struct Sample: key str,ms uint
+
+parse(line str) Sample!badline|badint:
+ pair=str.split_once(line,"=") else badline
+ key,raw=pair
+ ms=str.parse_u64(raw)?
+ .{=key ms}
+
+test "parse a sample":
+ s=parse("db=17")?
+ assert(s.key=="db"&&s.ms==17)
+
+main() uses io alloc:
+ s=parse("db=17") !_: return
+ puts(f"{s.key} took {s.ms}ms")`,
   missing: `test "missing separator":
  _=parse("bad") catch { badline: return }?
  assert(false)`,
@@ -52,10 +67,10 @@ const sizeChange = {
   fix:'The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Write <code>rect Size=.{w=w h=3}</code> to give it the type here. Run <code>qq run -t interp size.qq</code> and you’ll see <code>12</code> again.'
 }
 
-function syntaxGuide(parser,book) {
+function syntaxGuide(book) {
   return `<h2 id="write-and-test-a-program">Write and test a program</h2>
 <p>Suppose your log says <code>db=17</code>. Let’s split that line into a name and a time in milliseconds. Save this program as <code>sample.qq</code>.</p>
-${listing(1,parser,'Read one timing from a log')}
+${listing(1,examples.parser,'Read one timing from a log')}
 <p>First, check the program. Then run its test and the program itself.</p>
 <pre><code>qq check sample.qq
 qq test -t interp sample.qq

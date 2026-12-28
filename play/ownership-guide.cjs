@@ -5,7 +5,6 @@ const os = require('node:os')
 const path = require('node:path')
 const {ownershipGuide,samples,changes} = require('../src/ownership-guide.cjs')
 const {examples,sizeChange} = require('../src/language-guide.cjs')
-const {Marked} = require('marked')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
@@ -18,9 +17,7 @@ assert.deepEqual(chapterLinks(null),[])
 assert.deepEqual(chapterLinks(edition(chapters.slice(0,2))),chapters.slice(0,2))
 assert.deepEqual(chapterLinks(edition(chapters)),chapters)
 console.log('Ownership chapter links match the selected edition')
-const guide = fs.readFileSync(path.resolve(std,'../ai.txt'),'utf8')
-const parser = new Marked().lexer(guide).find(token=>token.type==='code' && token.lang==='qq').text
-const sample = parser+'\n\n'+examples.missing
+const sample = examples.parser+'\n\n'+examples.missing
 const fixedMove = changes['moved-buffer'].source.replace('show(name str.Buf) uses alloc io:', 'show(name str) uses io:')
 const sizeZero = examples.size.replace('width ?uint=none','width ?uint=0')
 const sizeTyped = sizeChange.source.replace(' rect=.',' rect Size=.')

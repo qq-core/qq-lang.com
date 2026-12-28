@@ -36,7 +36,7 @@ async function inspect(browser,origin) {
     await section.locator('#ownership-and-effects:target').waitFor()
     const listing = article.locator('figure')
     const sources = await listing.locator('pre code').allTextContents()
-    assert.deepEqual(sources.slice(1),[...Object.values(examples),...Object.values(samples)])
+    assert.deepEqual(sources,[...Object.values(examples),...Object.values(samples)])
     for (const [i,caption] of (await listing.locator('figcaption').allTextContents()).entries()) {
       assert(caption.startsWith('Listing '+(i+1)+'. '),caption)
     }

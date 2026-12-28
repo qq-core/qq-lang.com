@@ -10,7 +10,7 @@ main() uses io: print_u(7)
 
 ## Main
 
-See [Supported targets](../../SPEC.md#compilers--targets) in the language reference.
+See [Supported targets](../../SPEC.md#compilers--targets) in the language reference. Open [ai.txt](../../ai.txt) for the short syntax guide.
 
 ```svg diagram
 <svg viewBox="0 0 340 100">
