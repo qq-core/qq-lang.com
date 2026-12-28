@@ -18,7 +18,7 @@ terrain	Python	61	479	83.82	82.71	88.19	14160	479	0
 
 15-application comparison. Build turns, model output tokens and production source tokens.
 One run per setup and task. The qq group used the project documentation and qq build --release. Source counts use o200k_base and exclude tests.
-Mean model output per task was 19.8% higher for qq than for Rust. The records omit the model, effort setting, input tokens and elapsed time. We can’t compare total cost or time to a working program.
+On 9 of 15 tasks, qq sessions produced more model output tokens than Rust sessions. The mean per task was 19.8% higher for qq. The records omit the model, effort setting, input tokens and elapsed time. We can’t compare total cost or time to a working program.
 Language	Median build turns	Median output tokens	Mean output tokens	Median source tokens
 qq	25	45289	47637	16520
 Rust	14	45195	39769	18367
