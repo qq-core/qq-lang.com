@@ -98,7 +98,7 @@ ${table('Read data without losing your place','Task','Function',[
   ['Read a fixed number of bytes','<a href="library.html#bytes.Reader.take_str"><code>Reader.take_str</code></a> returns a view. Try the <a href="docs.html#changes">packet reader</a>.'],
   ['Read a number','<a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.']
 ])}
-<p>Use <code>qq find "read line"</code> to search by task. For a list of names and signatures, run <code>qq doc --compact std/str</code> or <a href="library.html">browse the library</a>.</p>
+<p>When you don’t know the name of a function, <a href="docs.html#lookup">start with a search by task</a>.</p>
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
 <p>When you’re ready for a second file, run <code>qq init demo</code>. Open <code>demo/qq.toml</code> to see which file starts the program. Run <code>qq test</code> from the <code>demo</code> directory.</p>
 <p>To reuse the parser, <a href="packages.html#library">make a library</a> and <a href="packages.html#import">import it from your app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>
