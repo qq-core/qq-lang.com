@@ -11,6 +11,13 @@ test('the library index preserves module notes and links to the defining source'
   const std = path.join(root, 'std')
   fs.mkdirSync(std)
   const files = {
+    'str.qq': {
+      source: ['/// Validate the encoded bytes.', '@ intrinsic(utf8_valid)',
+        'is_utf8(s str) bool: s.len==0', '', '/// A check result.',
+        '@non_exhaustive // More results may be added.', '', 'enum Result: Ready',
+        '/// A response.', '@non_exhaustive pub enum Response: Accepted'],
+      rows: ['is_utf8(s str) bool:2', '@non_exhaustive enum Result:6', '@non_exhaustive enum Response:10']
+    },
     'unicode.qq': {
       source: ['/// Unicode scalar operations.', '///', '/// Read and check a value.',
         '/// - `next` reads a scalar.', '///   It advances by one value.', '/// - `valid` checks `cp < 128`.',
@@ -64,4 +71,13 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
   assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L14/)
   assert.doesNotMatch(body, /id="_(?:codec|bridge|relay)"|id="unicode\.other"/)
+  assert.match(body, /id="str\.is_utf8".*?\/std\/str\.qq#L2">source<\/a><\/dt><dd>Validate the encoded bytes\.<\/dd>/)
+  assert.match(body, /id="str\.Result".*?\/std\/str\.qq#L6">source<\/a><\/dt><dd>A check result\.<\/dd>/)
+  assert.match(body, /id="str\.Response".*?\/std\/str\.qq#L10">source<\/a><\/dt><dd>A response\.<\/dd>/)
+
+  const target = path.join(std, 'str.qq')
+  const changed = [...files['str.qq'].source]
+  changed.splice(2, 0, 'valid(s str) bool: is_utf8(s)')
+  fs.writeFileSync(target, changed.join('\n') + '\n')
+  assert.throws(() => library(root, qq, 'https://example.test/source', html), /is_utf8\(s str\) bool:2/)
 })

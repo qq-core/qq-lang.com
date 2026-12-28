@@ -4,6 +4,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const docLine = /^\s*\/\/\/(?!\/)/
+const annotation = /^\s*@\s*(non_exhaustive\b|intrinsic\s*\(\s*\w+\s*\))\s*/
+const blankOrComment = /^\s*(?:\/\/.*)?$/
 function doc(lines, end) {
   let start = end
   while (start && docLine.test(lines[start - 1])) start--
@@ -49,10 +51,22 @@ function signatures(root, qq, files) {
     assert.match(name, /^[A-Za-z]\w*(?:\.[A-Za-z]\w*)?$/, row)
     let declaration = lines[line - 1]
     assert(!names.has(name) && declaration, row)
-    if (kind === 'enum' && /^\s*@non_exhaustive\s*(?:\/\/.*)?$/.test(declaration)) {
-      declaration = lines.slice(line).find(s => !/^\s*(?:\/\/.*)?$/.test(s))
+    const attr = annotation.exec(declaration)
+    if (attr) {
+      // Keep the span start for the source link and the preceding notes.
+      declaration = declaration.slice(attr[0].length)
+      if (blankOrComment.test(declaration)) {
+        let next = line
+        while (next < lines.length && blankOrComment.test(lines[next])) next++
+        declaration = lines[next] ?? ''
+      }
+      const isEnum = attr[1] === 'non_exhaustive'
+      assert.equal(kind, isEnum ? 'enum' : 'fn', row)
+      const head = isEnum ? 'enum\\s+' + name + '\\b' : name + '\\s*\\('
+      assert.match(declaration, new RegExp('^\\s*(?:pub\\s+)?' + head), row)
+    } else {
+      assert.match(declaration, new RegExp('\\b' + name.split('.').at(-1) + '\\b'), row)
     }
-    assert.match(declaration ?? '', new RegExp('\\b' + name.split('.').at(-1) + '\\b'), row)
     names.add(name)
     module.symbols.push({name, kind, sig, doc: doc(lines, line - 1), file: module.file, line})
   }
