@@ -1,5 +1,4 @@
-const highlight = require('./highlight.js')
-const {chapterLink,listing,table} = require('./language-guide.cjs')
+const {chapterLink,listing,table,exercise} = require('./language-guide.cjs')
 
 const samples = {
   borrowing: `import std/str
@@ -86,14 +85,7 @@ const changes = {
   }
 }
 
-function tryChange(id) {
-  const {question,source,error,fix} = changes[id]
-  return `<div class="folds"><details id="${id}"><summary>${question}</summary>
-<p>Try this version with <code>qq check example.qq</code>.</p>
-<pre><code>${highlight(source)}</code></pre>
-<p>The compiler stops here.<br><code>${error}</code></p>
-<p>${fix}</p></details></div>`
-}
+const tryChange = id => exercise(id,changes[id])
 
 function ownershipGuide(book) {
   const links = topics.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')

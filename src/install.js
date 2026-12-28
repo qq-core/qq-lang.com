@@ -9,6 +9,8 @@
   const base = document.querySelector('base')
   const guide = new URL(base ? 'install/' : 'install.html', document.baseURI)
   const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
+  const firstProgram = document.getElementById('first-program')
+  if (firstProgram) links.push(firstProgram)
   const platform = (navigator.userAgentData?.platform || navigator.platform).toLowerCase()
   const mobile = /Android|iPad|iPhone|iPod/.test(navigator.userAgent) || (platform.startsWith('mac') && navigator.maxTouchPoints > 1)
   const labels = {macos:'macOS · Apple Silicon',linux:'Linux · x86-64 or ARM64',windows:'Windows x64 · PowerShell'}

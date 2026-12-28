@@ -16,6 +16,14 @@ function table(caption,left,right,rows) {
 <tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`
 }
 
+function exercise(id,{question,source,error,fix},file='example.qq') {
+  return `<div class="folds"><details id="${id}"><summary>${question}</summary>
+<p>Try this version with <code>qq check ${file}</code>.</p>
+<pre><code>${highlight(source)}</code></pre>
+<p>The compiler stops here.<br><code>${error}</code></p>
+<p>${fix}</p></details></div>`
+}
+
 const examples = {
   missing: `test "missing separator":
  _=parse("bad") catch { badline: return }?
@@ -34,6 +42,14 @@ main() uses io:
  for ms in times:
   if ms>=20: slow+=1
  print_u(slow)`
+}
+
+const sizeChange = {
+  id:'size-without-type',
+  question:'What if you give the rectangle a name before calling area?',
+  source:examples.size.replace(' print_u(area(.{w=w h=3}))',' rect=.{w=w h=3}\n print_u(area(rect))'),
+  error:'error[E116]: struct literal requires a struct type',
+  fix:'The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Write <code>rect Size=.{w=w h=3}</code> to give it the type here. Run <code>qq run -t interp size.qq</code> and you’ll see <code>12</code> again.'
 }
 
 function syntaxGuide(parser,book) {
@@ -56,14 +72,16 @@ ${listing(2,examples.missing,'Check that a missing separator gives you badline')
 <p>Run <code>qq test -t interp sample.qq</code> again. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference.html#statements--expressions">control flow</a> works with ${chapterLink(book,'optionals-and-errors','optionals and errors')}.</p>
 <h2 id="names-and-types">Names and types</h2>
-<p>In Listing 1, <code>Sample</code> groups a name and a time. Now let’s group two measurements in a <code>Size</code>. Its width and height have the same type, so you can write <code>uint</code> once. Save this example as <code>size.qq</code>.</p>
+<p>In Listing 1, <code>Sample</code> has two fields of different types. The name <code>key</code> is a <code>str</code> and the time <code>ms</code> is a <code>uint</code>. Let’s group two fields of the same type in a <code>Size</code>. Save this example as <code>size.qq</code>.</p>
 ${listing(3,examples.size,'Use a default width when you have no measurement')}
-<p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. The width is missing, so <code>??</code> picks <code>4</code>. The parameter of <code>area</code> tells qq that <code>.{w=w h=3}</code> is a <code>Size</code>.</p>
+<p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. Since <code>width</code> holds <code>none</code>, <code>??</code> gives <code>w</code> the value <code>4</code>. The literal <code>.{w=w h=3}</code> sets the width field to that value and the height field to <code>3</code>. qq knows the literal’s type because <code>area</code> takes a <code>Size</code>.</p>
 ${table('Read a declaration','Spelling','Meaning',[
-  ['<code>w,h uint</code>','Both fields hold unsigned 64-bit integers.'],
-  ['<code>width ?uint</code>','The width can be a number or <code>none</code>. A width of zero is still a number.'],
-  ['<code>area(s Size) uint</code>','Pass a <code>Size</code> by value. The last expression gives you the result.']
+  ['<code>w,h uint</code>','Write <code>uint</code> once for both unsigned 64-bit fields.'],
+  ['<code>width ?uint</code>','The width can hold an unsigned number or <code>none</code>.'],
+  ['<code>area(s Size) uint</code>','The function takes a <code>Size</code> by value and returns a <code>uint</code>.']
 ])}
+<p>Try replacing <code>none</code> with <code>0</code> and run the program again. It prints <code>0</code>. The default applies only to <code>none</code>. Restore <code>none</code> before you try the next change.</p>
+${exercise(sizeChange.id,sizeChange,'size.qq')}
 <p>Use <code>pkg</code> to keep a declaration within its package. A name starting with <code>_</code> stays in its file. See the reference for <a href="reference.html#declarations">declarations</a> and <a href="reference.html#types">types</a>.</p>
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>
 <p>Now let’s count the times that took at least 20 milliseconds. Does a time of exactly 20 count? Save this as <code>times.qq</code>.</p>
@@ -95,4 +113,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>Run all the tests again with <code>qq test -t interp sample.qq</code>. Use <code>qq help test</code> for the other options.</p>`
 }
 
-module.exports = {chapterLink,listing,table,examples,syntaxGuide,toolsGuide}
+module.exports = {chapterLink,listing,table,exercise,examples,sizeChange,syntaxGuide,toolsGuide}

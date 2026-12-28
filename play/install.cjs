@@ -34,4 +34,21 @@ module.exports = async function install(page) {
   await page.uncheck('#ci')
   assert.equal(new URL(page.url()).searchParams.get('mode'),null)
   console.log('SITE_INSTALL_URL_OK downloaded installer choices survive a new tab')
+
+  file.search = 'os=windows&mode=ci'
+  file.hash = 'first'
+  await page.goto(file.href)
+  const learn = new URL('learn.html#first',file)
+  const program = page.getByRole('link',{name:'run your first program',exact:true})
+  assert.equal(await page.locator('#starter').count(),0)
+  await Promise.all([
+    page.waitForURL(url=>url.pathname===learn.pathname && url.hash===learn.hash),
+    program.press('Enter')
+  ])
+  assert(await page.locator('#ci').isChecked())
+  assert.equal(await page.locator('[data-os=windows]').getAttribute('aria-pressed'),'true')
+  const starter = await page.textContent('#starter')
+  assert.match(starter,/& "\$HOME\\\.qq\\bin\\qq\.exe" init hello/)
+  assert.match(starter,/^Set-Location hello$/m)
+  console.log('SITE_INSTALL_LEARN_OK the first project keeps the Windows and CI choices')
 }

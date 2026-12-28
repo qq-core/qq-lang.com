@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {ownershipGuide,samples,changes} = require('../src/ownership-guide.cjs')
-const {examples} = require('../src/language-guide.cjs')
+const {examples,sizeChange} = require('../src/language-guide.cjs')
 const {Marked} = require('marked')
 
 const [compiler,std] = process.argv.slice(2)
@@ -22,10 +22,12 @@ const guide = fs.readFileSync(path.resolve(std,'../ai.txt'),'utf8')
 const parser = new Marked().lexer(guide).find(token=>token.type==='code' && token.lang==='qq').text
 const sample = parser+'\n\n'+examples.missing
 const fixedMove = changes['moved-buffer'].source.replace('show(name str.Buf) uses alloc io:', 'show(name str) uses io:')
-const programs = {sample,size:examples.size,times:examples.slow,strict:examples.slow.replace('>=','>'),fixedMove,...samples}
+const sizeZero = examples.size.replace('width ?uint=none','width ?uint=0')
+const sizeTyped = sizeChange.source.replace(' rect=.',' rect Size=.')
+const programs = {sample,size:examples.size,sizeZero,sizeTyped,times:examples.slow,strict:examples.slow.replace('>=','>'),fixedMove,...samples}
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const outputs = {
-  sample:'db took 17ms',size:'12',times:'2',strict:'1',fixedMove:'Cocoa\nCocoa',
+  sample:'db took 17ms',size:'12',sizeZero:'0',sizeTyped:'12',times:'2',strict:'1',fixedMove:'Cocoa\nCocoa',
   borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'
 }
 
@@ -52,7 +54,7 @@ try {
     assert.equal(run.stdout.trimEnd(),outputs[name],name)
     console.log(name+' passed on interp')
   }
-  for (const [name,{error,source}] of Object.entries(changes)) {
+  for (const [name,{error,source}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
     const check = call(put(name,source),['check'])
     assert.equal(check.status,1,check.stderr)
     assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)

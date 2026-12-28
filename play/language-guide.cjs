@@ -3,7 +3,7 @@ const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const serve = require('./site_server.cjs')
 const {samples,changes} = require('../src/ownership-guide.cjs')
-const {examples} = require('../src/language-guide.cjs')
+const {examples,sizeChange} = require('../src/language-guide.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const file = name=>pathToFileURL(path.join(root,'out',name+'.html')).href
@@ -48,8 +48,9 @@ async function inspect(browser,origin) {
       await topic.press('Enter')
       await section.getByRole('heading',{name,exact:true}).and(page.locator(':target')).waitFor()
     }
-    for (const [id,{source,error}] of Object.entries(changes)) {
-      const question = section.locator('details#'+id)
+    for (const [id,{source,error}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
+      const question = article.locator('details#'+id)
+      assert.equal(await question.count(),1,'Missing or duplicate exercise '+id)
       await question.locator('summary').press('Enter')
       await question.getByText(error,{exact:true}).waitFor()
       await question.getByRole('button',{name:'Copy code'}).press('Enter')
