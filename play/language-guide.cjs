@@ -47,10 +47,40 @@ async function inspectTaskSearch(page,route) {
   await page.waitForURL(results)
   await help.waitFor()
   assert.equal(await filter.inputValue(),query)
+  await inspectBuiltins(page,filter,help)
   await filter.fill('read_line')
   await page.locator('[id="bufio.Reader.read_line"]').waitFor()
   assert(!(await help.isVisible()),'Hide task search help when the name matches')
   console.log(results+' offers task search help and preserves the query on Back')
+}
+
+async function inspectBuiltins(page,filter,help) {
+  const version = await page.locator('.release > code').textContent()
+  if (/^v0\.8\.(?:\d|1\d|20)$/.test(version)) {
+    await filter.fill('builtin/sizeof')
+    assert(await help.isVisible())
+    return
+  }
+  const builtin = page.locator('#modules [data-builtin]:visible')
+  for (const signature of ['assert(cond bool)','sizeof(T or value) uint','drop_val(ptr *T)']) {
+    const target = 'builtin/'+signature.split('(',1)[0]
+    await filter.fill(target+' '+signature)
+    assert.deepEqual(await builtin.locator('dt').allTextContents(),[signature])
+    assert.match(await builtin.locator('dd').textContent(),/No import is needed\./)
+    assert.equal(await page.getByRole('status').textContent(),'1 compiler built-in')
+    assert(!(await help.isVisible()))
+  }
+  await filter.fill('builtin/sizeof')
+  await page.reload()
+  assert.equal(await builtin.locator('dt').textContent(),'sizeof(T or value) uint')
+  for (const miss of ['builtin/puts','builtin/assert sizeof(T or value) uint']) {
+    await filter.fill(miss)
+    assert(await help.isVisible())
+    assert.equal(await builtin.count(),0)
+  }
+  await filter.clear()
+  assert.match(await page.getByRole('status').textContent(),/^\d+ modules$/)
+  assert.equal(await builtin.count(),0)
 }
 
 async function inspectOwnership(page,origin,guide) {

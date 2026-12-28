@@ -1,5 +1,6 @@
 const filter = document.getElementById('filter')
 const taskSearch = document.getElementById('task-search')
+const builtins = [...document.querySelectorAll('#modules [data-builtin]')]
 const modules = [...document.querySelectorAll('#modules details')].map(section => ({
   section,
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
@@ -23,6 +24,8 @@ function sourceQuery(text) {
   return {q,matches:node=>node.id===q}
 }
 function libraryQuery(value) {
+  const builtin = /^builtin\/(\w+)(?:\s+\1\(.*\).*)?$/.exec(value.trim())
+  if (builtin) return {q:value,builtin:builtin[1],matches:()=>false}
   const text = value.split('(', 1)[0].replace(/<[^>]+>/g, '').trim()
   const source = sourceQuery(text)
   if (source) return source
@@ -33,7 +36,9 @@ function libraryQuery(value) {
   return {q,matches}
 }
 function search() {
-  const {q,matches} = libraryQuery(filter.value)
+  const {q,matches,builtin} = libraryQuery(filter.value)
+  const result = builtins.find(row=>row.dataset.builtin===builtin)
+  for (const row of builtins) row.hidden = row!==result
   let shown = 0
   for (const {section,entries} of modules) {
     const all = matches(section,section.id)
@@ -48,8 +53,9 @@ function search() {
     section.open = !!q && !section.hidden && (!all || q===section.id)
     if (!section.hidden) shown++
   }
-  document.getElementById('matches').textContent = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
-  if (taskSearch) taskSearch.hidden = shown > 0
+  const status = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
+  document.getElementById('matches').textContent = result ? '1 compiler built-in' : status
+  if (taskSearch) taskSearch.hidden = shown > 0 || !!result
 }
 function libraryTarget() {
   let id
