@@ -147,7 +147,11 @@ run</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg cla
 <p>If you upgraded from v0.8.20 to v0.8.21 on Linux and the formatters are missing, run <code>qq update --version 0.8.21</code> with the new compiler. For a custom install directory, use its <code>bin/qq</code>.</p>
 <p>To get them from source, copy <code>qq_debug.py</code>, <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="https://github.com/qq-core/qq/tree/v0.8.21/editors/vscode">release source</a> into one directory.</p>
 <p>Build with <code>-g -O0</code>. Optimised builds can leave local values unavailable.</p>
-<p>Use a debugger with Python support. In GDB run <code>source /path/to/qq_gdb.py</code>. In LLDB run <code>command script import /path/to/qq_lldb.py</code>.</p>
+<p>Use a debugger with Python support. Replace <code>/path/to</code> with the directory that holds the formatter files.</p>
+<p>Inside GDB, run this command.</p>
+<div class="clip"><pre tabindex="0"><code>source /path/to/qq_gdb.py</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Inside LLDB, keep the quotes around the path so it can contain spaces.</p>
+<div class="clip"><pre tabindex="0"><code>command script import "/path/to/qq_lldb.py"</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The formatters show strings, vectors, slices, optionals, maps and the active payload of a tagged enum.</p>
 
 
