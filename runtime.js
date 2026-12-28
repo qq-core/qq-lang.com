@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=86101b14ccd9","worker.js":"worker.js?v=44e5ef781632","reader.wasm":"reader.wasm?v=661a5ab0438f","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=0df443d3399a"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62958a988fe5","worker.js":"worker.js?v=44e5ef781632","reader.wasm":"reader.wasm?v=de628bae1a79","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=5996cfdeeb19"}
 const columnSection="qq.character-columns"
 const runEncoder = new TextEncoder()
 function utf8Length(text) {

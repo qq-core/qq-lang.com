@@ -1,22 +1,30 @@
 // Each index is a sticky column when it fits and a disclosure on narrow screens.
+function inViewport(element) {
+  const {top,bottom}=element.getBoundingClientRect()
+  return top<innerHeight&&bottom>0
+}
+// Scroll only the index. Leave the article and keyboard focus where the reader put them.
+function showCurrent(rail){
+  if(!rail.open||rail.scrollHeight<=rail.clientHeight)return
+  const link=rail.querySelector('a:focus')||rail.querySelector('a[aria-current]')
+  if(!link)return
+  const panel=rail.getBoundingClientRect()
+  const {top,bottom}=link.getBoundingClientRect()
+  if(top<panel.top||bottom>panel.bottom){
+    rail.scrollTop+=(top+bottom-panel.top-panel.bottom)/2
+  }
+}
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {
   const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
-  const current=rail.querySelector('.book-group a[aria-current="page"]')
-  function revealCurrentChapter(){
-    if(!rail.open)return
-    const row=current.getBoundingClientRect()
-    const offset=row.top-rail.getBoundingClientRect().top
-    const height=rail.clientHeight
-    if(offset<0||offset+row.height>height){
-      // Keep nearby chapters in view without scrolling the article.
-      rail.scrollTop+=offset-(height-row.height)/2
-    }
-  }
   const resize=()=>{
+    const closing=rail.open&&small.matches
+    const focused=document.activeElement
+    // The async script can arrive after the reader has started using the page.
+    if(closing&&rail.contains(focused))return
+    const keepVisible=closing&&focused&&focused!==document.body&&inViewport(focused)
     rail.open=!small.matches
-    // Wait for the web font to settle wrapped chapter titles.
-    if(rail.open&&current)document.fonts.ready.then(revealCurrentChapter)
+    if(keepVisible&&!inViewport(focused))focused.scrollIntoView({block:'nearest'})
   }
   resize()
   small.addEventListener('change',resize)
@@ -34,6 +42,11 @@ for (const rail of rails) {
     }
   })
 }
+function showIndexes(){
+  for(const rail of rails)showCurrent(rail)
+}
+addEventListener('load',showIndexes)
+addEventListener('resize',()=>requestAnimationFrame(showIndexes))
 for (const button of document.querySelectorAll('.clip button')){
   button.hidden=false
   button.onclick=()=>copy(button.previousElementSibling.textContent,'Copied')
@@ -113,6 +126,7 @@ if(sections.length){
     if(current===active)return
     active?.link.removeAttribute('aria-current')
     current?.link.setAttribute('aria-current','location')
+    if(current)showCurrent(current.link.closest('.rail'))
     active=current
   }
   addEventListener('scroll',markSection,{passive:true})

@@ -595,13 +595,19 @@
   "source_updates": {
     "reports": {
       "file": "bench/apps/reports/reports.qq",
-      "revision": "306644171a39473ed7f32eafa94659cff49e8047",
+      "revision": "61c9728c79b1058e58c8a3ab9d1def9aa847b571",
       "sha256": "50976b8efbe1130275ce117d80e49002f5e3ca591c526dff6a56b42bad9caeb1",
       "code": "struct Report: errors,total uint,times Vec<uint>\n\nReport.pct(p uint) uint: times[(times.len * p - 1)/100]\n\nReport.print(route str) uses io alloc:\n times.sort()\n puts(f\"{route}\\t{times.len}\\t{errors}\\t{total}\\t{pct(50)}\\t{pct(95)}\\t{pct(99)}\")\n\n!main() uses io alloc:\n input=fs.read_buf(arg(1))?\n routes=map.new<str,uint>()\n reports=vec.new<Report>()\n for line in str.lines(input.as_str()):\n  sep=str.index_of_byte(line,'\\t') else fail badint\n  fields=str.split_by(line[sep+1..],'\\t')\n  route=line[..sep]\n  status=fields.next_u64()?\n  size=fields.next_u64()?\n  latency=fields.next_u64()?\n  index=*routes.get_or_put(route,reports.len)\n  if index==reports.len: reports.push(Report{})\n  r=&reports[index]\n  if status>=500: r.errors++\n  r.total+=size\n  r.times.push(latency)\n\n rows=routes.into_entries()\n rows.sort_by_key(|a|a.0)\n for route,index in rows.into_iter(): reports[index].print(route)\n"
     },
+    "stacks": {
+      "file": "bench/apps/stacks/stacks.qq",
+      "revision": "61c9728c79b1058e58c8a3ab9d1def9aa847b571",
+      "sha256": "3ac8537b894bae3d8278605b29c832f7d5ac9138d97638941f4a056ac4cfaec5",
+      "code": "main()!open|read|badint uses io alloc:\n input=fs.read_buf(arg(1))?\n own=map.new<str,uint>()\n for line in str.lines(input.as_str()):\n  path,raw=str.rsplit_once(line,\" \") else fail badint\n  *own.entry(path)+=str.parse_u64(raw)?\n\n // Expand each distinct stack once, regardless of how often it was sampled.\n total=own.clone()\n for stack,samples in own.iter():\n  path=stack\n  while pos=str.last_index_of_byte(path,';'):\n   path=path[..pos]\n   *total.entry(path)+=samples\n\n rows=total.into_entries()\n rows.sort_by_key(|a|a.0)\n out=Buf{}\n for path,samples in rows.into_iter():\n  out.push(f\"{path}\\t{samples}\\t{own.get(path) ?? 0}\\n\")\n io.print(out.as_str())\n"
+    },
     "terrain": {
       "file": "bench/apps/terrain/terrain.qq",
-      "revision": "306644171a39473ed7f32eafa94659cff49e8047",
+      "revision": "61c9728c79b1058e58c8a3ab9d1def9aa847b571",
       "sha256": "6817a4ab8edb5c68267743a3138d14d7ff024cf45724392c5bf359989ac7eed0",
       "code": "// The pending costs lie between the current cost and current + 9.\ndistances(grid bytes,stride uint) Vec<word> uses alloc:\n cost=vec.filled<word>(grid.len,0xffff_ffff)\n buckets Vec<uint>[10]\n start=stride+1\n cost[start]=0\n grid[start]=0\n buckets[0].push(start)\n distance=0\n pending=1\n while pending>0:\n  slot=distance%10\n  while cell=buckets[slot].pop():\n   pending--\n   for next in [cell-1,cell+1,cell-stride,cell+stride]:\n    weight=grid[next]\n    if weight==0: continue\n    // Every way into this cell costs the same, so first discovery is final.\n    grid[next]=0\n    candidate=distance+weight\n    cost[next]=candidate as word\n    buckets[candidate%10].push(next)\n    pending++\n  distance++\n cost\n\nmain() int uses io alloc:\n file=fs.read_buf(arg(1)) !_: return 1\n data=file.as_str()\n width=bytes.read_u32_le(data,0)\n height=bytes.read_u32_le(data,4)\n if !(1<=width<=2048&&1<=height<=2048)||data.len!=8+width*height: return 1\n // A blocked border keeps row ends from connecting.\n stride=width+2\n grid=vec.zeros<byte>(stride*(height+2))\n for y..height:\n  src=8+y*width\n  dst=(y+1)*stride+1\n  for x..width: grid[dst+x]=data[src+x]\n cost=distances(grid[..],stride)\n // Pack rows in place. Every destination starts before its source.\n for y..height: mem.copy_within(cost[..],y*width,(y+1)*stride+1,width)\n if io.write_all_fd(1,bytes.u32_le_view(cost[..width*height])): 0 else: 1\n"
     }

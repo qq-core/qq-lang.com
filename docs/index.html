@@ -2,8 +2,8 @@
 <html lang="en">
 <head><base href="../">
 <link rel="canonical" href="https://qq-lang.com/docs/">
-<meta name="description" content="Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.">
-<meta property="og:description" content="Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.">
+<meta name="description" content="Write your first test in qq, follow the language guide or look up a standard library function.">
+<meta property="og:description" content="Write your first test in qq, follow the language guide or look up a standard library function.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qq-lang.com/docs/">
 <meta property="og:title" content="Documentation · qq">
@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://qq-lang.com/docs/share.png?v=27c534a05097">
 <meta name="twitter:image:alt" content="qq documentation"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Documentation · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=a36b84ac8978"></script><link rel="stylesheet" href="site.css?v=5c099005ffff"><link rel="stylesheet" href="docs.css?v=e1b805a2b69e"><link rel="stylesheet" href="directory.css?v=7b98b0e183bd"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=a36b84ac8978"></script><link rel="stylesheet" href="site.css?v=9148fd35f068"><link rel="stylesheet" href="docs.css?v=96b0e949ce6d"><link rel="stylesheet" href="directory.css?v=8de57f9893b9"></head>
 <body><a class="skip" href="docs/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -25,7 +25,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.21</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.23</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -37,33 +37,65 @@
 </header>
 
 <main class="wrap docs wide docs-page">
-<div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/" aria-current="page">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details></div>
+<div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/" aria-current="page">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details></div>
 <article id="main" tabindex="-1"><div class="doc-top"><h1>Documentation</h1><a class="text-link" href="learn/">Get started <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
 <form role="search" aria-label="Standard library" action="library/">
   <input type="search" name="q" aria-label="Module or function" placeholder="Find a module or function" autocapitalize="off" spellcheck="false">
   <button class="button primary">Search library</button>
 </form>
 <div class="reference-links">
-  <section><h2>Language</h2>
+  <section><h2>Learn qq</h2>
     <div class="link-list">
       <a href="guide/"><span>Language guide</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <a href="guide/#optionals-and-errors"><span>Optionals and typed errors</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
       <a href="guide/#ownership-and-effects"><span>Ownership and effects</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <a href="guide/#modules-and-c"><span>Modules and C calls</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    </div>
+  </section>
+  <section><h2>Reference</h2>
+    <div class="link-list">
       <a href="reference/"><span>Language reference</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <a href="library/"><span>Standard library</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <a href="stability/"><span>What’s stable</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
       <a href="reference/#compilers--targets"><span>Supported targets</span><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
   </section>
-  <section><h2>For agents</h2>
-    <div class="link-list">
-      <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
-      <a href="ai.txt"><span>Syntax and commands</span><code>ai.txt</code></a>
-      <a href="skills/qq/SKILL.md"><span>Editing and testing</span><code>SKILL.md</code></a>
-      <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
-    </div>
-  </section>
 </div>
-<p>The <a href="https://github.com/qq-core/qq/blob/306644171a39473ed7f32eafa94659cff49e8047/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>
 <h2>Guides</h2>
 <div class="folds">
+  <details id="write">
+    <summary>Write and test a program</summary>
+    <p>Should a request that takes exactly 20 milliseconds count as slow? Save the <a href="guide/#write-and-test-a-program">first program in the language guide</a> as <code>limit.qq</code>.</p>
+    <div class="clip"><pre tabindex="0"><code>qq run -t interp limit.qq
+qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p>Change <code>&gt;=</code> to <code>&gt;</code> and run both commands again. The program still prints <code>slow</code> for 25 milliseconds. The test catches the change at 20.</p>
+  </details>
+  <details id="editor-setup">
+    <summary>Set up your editor</summary>
+    <p>Install the <a href="editor/#install">VS Code extension</a> for diagnostics and navigation. Use the <a href="editor/#tree-sitter">Tree-sitter grammar</a> for syntax highlighting in other editors.</p>
+    <p>Get the source packages for <a href="editor/#zed">Zed</a>, <a href="editor/#neovim">Neovim</a> and <a href="editor/#sublime-text">Sublime Text</a>.</p>
+    <p>Use the same VSIX in <a href="editor/#cursor-and-windsurf">Cursor or Windsurf</a>.</p>
+    <p><a href="editor/#vscode-debug">Debug a file or test in VS Code</a> on Linux.</p>
+  </details>
+  <details id="lookup">
+    <summary>Find a library function</summary>
+    <p>Suppose you want to read a file one line at a time. Start with a search that describes the task. Quote the words so <code>qq find</code> receives one query.</p>
+    <div class="clip"><pre tabindex="0"><code>qq find "read line"</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p>Look for <code>Reader.read_line</code> in <code>std/bufio.qq</code>. Use the module and method name together to see what the method returns.</p>
+    <div class="clip"><pre tabindex="0"><code>qq doc std/bufio.Reader.read_line</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <code>alloc</code>.</p>
+    <p>Prefer to browse? Open <a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a>.</p>
+    <p>If you finish with each line before the next read, <a href="library/#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a> gives you a <a href="guide/#views-and-borrowing">borrowed <code>str</code></a>. Pass a scratch buffer for lines split across reads or missing a final newline. Finish using the view before you change the reader or scratch buffer. Use <code>Reader.read_line</code> to keep a line past the next read.</p>
+    <div tabindex="0" class="scroll-table"><table><caption>Look beyond one result</caption>
+      <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Search without the 20-result limit</th><td><code>qq find --all "read line"</code></td></tr>
+        <tr><th scope="row">Skim a module</th><td><code>qq doc --compact std/bufio</code></td></tr>
+        <tr><th scope="row">Include every public signature in the module listing</th><td><code>qq doc --compact --all std/bufio</code></td></tr>
+        <tr><th scope="row">Look up two symbols in one command</th><td><code>qq doc std/bytes.Reader.take_str std/fs.write_atomic</code></td></tr>
+      </tbody>
+    </table></div>
+  </details>
   <details id="changes">
     <summary>Read a binary packet</summary>
     <p>Open the <a href="play/?example=packet">packet reader</a>. Paste <code id="packet-input">0005436f636f6121</code> into the Hex box and press <strong>Run</strong>. You’ll see <code>5 B -&gt; Cocoa</code>. Where did the last byte go?</p>
@@ -72,13 +104,6 @@
     <div class="clip"><pre tabindex="0"><code id="packet-tail"> suffix=r.take_str(1) !short: ""
  puts(f"{body}{suffix}")</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Now it prints <code>Cocoa!</code>. The first view still works after you read the next byte.</p>
-  </details>
-  <details id="write">
-    <summary>Write and test a program</summary>
-    <p>Save the <a href="guide/#write-and-test-a-program">sample parser</a> as <code>sample.qq</code>. Its test checks that <code>db=17</code> gives you the name <code>db</code> and a time of 17 milliseconds.</p>
-    <div class="clip"><pre tabindex="0"><code>qq test -t interp sample.qq
-qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Try changing the expected time to 18. The test should fail and point to the assertion.</p>
   </details>
   <details id="compression">
     <summary>Read compressed data in chunks</summary>
@@ -97,43 +122,33 @@ main() uses alloc io panic:
     <p><a href="library/#zstd.decoder"><code>zstd.decoder(5)</code></a> caps the decoded output at five bytes. Call <code>finish</code> at the end of the stream to check the final frame boundary.</p>
     <p>Use <a href="library/#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
   </details>
-  <details id="editor-setup">
-    <summary>Set up your editor</summary>
-    <p>Install the <a href="editor/#install">VS Code extension</a> for diagnostics and navigation. Use the <a href="editor/#tree-sitter">Tree-sitter grammar</a> for syntax highlighting in other editors.</p>
-    <p>Get the source packages for <a href="editor/#zed">Zed</a>, <a href="editor/#neovim">Neovim</a> and <a href="editor/#sublime-text">Sublime Text</a>.</p>
-    <p>Use the same VSIX in <a href="editor/#cursor-and-windsurf">Cursor or Windsurf</a>.</p>
-    <p>On Linux, <a href="editor/#debugging">debug from a terminal with LLDB</a>. VS Code debugging is unavailable with the v0.8.21 downloads. To try it, build a compiler with <code>qq dap</code> and a matching VSIX.</p>
-  </details>
-  
-  <details id="lookup">
-    <summary>Find a library function</summary>
-    <p>Suppose you want to read a file one line at a time. Start with a search that describes the task. Quote the words so <code>qq find</code> receives one query.</p>
-    <div class="clip"><pre tabindex="0"><code>qq find "read line"</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Look for <code>Reader.read_line</code> in <code>std/bufio.qq</code>. Use the module and method name together to see what the method returns.</p>
-    <div class="clip"><pre tabindex="0"><code>qq doc std/bufio.Reader.read_line</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <code>alloc</code>.</p>
-    <p>Prefer to browse? Open <a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a>.</p>
-    <div tabindex="0" class="scroll-table"><table><caption>Look beyond one result</caption>
-      <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Search without the 20-result limit</th><td><code>qq find --all "read line"</code></td></tr>
-        <tr><th scope="row">Skim a module</th><td><code>qq doc --compact std/bufio</code></td></tr>
-        <tr><th scope="row">Include every public signature in the module listing</th><td><code>qq doc --compact --all std/bufio</code></td></tr>
-        <tr><th scope="row">Look up two symbols in one command</th><td><code>qq doc std/bytes.Reader.take_str std/fs.write_atomic</code></td></tr>
-      </tbody>
-    </table></div>
+  <details id="profile"><summary>Profile a program</summary><p>On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples CPU time. Use a CPU-heavy run to collect samples. Replace <code>app.qq</code> with your entry file. Put its arguments after <code>--</code>.</p>
+<div class="clip"><pre tabindex="0"><code>out=$(mktemp -d)
+qq profile --save "$out/run.json" app.qq &amp;&amp;
+qq profile --report "$out/run.json" --folded "$out/stacks.folded" &amp;&amp;
+cat "$out/stacks.folded"</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The profiler runs your program once. A run that ends before the first sample leaves no capture to open.</p>
+<p>Paste <code>stacks.folded</code> into the <a href="flame/">flame graph</a>. It accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
+<p>Use ordinary release builds to measure speed. The <a href="https://github.com/qq-core/qq/blob/v0.8.23/bench/qq_profile/README.md">profiling guide</a> shows how to compare runs and count allocation requests.</p></details>
+  <details id="choose">
+    <summary>Try qq on a project</summary>
+    <p>Pick one small part of your project with a good test. Ask <a href="agents/">your agent</a> to port it to qq. Run the same test on both versions.</p>
+    <p>Check <a href="stability/#standard-library-module-status">which APIs are stable</a>. For a larger comparison, see the <a href="benchmarks/">benchmarks and source</a>.</p>
   </details>
   <details id="source">
     <summary>Build the compiler</summary>
     <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
     <p>Start with the <a href="contributing/#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
   </details>
-  <details id="choose">
-    <summary>Try qq on a project</summary>
-    <p>Pick one small part of your project with a good test. Ask <a href="agents/">your agent</a> to port it to qq. Run the same test on both versions.</p>
-    <p>Check <a href="stability/#standard-library-module-status">which APIs are stable</a>. For a larger comparison, see the <a href="benchmarks/">benchmarks and source</a>.</p>
-  </details>
 </div>
+<h2>For agents</h2>
+<div class="link-list agent-files">
+  <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
+  <a href="ai.txt"><span>Syntax and commands</span><code>ai.txt</code></a>
+  <a href="skills/qq/SKILL.md"><span>Editing and testing</span><code>SKILL.md</code></a>
+  <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
+</div>
+<p>The <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>
 </article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -148,5 +163,5 @@ main() uses alloc io panic:
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=90c5940d41d8" async></script>
+<script src="docs.js?v=c569d673b1f2" async></script>
 </body></html>

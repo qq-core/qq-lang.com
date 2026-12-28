@@ -30,11 +30,23 @@ valid_version() {
   printf '%s\n' "$1" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
 }
 
-# Pass the absolute path even through PATH and symlinks. No global QQ_STD needed.
+probe_std() (
+  unset QQ_STD
+  cd "$3" || return 1
+  probe=$(PATH="$1/bin" command "$2" find 'Parser.parse_f64' --json) || return 1
+  case "$probe" in *Parser.parse_f64*) return 0 ;; *) return 1 ;; esac
+)
+
 launcher() {
-  if [ -L /proc/self/exe ]; then
+  if [ "$host" = Darwin ] || [ -L /proc/self/exe ]; then
     ln -s "../libexec/$1" "$stage/bin/$1"
-    return
+    if [ "$host" != Darwin ]; then return; fi
+    # Keep project and environment SDKs out of the launcher probe.
+    mkdir -p "$lock/probe"
+    printf 'name = "qq_install_probe"\nversion = "0.0.0"\n' > "$lock/probe/qq.toml"
+    # Older Darwin compilers need the launcher to pass an explicit path.
+    if probe_std "$stage" "$1" "$lock/probe" 2>/dev/null; then return; fi
+    rm "$stage/bin/$1"
   fi
   cat > "$stage/bin/$1" <<'EOF'
 #!/bin/sh
@@ -60,8 +72,7 @@ verify() (
   if [ -n "$requested" ]; then
     [ "$version" = "qq $requested" ] || die "expected qq $requested, found $version"
   fi
-  probe=$(PATH="$1/bin${PATH+:$PATH}" command qq find 'parse decimal' --json)
-  case "$probe" in *parse_f64*) ;; *) die "cannot find the installed standard library" ;; esac
+  probe_std "$1" qq / || die "cannot find the installed standard library"
   "$1/bin/qq" check --no-cache "$1/std/fs.qq" >&2 || die 'cannot check the installed standard library'
   printf '%s\n' "$version"
 )
@@ -94,7 +105,7 @@ fetch() {
 }
 
 release() {
-  case "$(uname -s)-$(uname -m)" in
+  case "$host-$(uname -m)" in
     Darwin-arm64) target=aarch64-macos ;;
     Linux-aarch64|Linux-arm64) target=aarch64-linux ;;
     Linux-x86_64) target=x86_64-linux ;;
@@ -220,7 +231,7 @@ activate() {
   # BSD mv -h and GNU mv -T both replace a directory symlink without following it.
   ! exists "$lock/current" || die 'unexpected staging entry'
   ln -s "${stage##*/}" "$lock/current"
-  case "$(uname -s)" in
+  case "$host" in
     Darwin) mv -fh "$lock/current" "$prefix/current" ;;
     *) mv -fT "$lock/current" "$prefix/current" ;;
   esac
@@ -302,8 +313,6 @@ main() {
   json=no changed=false version='' available=''
   docs='ai.txt llms.txt STABILITY.md SPEC.md LICENSE skills/qq/SKILL.md'
   links='bin libexec std skills ai.txt llms.txt STABILITY.md SPEC.md LICENSE'
-  # Restage releases first installed by an updater that omitted share/.
-  sdk_layout=2
   stage='' root='' requested='' sha=local
   prefix=${HOME:-}/.qq
   case "$0" in
@@ -359,6 +368,10 @@ main() {
   if [ -f "$prefix/.qq-installed" ]; then
     die "legacy qq installation at $prefix. Remove it with the original installer or choose another --prefix."
   fi
+  host=$(uname -s)
+  sdk_layout=2
+  # Only Darwin needs to restage a release that already has debugger formatters.
+  if [ "$host" = Darwin ]; then sdk_layout=3; fi
   if [ "$modify" = yes ] && [ -z "${HOME:-}" ]; then die '--modify-path requires HOME'; fi
   [ ! -L "$prefix" ] || die 'prefix must not be a symlink'
   if [ "$mode" = install ]; then mkdir -p -- "$prefix"; fi

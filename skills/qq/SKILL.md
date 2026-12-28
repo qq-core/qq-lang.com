@@ -1,38 +1,39 @@
 ---
 name: qq
-description: Write, review, debug and test .qq programs or qq.toml projects with the qq compiler and standard library.
+description: Write, review, debug and test qq programs.
 ---
 
 # Working in qq
 
-Check `qq --version` and use the project SDK. Start at the requested file or `qq.toml`. Add `test "..."` for changed behavior. For apps over 600 lines, split by task and import siblings with `import parse`.
+Check `qq --version` and use the project SDK. Start at the task file or `qq.toml`. Test changes with `test "..."`. Split apps over 600 lines by task. Import siblings with `import parse`.
 
 ## Syntax
 
-- Import modules at file scope. `import std/fs` and `use f=fs.open(path)?` open a file and close it at scope exit. Functions start with their name, not `fn`. Write `add(x,y uint) uint: x+y`. Effects follow the result. Use `rc int=0` for signed exit codes.
-- `byte`, `half`, `word` and `uint` are unsigned. `int` is signed. `T[N]` is an array, `[]T` a writable slice and `const []T` a read-only slice. `str` is a read-only byte view and can be passed directly to `const []byte` parameters. Byte literals include `'a'`, `'\\'` and `'\n'`.
-- After `:` write one statement or indent one space. Use `if ok { ... }` for several inline statements and `if true:` for a shorter scope. `v=if ok: a else: b` yields a value. `x=opt else return 0` unwraps. Use `Pt{1,2}` for a record literal or `p Pt=.{1,2}`. Only loops such as `for x in xs:` take `break` and `continue`. Use `move || { ... }` or indent after `move ||:`.
+- Line comments use `//`. `import std/fs` at file scope. `use f=fs.open(path)?` closes on scope exit. Functions start with their name. With `struct Pt: x int`, write `Pt.get() int: x` at column zero. Effects follow results. Use `rc int=0` for signed exits.
+- Unsigned `byte half word uint`, signed `int`. `u as byte` truncates. `seen bool[64]` is a zeroed array. `[]T` is a writable slice, `const []T` read-only. `str` and `const []byte` coerce both ways. `bytes` is writable. Byte literals include `'a'`, `'\\'` and `'\n'`.
+- After `:` write one statement or indent one space. Inside braces, nest blocks like `if ok { ... }`. Write `pat { ... }` in `match` and `tag: { ... }` in `catch { ... }`. `if true:` limits scope. `v=if ok: a else: b` yields a value. `x=opt else return 0` unwraps. Fields omit `pub`. Use record literals `Pt{1,2}` or `p Pt=.{1,2}`. Index with `for i in 0..n:`. Indent after `move ||:`. Brace multiline closure arguments.
 - Chain branches with `elif`. Use `pub import parse: decode` to re-export a public name. At statement start, `use name = value` declares an ownership binding.
 - File-scope constants use `const X:uint=1`. Local types follow the name. `rbuf byte[16384]` is a zeroed array. List each array element.
-- Use `opt ?? v` on `none`. Exit with `opt ?? return v`, `opt ?? fail tag`, `opt ?? break` or `opt ?? continue`. Put setup before a direct exit in `opt ?? { ... }`. Inside braces, including closures and handlers, nest `if ok { ... }` and `while ok { ... }`.
-- Define `enum E: a b(uint)`. `==` and `!=` compare values of the same fieldless enum. Use `match` for enums with payloads. `a|b` needs identical bindings. `?T` holds a value or `none`. `opt==none` checks absence without moving the payload. Unwrap with `if x=opt:` or `opt?`.
-- Declare errors with `type E=a|b` and return `R!E`. Raise with `fail tag`. Propagate with `return f()?` or final `f()?` even when sets match. Handle any tag with `!_: ...`. E112 marks an unhandled call. Handle `read() uint!bad(uint): fail bad(3)` with `read() !bad(n): n`. Executables support `uint` payloads on direct calls to non-generic functions with all arguments supplied. Use bare tags for other runtime cases.
-- An f-string such as `f"{x:08x}"` creates a `Buf` and needs `uses alloc` where effects are declared. A returned slice borrows from its input root. Use `qq ownership NAME --json FILE` and inspect `return_from`.
+- `opt ?? v` uses `v` on `none`. Exit with `return v`, `fail tag`, `break` or `continue` after `??`. Run setup before the exit in `opt ?? { ... }`.
+- `enum E: a b(uint)`. Match payloads. Same-type fieldless enums support `==`/`!=`. `a|b` needs identical bindings. `_: {}` is an empty statement arm. `opt==none` avoids moving. Unwrap `?T` with `if x=opt:` or `opt?`.
+- Use `type E=a|b`, `R!E` and `fail tag`. Propagate with `return f()?` or final `f()?` even when sets match. `!_: ...` catches any tag. E112 means unhandled. Raise `bad(uint)` with `fail bad(3)`. Bind it with `!bad(n): n`. `fail` moves owner payloads. Handlers own bound payloads. Fallible callbacks need a nonempty set (`Fn() uint!E`). Catch expected tags with `continue` in loops.
+- Compare `str` with `==`. Use multiline raw `r"..."` and string or byte range patterns in `match`. `f"{x:08x}"` makes a `Buf` and needs `uses alloc`. See `return_from` in `qq ownership NAME --json FILE`.
 
 ## Ownership and effects
 
-- `s str=buf` borrows a `Buf`. `s=buf` moves it. Finish using views before changing their owner. A method can borrow the whole record until its last view use. Records drop owned fields unless they define `close()`.
-- For E123 through a `*T` parameter, close or drop the old value before replacing it, or mutate in place. Use `Buf.take()` or `Vec.take()` to transfer storage. To return owning fields from local records, write `return (row.name.take(), row.items.take())`. Through a pointer, clear before reusing with `.clear()` and `.push()`. Read vectors with `.as_const_slice()`.
+- `s str=buf` borrows a `Buf`, `s=buf` moves it. Finish using views before changing their owner. A method's view can borrow the whole record. `close()` replaces field cleanup.
+- Plain bindings can close, reassign or move early. For E123, import `std/mem`. `mem.swap(&p.a,&p.b)` swaps distinct fields. `old=mem.replace(&p.field,v)` returns the old value. Neither needs `uses mem`. Use `.take()` to transfer storage.
 - E130 and E132 describe borrow conflicts. Run `qq ownership NAME --full --json FILE` for their binding details.
 - Public callers declare effects such as `uses io alloc`. Raw pointer arithmetic and loads need `mem` or `trust`. `trust` masks only `mem`.
 - Values crossing threads must be `Send`. Values in `par.shared` also need `Sync` (E134). Share a `Chan<T>` with `par.shared(sync.chan<T>(cap))`. Clone the handle per worker and use `.as_ref()` for channel operations. Use `par.shared_lock(v)` for `with_mut` or a named `.lock()` guard. Finish using `.as_mut()` before calling `.close()` on the guard.
-- Move owning locals into a worker's job record with `group.go(run_job, .{title=title body=body})?`. The worker takes the record by value. `use group=par.scope()` joins workers on scope exit.
-- For URL percent escapes, use `std/url` and `url.decode(s)?`. A literal `+` stays `+`. `json.obj_iter` yields raw key text. Keep an `fs.DirList` alive while using its names.
+- `group.go(run_job, .{title=title body=body})?` moves a job to a worker. In the worker, `job.title.take()` transfers a `Buf`. `use group=par.scope()` joins on scope exit.
+- `url.decode(s)?` from `std/url` decodes percent escapes and keeps `+`. `str.is_utf8(s)` checks UTF-8. `json.obj_iter` yields raw keys. `fs.DirList` names borrow the list.
 
 ## Find standard library APIs
 
-- `qq doc --compact std/json std/bytes` lists signatures and effects. Try `qq guide std json` for examples, `qq std json` for notes and `qq doc std/json.Parser.parse_str` for one call.
-- Search with `qq find "read line"`. Use `qq explain E123` for a diagnostic. See [ai.txt](https://qq-lang.com/ai.txt).
+- `qq doc --compact std/owned_set std/html std/csv std/deflate std/zstd`. `qq guide std json`.
+- `Vec` and `str` use `.len`. `OwnedStrMap`, `OwnedStrSet`, `StrSet`, `DirList` and `csv.Row` use `.len()`. `v.get(i)` copies or traps. `v?[i]` optionally copies. `v.at(i)` optionally borrows. `v.as_const_slice()` borrows a slice.
+- `qq find "read line"`, `qq explain E123`, [ai.txt](https://qq-lang.com/ai.txt).
 - Start at `i=0`. `unicode.next_grapheme(s,&i)?` borrows one cluster.
 
 <!-- qq guide std -->
@@ -57,12 +58,10 @@ std/math  min_u(a, b uint) uint  max_u(a, b uint) uint  checked_add_u64(a, b uin
 std/sync  atomic(v uint) Atomic  Atomic.add(x uint) uint uses sync  pool_new(workers uint) Pool!thread uses alloc io sync  Pool.wait() uses sync
 std/par  shared<T>(v T) Shared<T> uses alloc sync  shared_lock<T>(v T) SharedLock<T> uses alloc sync  SharedLock<T>.with_mut<R>(f Fn(*T) R uses alloc) R uses alloc sync  scope() Scope uses alloc  Scope.go<A>(f fn(A), arg A)!thread uses alloc sync  Scope.spawn<F>(task F)!thread uses alloc sync  Scope.wait() uses sync  pool_submit<A>(p const *sync.Pool, f fn(A), arg A) bool uses alloc sync
 std/net  listen(host str, port uint) TcpListener!net uses net  connect(host str, port uint) TcpStream!net uses net  TcpListener.accept() TcpStream!net uses net  TcpStream.fd int  TcpStream.read_into(buf bytes) uint!net uses io  poller() Poller uses alloc  Poller.wait(timeout_ms int) uint!net uses alloc net io
-std/http  serve_listen(host str, port uint) Server!net uses net  Server.accept_conn() Conn!net uses net  Conn.read_req(max_body uint, idle_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, read_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, raw_query bool = false, ready uint = 0) Req!badhttp|eof|limit|net|timeout uses alloc io net  Conn.write_resp(status uint, ct, body str, keep bool, timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS)!net uses alloc io net  Req.path() str  Req.body() str
+std/http  serve_listen(host str, port uint) Server!net uses net  Server.accept_conn() Conn!net uses net  Conn.read_req(max_body uint, idle_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, read_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, raw_query bool = false, ready uint = 0, max_head uint = _http_head.MAX_BYTES, head_on_limit ?*bool = none) Req!badhttp|eof|limit|net|timeout uses alloc io net  Conn.write_resp(status uint, ct, body str, keep bool, timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS)!net uses alloc io net  Req.path() str  Req.body() str
 ```
 
 ## Curated examples
-
-The small examples show declarations, JSON parsing, loops, enums, matches, scoped callbacks and owned closures.
 
 ```qq
 import std/json
@@ -117,9 +116,11 @@ test "each worker increments once":
 
 ## Verify a change
 
-- Run `qq check --warn-leaks --dead FILE`, `qq test -t interp --strict-borrows FILE` and `qq d FILE`. Use `qq test specs -k NAME` to run matching tests under `specs` and its subdirectories.
-- In a test for one expected tag, write `_=parse("bad") catch { invalid: return }?` and then `assert(false)`. The trailing `?` fails the test on other tags.
-- Use `qq fmt --check FILE` to validate formatting and `qq fmt -w FILE` to rewrite it. Add `--no-cache` for a fresh compile. Inspect `qq safety --json FILE` for unresolved obligations.
-- For packages, run `qq add SOURCE --dry-run --json`, grant only needed effects under `[allow-unsafe]` and verify with `qq pkg-verify --json`.
+- Run `qq check --warn-leaks --dead FILE`, `qq test -t interp --strict-borrows FILE`, `qq d FILE`. `qq test specs -k NAME` filters recursively.
+- Expect `invalid` with `_=parse("bad") catch { invalid: return }?` then `assert(false)`. Other tags fail via `?`.
+- `qq fmt --check FILE` checks, `-w` writes. Rebuild with `--no-cache`. `qq safety --json FILE` lists obligations.
+- `qq profile --json FILE` samples Linux x64 and ARM64 programs.
+- On Linux, VS Code supports F5 and **qq: Debug Test**. `qq dap` launch takes `program` and optional `test`.
+- Run `qq add SOURCE --dry-run --json` and `qq pkg-verify --json`. Minimize `[allow-unsafe]` grants.
 
-Read [SPEC.md](https://raw.githubusercontent.com/qq-core/qq/306644171a39473ed7f32eafa94659cff49e8047/SPEC.md) for language rules and [STABILITY.md](https://raw.githubusercontent.com/qq-core/qq/306644171a39473ed7f32eafa94659cff49e8047/STABILITY.md) for module contracts.
+See [language rules](https://raw.githubusercontent.com/qq-core/qq/61c9728c79b1058e58c8a3ab9d1def9aa847b571/SPEC.md) and [module contracts](https://raw.githubusercontent.com/qq-core/qq/61c9728c79b1058e58c8a3ab9d1def9aa847b571/STABILITY.md).
