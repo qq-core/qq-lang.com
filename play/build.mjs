@@ -74,6 +74,10 @@ ${rows.join('\n')}
       return page
     }
     const compiler = compile(stage,qq,stage,'play')
+    const sourceWithFormat = 'main() uses alloc mem io:\n puts(f"Hello, {arg(1)}!")\n'
+    const format = run({compiler,source:sourceWithFormat,arg:'Cocoa'})
+    assert(format.ok,format.stderr)
+    assert.equal(format.stdout,'Hello, Cocoa!\n','A formatted string loads its library without an import')
     // The site and a downloaded project must compile the same game.
     const cwd = fileURLToPath(here('../dead-shift/'))
     const source = gameFiles.map(file => readFileSync(join(cwd,file),'utf8'))

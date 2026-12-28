@@ -28,9 +28,13 @@ load(ctx *Ctx,files const []str,root_prelude byte) bool uses alloc mem io:
    ctx.imports[m.imp_s+i].target=target
   prelude=imports.collect_prelude_refs(ctx,m,if ctx.mods.len==1: root_prelude else: scratch.prelude)
   if (prelude&1)!=0: _=_request(files,&seen,&queue,"vec")
-  if (prelude&2)!=0: _=_request(files,&seen,&queue,"str")
+  // Both the Buf prelude and formatted strings load std/str.
+  if (prelude&6)!=0: _=_request(files,&seen,&queue,"str")
   refs.clear()
-  ra=query_cache.RefAcc{=ctx seen=&seen rmap=&marks miss=&miss out=&refs gen=ctx.mods.len<<32}
+  ra=query_cache.RefAcc{=ctx rmap=&marks miss=&miss out=&refs gen=ctx.mods.len<<32}
+  // Earlier SDKs use this field to skip already loaded peer modules.
+  for f in query_cache.RefAcc.fields:
+   if f.name=="seen": *f.ptr(&ra)=&seen
   query_cache.collect(&ra,m,pe,first.stmts,first.pats)
   peer_refs.prune(&ra,m,first)
   for name in refs: _=_request(files,&seen,&queue,name)
