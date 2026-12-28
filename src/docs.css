@@ -10,7 +10,8 @@
 .chapters{grid-area:chapters}
 .contents{grid-area:contents}
 .rail{
- position:sticky;top:24px;min-width:0;max-height:calc(100vh - 48px);
+ /* At either end of the article the header or footer shares the viewport. */
+ position:sticky;top:24px;min-width:0;max-height:max(6rem,100dvh - 128px);
  overflow:auto;scrollbar-width:thin;padding-block:4px;
  color:var(--soft);font-size:15px;line-height:1.35
 }

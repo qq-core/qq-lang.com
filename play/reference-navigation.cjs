@@ -5,6 +5,16 @@ const {pathToFileURL} = require('node:url')
 const sections = ['core-design-principles','types','declarations','statements--expressions',
   'builtins--runtime','ecosystem--package-manager','trusted-base--threat-model','compilers--targets']
 
+// A link can have a bounding box even when the index clips it.
+async function visibleLink(page,selector) {
+  await page.waitForFunction(selector => {
+    const link = document.querySelector(selector)
+    if (!link) return false
+    const {left,width,top,bottom} = link.getBoundingClientRect()
+    return [top+2,bottom-2].every(y => link.contains(document.elementFromPoint(left+width/2,y)))
+  },selector,{timeout:5000})
+}
+
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
   const offline = pathToFileURL(path.join(root,'out','docs.html'))
   for (const [docs, reference, width] of [[origin+'/docs/',origin+'/reference/',1280],
@@ -16,6 +26,13 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await article.getByRole('link',{name:'Supported targets',exact:true}).press('Enter')
       await page.waitForURL(reference+'#compilers--targets')
       await article.locator('#compilers--targets:target').waitFor()
+      if (width===1280) {
+        await page.setViewportSize({width,height:360})
+        await visibleLink(page,'.chapters a[aria-current]')
+        await visibleLink(page,'.contents a[aria-current][href$="#compilers--targets"]')
+        const heading = await article.locator('#compilers--targets').boundingBox()
+        assert(heading.y>=0 && heading.y+heading.height<=360,'Scrolling the indexes moved the article')
+      }
       const headings = await article.locator('h2[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
       assert.deepEqual(headings.filter(id=>sections.includes(id)),sections,'Reference section order')
       const rail = page.locator('details.contents')
@@ -35,6 +52,15 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await contents.getByRole('link',{name:'Design principles',exact:true}).press('Enter')
       await page.waitForURL(reference+'#core-design-principles')
       await article.locator('#core-design-principles:target').waitFor()
+      if (width===1280) {
+        await page.setViewportSize({width,height:800})
+        await contents.getByRole('link',{name:'Compilers and targets',exact:true}).focus()
+        await page.setViewportSize({width,height:360})
+        await visibleLink(page,'.contents a:focus[href$="#compilers--targets"]')
+        await page.goto(origin+'/benchmarks/')
+        await visibleLink(page,'.chapters a[aria-current]')
+        assert.equal(await page.evaluate(()=>scrollY),0,'Opening a chapter scrolled the page')
+      }
     } finally { await page.close() }
   }
   console.log('Reference headings and contents links follow reading order online and offline.')

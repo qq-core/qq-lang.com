@@ -3,6 +3,17 @@ function inViewport(element) {
   const {top,bottom}=element.getBoundingClientRect()
   return top<innerHeight&&bottom>0
 }
+// Scroll only the index. Leave the article and keyboard focus where the reader put them.
+function showCurrent(rail){
+  if(!rail.open||rail.scrollHeight<=rail.clientHeight)return
+  const link=rail.querySelector('a:focus')||rail.querySelector('a[aria-current]')
+  if(!link)return
+  const panel=rail.getBoundingClientRect()
+  const {top,bottom}=link.getBoundingClientRect()
+  if(top<panel.top||bottom>panel.bottom){
+    rail.scrollTop+=(top+bottom-panel.top-panel.bottom)/2
+  }
+}
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {
   const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
@@ -31,6 +42,11 @@ for (const rail of rails) {
     }
   })
 }
+function showIndexes(){
+  for(const rail of rails)showCurrent(rail)
+}
+addEventListener('load',showIndexes)
+addEventListener('resize',()=>requestAnimationFrame(showIndexes))
 for (const button of document.querySelectorAll('.clip button')){
   button.hidden=false
   button.onclick=()=>copy(button.previousElementSibling.textContent,'Copied')
@@ -110,6 +126,7 @@ if(sections.length){
     if(current===active)return
     active?.link.removeAttribute('aria-current')
     current?.link.setAttribute('aria-current','location')
+    if(current)showCurrent(current.link.closest('.rail'))
     active=current
   }
   addEventListener('scroll',markSection,{passive:true})
