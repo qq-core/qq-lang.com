@@ -116,8 +116,8 @@ ${cmd('command script import "/path/to/qq_lldb.py"')}
 ${editors.vscodeDebug ? `<h3 id="vscode-debug">Debug a file or test in VS Code</h3>
 ${dapSetup}
 <p>Open the <a href="${repo}/tree/${version}/examples/latency"><code>examples/latency</code> folder</a> from the matching checkout in a trusted VS Code workspace. In <code>report.qq</code>, click the gutter beside <code>line=str.buf_new()</code>. Open <code>main.qq</code> and press <kbd>F5</kbd> or run <strong>qq: Debug File</strong>.</p>
-<p>At the breakpoint, expand <code>recent</code> in <strong>Variables</strong>. The program reserves room for 4,096 timings. The debugger shows the first 256 entries of the <code>[]uint</code> slice. Press <kbd>F10</kbd> to step over the line, then <kbd>F5</kbd> to continue.</p>
-<p>Now put the cursor inside <code>test "nearest ranks and the slow tail"</code> in <code>main.qq</code> and run <strong>qq: Debug Test</strong>. The test passes a smaller slice to the same function. The first time it stops, you can see all 25 entries.</p>` : ''}
+<p>At the breakpoint, open <strong>Locals</strong> under <strong>Variables</strong> if you use LLDB, or <strong>Arguments</strong> if you use GDB. Expand <code>recent</code>. This <code>[]uint</code> slice has room for 4,096 timings. VS Code groups the first 256 entries into ranges. Open <code>[0..99]</code> to see the first group. Press <kbd>F10</kbd> to step over the line, then <kbd>F5</kbd> to continue.</p>
+<p>Now put the cursor inside <code>test "nearest ranks and the slow tail"</code> in <code>main.qq</code> and run <strong>qq: Debug Test</strong>. The test calls <code>summarize</code> twice with a smaller slice. At the first stop, expand <code>recent</code> to see all 25 entries.</p>` : ''}
 ${editors.dap ? `<h3 id="debug-adapter">Use a debug adapter</h3>
 ${editors.vscodeDebug ? '' : dapSetup}
 <p>Set your editor to start <code>qq dap</code> over standard input and output. Set <code>program</code> to the absolute path of a saved <code>.qq</code> file. Use <code>test</code> with the full test name to debug one test.</p>
