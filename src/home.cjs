@@ -25,10 +25,11 @@ function report(scores, html) {
     const other = others[lang]
     const time = difference(qq.ms,other.ms,'time','less',lang)
     const tokens = difference(qq.tokens,other.tokens,'source tokens','fewer')
+    const sort = lang==='Rust' ? ' qq used radix sort for the latency samples. Rust used <code>sort_unstable</code>.' : ''
     const limit = Math.max(other.ms,qq.ms)
     const row = (name,{ms,tokens})=>`<div role="row"><b role="rowheader">${name}</b><span role="cell"><i aria-hidden="true" style="--w:${(100*ms/limit).toFixed(2)}%"></i>${ms.toFixed(2)} ms</span><span role="cell">${tokens}</span></div>`
     return `<div ${attr}>
-      <p class="result-copy">qq counted errors and calculated latency percentiles by route in ${time}, with ${tokens}.</p>
+      <p class="result-copy">qq counted errors and calculated latency percentiles by route in ${time}, with ${tokens}. Both programs wrote the same report.${sort}</p>
       <div class="pace" role="table" aria-label="${lang} and qq on one million HTTP log entries">
         <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
         ${row(lang,other)}${row('qq',qq)}

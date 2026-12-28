@@ -9,7 +9,7 @@
 <div class="folds">
   <details id="reports" class="workload">
     <summary>HTTP logs<small>1,000,000 requests</small></summary>
-    <p>Count server errors and bytes sent per route, then calculate latency percentiles. qq took <!--difference-->.</p>
+    <p>Count server errors and bytes sent per route, then calculate latency percentiles. All four programs wrote the same report. qq sorted the latency samples with radix sort. Rust used <code>sort_unstable</code>. qq took <!--difference--> for the whole program.</p>
     <!--reports-->
   </details>
   <details id="stacks" class="workload">
