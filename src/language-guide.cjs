@@ -78,6 +78,14 @@ main() uses io:
  print_i(delta)`
 }
 
+const showTime = `show(raw str) uses io:
+ ms=str.parse_u64(raw) catch { badint: return }
+ print_u(ms)
+
+main() uses io:
+ show("slow")
+ show("17")`
+
 const challenges = {
   'size-without-type': {
     file:'types.qq',
@@ -86,6 +94,14 @@ const challenges = {
     error:'error[E116]: struct literal requires a struct type',
     why:'Several structs could have fields named <code>key</code> and <code>ms</code>. The literal <code>.{…}</code> needs an expected type. Put <code>Sample</code> after <code>s</code> to tell qq which struct to build.',
     repair:examples.types
+  },
+  'parse-a-number': {
+    file:'time.qq',
+    question:'Can we use else with parse_u64?',
+    source:showTime.replace('catch { badint: return }','else return'),
+    error:"error[E116]: cannot use 'else' on a fallible expression (use '!_: ...' or 'catch { _: ... }' for errors, 'else' is for '?T' optionals)",
+    why:'Look at the return types. <code>split_once</code> returns an optional, so <code>else</code> handles <code>none</code>. <code>parse_u64</code> returns <code>uint!badint</code>. Use <code>catch</code> to return from <code>show</code> on <code>badint</code>. The first call prints nothing. The second prints <code>17</code>.',
+    repair:showTime
   },
   'external-call': {
     file:'distance.qq',target:'native',
@@ -139,6 +155,7 @@ ${table('Follow a line through parse','Input','What happens',[
 ${listing(examples.tests,'Check both the fields and the reason for a failure')}
 <p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
+${exercise('parse-a-number',challenges['parse-a-number'])}
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>`
 }
 

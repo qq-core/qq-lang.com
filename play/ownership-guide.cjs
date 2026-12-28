@@ -16,7 +16,8 @@ const qqEnv = {...process.env,QQ_STD:path.resolve(std)}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'}
 const repairOutputs = {
-  'size-without-type':'fast','external-call':'17','live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
+  'size-without-type':'fast','parse-a-number':'17','external-call':'17',
+  'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency
 }
 
@@ -80,6 +81,7 @@ try {
   expectOutput('limit setting','limit-setting.qq',examples.fallback,'20')
   expectOutput('zero setting','limit-setting.qq',examples.fallback.replace('none','0'),'0')
   expectOutput('sample','sample.qq',examples.parser,'17')
+  expectChallenge('parse-a-number',challenges['parse-a-number'])
   for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
     const source = sample.replace('parse("bad")','parse("'+input+'")')
     expectTests('sample.qq',source,2,failure && ['missing separator',failure])
