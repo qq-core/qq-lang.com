@@ -96,6 +96,15 @@ async function checkPage(browser,label,options,check) {
   } finally { await page.close() }
 }
 
+async function closeBrowseByKeyboard(page,toggle) {
+  const overview = link(rail(page,'Browse docs'),'Overview')
+  await page.keyboard.press('Tab')
+  await overview.and(page.locator(':focus')).waitFor({timeout:5000})
+  await page.keyboard.press('Escape')
+  await overview.waitFor({state:'hidden'})
+  assert(await toggle.evaluate(el=>document.activeElement===el),'Escape should return focus to Browse docs')
+}
+
 async function currentChapterInView(page,compact = false) {
   const toggle = summary(page,'Browse docs')
   if (compact) await toggle.press('Enter')
@@ -111,11 +120,7 @@ async function currentChapterInView(page,compact = false) {
   if (compact) {
     const title = article(page).getByRole('heading',{level:1})
     assert(await title.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Browse docs should leave the chapter title visible')
-    await page.keyboard.press('Tab')
-    await link(rail(page,'Browse docs'),'Overview').and(page.locator(':focus')).waitFor({timeout:5000})
-    await page.keyboard.press('Escape')
-    await link(rail(page,'Browse docs'),'Overview').waitFor({state:'hidden'})
-    assert(await toggle.evaluate(el=>document.activeElement===el),'Escape should return focus to Browse docs')
+    await closeBrowseByKeyboard(page,toggle)
   }
 }
 
@@ -350,6 +355,17 @@ async function checkEdition(browser,edition,origin = '',project = false) {
     const routes = chapters.map(route)
     assert.deepEqual(await targets(overview.locator('a')),[index,...routes],'Book links on Docs')
     assert.deepEqual(await targets(browse.locator('a')),[index,...routes],'Book links in Browse docs')
+    if (width < 791) {
+      const toggle = summary(page,'Browse docs')
+      await browse.waitFor({state:'hidden'})
+      await toggle.press('Enter')
+      await browse.waitFor()
+      assert(await heading(page,'Documentation').evaluate(el=>{
+        const {top,bottom} = el.getBoundingClientRect()
+        return scrollY===0 && top>=0 && bottom<=innerHeight
+      }),'Opening Browse docs should keep the Documentation heading in view')
+      await closeBrowseByKeyboard(page,toggle)
+    }
     await follow(page,link(overview,'The qq Book'),index,true)
     await heading(page,'The qq Book').waitFor()
     await checkEditionNote('README')

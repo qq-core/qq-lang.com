@@ -24,13 +24,13 @@ function rail(cls,title,body,scrollPanel = false) {
   return `<details class="rail ${cls}" open><summary>${title} ${chevron}</summary><div role="navigation" aria-label="${title}"${panelFocus}>${body}</div></details>`
 }
 
-function navigation(slug,body,book,bookPage) {
+function navigation(slug,body,book) {
   const groups = Object.entries(chapters).map(([label,links]) => {
     const pages = Object.entries(links).map(([key,title]) =>
       `<a href="${key}.html"${slug===key?' aria-current="page"':''}>${title}</a>`)
     return `<section><h2>${label}</h2>${pages.join('')}</section>`
   })
-  const browse = rail('chapters','Browse docs',groups.join('')+(book ? bookRail(book,slug) : ''),bookPage)
+  const browse = rail('chapters','Browse docs',groups.join('')+(book ? bookRail(book,slug) : ''),Boolean(book))
   const links = Array.from(body.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g), ([,id,title]) => {
     const name = short[id] || title.replace(/ \(<code>.*?<\/code>\)$/,'').replace(/<[^>]+>/g,'')
     return `<a href="#${id}">${name}</a>`
@@ -86,7 +86,7 @@ function render(pages, options) {
 <link rel="icon" href="qq.svg" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css">${styles}${bookStyle}</head>
 <body><a class="skip" href="#main">Skip to content</a>${nav}
 <main class="wrap docs${wide.has(slug)?' wide':''} ${page.chapter ? 'book-page' : slug+'-page'}${benchmarks?' measures':''}">
-${navigation(slug,body,book,Boolean(page.chapter))}
+${navigation(slug,body,book)}
 <article id="main" tabindex="-1">${body}</article>
 </main>${footer}${dialog}<script src="docs.js" async></script>${bookScript}
 </body></html>`)

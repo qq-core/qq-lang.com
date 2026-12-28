@@ -40,7 +40,7 @@
 .book-diagram .label,.book-diagram .note{fill:var(--heading);font:600 16px var(--sans)}
 .book-diagram .note{fill:var(--soft);font-weight:400}
 @media(max-width:790px){
- .book-page .chapters>div{
+ .chapters>div{
   max-block-size:60vh;overflow:auto;scrollbar-width:thin
  }
 }
