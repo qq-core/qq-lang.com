@@ -66,7 +66,7 @@ npm run build -- "$source" ../qq-sdk/bin/qq
 node play/book.cjs /path/to/playwright chromium /path/to/chromium
 ```
 
-The test follows links under the domain root and a project path. It also opens the offline files and runs a chapter listing in the playground. Use `firefox` in place of `chromium` to check that browser.
+The test follows links under the domain root and a project path. It also opens the offline files and runs a chapter listing in the playground. Use `firefox` or `webkit` in place of `chromium` to check another browser. Omit the executable path to use the browser installed by Playwright.
 
 After building a full site, pass the same compiler checkout to check the Book edition.
 

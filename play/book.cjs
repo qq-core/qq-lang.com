@@ -360,7 +360,7 @@ async function serve(prefix,check) {
 async function main() {
   let args = process.argv.slice(2), edition
   if (args[0] === '--edition') {
-    const usage = 'Usage: node play/book.cjs --edition QQ_CHECKOUT [--release TAG] [PLAYWRIGHT] [chromium|firefox] [BROWSER]'
+    const usage = 'Usage: node play/book.cjs --edition QQ_CHECKOUT [--release TAG] [PLAYWRIGHT] [chromium|firefox|webkit] [BROWSER]'
     const checkout = args[1]
     assert(checkout,usage)
     args = args.slice(2)
@@ -370,7 +370,7 @@ async function main() {
   }
   const [playwrightPath = 'playwright',engine = 'chromium',executablePath] = args
   const playwright = require(playwrightPath)
-  assert(['chromium','firefox'].includes(engine),'Choose chromium or firefox')
+  assert(['chromium','firefox','webkit'].includes(engine),'Choose chromium, firefox or webkit')
   const browser = await playwright[engine].launch(executablePath ? {executablePath} : {})
   try {
     console.log('Browser '+engine+' '+browser.version())
