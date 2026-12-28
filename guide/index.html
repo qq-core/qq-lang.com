@@ -38,7 +38,7 @@
 
 <main class="wrap docs guide-page">
 <div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/" aria-current="page">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents" open><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="guide/#write-and-test-a-program">Write and test</a><a href="guide/#names-and-types">Names and types</a><a href="guide/#expressions-and-control-flow">Control flow</a><a href="guide/#ownership-and-effects">Ownership and effects</a><a href="guide/#standard-library">Standard library</a><a href="guide/#projects-and-dependencies">Projects and dependencies</a><a href="guide/#find-code-and-check-changes">Inspect changes</a></div></details></div>
-<article id="main" tabindex="-1"><div class="doc-top"><h1 id="qq-v0821-cheatsheet">Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
+<article id="main" tabindex="-1"><div class="doc-top"><h1 id="language-guide"><span id="qq-v089-cheatsheet"></span><span id="qq-v0810-cheatsheet"></span><span id="qq-v0811-cheatsheet"></span><span id="qq-v0812-cheatsheet"></span><span id="qq-v0813-cheatsheet"></span><span id="qq-v0814-cheatsheet"></span><span id="qq-v0815-cheatsheet"></span><span id="qq-v0816-cheatsheet"></span><span id="qq-v0817-cheatsheet"></span><span id="qq-v0818-cheatsheet"></span><span id="qq-v0819-cheatsheet"></span><span id="qq-v0820-cheatsheet"></span><span id="qq-v0821-cheatsheet"></span>Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
 <p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
 <h2 id="write-and-test-a-program">Write and test a program</h2>
 <p>Suppose your log says <code>db=17</code>. Let’s split that line into a name and a time in milliseconds. Save this program as <code>sample.qq</code>.</p>
@@ -102,7 +102,17 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  rect=.{w=w h=<span class="num">3</span>}
  <span class="fn">print_u</span>(<span class="fn">area</span>(rect))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler stops here.<br><code>error[E116]: struct literal requires a struct type</code></p>
-<p>The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Write <code>rect Size=.{w=w h=3}</code> to give it the type here. Run <code>qq run -t interp size.qq</code> and you’ll see <code>12</code> again.</p></details></div>
+<p>The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Add <code>Size</code> to the declaration of <code>rect</code> and you’ll see <code>12</code> again.</p>
+<p>Save the repaired program as <code>size.qq</code> and run <code>qq run -t interp size.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Size: w,h <span class="kw">uint</span>
+
+<span class="fn">area</span>(s Size) <span class="kw">uint</span>: s.w*s.h
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ width ?<span class="kw">uint</span>=<span class="kw">none</span>
+ w=width ?? <span class="num">4</span>
+ rect Size=.{w=w h=<span class="num">3</span>}
+ <span class="fn">print_u</span>(<span class="fn">area</span>(rect))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details></div>
 <p>Use <code>pkg</code> to keep a declaration within its package. A name starting with <code>_</code> stays in its file. See the reference for <a href="reference/#declarations">declarations</a> and <a href="reference/#types">types</a>.</p>
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>
 <p>Now let’s count the times that took at least 20 milliseconds. Does a time of exactly 20 count? Save this as <code>times.qq</code>.</p>
@@ -141,7 +151,16 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">puts</span>(view)
  <span class="fn">puts</span>(buf)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler stops here.<br><code>error[E130]: use of 'view' invalidated by mutation of 'buf'</code></p>
-<p>Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.</p></details></div>
+<p>Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.</p>
+<p>Save the repaired program as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ view <span class="kw">str</span>=buf
+ <span class="fn">puts</span>(view)
+ buf.<span class="fn">push</span>(<span class="str">"!"</span>)
+ <span class="fn">puts</span>(buf)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details></div>
 <h3 id="move-and-cleanup">Move and cleanup</h3>
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 <figure><div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
@@ -166,7 +185,17 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">show</span>(name)
  <span class="fn">puts</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler stops here.<br><code>error[E123]: use of moved owning value 'name'</code></p>
-<p>The call handed the buffer to <code>show</code>. To keep it in <code>main</code>, change the first line of the function to <code>show(name str) uses io:</code>. Now the function borrows the bytes and you see <code>Cocoa</code> twice.</p></details></div>
+<p>The call handed the buffer to <code>show</code>. Change the parameter to <code>str</code> to lend the bytes. Now <code>main</code> still owns the buffer and you see <code>Cocoa</code> twice.</p>
+<p>Save the repaired program as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
+
+<span class="fn">show</span>(name <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+ <span class="fn">puts</span>(name)
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ <span class="fn">show</span>(name)
+ <span class="fn">puts</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details></div>
 <h3 id="disjoint-writes">Disjoint writes</h3>
 <p>Suppose you want to update two cells in one call. Split the array at the same <code>uint</code> index for both arguments. The function can write through each slice and keeps neither.</p>
 <figure><div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
@@ -192,7 +221,17 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">paint</span>(cells[..split],cells[..split])
  <span class="fn">print_u</span>(cells[<span class="num">0</span>]+cells[<span class="num">1</span>])</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler stops here.<br><code>error[E132]: cannot borrow 'cells' as mutable while also borrowed in the same call</code></p>
-<p>Both arguments let <code>paint</code> change the same cell. Pass <code>cells[split..]</code> as the second argument. It starts where the first slice ends.</p></details></div>
+<p>Both arguments let <code>paint</code> change the same cell. Pass <code>cells[split..]</code> as the second argument. It starts where the first slice ends.</p>
+<p>Save the repaired program as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
+ left[<span class="num">0</span>]=<span class="num">6</span>
+ right[<span class="num">0</span>]=<span class="num">7</span>
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ cells <span class="kw">uint</span>[<span class="num">2</span>]=[<span class="num">0</span>,<span class="num">0</span>]
+ split <span class="kw">uint</span>=<span class="num">1</span>
+ <span class="fn">paint</span>(cells[..split],cells[split..])
+ <span class="fn">print_u</span>(cells[<span class="num">0</span>]+cells[<span class="num">1</span>])</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details></div>
 <h3 id="effects-and-trust">Effects and trust</h3>
 <p>An effect tells you what a function can do. In the next example, <code>print_first</code> declares <code>io</code> because it writes to the terminal.</p>
 <figure><div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
@@ -212,7 +251,14 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  values <span class="kw">uint</span>[<span class="num">1</span>]=[<span class="num">42</span>]
  <span class="fn">print_first</span>(values)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler stops here.<br><code>error[E105]: function 'main' performs undeclared effect(s): io</code></p>
-<p>Even though <code>main</code> never prints a number itself, it calls a function that does. Restore <code>main() uses io:</code> and run it again.</p></details></div>
+<p>The call to <code>print_first</code> brings its <code>io</code> effect into <code>main</code>. Add <code>uses io</code> to <code>main</code> to declare that effect.</p>
+<p>Save the repaired program as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+ <span class="kw">if</span> values.len&gt;<span class="num">0</span>: <span class="fn">print_u</span>(values[<span class="num">0</span>])
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ values <span class="kw">uint</span>[<span class="num">1</span>]=[<span class="num">42</span>]
+ <span class="fn">print_first</span>(values)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details></div>
 <p>The slice carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. See the <a href="reference/#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 <h3 id="concurrency-and-send-sync">Concurrency and Send/Sync</h3>
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
@@ -239,7 +285,17 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  worker=par.<span class="fn">go</span>(length,name.<span class="fn">as_str</span>())?
  <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler stops here.<br><code>error[E134]: 'par.go' requires a Send type argument, got 'str'</code></p>
-<p>The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Restore the <code>length</code> function from Listing 9 and pass <code>name</code> to <code>par.go</code>. The worker then owns the buffer.</p></details></div>
+<p>The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Give <code>length</code> a <code>str.Buf</code> parameter and pass the buffer to <code>par.go</code>. The worker then owns it.</p>
+<p>Save the repaired program as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/par
+<span class="kw">import</span> std/<span class="kw">str</span>
+
+<span class="fn">length</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uint</span> <span class="kw">uses</span> <span class="kw">alloc</span>: name.<span class="fn">as_str</span>().len
+
+<span class="fn">main</span>()!thread <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">sync</span>:
+ name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ worker=par.<span class="fn">go</span>(length,name)?
+ <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details></div>
 <div tabindex="0" class="scroll-table"><table><caption>Rules for sharing work</caption>
 <thead><tr><th scope="col">What you want to do</th><th scope="col">What the worker needs</th></tr></thead>
 <tbody><tr><th scope="row">Move a value</th><td>A <code>Send</code> value can move to another thread.</td></tr><tr><th scope="row">Share read-only access</th><td>Use <a href="library/#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.</td></tr><tr><th scope="row">Take turns making changes</th><td>Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.</td></tr></tbody></table></div>
@@ -258,7 +314,7 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
 <div tabindex="0" class="scroll-table"><table><caption>Check a change to the parser</caption>
 <thead><tr><th scope="col">What you want to know</th><th scope="col">Command</th></tr></thead>
 <tbody><tr><th scope="row">Where is the function used?</th><td><code>qq refs parse sample.qq</code></td></tr><tr><th scope="row">Which input does the result borrow from?</th><td><code>qq ownership parse --json sample.qq</code></td></tr><tr><th scope="row">Does the missing separator test still pass?</th><td><code>qq test -t interp -k "missing separator" sample.qq</code></td></tr><tr><th scope="row">What does a borrow error mean?</th><td><code>qq explain E130</code></td></tr></tbody></table></div>
-<p>Run all the tests again with <code>qq test -t interp sample.qq</code>. Use <code>qq help test</code> for the other options.</p><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/306644171a39473ed7f32eafa94659cff49e8047/ai.txt">qq 3066441</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.21/ai.txt">v0.8.21 release</a></p></article>
+<p>Run all the tests again with <code>qq test -t interp sample.qq</code>. Use <code>qq help test</code> for the other options.</p></article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
