@@ -43,7 +43,7 @@ node play/demos.cjs /path/to/playwright /path/to/chromium
 
 ## Language guide
 
-The [Language Guide](https://qq-lang.com/guide/) keeps its listings and exercises in `src/language-guide.cjs` and `src/ownership-guide.cjs`. The site publishes `ai.txt` separately as a plain-text cheatsheet. To check the examples and compiler messages, use the compiler and `std/` from one SDK. After building the site, check the rendered listings and links in a browser.
+The [Language guide](https://qq-lang.com/guide/) keeps its listings and exercises in `src/language-guide.cjs` and `src/ownership-guide.cjs`. The site publishes `ai.txt` separately as a plain-text cheatsheet. To check the examples and compiler messages, use the compiler and `std/` from one SDK. On x86-64 Linux with Clang, the check also runs the C example. After building the site, check the rendered listings and links in a browser.
 
 ```sh
 node play/ownership-guide.cjs ../qq-sdk/bin/qq ../qq-sdk/std

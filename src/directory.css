@@ -7,13 +7,14 @@
 .guide-page figure{margin:18px 0}
 .guide-page figure .clip{margin:0 0 6px}
 .guide-page figcaption{font-size:15px;color:var(--soft)}
+.guide-page .slice-split svg{display:block;width:min(100%,264px);height:auto;margin-bottom:6px;color:var(--heading)}
 .guide-page caption{text-align:left;padding:2px 0 8px;font-weight:600;color:var(--heading)}
 .guide-page th[scope=row]{font-weight:550;overflow-wrap:anywhere}
 .guide-page .folds code{overflow-wrap:anywhere}
 .link-list a{min-height:46px;font-size:16px;font-weight:550;border-bottom:var(--rule1);padding:10px 0;text-decoration:none}
 .link-list a:hover span,.docs article summary:hover{text-decoration:underline}
 .link-list a>code{background:none;color:var(--soft);font-size:13px;font-weight:400;padding:0}
-.agents-page .link-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.agent-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
 .prompt{padding:18px 22px 20px;margin-top:18px;background:var(--tint);border-radius:var(--round);font-size:16px}
 .prompt p{margin:0 0 16px}
 .paired{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:var(--round);border:var(--rule1);overflow:hidden}
@@ -42,7 +43,7 @@
 @media(min-width:1121px) and (max-width:1180px),(min-width:791px) and (max-width:910px){
  .paired pre{font-size:13px}
  .pane-head.styles{gap:12px}
- .agents-page .link-list{grid-template-columns:1fr}
+ .agent-files{grid-template-columns:1fr}
 }
 @media(max-width:900px){
  .reference-links{column-gap:22px}
@@ -50,7 +51,7 @@
  .link-list a>code{font-size:12px}
 }
 @media(max-width:680px){
- .reference-links,.agents-page .link-list,.paired{grid-template-columns:1fr;gap:0}
+ .reference-links,.agent-files,.paired{grid-template-columns:1fr;gap:0}
  .paired>div+div{border:0;border-top:var(--rule1)}
  .docs-page form{gap:8px}
  .docs-page form button,.doc-top a{font-size:14px}

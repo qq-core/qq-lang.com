@@ -21,7 +21,7 @@ const titles = module.exports = {
   packages: ['Build a','qq package'],
   library: ['Standard','library'],
   reference: ['Language','reference'],
-  guide: ['Language','cheatsheet'],
+  guide: ['Language','guide'],
   contributing: ['Build qq','from source'],
   stability: ['What’s stable','in qq'],
   flame: ['Flame','graph'],

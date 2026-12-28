@@ -13,7 +13,7 @@ const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
-const {borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
+const {agentFiles,borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
@@ -76,7 +76,7 @@ const urls = []
 const descriptions = {
   index: 'A general-purpose language for coding agents. Try qq in your browser, see what the compiler checks and compare run times and source tokens.',
   play: 'Edit and run qq examples in your browser. Read the same program in a Python, JavaScript or Go style as you type.',
-  docs: 'Learn qq with a small HTML parser, look up a library function or find the commands to build and test a project.',
+  docs: 'Write your first test in qq, follow the language guide or look up a standard library function.',
   packages: 'Create a qq library, use it from an app, share it through Git and check the lockfile offline.',
   install: 'Install qq on macOS, Linux or Windows. Pin the compiler and standard library for an agent or CI job, check for updates or download the release archives.',
   learn: 'Try qq in your browser or install it and run your first test on macOS, Linux or Windows.',
@@ -423,7 +423,7 @@ async function main() {
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,editorFormatters,profileGuide:profile ? profileGuide(repo,version) : '',
-      borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
+      agentFiles,borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})

@@ -21,8 +21,8 @@ const short={
  'diagnostic-code-permanence-stable-v07':'Diagnostic codes','cli-preset-permanence-stable-v07':'CLI presets',
  'reserved-vs-contextual-keywords-stable-v07':'Keywords','reproducible-build-contract-stable-v07':'Reproducible builds',
  'language--standard-library-evolution-policy':'Version policy','compilers--targets':'Compilers and targets',
- 'core-design-principles':'Design principles','statements--expressions':'Control flow','builtins--runtime':'Built-ins and runtime',
- 'ecosystem--package-manager':'Packages','trusted-base--threat-model':'Trust boundaries',
+ 'core-design-principles':'Design principles','statements--expressions':'Statements and expressions','builtins--runtime':'Built-ins and runtime',
+ 'ecosystem--package-manager':'Projects and packages','trusted-base--threat-model':'Trust boundaries',
  'surface-classification-matrix':'What the tests cover'
 }
 

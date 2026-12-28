@@ -3,7 +3,7 @@ const {spawnSync} = require('node:child_process')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {ownershipGuide} = require('./ownership-guide.cjs')
-const {syntaxGuide,toolsGuide} = require('./language-guide.cjs')
+const {listings,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
 const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
@@ -15,18 +15,20 @@ const cmd=text=>`<pre><code>${text}</code></pre>`
 const fold=(id,label,body)=>`<details id="${id}"><summary>${label}</summary>${body}</details>`
 const previewNotice=(notice,html)=>notice ? `<p>${html(notice)}</p>\n` : ''
 
+const agentFiles = `<div class="link-list agent-files">
+  <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
+  <a href="ai.txt"><span>Syntax and commands</span><code>ai.txt</code></a>
+  <a href="skills/qq/SKILL.md"><span>Editing and testing</span><code>SKILL.md</code></a>
+  <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
+</div>`
+
 function agents({sections,notice},{agent,prompt,version,html}) {
  const packet=cmd(highlight(sample(sections,'first-task','qq')))
  return `<h1 id="${sections[0].id}">Using qq with an agent</h1>
 ${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
 <h2 id="more">Files for your agent</h2>
-<div class="link-list">
-  <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
-  <a href="ai.txt"><span>Syntax and commands</span><code>ai.txt</code></a>
-  <a href="skills/qq/SKILL.md"><span>Editing and testing</span><code>SKILL.md</code></a>
-  <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
-</div>
+${agentFiles}
 <h2 id="install">Install for agents and CI</h2>
 <p>Use the <a href="install.html?mode=ci">noninteractive installer</a>. It pins qq to ${version}, prints JSON and leaves <code>PATH</code> alone. Check for exit code <code>0</code> and <code>"ok":true</code>, then use the installed binary directly.</p>
 <h2 id="first-task">Try a packet reader</h2>
@@ -155,18 +157,19 @@ cat "$out/stacks.folded"`)}
 }
 
 function guide({notice},{html}) {
+ const listing = listings()
  // Keep title links from the old cheatsheet builds through v0.8.21.
  let aliases = ''
  for (let patch=9; patch<=21; patch++) aliases += `<span id="qq-v08${patch}-cheatsheet"></span>`
  return `<div class="doc-top"><h1 id="language-guide">${aliases}Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
-${previewNotice(notice,html)}<p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
-${syntaxGuide()}
-${ownershipGuide()}
-${toolsGuide()}`
+${previewNotice(notice,html)}<p>To follow along, <a href="install.html">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. Only the <a href="#calling-c">C example</a> needs Clang.</p>
+${syntaxGuide(listing)}
+${ownershipGuide(listing)}
+${toolsGuide(listing)}`
 }
 
-function article([first,...sections],title,intro) {
-  return `<h1 id="${first.id}">${title}</h1>\n<p>${intro}</p>\n` +
+function article([first,...sections],title,...intro) {
+  return `<h1 id="${first.id}">${title}</h1>\n` + intro.map(p=>`<p>${p}</p>\n`).join('') +
     sections.map(s => s.head+s.body).join('')
 }
 function contributing({sections}) {
@@ -176,7 +179,9 @@ function contributing({sections}) {
 }
 function reference({sections},{editors,profile,version}) {
   return article(sections, 'Language reference',
-    'This page follows the compiler source. Run <code>qq --version</code> and use the specification for that release. See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors,version) +
+    'Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide.html">language guide</a>.',
+    'Use <a href="#types">Types</a> to check what a value can hold. See <a href="#declarations">Declarations</a> for the errors a function can return and the effects it must declare.',
+    'See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors,version) +
     (profile ? ' <a href="docs.html#profile">Profile a program</a> on Linux.' : ''))
 }
 function stability({sections}) {
@@ -184,4 +189,4 @@ function stability({sections}) {
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,editor,guide,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {agents,agentFiles,editor,guide,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

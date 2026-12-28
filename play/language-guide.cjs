@@ -3,7 +3,7 @@ const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const serve = require('./site_server.cjs')
 const {samples,changes} = require('../src/ownership-guide.cjs')
-const {examples,sizeChange} = require('../src/language-guide.cjs')
+const {examples,modules,challenges} = require('../src/language-guide.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const file = name=>pathToFileURL(path.join(root,'out',name+'.html')).href
@@ -39,6 +39,12 @@ async function inspect(browser,origin) {
     })
     await inspectLookup(page,route)
     await page.goto(route('docs'))
+    for (const [label,fragment] of [['Optionals and typed errors','optionals-and-errors'],['Modules and C calls','modules-and-c']]) {
+      const link = article.getByRole('link',{name:label,exact:true})
+      await Promise.all([page.waitForURL(guide+'#'+fragment),link.press('Enter')])
+      await article.getByRole('heading',{name:label,exact:true}).and(page.locator(':target')).waitFor()
+      await page.goBack()
+    }
     const guideLink = article.getByRole('link',{name:'Language guide',exact:true})
     assert.equal(await guideLink.count(),1,'Docs links to the language guide by name')
     if (!origin) await page.locator('details.chapters > summary').press('Enter')
@@ -53,9 +59,13 @@ async function inspect(browser,origin) {
     const start = article.getByRole('link',{name:'Ownership and effects',exact:true})
     await Promise.all([page.waitForURL(guide+'#ownership-and-effects'),start.press('Enter')])
     await section.locator('#ownership-and-effects:target').waitFor()
-    const listing = article.locator('figure')
+    const listing = article.locator('figure.listing')
     const sources = await listing.locator('pre code').allTextContents()
-    assert.deepEqual(sources,[...Object.values(examples),...Object.values(samples)])
+    assert.deepEqual(sources,[...Object.values(examples),...Object.values(samples),...Object.values(modules)])
+    assert(sources.every(code => {
+      const lines = code.split('\n').length
+      return lines>=3 && lines<=8
+    }),'Keep the teaching listings short')
     for (const [i,caption] of (await listing.locator('figcaption').allTextContents()).entries()) {
       assert(caption.startsWith('Listing '+(i+1)+'. '),caption)
     }
@@ -67,7 +77,10 @@ async function inspect(browser,origin) {
       await topic.press('Enter')
       await section.getByRole('heading',{name,exact:true}).and(page.locator(':target')).waitFor()
     }
-    for (const [id,{source,error,repair}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
+    const split = section.getByRole('img',{name:'Split an array of two cells'})
+    await split.waitFor()
+    assert.match(await split.getAttribute('aria-labelledby'),/\bslice-desc\b/)
+    for (const [id,{source,error,repair}] of Object.entries({...challenges,...changes})) {
       const question = article.locator('details#'+id)
       assert.equal(await question.count(),1,'Missing or duplicate exercise '+id)
       await question.locator('summary').press('Enter')

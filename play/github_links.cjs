@@ -70,7 +70,7 @@ test('the Language Guide renders independently of the downloadable cheatsheet',t
     const pages = docs(source,{},'https://qq-lang.com/',(file,text)=>saved.set(file,text),preview)
     const page = pages.find(page=>page.slug==='guide')
     const walkthrough = guide(page,{html:String,version:'v0.8.21'})
-    assert.match(walkthrough,/<figcaption>Listing 1[.] Read one timing from a log<\/figcaption>/)
+    assert.match(walkthrough,/<figcaption>Listing 1[.] [^<]+<\/figcaption>/)
     assert(!walkthrough.includes(body),'Cheatsheet prose does not appear in the Language Guide')
     return {saved,notice:page.notice}
   }

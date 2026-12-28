@@ -1,8 +1,9 @@
 const highlight = require('./highlight.js')
 
-function listing(number,source,caption) {
-  return `<figure><pre><code>${highlight(source)}</code></pre>
-<figcaption>Listing ${number}. ${caption}</figcaption></figure>`
+function listings() {
+  let number = 0
+  return (source,caption)=>`<figure class="listing"><pre><code>${highlight(source)}</code></pre>
+<figcaption>Listing ${++number}. ${caption}</figcaption></figure>`
 }
 
 function table(caption,left,right,rows) {
@@ -11,120 +12,173 @@ function table(caption,left,right,rows) {
 <tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`
 }
 
-function exercise(id,{question,source,error,why,repair},file='example.qq') {
+function exercise(id,{question,source,error,why,repair,file='example.qq',target='interp'}) {
   return `<div class="folds"><details id="${id}"><summary>${question}</summary>
-<p>Try this version with <code>qq check ${file}</code>.</p>
+<p>Save this version as <code>${file}</code> and run <code>qq check ${file}</code>.</p>
 <pre><code>${highlight(source)}</code></pre>
-<p>The compiler stops here.<br><code>${error}</code></p>
+<p>The compiler reports this error.</p>
+<p><code>${error}</code></p>
 <p>${why}</p>
-<p>Save the repaired program as <code>${file}</code> and run <code>qq run -t interp ${file}</code>.</p>
-<pre><code>${highlight(repair)}</code></pre></details></div>`
+<pre><code>${highlight(repair)}</code></pre>
+<p>Save the fix and run <code>qq run -t ${target} ${file}</code>.</p></details></div>`
 }
 
 const examples = {
-  parser: `struct Sample: key str,ms uint
+  limit: `slow(ms uint) bool: ms>=20
 
-parse(line str) Sample!badline|badint:
- pair=str.split_once(line,"=") else badline
- key,raw=pair
- ms=str.parse_u64(raw)?
- .{=key ms}
-
-test "parse a sample":
- s=parse("db=17")?
- assert(s.key=="db"&&s.ms==17)
-
-main() uses io alloc:
- s=parse("db=17") !_: return
- puts(f"{s.key} took {s.ms}ms")`,
-  missing: `test "missing separator":
- _=parse("bad") catch { badline: return }?
- assert(false)`,
-  size: `struct Size: w,h uint
-
-area(s Size) uint: s.w*s.h
+test "at the limit":
+ assert(slow(20))
 
 main() uses io:
- width ?uint=none
- w=width ?? 4
- print_u(area(.{w=w h=3}))`,
-  slow: `main() uses io:
+ if slow(25): puts("slow")`,
+  types: `struct Sample: key str,ms uint
+enum Pace: fast slow
+
+main() uses io:
+ s Sample=.{key="db" ms=17}
+ p=if s.ms>=20: Pace.slow else: Pace.fast
+ puts(match p { Pace.fast: "fast" Pace.slow: "slow" })`,
+  times: `main() uses io:
  times uint[3]=[17,20,25]
  slow=0
  for ms in times:
   if ms>=20: slow+=1
- print_u(slow)`
+ print_u(slow)`,
+  fallback: `main() uses io:
+ limit ?uint=none
+ print_u(limit ?? 20)`,
+  parser: `struct Sample: key str,ms uint
+parse(line str) Sample!badline|badint:
+ pair=str.split_once(line,"=") else badline
+ key,raw=pair
+ .{key=key ms=str.parse_u64(raw)?}
+main() uses io:
+ s=parse("db=17") !_: return
+ print_u(s.ms)`,
+  tests: `test "parse a sample":
+ s=parse("db=17")?
+ assert(s.key=="db"&&s.ms==17)
+
+test "missing separator":
+ _=parse("bad") catch { badline: return }?
+ assert(false)`
 }
 
-const sizeBroken = examples.size.replace(' print_u(area(.{w=w h=3}))',' rect=.{w=w h=3}\n print_u(area(rect))')
-const sizeChange = {
-  id:'size-without-type',
-  question:'What if you give the rectangle a name before calling area?',
-  source:sizeBroken,
-  error:'error[E116]: struct literal requires a struct type',
-  why:'The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Add <code>Size</code> to the declaration of <code>rect</code> and you’ll see <code>12</code> again.',
-  repair:sizeBroken.replace(' rect=.',' rect Size=.')
+const modules = {
+  timing: `struct Sample: key str,ms uint
+
+slow(s Sample) bool: s.ms>=20`,
+  main: `main() uses io:
+ s=timing.Sample{key="db" ms=25}
+ if timing.slow(s): puts(s.key)`,
+  distance: `extern abs(n i32) i32 uses mem
+
+main() uses io:
+ delta=trust { abs(-17) }
+ print_i(delta)`
 }
 
-function syntaxGuide() {
+const challenges = {
+  'size-without-type': {
+    file:'types.qq',
+    question:'Can you leave Sample out of the assignment?',
+    source:examples.types.replace('s Sample=', 's='),
+    error:'error[E116]: struct literal requires a struct type',
+    why:'Several structs could have fields named <code>key</code> and <code>ms</code>. The literal <code>.{…}</code> needs an expected type. Put <code>Sample</code> after <code>s</code> to tell qq which struct to build.',
+    repair:examples.types
+  },
+  'external-call': {
+    file:'distance.qq',target:'native',
+    question:'What happens if you call abs without trust?',
+    source:modules.distance.replace('trust { abs(-17) }','abs(-17)'),
+    error:"error[E105]: function 'main' performs undeclared effect(s): mem",
+    why:'The call to <code>abs</code> requires <code>mem</code>. We’ve checked the declaration and the argument, so we can put <code>trust</code> around just that call. Printing the result still requires <code>io</code>.',
+    repair:modules.distance
+  }
+}
+
+function syntaxGuide(listing) {
   return `<h2 id="write-and-test-a-program">Write and test a program</h2>
-<p>Suppose your log says <code>db=17</code>. Let’s split that line into a name and a time in milliseconds. Save this program as <code>sample.qq</code>.</p>
-${listing(1,examples.parser,'Read one timing from a log')}
-<p>First, check the program. Then run its test and the program itself.</p>
-<pre><code>qq check sample.qq
-qq test -t interp sample.qq
-qq run -t interp sample.qq</code></pre>
-<p>The test passes and the program prints <code>db took 17ms</code>. Look at the two places where <code>parse</code> can stop early.</p>
-${table('What happens inside parse','Input','Result',[
-  ['<code>db=17</code>','<code>split_once</code> finds <code>=</code>. <code>parse_u64</code> reads <code>17</code>. You get a <code>Sample</code>.'],
-  ['<code>bad</code>','There’s no <code>=</code>. The <code>else badline</code> branch reports <code>badline</code>.'],
-  ['<code>db=slow</code>','The split succeeds. <code>?</code> passes the <code>badint</code> error back to the caller.']
+<p>When is a request slow? Let’s count anything that takes 20 milliseconds or more. Save this as <code>limit.qq</code>.</p>
+${listing(examples.limit,'Test the exact point where a request becomes slow')}
+<p>Read the first line from left to right. The function <code>slow</code> takes a time <code>ms</code> of type <code>uint</code>, an unsigned integer. It returns a <code>bool</code>, either <code>true</code> or <code>false</code>.</p>
+<p>Run these commands in the folder where you saved the file.</p>
+<pre><code>qq check limit.qq
+qq run -t interp limit.qq
+qq test -t interp limit.qq</code></pre>
+<p>The first command checks the file. The second starts at <code>main</code> and prints <code>slow</code> because 25 is above the limit. The last runs the test. It passes because 20 counts too.</p>
+<p>Change <code>&gt;=</code> to <code>&gt;</code> and run all three again. The file still checks and the program still prints <code>slow</code>. Only the test fails.</p>
+<p><code>assert failed at limit.qq:4</code></p>
+<p>Now <code>slow(20)</code> returns <code>false</code>. Put the equals sign back and run the test again. When you choose a limit, test the value right on it.</p>
+<h2 id="names-and-types">Structs and enums</h2>
+<p>A log entry gives us two things to keep together, a name and a time. A <code>struct</code> holds both. An <code>enum</code> lets us choose one of several alternatives. Save this as <code>types.qq</code>.</p>
+${listing(examples.types,'Give a reading a name and classify it')}
+<p>Run <code>qq run -t interp types.qq</code>. The field <code>s.ms</code> holds 17, so the <code>if</code> expression gives <code>p</code> the value <code>Pace.fast</code>. The <code>match</code> expression chooses the text to print. You see <code>fast</code>.</p>
+<p>Try <code>ms=20</code>. Which arm of <code>match</code> runs now? You should see <code>slow</code>. Put 17 back before the next exercise.</p>
+${exercise('size-without-type',challenges['size-without-type'])}
+<h2 id="expressions-and-control-flow">Expressions and control flow</h2>
+<p>We used <code>if</code> to choose a value. You can also use it to decide whether to do something. Let’s count the slow requests in an array. Save this as <code>times.qq</code>.</p>
+${listing(examples.times,'Visit each time once')}
+<p>Run <code>qq run -t interp times.qq</code>. The array has three elements. The loop skips the increment for 17 and adds one each for 20 and 25. You get <code>2</code>.</p>
+<p>Look at the indentation. One space puts the loop inside <code>main</code>. A second space puts the <code>if</code> inside the loop. Move <code>print_u(slow)</code> one space to the right and run it again to see the count after each request. You’ll get <code>0</code>, <code>1</code> and <code>2</code>.</p>
+<h2 id="optionals-and-errors">Optionals and typed errors</h2>
+<p>Suppose you can set your own limit. If you leave it unset, we’ll use 20. What if you set it to zero? Save this as <code>limit-setting.qq</code>.</p>
+${listing(examples.fallback,'Use a default only when the setting is absent')}
+<p>Run <code>qq run -t interp limit-setting.qq</code>. The <code>?</code> in <code>?uint</code> means the limit can be a number or <code>none</code>. With <code>none</code>, <code>??</code> supplies the default and you see <code>20</code>. Replace <code>none</code> with <code>0</code>. This time you see <code>0</code>.</p>
+<h3 id="read-a-log">Read a line from a log</h3>
+<p>A missing setting is fine. A missing time in a log needs an explanation. Let’s give the caller a different error for each way a line can go wrong. Save this as <code>sample.qq</code>.</p>
+${listing(examples.parser,'Turn a line such as db=17 into a Sample')}
+<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. The return type tells you what else can happen. Read <code>Sample!badline|badint</code> as “a sample, or one of these two errors”.</p>
+${table('Follow a line through parse','Input','What happens',[
+  ['<code>db=17</code>','<code>split_once</code> finds <code>=</code>. We unpack the pair into <code>key</code> and <code>raw</code>. The number fits, so we return a <code>Sample</code>.'],
+  ['<code>bad</code>','There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.'],
+  ['<code>db=slow</code>','The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller.']
 ])}
 <h3 id="test-an-error">Test an error</h3>
-<p>How do you know the parser rejects a line for the right reason? Add this test to <code>sample.qq</code>.</p>
-${listing(2,examples.missing,'Check that a missing separator gives you badline')}
-<p>Run <code>qq test -t interp sample.qq</code> again. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
-<p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference.html#statements--expressions">control flow</a> works with optionals and errors.</p>
-<h2 id="names-and-types">Names and types</h2>
-<p>In Listing 1, <code>Sample</code> has two fields of different types. The name <code>key</code> is a <code>str</code> and the time <code>ms</code> is a <code>uint</code>. Let’s group two fields of the same type in a <code>Size</code>. Save this example as <code>size.qq</code>.</p>
-${listing(3,examples.size,'Use a default width when you have no measurement')}
-<p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. Since <code>width</code> holds <code>none</code>, <code>??</code> gives <code>w</code> the value <code>4</code>. The literal <code>.{w=w h=3}</code> sets the width field to that value and the height field to <code>3</code>. qq knows the literal’s type because <code>area</code> takes a <code>Size</code>.</p>
-${table('Read a declaration','Spelling','Meaning',[
-  ['<code>w,h uint</code>','Write <code>uint</code> once for both unsigned 64-bit fields.'],
-  ['<code>width ?uint</code>','The width can hold an unsigned number or <code>none</code>.'],
-  ['<code>area(s Size) uint</code>','The function takes a <code>Size</code> by value and returns a <code>uint</code>.']
-])}
-<p>Try replacing <code>none</code> with <code>0</code> and run the program again. It prints <code>0</code>. The default applies only to <code>none</code>. Restore <code>none</code> before you try the next change.</p>
-${exercise(sizeChange.id,sizeChange,'size.qq')}
-<p>Use <code>pkg</code> to keep a declaration within its package. A name starting with <code>_</code> stays in its file. See the reference for <a href="reference.html#declarations">declarations</a> and <a href="reference.html#types">types</a>.</p>
-<h2 id="expressions-and-control-flow">Expressions and control flow</h2>
-<p>Now let’s count the times that took at least 20 milliseconds. Does a time of exactly 20 count? Save this as <code>times.qq</code>.</p>
-${listing(4,examples.slow,'Count readings at or above the limit')}
-<p>Run <code>qq run -t interp times.qq</code>. The loop visits all three elements of the fixed array. It adds one for <code>20</code> and one for <code>25</code>, so you see <code>2</code>. Change <code>&gt;=</code> to <code>&gt;</code> and run it again. Only <code>25</code> counts.</p>
-<p>Indent a block by one space after <code>:</code>. You can also put a single statement on the same line, as we did with <code>if</code>. For a range, <code>for i..n</code> stops before <code>n</code> and <code>for i..=n</code> includes it.</p>`
+<p>In <code>main</code>, <code>!_: return</code> returns quietly on either error. How can you tell which one you got? Append these tests to <code>sample.qq</code>.</p>
+${listing(examples.tests,'Check both the fields and the reason for a failure')}
+<p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
+<p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
+<p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>`
 }
 
-function toolsGuide() {
-  return `<h2 id="standard-library">Standard library</h2>
-<p>Go back to the log parser. Where does <code>key</code> get its bytes? Open <a href="library.html#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/str.split_once</code>. Both halves of the pair borrow from the line you passed in.</p>
-${table('Read data without losing your place','Task','Function',[
+function toolsGuide(listing) {
+  return `<h2 id="modules-and-c">Modules and C calls</h2>
+<h3 id="modules">Split a program into two files</h3>
+<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. In <code>modules</code>, save the type and the rule as <code>timing.qq</code>.</p>
+${listing(modules.timing,'Define Sample and slow in timing.qq')}
+<p>Save the caller as <code>main.qq</code> in the same folder.</p>
+${listing(modules.main,'Use the timing module from main.qq')}
+<p>Run <code>qq run -t interp main.qq</code>. You see <code>db</code>. Change 25 to 17 and run it again. This time the program prints nothing.</p>
+<p>Each file is a module. In <code>timing.slow</code>, the part before the dot tells qq to look in <code>timing.qq</code>. You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
+<h3 id="calling-c">Call a C function</h3>
+<p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>distance.qq</code> in the <code>modules</code> folder.</p>
+${listing(modules.distance,'Call the C library’s abs function')}
+<p>Run <code>qq run -t native distance.qq</code>. You see <code>17</code>. The interpreter can’t run this C call.</p>
+<p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
+${exercise('external-call',challenges['external-call'])}
+<p><strong>Rule.</strong> Before you use <code>trust</code>, check that the declaration matches the C function and that the argument meets its requirements. Keep the block as small as you can.</p>
+<h2 id="standard-library">Standard library</h2>
+<p>Where did the <a href="#read-a-log">log parser</a> get the bytes for <code>key</code>? <code>str</code> is part of the standard library and is available here without an import. Open <a href="library.html#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/str.split_once</code> to see that both halves of the pair borrow from the original line.</p>
+${table('Choose a reader','Task','Function',[
   ['Read one line','<a href="library.html#bufio.Reader.read_line"><code>Reader.read_line</code></a> gives you an owned buffer or <code>none</code> at the end of the input.'],
   ['Read a fixed number of bytes','<a href="library.html#bytes.Reader.take_str"><code>Reader.take_str</code></a> returns a view. Try the <a href="docs.html#changes">packet reader</a>.'],
   ['Read a number','<a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.']
 ])}
-<p>When you don’t know the name of a function, <a href="docs.html#lookup">start with a search by task</a>.</p>
-<h2 id="projects-and-dependencies">Projects and dependencies</h2>
-<p>When you’re ready for a second file, run <code>qq init demo</code>. Open <code>demo/qq.toml</code> to see which file starts the program. Run <code>qq test</code> from the <code>demo</code> directory.</p>
-<p>To reuse the parser, <a href="packages.html#library">make a library</a> and <a href="packages.html#import">import it from your app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>
+<p>When you don’t know the name of a function, <a href="docs.html#lookup">search by task</a>.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
-<p>Return to the folder with <code>sample.qq</code>. Suppose you want to change <code>parse</code>. Start by finding its callers.</p>
+<p>Return to your practice folder with <code>sample.qq</code>. Suppose you want to change <code>parse</code>. Start by finding its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[
   ['Where is the function used?','<code>qq refs parse sample.qq</code>'],
   ['Which input does the result borrow from?','<code>qq ownership parse --json sample.qq</code>'],
   ['Does the missing separator test still pass?','<code>qq test -t interp -k "missing separator" sample.qq</code>'],
   ['What does a borrow error mean?','<code>qq explain E130</code>']
 ])}
-<p>Run all the tests again with <code>qq test -t interp sample.qq</code>. Use <code>qq help test</code> for the other options.</p>`
+<p>Look for <code>"return_from":["line"]</code> in the ownership report. That’s the connection between the input line and the name in the returned sample.</p>
+<h2 id="projects-and-dependencies">Projects and dependencies</h2>
+<p>You now have a log reader and two tests. Run <code>qq init demo</code> to give them a project. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
+<p>Replace the contents of <code>demo/src/main.qq</code> with your <code>sample.qq</code>. From the <code>demo</code> directory, run <code>qq test -t interp</code>. Both tests should still pass.</p>
+<p>To reuse the parser, <a href="packages.html#library">make a library</a> and <a href="packages.html#import">import it from your app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listing,table,exercise,examples,sizeChange,syntaxGuide,toolsGuide}
+module.exports = {listings,table,exercise,examples,modules,challenges,syntaxGuide,toolsGuide}

@@ -4,64 +4,115 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {samples,changes} = require('../src/ownership-guide.cjs')
-const {examples,sizeChange} = require('../src/language-guide.cjs')
+const {examples,modules,challenges} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
-const sample = examples.parser+'\n\n'+examples.missing
-const sizeZero = examples.size.replace('width ?uint=none','width ?uint=0')
-const programs = {sample,size:examples.size,sizeZero,times:examples.slow,strict:examples.slow.replace('>=','>'),...samples}
+const sample = examples.parser+'\n\n'+examples.tests
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
-const outputs = {
-  sample:'db took 17ms',size:'12',sizeZero:'0',times:'2',strict:'1',
-  borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'
-}
+const moduleDir = path.join(temp,'modules')
+const qq = path.resolve(compiler)
+const qqEnv = {...process.env,QQ_STD:path.resolve(std)}
+const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
+const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'}
 const repairOutputs = {
-  [sizeChange.id]:outputs.size,'live-view':outputs.borrowing,'moved-buffer':'Cocoa\nCocoa',
+  'size-without-type':'fast','external-call':'17','live-view':outputs.borrowing,'moved-buffer':'Cocoa\nCocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency
 }
 
-function call(file,args) {
-  const result = spawnSync(path.resolve(compiler),[...args,file],{
-    cwd:temp,env:{...process.env,QQ_STD:path.resolve(std)},encoding:'utf8',timeout:30000
-  })
+function call(args,cwd=temp) {
+  const result = spawnSync(qq,args,{cwd,env:qqEnv,encoding:'utf8',timeout:30000})
   if (result.error) throw result.error
   assert.equal(result.signal,null,result.signal)
   return result
 }
-function put(name,text) {
-  const file = name+'.qq'
-  fs.writeFileSync(path.join(temp,file),text+'\n')
+function success(args,cwd) {
+  const result = call(args,cwd)
+  assert.equal(result.status,0,result.stdout+result.stderr)
+  return result.stdout
+}
+function put(file,text,cwd=temp) {
+  fs.writeFileSync(path.join(cwd,file),text+'\n')
   return file
 }
-function expectOutput(name,source,output) {
-  const file = put(name,source)
-  const check = call(file,['check'])
-  assert.equal(check.status,0,check.stderr)
-  const run = call(file,['run','-t','interp'])
-  assert.equal(run.status,0,run.stderr)
-  assert.equal(run.stdout.trimEnd(),output,name)
-  console.log(name+' passed on interp')
+function expectOutput(name,file,source,output,target='interp',cwd=temp) {
+  put(file,source,cwd)
+  success(['check',file],cwd)
+  if (target==='native' && !native) {
+    console.log(name+' checked only. Running the C example needs x86-64 Linux and Clang.')
+    return
+  }
+  assert.equal(success(['run','-t',target,file],cwd).trimEnd(),output,name)
+  console.log(name+' passed on '+target)
+}
+function expectTests(file,source,count,failure) {
+  const test = call(['test','-t','interp','--json',put(file,source)])
+  assert.equal(test.status,failure ? 1 : 0,test.stdout+test.stderr)
+  const {total,passed,cases} = JSON.parse(test.stdout)
+  assert.equal(total,count)
+  assert.equal(passed,failure ? count-1 : count)
+  if (failure) {
+    const [label,detail] = failure
+    assert(cases.find(t=>t.name===label)?.detail.startsWith(detail),test.stdout)
+  }
+  console.log(file+' produced '+(failure ? failure[1] : count+' passing tests'))
+}
+function expectChallenge(name,{file='example.qq',source,error,repair,target},cwd=temp) {
+  const check = call(['check',put(file,source,cwd)],cwd)
+  assert.equal(check.status,1,check.stderr)
+  assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
+  console.log(name+' rejected with '+error)
+  expectOutput(name+'-repair',file,repair,repairOutputs[name],target,cwd)
 }
 try {
-  for (const [name,source] of Object.entries(programs)) expectOutput(name,source,outputs[name])
-  for (const [name,{error,source,repair}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
-    const check = call(put(name,source),['check'])
-    assert.equal(check.status,1,check.stderr)
-    assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
-    console.log(name+' rejected with '+error)
-    expectOutput(name+'-repair',repair,repairOutputs[name])
-  }
+  // The output stays the same when only the boundary is wrong.
+  const strict = examples.limit.replace('>=','>')
+  expectOutput('limit','limit.qq',examples.limit,'slow')
+  expectTests('limit.qq',examples.limit,1)
+  expectOutput('strict limit','limit.qq',strict,'slow')
+  expectTests('limit.qq',strict,1,['at the limit','assert failed at limit.qq:4'])
+  expectTests('limit.qq',examples.limit,1)
+  expectOutput('types','types.qq',examples.types,'fast')
+  expectOutput('slow type','types.qq',examples.types.replace('ms=17','ms=20'),'slow')
+  expectChallenge('size-without-type',challenges['size-without-type'])
+  expectOutput('times','times.qq',examples.times,'2')
+  expectOutput('steps','times.qq',examples.times.replace(' print_u','  print_u'),'0\n1\n2')
+  expectOutput('limit setting','limit-setting.qq',examples.fallback,'20')
+  expectOutput('zero setting','limit-setting.qq',examples.fallback.replace('none','0'),'0')
+  expectOutput('sample','sample.qq',examples.parser,'17')
   for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
-    const file = put('sample',sample.replace('parse("bad")','parse("'+input+'")'))
-    const test = call(file,['test','-t','interp','--json'])
-    assert.equal(test.status,failure ? 1 : 0,test.stdout+test.stderr)
-    const {total,passed,cases} = JSON.parse(test.stdout)
-    assert.equal(total,2)
-    assert.equal(passed,failure ? 1 : 2)
-    if (failure) assert(cases.find(t=>t.name==='missing separator').detail.startsWith(failure),test.stdout)
-    console.log(input+' produced '+(failure || 'two passing tests'))
+    const source = sample.replace('parse("bad")','parse("'+input+'")')
+    expectTests('sample.qq',source,2,failure && ['missing separator',failure])
   }
+  put('sample.qq',sample)
+  for (const [name,source] of Object.entries(samples)) expectOutput(name,'example.qq',source,outputs[name])
+  for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
+  fs.mkdirSync(moduleDir)
+  put('timing.qq',modules.timing,moduleDir)
+  expectOutput('sibling module','main.qq',modules.main,'db','interp',moduleDir)
+  expectOutput('fast sibling module','main.qq',modules.main.replace('ms=25','ms=17'),'','interp',moduleDir)
+  expectOutput('C call','distance.qq',modules.distance,'17','native',moduleDir)
+  expectChallenge('external-call',challenges['external-call'],moduleDir)
+  assert.match(success(['doc','std/str.split_once']),/Signature: split_once\b/)
+  const refs = success(['refs','parse','sample.qq'])
+  assert.match(refs,/sample\.qq:\d+ \(main\):.*parse\(/)
+  assert.equal(refs.match(/sample\.qq:\d+ \(test\):.*parse\(/g)?.length,2,refs)
+  const ownership = success(['ownership','parse','--json','sample.qq'])
+  assert.deepEqual(JSON.parse(ownership).return_from,['line'])
+  const filtered = success(['test','-t','interp','-k','missing separator','sample.qq'])
+  assert.match(filtered,/PASS\s+sample\.qq :: "missing separator"/)
+  assert.match(filtered,/1 tests?, 1 passed, 0 failed/)
+  assert.match(success(['explain','E130']),/E130 Invalidated borrow/)
+  console.log('sample.qq callers, ownership, filtered test and diagnostic help passed')
+  success(['init','demo'])
+  const project = path.join(temp,'demo')
+  assert.match(fs.readFileSync(path.join(project,'qq.toml'),'utf8'),/^entry = "src\/main\.qq"\r?$/m)
+  fs.copyFileSync(path.join(temp,'sample.qq'),path.join(project,'src','main.qq'))
+  const projectTests = success(['test','-t','interp'],project)
+  assert.match(projectTests,/PASS\s+src[\\/]main\.qq :: "parse a sample"/)
+  assert.match(projectTests,/PASS\s+src[\\/]main\.qq :: "missing separator"/)
+  assert.match(projectTests,/2 tests, 2 passed, 0 failed/)
+  console.log('demo/src/main.qq passed both tests from the project directory')
 } finally {
   fs.rmSync(temp,{recursive:true,force:true})
 }

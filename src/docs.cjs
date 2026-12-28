@@ -23,6 +23,20 @@ function rail(cls,title,body,scrollPanel = false) {
   return `<details class="rail ${cls}" open><summary>${title} ${chevron}</summary><div role="navigation" aria-label="${title}"${panelFocus}>${body}</div></details>`
 }
 
+function pageIndex(slug,body) {
+  const headings = Array.from(body.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g), ([,id,title]) => {
+    const name = short[id] || title.replace(/ \(<code>.*?<\/code>\)$/,'').replace(/<[^>]+>/g,'')
+    return {id,link:`<a href="#${id}">${name}</a>`}
+  })
+  const links = rows => rows.map(row=>row.link).join('')
+  if (slug === 'reference') {
+    const runtime = headings.findIndex(heading=>heading.id==='builtins--runtime')
+    if (runtime>0) return `<section><h2>Language</h2>${links(headings.slice(0,runtime))}</section>
+<section><h2>Runtime and tools</h2>${links(headings.slice(runtime))}</section>`
+  }
+  return '<h2>On this page</h2>'+links(headings)
+}
+
 function navigation(slug,body) {
   const groups = Object.entries(chapters).map(([label,links]) => {
     const pages = Object.entries(links).map(([key,title]) =>
@@ -30,11 +44,7 @@ function navigation(slug,body) {
     return `<section><h2>${label}</h2>${pages.join('')}</section>`
   })
   const browse = rail('chapters','Browse docs',groups.join(''),true)
-  const links = Array.from(body.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g), ([,id,title]) => {
-    const name = short[id] || title.replace(/ \(<code>.*?<\/code>\)$/,'').replace(/<[^>]+>/g,'')
-    return `<a href="#${id}">${name}</a>`
-  })
-  const contents = wide.has(slug) ? '' : rail('contents','On this page','<h2>On this page</h2>'+links.join(''))
+  const contents = wide.has(slug) ? '' : rail('contents','On this page',pageIndex(slug,body))
   return `<div class="rails">${browse}${contents}</div>`
 }
 

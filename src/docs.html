@@ -4,58 +4,31 @@
   <button class="button primary">Search library</button>
 </form>
 <div class="reference-links">
-  <section><h2>Language</h2>
+  <section><h2>Learn qq</h2>
     <div class="link-list">
       <a href="guide.html"><span>Language guide</span><!--arrow--></a>
+      <a href="guide.html#optionals-and-errors"><span>Optionals and typed errors</span><!--arrow--></a>
       <a href="guide.html#ownership-and-effects"><span>Ownership and effects</span><!--arrow--></a>
+      <a href="guide.html#modules-and-c"><span>Modules and C calls</span><!--arrow--></a>
+    </div>
+  </section>
+  <section><h2>Reference</h2>
+    <div class="link-list">
       <a href="reference.html"><span>Language reference</span><!--arrow--></a>
+      <a href="library.html"><span>Standard library</span><!--arrow--></a>
+      <a href="stability.html"><span>What’s stable</span><!--arrow--></a>
       <a href="reference.html#compilers--targets"><span>Supported targets</span><!--arrow--></a>
     </div>
   </section>
-  <section><h2>For agents</h2>
-    <div class="link-list">
-      <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
-      <a href="ai.txt"><span>Syntax and commands</span><code>ai.txt</code></a>
-      <a href="skills/qq/SKILL.md"><span>Editing and testing</span><code>SKILL.md</code></a>
-      <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
-    </div>
-  </section>
 </div>
-<p>The <a href="<!--tag-->/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>
 <h2>Guides</h2>
 <div class="folds">
-  <details id="changes">
-    <summary>Read a binary packet</summary>
-    <p>Open the <a href="play.html?example=packet">packet reader</a>. Paste <code id="packet-input">0005436f636f6121</code> into the Hex box and press <strong>Run</strong>. You’ll see <code>5 B -&gt; Cocoa</code>. Where did the last byte go?</p>
-    <p>The first two bytes say to read five. <a href="library.html#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of those five bytes and leaves the cursor just before <code>21</code>, an exclamation mark.</p>
-    <p>Replace the final line with these two and run it again.</p>
-    <pre><code id="packet-tail"> suffix=r.take_str(1) !short: ""
- puts(f"{body}{suffix}")</code></pre>
-    <p>Now it prints <code>Cocoa!</code>. The first view still works after you read the next byte.</p>
-  </details>
   <details id="write">
     <summary>Write and test a program</summary>
-    <p>Save the <a href="guide.html#write-and-test-a-program">sample parser</a> as <code>sample.qq</code>. Its test checks that <code>db=17</code> gives you the name <code>db</code> and a time of 17 milliseconds.</p>
-    <pre><code>qq test -t interp sample.qq
-qq run -t interp sample.qq</code></pre>
-    <p>Try changing the expected time to 18. The test should fail and point to the assertion.</p>
-  </details>
-  <details id="compression">
-    <summary>Read compressed data in chunks</summary>
-    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. It splits a Zstandard frame after four bytes and prints <code>cocoa</code>.</p>
-    <pre><code>import std/str
-import std/zstd
-
-main() uses alloc io panic:
- wire=zstd.compress("cocoa")
- use reader=zstd.decoder(5)
- result=str.buf_new()
- reader.write(wire.as_str()[..4],&amp;result)?
- reader.write(wire.as_str()[4..],&amp;result)?
- reader.finish(&amp;result)?
- puts(result)</code></pre>
-    <p><a href="library.html#zstd.decoder"><code>zstd.decoder(5)</code></a> caps the decoded output at five bytes. Call <code>finish</code> at the end of the stream to check the final frame boundary.</p>
-    <p>Use <a href="library.html#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
+    <p>Should a request that takes exactly 20 milliseconds count as slow? Save the <a href="guide.html#write-and-test-a-program">first program in the language guide</a> as <code>limit.qq</code>.</p>
+    <pre><code>qq run -t interp limit.qq
+qq test -t interp limit.qq</code></pre>
+    <p>Change <code>&gt;=</code> to <code>&gt;</code> and run both commands again. The program still prints <code>slow</code> for 25 milliseconds. The test catches the change at 20.</p>
   </details>
   <details id="editor-setup">
     <summary>Set up your editor</summary>
@@ -64,7 +37,6 @@ main() uses alloc io panic:
     <p>Use the same VSIX in <a href="editor.html#cursor-and-windsurf">Cursor or Windsurf</a>.</p>
     <!--editorDebug-->
   </details>
-  <!--profileGuide-->
   <details id="lookup">
     <summary>Find a library function</summary>
     <p>Suppose you want to read a file one line at a time. Start with a search that describes the task. Quote the words so <code>qq find</code> receives one query.</p>
@@ -83,14 +55,44 @@ main() uses alloc io panic:
       </tbody>
     </table>
   </details>
-  <details id="source">
-    <summary>Build the compiler</summary>
-    <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
-    <p>Start with the <a href="contributing.html#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
+  <details id="changes">
+    <summary>Read a binary packet</summary>
+    <p>Open the <a href="play.html?example=packet">packet reader</a>. Paste <code id="packet-input">0005436f636f6121</code> into the Hex box and press <strong>Run</strong>. You’ll see <code>5 B -&gt; Cocoa</code>. Where did the last byte go?</p>
+    <p>The first two bytes say to read five. <a href="library.html#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of those five bytes and leaves the cursor just before <code>21</code>, an exclamation mark.</p>
+    <p>Replace the final line with these two and run it again.</p>
+    <pre><code id="packet-tail"> suffix=r.take_str(1) !short: ""
+ puts(f"{body}{suffix}")</code></pre>
+    <p>Now it prints <code>Cocoa!</code>. The first view still works after you read the next byte.</p>
   </details>
+  <details id="compression">
+    <summary>Read compressed data in chunks</summary>
+    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. It splits a Zstandard frame after four bytes and prints <code>cocoa</code>.</p>
+    <pre><code>import std/str
+import std/zstd
+
+main() uses alloc io panic:
+ wire=zstd.compress("cocoa")
+ use reader=zstd.decoder(5)
+ result=str.buf_new()
+ reader.write(wire.as_str()[..4],&amp;result)?
+ reader.write(wire.as_str()[4..],&amp;result)?
+ reader.finish(&amp;result)?
+ puts(result)</code></pre>
+    <p><a href="library.html#zstd.decoder"><code>zstd.decoder(5)</code></a> caps the decoded output at five bytes. Call <code>finish</code> at the end of the stream to check the final frame boundary.</p>
+    <p>Use <a href="library.html#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
+  </details>
+  <!--profileGuide-->
   <details id="choose">
     <summary>Try qq on a project</summary>
     <p>Pick one small part of your project with a good test. Ask <a href="agents.html">your agent</a> to port it to qq. Run the same test on both versions.</p>
     <p>Check <a href="stability.html#standard-library-module-status">which APIs are stable</a>. For a larger comparison, see the <a href="benchmarks.html">benchmarks and source</a>.</p>
   </details>
+  <details id="source">
+    <summary>Build the compiler</summary>
+    <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
+    <p>Start with the <a href="contributing.html#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
+  </details>
 </div>
+<h2>For agents</h2>
+<!--agentFiles-->
+<p>The <a href="<!--tag-->/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>

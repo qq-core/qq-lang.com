@@ -108,7 +108,7 @@
 @media(max-width:1120px){
  .docs:not(.wide){grid-template-areas:"chapters contents" "chapters body";grid-template-columns:182px minmax(0,1fr);grid-template-rows:auto 1fr}
  .contents{position:static;max-height:none;overflow:visible;padding:0 0 20px}
- .contents h2{display:none}
+ .contents>div>h2{display:none}
  .rail summary{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:44px;font-weight:550;list-style:none;border-bottom:var(--rule1)}
  .chapters summary{display:none}
  .rail[open] summary svg{transform:rotate(180deg)}

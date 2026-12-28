@@ -23,6 +23,15 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       const contents = rail.getByRole('navigation',{name:'On this page'})
       const links = await contents.getByRole('link').evaluateAll(nodes=>nodes.map(node=>node.hash.slice(1)))
       assert.deepEqual(links,headings,'The contents rail follows the article')
+      const groups = await contents.locator('section').evaluateAll(nodes=>nodes.map(n=>({
+        title:n.querySelector('h2').textContent,
+        links:[...n.querySelectorAll('a')].map(a=>a.hash.slice(1))
+      })))
+      assert.equal(groups[0]?.title,'Language')
+      assert.deepEqual(groups[0].links.filter(id=>sections.includes(id)),sections.slice(0,4))
+      assert.equal(groups[1]?.title,'Runtime and tools')
+      assert.deepEqual(groups[1].links.filter(id=>sections.includes(id)),sections.slice(4))
+      assert.equal(groups.length,2)
       await contents.getByRole('link',{name:'Design principles',exact:true}).press('Enter')
       await page.waitForURL(reference+'#core-design-principles')
       await article.locator('#core-design-principles:target').waitFor()
