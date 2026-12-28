@@ -4,17 +4,42 @@ const modules = [...document.querySelectorAll('#modules details')].map(section =
   section,
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
 }))
-function search() {
-  const input = filter.value.split('(', 1)[0].replace(/<[^>]+>/g, '').trim().toLowerCase()
+function sourceQuery(text) {
+  const file = /^std\/(\w+)\.qq(?::(\d+)(?:\s+(.+))?)?$/.exec(text)
+  if (!file) return
+  const [,module,line,signature] = file
+  if (!line) return {q:module,matches:node=>node.id===module}
+  if (!signature) {
+    const links = document.querySelectorAll('#modules dt a[href$="/std/'+module+'.qq#L'+line+'"]')
+    const rows = new Set([...links].map(link=>link.closest('div')))
+    return {q:text,matches:node=>rows.has(node)}
+  }
+  // qq find reports the public name. Re-exports and other editions can have different source lines.
+  const head = signature.replace(/^(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/,'')
+  // Fields live in their type's declaration. Methods have their own entries.
+  const field = /^(\w+)\.\w+:?\s/.exec(head)
+  const name = field ? field[1] : /^\w+(?:\.\w+)?/.exec(head)?.[0]
+  const q = name ? module+'.'+name : text
+  return {q,matches:node=>node.id===q}
+}
+function libraryQuery(value) {
+  const text = value.split('(', 1)[0].replace(/<[^>]+>/g, '').trim()
+  const source = sourceQuery(text)
+  if (source) return source
+  const input = text.toLowerCase()
   const anchored = input.startsWith('std/')
   const q = anchored ? input.slice(4) : input
-  const matches = name => anchored ? name.startsWith(q) : name.includes(q)
+  const matches = (node,name) => anchored ? name.startsWith(q) : name.includes(q)
+  return {q,matches}
+}
+function search() {
+  const {q,matches} = libraryQuery(filter.value)
   let shown = 0
   for (const {section,entries} of modules) {
-    const all = matches(section.id)
+    const all = matches(section,section.id)
     let count = 0
     for (const [row,name] of entries) {
-      const hide = !all && !matches(name)
+      const hide = !all && !matches(row,name)
       if (row.hidden !== hide) row.hidden = hide
       if (!hide) count++
     }

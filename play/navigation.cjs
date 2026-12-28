@@ -132,6 +132,24 @@ async function librarySearch(browser, origin) {
     await filter.fill('')
     assert.equal(await query(),null)
 
+    await filter.fill('std/csv.qq')
+    const results = page.locator('#modules details:not([hidden])')
+    assert.deepEqual(await results.evaluateAll(list=>list.map(el=>el.id)),['csv'])
+    const source = await row('csv.Reader').locator('dt a').getAttribute('href')
+    const position = 'std/csv.qq:'+source.split('#L')[1]
+    for (const [text,id] of [
+      [position,'csv.Reader'],
+      [position+' struct Reader {}','csv.Reader'],
+      ['std/csv.qq:1 reader(src str) Reader','csv.reader'],
+      ['std/bufio.qq:1 Reader.read_line(max_bytes = 1048576) ?str.Buf!read|toolong','bufio.Reader.read_line'],
+      ['std/alloc.qq:1 Fixed<T>.data: []T','alloc.Fixed']
+    ]) {
+      await filter.fill(text)
+      assert.equal(await query(),text)
+      assert.deepEqual(await results.locator('dl>div:not([hidden])').evaluateAll(list=>list.map(el=>el.id)),[id])
+      assert(await row(id).isVisible())
+    }
+
     const malformed = new URL('/library/',origin)
     malformed.searchParams.set('q',xml)
     malformed.hash = 'bytes%2'

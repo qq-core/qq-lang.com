@@ -15,7 +15,8 @@ function library(root, qq, source, html) {
     return `<details id="${name}"><summary><code>${name}</code> <small>${symbols.length}</small></summary>${doc?moduleNote(doc,note):''}<dl>${rows.join('')}</dl></details>`
   })
   const body = `<h1>Standard library</h1><p>This page follows the compiler source. Run <code>qq std</code> to list modules in your installed version. Use <code>qq std bytes</code> for signatures and notes or <code>qq doc --compact std/bytes</code> for a quick overview.</p>
-<label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="this.dataset.edited=''"></label>
+<label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="find-help" oninput="this.dataset.edited=''"></label>
+<p id="find-help">You can also paste a file name like <code>std/bufio.qq</code> or a result from <code>qq find</code>.</p>
 <div id="matches" role="status"></div>
 <p id="task-search" hidden><a href="docs.html#lookup">Search by task with <code>qq find</code></a></p>
 <div id="modules">${sections.join('')}</div><script src="library.js"></script>`
