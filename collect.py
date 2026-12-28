@@ -43,6 +43,12 @@ def pinned_helpers(path, *names):
     return current
 
 
+def pinned_file(path):
+    measured = subprocess.check_output(["git", "show", f"{compiler_revision}:{path}"], cwd=root)
+    assert (root / path).read_bytes() == measured, f"Use {path} from the measured run."
+    return measured
+
+
 data = Path(__file__).resolve().parent / "data"
 if not __debug__:
     sys.exit("Run without -O so verification stays enabled.")
@@ -67,8 +73,14 @@ assert result["versions"].keys() == LANGS.keys() | {"Clang"}
 assert all(result["versions"].values()) and result["cpu"] and result["os_version"]
 assert re.fullmatch(r"\d{4}-\d\d-\d\d", result["date"])
 assert len(result["cpu_affinity"]) == 1 and type(result["cpu_affinity"][0]) is int and result["cpu_affinity"][0] >= 0
+go_options = {}
+if "go_environment" in result:
+    overrides = result["go_environment"]
+    assert overrides == {"GOENV": "off", "GOFLAGS": "", "GOWORK": "off"}, "Unexpected Go build settings."
+    go_options = {"go_env": dict(os.environ, **overrides)}
 paths = source_paths(TASKS)
-files = [apps / "fixtures.py", *(p for group in paths.values() for p in group.values()), apps / "run.py"]
+runner = apps / "run.py"
+files = [apps / "fixtures.py", *(p for group in paths.values() for p in group.values()), runner]
 
 # Pin the measured sources, fixture generator and runner.
 subprocess.run(["git", "diff", "--exit-code", "--quiet", compiler_revision, "--",
@@ -78,6 +90,12 @@ helper_names = {
     "bench/agent_cost/compare_langs.py": ("ROOT", "resolve_tiktoken", "tokenize_batch", "split_qq_tests"),
 }
 archived_helpers = {path: pinned_helpers(path, *names) for path, names in helper_names.items()}
+imports = ast.parse(runner.read_text(encoding="utf-8")).body
+if any(isinstance(node, ast.ImportFrom) and node.module == "verify_receipts" for node in imports):
+    # The receipt checker also imports the Wasm section reader.
+    for name in ("direct_host", "verify_receipts", "wasm_sections"):
+        path = f"bench/{name}.py"
+        archived_helpers[path] = pinned_file(path)
 metrics = source_metrics(paths, qq, env)
 sources = {}
 for name, task in result["tasks"].items():
@@ -86,7 +104,7 @@ for name, task in result["tasks"].items():
     sources[name] = {lang: p.read_bytes().decode("utf-8") for lang, p in src.items()}
     assert task["qq_safety"] == check_app(qq, src["qq"], env)
     with tempfile.TemporaryDirectory() as tmp:
-        commands = build(src, Path(tmp), qq, env)
+        commands = build(src, Path(tmp), qq, env, **go_options)
         binaries = {label: digest(cmd[0]) for label, cmd in commands.items()}
         assert task["qq_source_sha256"] == source_digest(result["target"], commands, binaries, result["versions"]["qq"])
         for label, attrs in binaries.items():
