@@ -440,11 +440,11 @@ async function main() {
   page('download','Download qq '+version,'downloads',
     template('download.html',{...icons,version,transfers,checksums,release,repo}),[],'welcome')
   const editors = releaseEditors(hasReleaseFile,root,version,qq)
+  if (releaseBuild && editors.formatters && !editors.sdkFormatters) {
+    console.warn(`The editor guide omits the installed GDB and LLDB formatter paths. To include them, use bin/qq and share/qq/debug/ from the same ${version} Linux or macOS SDK.`)
+  }
   const editorPackages = packageLinks(editors)
   const editorDebug = '<p>'+debugLink(editors,version)+'</p>'
-  const editorFormatters = editors.sdkFormatters
-    ? '<p>The macOS and Linux SDKs include GDB and LLDB value formatters. <a href="editor.html#value-formatters">Load the scripts</a> to inspect qq values.</p>'
-    : ''
   // Source line numbers belong to the checkout that supplied the signatures.
   const libraryPage = require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html)
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
@@ -453,7 +453,7 @@ async function main() {
       ...icons,sample:highlight(p.source), version,number,repo,setup,downloads,checksums,vsix,
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
-      tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,editorFormatters,profileGuide:profile ? profileGuide(repo,version) : '',
+      tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',
       agentFiles,borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
