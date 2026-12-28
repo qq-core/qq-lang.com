@@ -130,23 +130,32 @@ async function inspect(browser,origin) {
   } finally { await page.close() }
 }
 
-async function inspectTitleLinks(browser,guide) {
+async function inspectTitleLinks(browser,origin) {
   const page = await browser.newPage({javaScriptEnabled:false})
   try {
-    for (const id of ['language-guide','qq-v089-cheatsheet','qq-v0821-cheatsheet']) {
-      // Start far enough down the guide to check that the fragment scrolls.
-      await page.goto(guide+'#concurrency-and-send-sync')
-      await page.locator('#concurrency-and-send-sync:target').waitFor()
-      await page.goto(guide+'#'+id)
-      const target = page.locator('#'+id+':target')
-      assert.equal(await target.count(),1,'Missing guide title fragment '+id)
-      assert(await target.evaluate(el=>{
-        const heading = el.closest('h1')
-        const bounds = heading?.getBoundingClientRect()
-        return heading?.id==='language-guide' && bounds?.top>=0 && bounds.bottom<=innerHeight
-      }),id+' should bring the guide title into view')
+    const titles = [
+      ['guide','concurrency-and-send-sync','language-guide','qq-v089-cheatsheet','qq-v0821-cheatsheet'],
+      ['agents','find-apis-and-verify','using-qq-with-an-agent','qq-v0821'],
+      ['reference','compilers--targets','language-reference','qq-language-specification-v0821'],
+    ]
+    for (const [name,start,title,...aliases] of titles) {
+      for (const url of [origin+'/'+name+'/',file(name)]) {
+        for (const id of [title,...aliases]) {
+          // Start farther down the article to check that the fragment scrolls.
+          await page.goto(url+'#'+start)
+          await page.locator('#'+start+':target').waitFor()
+          await page.goto(url+'#'+id)
+          assert.equal(await page.locator('#'+id).count(),1,'Expected one title fragment '+id)
+          const target = page.locator('#'+id+':target')
+          assert(await target.evaluate((el,title)=>{
+            const heading = el.closest('h1')
+            const bounds = heading?.getBoundingClientRect()
+            return heading?.id===title && bounds?.top>=0 && bounds.bottom<=innerHeight
+          },title),id+' should bring the article title into view')
+        }
+        console.log(url+' resolves current and legacy title links without JavaScript')
+      }
     }
-    console.log(guide+' resolves current and legacy title links without JavaScript')
   } finally { await page.close() }
 }
 
@@ -159,8 +168,7 @@ async function main() {
     const origin = 'http://127.0.0.1:'+server.address().port
     await inspect(browser,origin)
     await inspect(browser,null)
-    await inspectTitleLinks(browser,origin+'/guide/')
-    await inspectTitleLinks(browser,file('guide'))
+    await inspectTitleLinks(browser,origin)
   } finally {
     await browser.close()
     if (server.listening) await new Promise(resolve=>server.close(resolve))

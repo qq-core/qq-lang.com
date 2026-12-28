@@ -14,6 +14,8 @@ function sample(sections,id,language) {
 const cmd=text=>`<pre><code>${text}</code></pre>`
 const fold=(id,label,body)=>`<details id="${id}"><summary>${label}</summary>${body}</details>`
 const previewNotice=(notice,html)=>notice ? `<p>${html(notice)}</p>\n` : ''
+const heading=(id,label,aliases=[])=>`<h1 id="${id}">${[...new Set(aliases)]
+  .filter(alias=>alias!==id).map(alias=>`<span id="${alias}"></span>`).join('')}${label}</h1>`
 
 const agentFiles = `<div class="link-list agent-files">
   <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
@@ -24,7 +26,7 @@ const agentFiles = `<div class="link-list agent-files">
 
 function agents({sections,notice},{agent,prompt,version,html}) {
  const packet=cmd(highlight(sample(sections,'first-task','qq')))
- return `<h1 id="${sections[0].id}">Using qq with an agent</h1>
+ return `${heading('using-qq-with-an-agent','Using qq with an agent',['qq-v0821',sections[0].id])}
 ${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
 <h2 id="more">Files for your agent</h2>
@@ -159,33 +161,34 @@ cat "$out/stacks.folded"`)}
 function guide({notice},{html}) {
  const listing = listings()
  // Keep title links from the old cheatsheet builds through v0.8.21.
- let aliases = ''
- for (let patch=9; patch<=21; patch++) aliases += `<span id="qq-v08${patch}-cheatsheet"></span>`
- return `<div class="doc-top"><h1 id="language-guide">${aliases}Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
+ const aliases = []
+ for (let patch=9; patch<=21; patch++) aliases.push(`qq-v08${patch}-cheatsheet`)
+ return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}<p>To follow along, <a href="install.html">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. Only the <a href="#calling-c">C example</a> needs Clang.</p>
 ${syntaxGuide(listing)}
 ${ownershipGuide(listing)}
 ${toolsGuide(listing)}`
 }
 
-function article([first,...sections],title,...intro) {
-  return `<h1 id="${first.id}">${title}</h1>\n` + intro.map(p=>`<p>${p}</p>\n`).join('') +
+function article([first,...sections],{label,id=first.id,aliases},...intro) {
+  return heading(id,label,aliases)+'\n' + intro.map(p=>`<p>${p}</p>\n`).join('') +
     sections.map(s => s.head+s.body).join('')
 }
 function contributing({sections}) {
-  return article(sections, 'Build qq from source',
+  return article(sections, {label:'Build qq from source'},
     'Start with a Rust toolchain that supports the 2024 edition. The bootstrap compiler has no external Rust dependencies. Install Clang for C builds. To write a program, you can <a href="install.html">install qq</a> directly.') +
     '<p><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">qq logos and illustrations</a></p>'
 }
 function reference({sections},{editors,profile,version}) {
-  return article(sections, 'Language reference',
+  return article(sections, {id:'language-reference',label:'Language reference',
+    aliases:['qq-language-specification-v0821',sections[0].id]},
     'Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide.html">language guide</a>.',
     'Use <a href="#types">Types</a> to check what a value can hold. See <a href="#declarations">Declarations</a> for the errors a function can return and the effects it must declare.',
     'See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors,version) +
     (profile ? ' <a href="docs.html#profile">Profile a program</a> on Linux.' : ''))
 }
 function stability({sections}) {
-  return article(sections, 'What’s stable in qq',
+  return article(sections, {label:'What’s stable in qq'},
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
