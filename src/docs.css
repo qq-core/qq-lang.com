@@ -135,10 +135,13 @@
 }
 @media(max-width:560px){
  .doc-top a{font-size:14px}
- .docs:not(.install-page) .scroll-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .docs:not(.install-page) .scroll-table tbody tr{display:grid;gap:6px;border-bottom:var(--rule1);padding:14px 0}
- .docs:not(.install-page) .scroll-table tbody :is(td,th){padding:0;border:0;min-width:0;overflow-wrap:anywhere;font-size:15px}
- .docs:not(.install-page) .scroll-table tbody tr>:first-child{color:var(--heading);font-weight:600}
+ /* Keep the column names visible in Book comparisons. */
+ .docs:not(.install-page) .scroll-table:where(:not(.book-page :has(thead th:nth-child(3)))){
+  & thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  & tbody tr{display:grid;gap:6px;border-bottom:var(--rule1);padding:14px 0}
+  & tbody :is(td,th){padding:0;border:0;min-width:0;overflow-wrap:anywhere;font-size:15px}
+  & tbody tr>:first-child{color:var(--heading);font-weight:600}
+ }
  .stability-page td[data-label]:nth-child(3)::before{content:attr(data-label);display:block;margin:4px 0 2px;color:var(--soft);font-size:14px;font-weight:550}
  .chapters>div{display:block;padding:12px 0 18px}
  .chapters section+section{margin-top:14px}

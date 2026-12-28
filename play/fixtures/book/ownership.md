@@ -23,6 +23,10 @@ See [Supported targets](../../SPEC.md#compilers--targets) in the language refere
 </svg>
 ```
 
+| Bits | Unsigned | Signed | Floating point |
+| --- | --- | --- | --- |
+| 32 | `word` | `i32` | `f32` |
+
 ## Résumé
 
 See [Compilation](compilation.md) for the next chapter.

@@ -173,6 +173,22 @@ async function keyboard(browser,index,ownership,compilation,reference) {
     await page.waitForFunction(()=>document.activeElement?.classList.contains('book-diagram') &&
       document.activeElement.scrollLeft>0)
 
+    const table = article(page).getByRole('table')
+    const columns = await table.locator('thead th').allTextContents()
+    assert.deepEqual(columns,['Bits','Unsigned','Signed','Floating point'])
+    const scroller = table.locator('..')
+    assert(await table.evaluate(el=>{
+      const head = el.tHead
+      const horizontal = cells=>[...cells].map(cell=>Math.round(cell.getBoundingClientRect().left))
+      const columns = horizontal(head.rows[0].cells)
+      const row = horizontal(el.tBodies[0].rows[0].cells)
+      return getComputedStyle(head).clipPath==='none' && new Set(columns).size===4 &&
+        row.every((left,i)=>left===columns[i]) && el.parentElement.scrollWidth>el.parentElement.clientWidth
+    }),'Book comparison column names should stay visible and aligned on a phone')
+    await scroller.press('ArrowRight')
+    await page.waitForFunction(()=>document.activeElement?.classList.contains('scroll-table') &&
+      document.activeElement.scrollLeft>0)
+
     async function fitsViewport() {
       const fits = await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         [...document.querySelectorAll('.book-turn a')].every(link=>link.scrollWidth<=link.clientWidth))
