@@ -69,8 +69,14 @@ async function playground(page,target,url,example,expected,keyboard = false) {
     expected.output.trimEnd(),example)
 }
 
-const fixturePlayground = (page,url,keyboard) => playground(page,link(article(page),'Open in playground'),url,
-  'book-ownership-1',{source:/\bmain\(\)/,output:'7'},keyboard)
+async function fixturePlayground(page,url,keyboard) {
+  const body = article(page)
+  const listing = body.locator('figure.book-listing').filter({has:page.getByText('Listing 1. Print the value 7',{exact:true})})
+  assert.equal(await listing.locator('figcaption code').textContent(),'7')
+  assert.match(await listing.locator('pre code').textContent(),/\bmain\(\)/)
+  await playground(page,link(body,'Open in playground Listing 1. Print the value 7'),url,
+    'book-ownership-1',{source:/\bmain\(\)/,output:'7'},keyboard)
+}
 
 async function checkPage(browser,label,options,check) {
   const page = await browser.newPage(options)

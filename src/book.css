@@ -17,7 +17,10 @@
 .book-list h3,.book-overview h3{line-height:1.3;margin-top:12px}
 .book-overview h2 a{color:inherit}
 .book-page .book-play{margin:0 0 12px}
-.book-page .clip:has(+.book-play){margin-bottom:6px}
+.book-listing{margin:18px 0}
+.book-listing .clip{margin:0 0 6px}
+.book-listing figcaption{font-size:15px;color:var(--soft)}
+.book-page :is(.clip,.book-listing):has(+.book-play){margin-bottom:6px}
 .book-turn{
  margin-top:38px;padding-top:16px;border-top:var(--rule1);
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px

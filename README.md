@@ -54,7 +54,7 @@ node play/language-guide.cjs /path/to/playwright chromium
 
 Release builds read the Book from the tag. A tag without `docs/book/SUMMARY.json` has no Book pages. A source preview uses the files in the working tree. The manifest lists `parts` in number order. Each part has a `number`, a `title` and a `chapters` array of lowercase names such as `borrowing`. Put the introduction in `docs/book/README.md` and each chapter in `docs/book/<name>.md`. Use one level-one heading per file. Link to another chapter by its Markdown filename. Link to the specification or stability policy with `../../SPEC.md` or `../../STABILITY.md`.
 
-Mark qq listings with `qq run`, `qq test`, `qq check` or `qq expect-error: E130`. Add `playground` after `qq run` to offer a browser run. The site compiles and runs those listings with its WebAssembly compiler. Use a `svg diagram` fence for diagrams. Include a `viewBox` and a `title`. The renderer supports simple shapes and labels with the classes `node`, `accent`, `edge`, `label` and `note`.
+Mark qq listings with `qq run`, `qq test`, `qq check` or `qq expect-error: E130`. Add `playground` after `qq run` to offer a browser run. The site compiles and runs those listings with its WebAssembly compiler. Follow the code block with an italic caption such as `*Listing 2.2a. Read the number of free seats*`. The caption names the listing and its playground link. Use a `svg diagram` fence for diagrams. Include a `viewBox` and a `title`. The renderer supports simple shapes and labels with the classes `node`, `accent`, `edge`, `label` and `note`.
 
 To check the book reader against the small fixture, use the compiler and source for the same release. From this directory, run
 

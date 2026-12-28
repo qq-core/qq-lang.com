@@ -61,17 +61,43 @@ function loadBook(root, readReleaseFile) {
   return {byFile,index,chapters,examples,tracked}
 }
 
-function listing(token, chapter, examples) {
-  const {lang,text} = token
+function captionListings(tokens) {
+  let previous
+  return tokens.filter(token => {
+    if (token.type === 'space') return true
+    const code = previous
+    previous = token
+    if (code?.type !== 'code' || !qqFence.test(code.lang) || token.type !== 'paragraph' || token.tokens.length !== 1) return true
+    const [caption] = token.tokens
+    if (caption.type !== 'em' || !caption.text.startsWith('Listing ')) return true
+    code.caption = caption.tokens
+    return false
+  })
+}
+
+function listing(token, chapter, examples, parser) {
+  const {lang,text,caption} = token
   if (lang === 'svg diagram') return diagram(text)
   if (!/^qq(?:\s|$)/.test(lang || '')) return false
   assert(qqFence.test(lang),'Choose a qq snippet mode in '+chapter.file+': '+lang)
-  const code = '<pre><code>'+highlight(text)+'</code></pre>'
-  if (!/\splayground$/.test(lang)) return code
-  // Rendering the same Markdown token again must preserve its link.
-  token.example ??= `${chapter.slug}-${++chapter.snippets}`
-  examples.set(token.example,text)
-  return code+`<a class="text-link book-play" href="play.html?example=${token.example}" aria-description="Book example ${token.example.split('-').at(-1)}">Open in playground ${arrow}</a>\n`
+  const playground = /\splayground$/.test(lang)
+  if (playground) {
+    // Rendering the same Markdown token again must preserve its link.
+    token.example ??= `${chapter.slug}-${++chapter.snippets}`
+    examples.set(token.example,text)
+  }
+  let code = '<pre><code>'+highlight(text)+'</code></pre>'
+  const captionId = `listing:${token.example}`
+  if (caption) {
+    const id = playground ? ` id="${captionId}"` : ''
+    code = `<figure class="book-listing">${code}<figcaption${id}>${parser.parseInline(caption)}</figcaption></figure>`
+  }
+  if (!playground) return code
+  const actionId = `play:${token.example}`
+  const name = caption ? ` aria-labelledby="${actionId} ${captionId}"`
+    : ` aria-description="Book example ${token.example.split('-').at(-1)}"`
+  const action = caption ? `<span id="${actionId}">Open in playground</span>` : 'Open in playground'
+  return code+`<a class="text-link book-play" href="play.html?example=${token.example}"${name}>${action} ${arrow}</a>\n`
 }
 
 const shapes = new Set(['svg','title','desc','g','path','rect','circle','line','polyline','polygon','text','tspan'])
@@ -157,4 +183,4 @@ function turnPage(book, chapter) {
     }).join('')+'</nav>'
 }
 
-module.exports = {loadBook,listing,bookList,bookRail,turnPage}
+module.exports = {loadBook,captionListings,listing,bookList,bookRail,turnPage}

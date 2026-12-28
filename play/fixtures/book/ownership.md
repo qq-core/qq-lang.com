@@ -8,6 +8,8 @@ This program prints `7`.
 main() uses io: print_u(7)
 ```
 
+*Listing 1. Print the value `7`*
+
 ## Main
 
 See [Supported targets](../../SPEC.md#compilers--targets) in the language reference. Open [ai.txt](../../ai.txt) for the short syntax guide.

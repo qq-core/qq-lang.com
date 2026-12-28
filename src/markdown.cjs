@@ -3,7 +3,7 @@ const path = require("node:path")
 const { Marked, Renderer } = require("marked")
 
 const highlight = require("./highlight.js")
-const { listing } = require("./book.cjs")
+const { captionListings, listing } = require("./book.cjs")
 
 const cheatsheet = "ai.txt"
 const pages = new Map([
@@ -79,7 +79,7 @@ function docs(repo, sources, origin, save, preview, book) {
     const md = new Marked({
       renderer: {
         code(token) {
-          if (chapter) return listing(token,chapter,book.examples)
+          if (chapter) return listing(token,chapter,book.examples,this.parser)
           const {text, lang} = token
           if (lang !== 'qq') return false
           return '<pre><code>' + highlight(text) + '</code></pre>'
@@ -158,7 +158,7 @@ function docs(repo, sources, origin, save, preview, book) {
     md.walkTokens(tokens, md.defaults.walkTokens)
     if (chapter && titleCount !== 1) throw new Error("Use one chapter title in "+file)
     const sections = []
-    for (const token of tokens) {
+    for (const token of chapter ? captionListings(tokens) : tokens) {
       // The JavaScript example shares a heading with the flame graph in examples/README.md.
       if (slug === 'examples' && token.type === 'paragraph' && token.tokens.some(t=>t.href===sources.blob+'/examples/web_counter.qq')) {
         sections.push({id:'counter', title:'Call qq from JavaScript', head:'', tokens:[]})
