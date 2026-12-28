@@ -62,13 +62,14 @@ module.exports = async function agentTrials(page, output) {
   assert(report.includes(records.join('\n')))
   const csv = fs.readFileSync(path.join(__dirname,'../data/paired-application-records.csv'),'utf8')
   const [head,...tasks] = csv.trim().split(/\r?\n/).map(line=>line.split(','))
-  const sums = languages.map(lang=>{
-    const column = head.indexOf(lang.toLowerCase()+'_output_tokens')
-    return tasks.reduce((sum,task)=>sum+Number(task[column]),0)
-  })
+  const outputColumns = languages.map(lang=>head.indexOf(lang.toLowerCase()+'_output_tokens'))
+  const sums = outputColumns.map(column=>tasks.reduce((sum,task)=>sum+Number(task[column]),0))
   assert.deepEqual(records.slice(1).map(line=>Number(line.split('\t')[3])),sums.map(n=>Math.round(n/tasks.length)))
   const gap = (100*(sums[0]/sums[1]-1)).toFixed(1)+'% higher'
   const scope = await page.getByText(gap,{exact:false}).innerText()
+  const [qq,rust] = outputColumns
+  const higher = tasks.filter(task=>Number(task[qq])>Number(task[rust])).length
+  assert(scope.includes('On '+higher+' of '+tasks.length+' tasks'))
   assert(scope.includes('input tokens and elapsed time') && report.includes(scope))
   const [,extra] = report.split('### Second qq setup with SKILL.md\n')
   assert(extra)

@@ -285,7 +285,8 @@ function applications(repo,read) {
   const rows = results.map(([language,...values])=>row(language,values.map(count)))
   const contents = table(head,rows,'Results across 15 applications')
   const [qq,rust,go,blood] = groups
-  const more = (100*(qq.mean/rust.mean-1)).toFixed(1)
+  const higher = qq.output.filter((tokens,i)=>tokens>rust.output[i]).length
+  const gap = (100*(qq.mean/rust.mean-1)).toFixed(1)
   const smaller = other=>qq.source.filter((n,i)=>n<other.source[i]).length
   assert(qq.mean>rust.mean && qq.turns.every((n,i)=>n>rust.turns[i] && n>go.turns[i]))
   const crates = column('rust_crates_allowed').filter(allowed=>allowed==='true').length
@@ -293,7 +294,7 @@ function applications(repo,read) {
   return {
     applicationComparison:source+'friction.md#building-15-applications',
     applicationRecords:source+file,
-    applicationScope:`Mean model output per task was ${more}% higher for qq than for Rust. The records omit the model, effort setting, input tokens and elapsed time. We can’t compare total cost or time to a working program.`,
+    applicationScope:`On ${higher} of ${records.length} tasks, qq sessions produced more model output tokens than Rust sessions. The mean per task was ${gap}% higher for qq. The records omit the model, effort setting, input tokens and elapsed time. We can’t compare total cost or time to a working program.`,
     applicationFindings:`qq used fewer production source tokens than Rust on ${smaller(rust)} tasks, Go on ${smaller(go)} and Blood on ${smaller(blood)}. Rust and Go each took fewer build turns than qq on every task.`,
     applicationMethod:`Rust could use crates on ${crates} tasks. The qq records cover ${revisions} compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.`,
     guideTurns:median(numbers('qq_guide_build_turns')),
