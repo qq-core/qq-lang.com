@@ -75,7 +75,7 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>Run <code>qq test -t interp sample.qq</code> again. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference/#statements--expressions">control flow</a> works with optionals and errors.</p>
 <h2 id="names-and-types">Names and types</h2>
-<p>In Listing 1, <code>Sample</code> groups a name and a time. Now let’s group two measurements in a <code>Size</code>. Its width and height have the same type, so you can write <code>uint</code> once. Save this example as <code>size.qq</code>.</p>
+<p>In Listing 1, <code>Sample</code> has two fields of different types. The name <code>key</code> is a <code>str</code> and the time <code>ms</code> is a <code>uint</code>. Let’s group two fields of the same type in a <code>Size</code>. Save this example as <code>size.qq</code>.</p>
 <figure><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Size: w,h <span class="kw">uint</span>
 
 <span class="fn">area</span>(s Size) <span class="kw">uint</span>: s.w*s.h
@@ -85,10 +85,24 @@ qq run -t interp sample.qq</code></pre><button aria-label="Copy code" title="Cop
  w=width ?? <span class="num">4</span>
  <span class="fn">print_u</span>(<span class="fn">area</span>(.{w=w h=<span class="num">3</span>}))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 3. Use a default width when you have no measurement</figcaption></figure>
-<p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. The width is missing, so <code>??</code> picks <code>4</code>. The parameter of <code>area</code> tells qq that <code>.{w=w h=3}</code> is a <code>Size</code>.</p>
+<p>Run <code>qq run -t interp size.qq</code>. You get <code>12</code>. Since <code>width</code> holds <code>none</code>, <code>??</code> gives <code>w</code> the value <code>4</code>. The literal <code>.{w=w h=3}</code> sets the width field to that value and the height field to <code>3</code>. qq knows the literal’s type because <code>area</code> takes a <code>Size</code>.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Read a declaration</caption>
 <thead><tr><th scope="col">Spelling</th><th scope="col">Meaning</th></tr></thead>
-<tbody><tr><th scope="row"><code>w,h uint</code></th><td>Both fields hold unsigned 64-bit integers.</td></tr><tr><th scope="row"><code>width ?uint</code></th><td>The width can be a number or <code>none</code>. A width of zero is still a number.</td></tr><tr><th scope="row"><code>area(s Size) uint</code></th><td>Pass a <code>Size</code> by value. The last expression gives you the result.</td></tr></tbody></table></div>
+<tbody><tr><th scope="row"><code>w,h uint</code></th><td>Write <code>uint</code> once for both unsigned 64-bit fields.</td></tr><tr><th scope="row"><code>width ?uint</code></th><td>The width can hold an unsigned number or <code>none</code>.</td></tr><tr><th scope="row"><code>area(s Size) uint</code></th><td>The function takes a <code>Size</code> by value and returns a <code>uint</code>.</td></tr></tbody></table></div>
+<p>Try replacing <code>none</code> with <code>0</code> and run the program again. It prints <code>0</code>. The default applies only to <code>none</code>. Restore <code>none</code> before you try the next change.</p>
+<div class="folds"><details id="size-without-type"><summary>What if you give the rectangle a name before calling area?</summary>
+<p>Try this version with <code>qq check size.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Size: w,h <span class="kw">uint</span>
+
+<span class="fn">area</span>(s Size) <span class="kw">uint</span>: s.w*s.h
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ width ?<span class="kw">uint</span>=<span class="kw">none</span>
+ w=width ?? <span class="num">4</span>
+ rect=.{w=w h=<span class="num">3</span>}
+ <span class="fn">print_u</span>(<span class="fn">area</span>(rect))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler stops here.<br><code>error[E116]: struct literal requires a struct type</code></p>
+<p>The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Write <code>rect Size=.{w=w h=3}</code> to give it the type here. Run <code>qq run -t interp size.qq</code> and you’ll see <code>12</code> again.</p></details></div>
 <p>Use <code>pkg</code> to keep a declaration within its package. A name starting with <code>_</code> stays in its file. See the reference for <a href="reference/#declarations">declarations</a> and <a href="reference/#types">types</a>.</p>
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>
 <p>Now let’s count the times that took at least 20 milliseconds. Does a time of exactly 20 count? Save this as <code>times.qq</code>.</p>

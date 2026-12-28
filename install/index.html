@@ -37,7 +37,7 @@
 </header>
 
 <main class="wrap docs install-page">
-<div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/" aria-current="page">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents" open><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="install/#first">Run a program</a><a href="install/#agents">Agents and CI</a><a href="install/#updates">Updates</a><a href="install/#downloads">Downloads</a><a href="install/#editors">Editors</a><a href="install/#remove">Uninstall</a></div></details></div>
+<div class="rails"><details class="rail chapters" open><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/" aria-current="page">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents" open><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="install/#first">After installation</a><a href="install/#agents">Agents and CI</a><a href="install/#updates">Updates</a><a href="install/#downloads">Downloads</a><a href="install/#editors">Editors</a><a href="install/#remove">Uninstall</a></div></details></div>
 <article id="main" tabindex="-1"><h1>Install qq v0.8.21</h1>
 <p>Get the compiler, standard library and language server together. They live in <code>~/.qq</code> by default. You don’t need administrator access.</p>
 <div class="setup" data-version="0.8.21" hidden>
@@ -62,20 +62,8 @@
 <noscript><p><a href="install/#downloads">Download qq for macOS, Linux or Windows</a> or <a href="contributing/#build-and-test">build from source</a>.</p></noscript>
 
 <p><a href="https://github.com/qq-core/qq/blob/306644171a39473ed7f32eafa94659cff49e8047/scripts/install.sh">Read the shell script</a> · <a href="https://github.com/qq-core/qq/blob/306644171a39473ed7f32eafa94659cff49e8047/scripts/install.ps1">Read the PowerShell script</a> · <a href="install/#downloads">Download an archive</a></p>
-<h2 id="first">Run a program</h2>
-<p>Start in an empty directory. The built-in interpreter lets you run the program and its test without a C compiler.</p>
-<div class="shell">
-  <div class="setup-bar">
-    <span role="status">Terminal</span>
-    <button aria-label="Copy first program commands" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy</button>
-  </div>
-  <pre tabindex="0" id="starter">qq init hello
-cd hello
-qq t -t interp
-qq run -t interp -- hello</pre>
-</div>
-
-<p>The test passes and the program prints <code>hello</code>. Edit <code>src/main.qq</code> and run the test again.</p>
+<h2 id="first">After installation</h2>
+<p>Once the version check shows your release, <a id="first-program" href="learn/#first">run your first program</a>. You’ll create a project and run its test with the built-in interpreter.</p>
 <p>On Linux and Windows, the default native build uses Clang. On Apple Silicon, qq emits machine code directly. <a href="editor/">Set up your editor</a>, <a href="packages/">make a library</a> or <a href="examples/">open a larger example</a>.</p>
 <h2 id="agents">Agents and CI</h2>
 <p>Choose <a id="agent-install" href="install/?mode=ci">Agents and CI</a> for a pinned, noninteractive install with JSON output. Use <code>--prefix DIR</code> or <code>-Prefix DIR</code> to isolate a job. Run <code>DIR/bin/qq</code> or <code>DIR\bin\qq.exe</code> directly. The compiler finds its own standard library. Unset <code>QQ_STD</code> if it points to another checkout.</p>
@@ -106,7 +94,7 @@ qq run -t interp -- hello</pre>
 <div class="clip"><pre tabindex="0">~/.qq/bin/qqup --uninstall --modify-path</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <h3>Windows PowerShell</h3>
 <div class="clip"><pre tabindex="0">&amp; "$HOME\.qq\bin\qqup.ps1" -Uninstall -ModifyPath</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<script src="install.js?v=df37ccc09454" defer></script>
+<script src="install.js?v=14be6efcb926" defer></script>
 </article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
