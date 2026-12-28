@@ -39,7 +39,10 @@ function navigation(slug,body,book) {
 
 function render(pages, options) {
   const {headerWithCurrent,footer,version,revision,repo,html,save,clipboard,book,releaseBuild} = options
-  for (const asset of ['docs.css','docs.js','directory.css',...(book ? ['book.css'] : [])]) save(asset, fs.readFileSync(__dirname+'/'+asset))
+  const assets = ['docs.css','docs.js','directory.css']
+  if (book) assets.push('book.css')
+  if (book?.examples.size) assets.push('book.js')
+  for (const asset of assets) save(asset, fs.readFileSync(__dirname+'/'+asset))
   for (const page of pages) {
     const {file,slug} = page
     const nav = headerWithCurrent('docs',slug==='docs' ? 'page' : 'true')
@@ -72,6 +75,7 @@ function render(pages, options) {
     const styles = directory.has(slug) ? '<link rel="stylesheet" href="directory.css">' :
       benchmarks ? '<link rel="stylesheet" href="benchmarks.css">' : ''
     const bookStyle = book ? '<link rel="stylesheet" href="book.css">' : ''
+    const bookScript = page.chapter?.snippets ? '<script src="book.js" async></script>' : ''
     const dialog = body.includes('class="clip"') || slug === 'install' || slug === 'agents' ? clipboard : ''
     save(slug+'.html', `<!doctype html>
 <html lang="en">
@@ -82,7 +86,7 @@ function render(pages, options) {
 <main class="wrap docs${wide.has(slug)?' wide':''} ${page.chapter ? 'book-page' : slug+'-page'}${benchmarks?' measures':''}">
 ${navigation(slug,body,book)}
 <article id="main" tabindex="-1">${body}</article>
-</main>${footer}${dialog}<script src="docs.js" async></script>
+</main>${footer}${dialog}<script src="docs.js" async></script>${bookScript}
 </body></html>`)
   }
 }

@@ -233,8 +233,23 @@ async function keyboard(browser,index,ownership,compilation,reference) {
       await references(page,ownership,reference,true)
       await page.goBack()
       await page.waitForURL(ownership+'#move-a-value')
-      await fixturePlayground(page,file('play'),true)
     }
+    if (!offline) await page.goto(ownership)
+    const address = page.url()
+    const play = offline ? file('play') : new URL('../../play/',ownership).href
+    const listing = article(page).locator('a.book-play')
+    await listing.focus()
+    const position = await page.evaluate(async () => {
+      await document.fonts.ready
+      return scrollY
+    })
+    await fixturePlayground(page,play,true)
+    await page.goBack()
+    await page.waitForURL(address)
+    await listing.and(page.locator(':focus')).waitFor({timeout:5000})
+    await page.waitForFunction(y=>scrollY===y,position,{timeout:5000})
+    await page.keyboard.press('Tab')
+    await link(article(page),'Supported targets').and(page.locator(':focus')).waitFor({timeout:5000})
   })
 }
 
