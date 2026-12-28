@@ -105,14 +105,14 @@ ${listing(6,samples.move,'Hand the buffer to the printer')}
 <p>You see <code>Cocoa</code>. The buffer ${chapterLink(book,'ownership-and-cleanup','closes when <code>show</code> returns')}. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
 ${tryChange('moved-buffer')}
 ${title(2)}
-<p>Suppose you want to update two cells in one call. Split the array at the same <code>uint</code> index for both arguments. The function can write through each slice and keeps neither.</p>
+<p>Suppose you want to update two cells in one call. ${chapterLink(book,'borrowing-and-views','Split the array','split-a-slice-for-a-call')} at the same <code>uint</code> index for both arguments. The function can write through each slice and keeps neither.</p>
 ${listing(7,samples.disjoint,'Write to adjacent slices of one array')}
 <p>The two slices each have a first element. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. You get <code>6 + 7</code>, so the program prints <code>13</code>.</p>
 ${tryChange('overlapping-slices')}
 ${title(3)}
 <p>An effect tells you what a function can do. In the next example, <code>print_first</code> declares <code>io</code> because it writes to the terminal.</p>
 ${listing(8,samples.effects,'Follow an effect through a call')}
-<p>You see <code>42</code>. Notice that <code>main</code> declares <code>io</code> too.</p>
+<p>You see <code>42</code>. Notice that <code>main</code> ${chapterLink(book,'effects-and-capabilities','declares <code>io</code> too','follow-an-effect-through-a-call')}.</p>
 ${tryChange('missing-effect')}
 <p>The slice carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you ${chapterLink(book,'trust-and-auditing','take responsibility for the memory access')}. Other effects still count. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 ${title(4)}

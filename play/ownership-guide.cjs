@@ -8,15 +8,21 @@ const {examples,sizeChange} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
-const chapters = ['borrowing-and-views','ownership-and-cleanup','trust-and-auditing','concurrency-and-send-sync']
-const edition = names => ({byFile:new Map(names.map(name=>['docs/book/'+name+'.md',{slug:'book-'+name}]))})
+const borrowing = 'borrowing-and-views'
+const effects = 'effects-and-capabilities'
+const chapters = [borrowing,'ownership-and-cleanup',effects,'trust-and-auditing','concurrency-and-send-sync']
+const sections = {[borrowing]:'split-a-slice-for-a-call',[effects]:'follow-an-effect-through-a-call'}
+const edition = (names,withSections) => ({byFile:new Map(names.map(name=>
+  ['docs/book/'+name+'.md',{slug:'book-'+name,toc:withSections && sections[name] ? [{id:sections[name]}] : []}]))})
 function chapterLinks(book) {
-  return [...ownershipGuide(book).matchAll(/href="book-([a-z-]+)\.html"/g)].map(match=>match[1])
+  return [...ownershipGuide(book).matchAll(/href="book-([a-z-]+)\.html(#[a-z-]+)?"/g)]
+    .map(([,name,section=''])=>name+section)
 }
 assert.deepEqual(chapterLinks(null),[])
-assert.deepEqual(chapterLinks(edition(chapters.slice(0,2))),chapters.slice(0,2))
-assert.deepEqual(chapterLinks(edition(chapters)),chapters)
-console.log('Ownership chapter links match the selected edition')
+assert.deepEqual(chapterLinks(edition(chapters.slice(0,2),false)),[borrowing,chapters[1],borrowing])
+assert.deepEqual(chapterLinks(edition(chapters,true)),
+  [borrowing,chapters[1],borrowing+'#'+sections[borrowing],effects+'#'+sections[effects],...chapters.slice(3)])
+console.log('Ownership links use sections present in the selected edition')
 const sample = examples.parser+'\n\n'+examples.missing
 const fixedMove = changes['moved-buffer'].source.replace('show(name str.Buf) uses alloc io:', 'show(name str) uses io:')
 const sizeZero = examples.size.replace('width ?uint=none','width ?uint=0')

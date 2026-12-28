@@ -177,7 +177,7 @@ function docs(repo, sources, origin, save, preview, book) {
       section.body = md.parser(section.tokens)
       return section.head + section.body
     }).join("")
-    if (chapter) chapter.title = title
+    if (chapter) Object.assign(chapter,{title,toc})
     return { file, slug, title, body, toc, sections, notice, chapter }
   })
   for (const [file, href] of fragments) {

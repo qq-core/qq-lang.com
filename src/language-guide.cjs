@@ -1,8 +1,10 @@
 const highlight = require('./highlight.js')
 
-function chapterLink(book,name,label) {
+function chapterLink(book,name,label,section) {
   const chapter = book?.byFile.get('docs/book/'+name+'.md')
-  return chapter ? `<a href="${chapter.slug}.html">${label}</a>` : label
+  if (!chapter) return label
+  const fragment = section && chapter.toc?.some(({id})=>id===section) ? '#'+section : ''
+  return `<a href="${chapter.slug}.html${fragment}">${label}</a>`
 }
 
 function listing(number,source,caption) {
