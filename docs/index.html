@@ -106,15 +106,22 @@ main() uses alloc io panic:
   </details>
   
   <details id="lookup">
-    <summary>Look up a function</summary>
-    <p>Search by name in the <a href="library/">standard library</a>. In the terminal, <code>qq find</code> searches public names, signatures and documentation. Put several words in quotes to make one query.</p>
-    <div class="clip"><pre tabindex="0"><code>qq find "read line"
-qq doc std/bufio.Reader.read_line</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>The second command shows the signature, effects and errors for <a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code></a>. It returns an owned buffer or <code>none</code> at end of input.</p>
-    <p><code>qq guide std bytes</code> shows common signatures. <code>qq std bytes</code> lists public signatures with inline notes. <code>qq doc --no-deps std/bytes</code> prints the module documentation as Markdown.</p>
-    <p><code>qq find --all read</code> removes the 20-result limit. For large modules, <code>qq doc --compact std/fs</code> gives a short listing. Add <code>--all</code> to see every public signature with its effects.</p>
-    <p>Use <code>qq doc std/xml.Scanner</code> for a type and its methods. To look up two symbols at once, run <code>qq doc --compact std/bytes.Reader.take_str std/fs.write_atomic</code>.</p>
-    <p><a href="library/#xml.normalize_text"><code>xml.normalize_text</code></a> normalises line endings and decodes entities. <a href="library/#xml.unescape_attr"><code>xml.unescape_attr</code></a> normalises XML attribute values.</p>
+    <summary>Find a library function</summary>
+    <p>Suppose you want to read a file one line at a time. Start with a search that describes the task. Quote the words so <code>qq find</code> receives one query.</p>
+    <div class="clip"><pre tabindex="0"><code>qq find "read line"</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p>Look for <code>Reader.read_line</code> in <code>std/bufio.qq</code>. Use the module and method name together to see what the method returns.</p>
+    <div class="clip"><pre tabindex="0"><code>qq doc std/bufio.Reader.read_line</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <code>alloc</code>.</p>
+    <p>Prefer to browse? Open <a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a>.</p>
+    <div tabindex="0" class="scroll-table"><table><caption>Look beyond one result</caption>
+      <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Search without the 20-result limit</th><td><code>qq find --all "read line"</code></td></tr>
+        <tr><th scope="row">Skim a module</th><td><code>qq doc --compact std/bufio</code></td></tr>
+        <tr><th scope="row">Include every public signature in the module listing</th><td><code>qq doc --compact --all std/bufio</code></td></tr>
+        <tr><th scope="row">Look up two symbols in one command</th><td><code>qq doc std/bytes.Reader.take_str std/fs.write_atomic</code></td></tr>
+      </tbody>
+    </table></div>
   </details>
   <details id="source">
     <summary>Build the compiler</summary>
