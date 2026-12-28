@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const {sources,method} = require('../data/results.json')
+const {sources,method,versions} = require('../data/results.json')
 const {arrow} = require('./icons.cjs')
 const highlight = require('./highlight.js')
 
@@ -25,11 +25,12 @@ function report(scores, html) {
     const other = others[lang]
     const time = difference(qq.ms,other.ms,'time','less',lang)
     const tokens = difference(qq.tokens,other.tokens,'source tokens','fewer')
-    const sort = lang==='Rust' ? ' qq used radix sort for the latency samples. Rust used <code>sort_unstable</code>.' : ''
+    const sort = {Rust:'sort_unstable',Go:'slices.Sort',Python:'list.sort'}[lang]
+    assert(sort,'Identify the latency sort for '+lang)
     const limit = Math.max(other.ms,qq.ms)
     const row = (name,{ms,tokens})=>`<div role="row"><b role="rowheader">${name}</b><span role="cell"><i aria-hidden="true" style="--w:${(100*ms/limit).toFixed(2)}%"></i>${ms.toFixed(2)} ms</span><span role="cell">${tokens}</span></div>`
     return `<div ${attr}>
-      <p class="result-copy">qq counted errors and calculated latency percentiles by route in ${time}, with ${tokens}. Both programs wrote the same report.${sort}</p>
+      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took ${time} with ${tokens}. qq used a radix hybrid to sort latencies. ${lang} used a comparison sort, <code>${sort}</code>.</p>
       <div class="pace" role="table" aria-label="${lang} and qq on one million HTTP log entries">
         <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
         ${row(lang,other)}${row('qq',qq)}
@@ -37,7 +38,7 @@ function report(scores, html) {
     </div>`
   })
   return {
-    report:html(source),excerpt,comparisons,runs:method.runs,
+    report:html(source),excerpt,comparisons,runs:method.runs,measured:html(versions.qq),
     rivals:rivals.map((lang,i)=>`<button data-show="${lang}" aria-pressed="${!i}">${lang}</button>`).join(''),
     links:panels((lang,attr)=>`<a ${attr} href="benchmarks.html?versus=${lang}#reports">Compare code ${arrow}</a>`)
   }

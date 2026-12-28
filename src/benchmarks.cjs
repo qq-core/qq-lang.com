@@ -23,10 +23,10 @@ const positive = n => Number.isSafeInteger(n) && n > 0
 const ms = ns => (Math.round(ns/10000)/100).toFixed(2)
 const row = (name,cells) => `<tr><th scope="row">${name}</th>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`
 const table = (head,rows,label) => `<table aria-label="${label}"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
-function median({ns}) {
-  const sorted = ns.toSorted((a,b)=>a-b)
-  const mid = sorted.length/2
-  return (sorted[mid-1]+sorted[mid])/2
+function median(samples) {
+  const sorted = samples.toSorted((a,b)=>a-b)
+  const mid = Math.floor(sorted.length/2)
+  return sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2
 }
 
 function measurements() {
@@ -99,7 +99,7 @@ function controls(name, labels) {
 }
 
 const metrics = [
-  ['Run time','Time (ms)',median,ms,`Median of ${method.runs} runs · `],
+  ['Run time','Time (ms)',p=>median(p.ns),ms,`Median of ${method.runs} runs · `],
   ['Source tokens','Tokens',production,count],
   ['Peak memory','Peak (KiB)',p=>p.peak_kib,count]
 ]
@@ -125,14 +125,15 @@ function times(key) {
   const rows = programs.map((sample,i)=>{
     const {ns,peak_kib} = sample
     const marks = ns.map(n=>`<circle cx="${pos(n)}" cy="10" r="2.6"/>`).join('')
-    const plot = `<svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="${pos(median(sample))}" height="6" y="7"/>${marks}</svg>`
-    return row(languages[i],[`<b>${ms(median(sample))}</b>`,plot,ms(Math.min(...ns))+'–'+ms(Math.max(...ns)),count(peak_kib),count(production(sample))])
+    const middle = median(ns)
+    const plot = `<svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="${pos(middle)}" height="6" y="7"/>${marks}</svg>`
+    return row(languages[i],[`<b>${ms(middle)}</b>`,plot,ms(Math.min(...ns))+'–'+ms(Math.max(...ns)),count(peak_kib),count(production(sample))])
   })
   const head = ['Language','Median (ms)',method.runs+' runs','Range (ms)','Peak KiB','Tokens']
   return `<div class="table-scroll" tabindex="0">${table(head,rows,names[key])}</div>`
 }
 
-function forAgents(origin, agents, applicationComparison) {
+function forAgents(origin, agents, study) {
   const lines = [
     `# ${snapshot.versions.qq} benchmarks · ${method.runs} runs`,'',
     'Median run time in ms. Peak memory in KiB from a separate run. The comparison counts o200k_base tokens after qq fmt --pretty for qq and on the original files for the other languages. Full file counts use the original source for all four.','',
@@ -140,11 +141,13 @@ function forAgents(origin, agents, applicationComparison) {
   ]
   for (const name of comparisons) {
     readings[name].forEach((p,i)=>{
-      lines.push([name,languages[i],p.lines,p.o200k,ms(median(p)),ms(Math.min(...p.ns)),ms(Math.max(...p.ns)),
+      lines.push([name,languages[i],p.lines,p.o200k,ms(median(p.ns)),ms(Math.min(...p.ns)),ms(Math.max(...p.ns)),
         p.peak_kib,p.prod_o200k,p.test_o200k,p.qq_pretty_prod_o200k ?? ''].join('\t'))
     })
   }
-  lines.push('', '15-application comparison. Build turns, model output tokens and production source tokens.', applicationComparison, '',
+  lines.push('', '15-application comparison. Build turns, model output tokens and production source tokens.',
+    'One run per setup and task. The qq group used the project documentation and qq build --release. Source counts use o200k_base and exclude tests.',
+    study.applicationScope,...study.text,study.applicationMethod,study.applicationComparison,study.applicationRecords,'',
     agents.text,origin+'results.json',origin+'trials.json',origin+'apps.zip','')
   return lines.join('\n')
 }
@@ -170,7 +173,8 @@ function source(key,update,html,repo) {
   const file = lang=>{
     const p = tasks[key].programs[lang]
     const code = lang==='qq' ? highlight(program.qq) : html(program[lang])
-    return `<p class="file-size">${count(p.lines)} lines · ${count(p.o200k)} tokens</p><pre tabindex="0"><code>${code}</code></pre>`
+    const formatted = lang==='qq' ? ' · '+count(production(p))+' after formatting' : ''
+    return `<p class="file-size">${count(p.lines)} lines · ${count(p.o200k)} tokens as shown${formatted}</p><pre tabindex="0"><code>${code}</code></pre>`
   }
   const others = languages.slice(1)
   const blocks = others.map((lang,i)=>
@@ -201,6 +205,10 @@ function streamingPilot({save,read,repo,html}) {
   assert.deepEqual(programs.qq.argv,['$QQ_BIN','build','--release','$CHECKOUT/bench/apps/data/data.qq','-o','$WORK/bin/qq'])
   assert.deepEqual(dataPilot.rustflags,['-C','link-arg=-fuse-ld=lld'])
   assert(receipt.release && receipt.target === 'native' && positive(receipt.bounds_retained))
+  assert.equal(dataPilot.tools.qq,'qq '+receipt.compiler)
+  assert.equal(receipt.reachable_trust_count,safety.reachable_trust_count)
+  assert(programs.c.argv.includes('-DNDEBUG') && programs.c.argv.includes('-O3'))
+  assert.deepEqual(programs.zig.argv.slice(2,4),['-O','fast'])
   assert.equal(receipt.artifact_sha256,programs.qq.built_sha256)
   for (const field of ['root_unsafe_blocks','root_uses_mem','root_extern']) assert.equal(safety[field],0)
   assert.equal(rounds.length,12)
@@ -221,7 +229,7 @@ function streamingPilot({save,read,repo,html}) {
     const reads = samples.filter(s=>s.program===name)
     const ns = reads.map(s=>s.ns).toSorted((a,b)=>a-b)
     const q1 = (ns[2]+3*ns[3])/4, q3 = (3*ns[8]+ns[9])/4
-    const middle = median({ns}), iqr = q3-q1
+    const middle = median(ns), iqr = q3-q1
     const peak = Math.max(...reads.map(s=>s.peak_kib))
     for (const [nameOfMeasure,ns] of Object.entries({q1_ms:q1,q3_ms:q3,median_ms:middle,iqr_ms:iqr})) {
       assert(Math.abs(summary[name][nameOfMeasure]-ns/1e6)<1e-9)
@@ -232,29 +240,64 @@ function streamingPilot({save,read,repo,html}) {
   assert(host.arch === 'x86_64' && Number.isSafeInteger(host.cpu) && host.cpu >= 0)
   save('qq-data.json',read('data/qq-data.json'))
   const contents = table(['Program','Median (ms)','IQR (ms)','Peak RSS (KiB)'],rows,'Streaming data pilot')
+  const methods = repo+'/blob/'+pin+'/bench/apps/data/README.md'
   return {
     streamingTable:'<div class="table-scroll" tabindex="0">'+contents+'</div>',
     inputRows:count(dataPilot.workload.rows),streamBytes:(dataPilot.stream_bytes/2**20).toFixed(2),
     streamingHost:html('CPU '+host.cpu+' on '+host.model.replaceAll(/\((R|TM)\)/g,'')+' (Linux x86-64)'),
-    streamingSource:repo+'/blob/'+pin+'/bench/apps/data/README.md#run',
+    controlsCount:controls.length,invalidRows:count(dataPilot.workload.invalid),
+    streamingVersion:html(dataPilot.tools.qq),bounds:count(receipt.bounds_retained),trusted:count(receipt.reachable_trust_count),
+    streamingSource:methods+'#run',streamingMethods:methods+'#comparison',
     streamingRevision:pin.slice(0,8)
   }
 }
 
-function applications(repo) {
+function applications(repo,read) {
   const source = repo+'/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/'
-  const medians = [
-    ['qq',[25,45289,16520]],
-    ['Rust',[14,45195,18367]],
-    ['Go',[9,45572,21326]],
-    ['Blood',[29,60826,28555]]
-  ]
-  const head = ['Language','Build turns','Model output tokens','Production source tokens']
-  const rows = medians.map(([language,values])=>row(language,values.map(count)))
-  const contents = table(head,rows,'Median results across 15 applications')
+  const file = 'paired-application-records.csv'
+  const csv = read('data/'+file).replaceAll('\r\n','\n')
+  assert.equal(hash(csv),'cc89e4946936fefc1de24b33e04e01bee7ede9db567a595341dd00bee768cb02',
+    'Use the application records from '+source+file)
+  // This pinned CSV has no quoted fields or embedded newlines.
+  assert(!csv.includes('"'))
+  const [header,...records] = csv.trimEnd().split('\n').map(line=>line.split(','))
+  assert.equal(records.length,15)
+  assert.equal(new Set(records.map(record=>record[0])).size,records.length)
+  const column = name=>{
+    const index = header.indexOf(name)
+    assert(index>=0,'Missing column '+name)
+    return records.map(record=>record[index])
+  }
+  const numbers = name=>{
+    const values = column(name).map(Number)
+    assert(values.every(positive),name)
+    return values
+  }
+  const groups = ['qq','Rust','Go','Blood'].map(language=>{
+    const key = language.toLowerCase()
+    const output = numbers(key+'_output_tokens')
+    return {language,output,turns:numbers(key+'_build_turns'),source:numbers(key+'_source_tokens'),
+      mean:output.reduce((sum,n)=>sum+n,0)/records.length}
+  })
+  const head = ['Language','Median build turns','Median output tokens','Mean output tokens','Median source tokens']
+  const results = groups.map(({language,turns,output,mean,source})=>
+    [language,median(turns),median(output),Math.round(mean),median(source)])
+  const rows = results.map(([language,...values])=>row(language,values.map(count)))
+  const contents = table(head,rows,'Results across 15 applications')
+  const [qq,rust,go,blood] = groups
+  const more = (100*(qq.mean/rust.mean-1)).toFixed(1)
+  const smaller = other=>qq.source.filter((n,i)=>n<other.source[i]).length
+  assert(qq.mean>rust.mean && qq.turns.every((n,i)=>n>rust.turns[i] && n>go.turns[i]))
+  const crates = column('rust_crates_allowed').filter(allowed=>allowed==='true').length
+  const revisions = new Set(column('qq_source_revision')).size
   return {
     applicationComparison:source+'friction.md#building-15-applications',
-    applicationRecords:source+'paired-application-records.csv',
+    applicationRecords:source+file,
+    applicationScope:`Mean model output per task was ${more}% higher for qq than for Rust. The records omit the model, effort setting, input tokens and elapsed time. We can’t compare total cost or time to a working program.`,
+    applicationFindings:`qq used fewer production source tokens than Rust on ${smaller(rust)} tasks, Go on ${smaller(go)} and Blood on ${smaller(blood)}. Rust and Go each took fewer build turns than qq on every task.`,
+    applicationMethod:`Rust could use crates on ${crates} tasks. The qq records cover ${revisions} compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.`,
+    guideTurns:median(numbers('qq_guide_build_turns')),
+    text:[head,...results].map(values=>values.join('\t')),
     applicationTable:'<div class="table-scroll application-results" tabindex="0">'+contents+'</div>'
   }
 }
@@ -270,15 +313,13 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
   save('benchmarks.css',read('src/benchmarks.css'))
-  const applicationStudy = applications(repo)
-  save('benchmarks.txt',forAgents(origin,agents,applicationStudy.applicationComparison))
+  const applicationStudy = applications(repo,read)
+  save('benchmarks.txt',forAgents(origin,agents,applicationStudy))
 
   const scores = Object.fromEntries(languages.map(lang=>{
     const p = tasks.reports.programs[lang]
-    return [lang,{ms:median(p)/1e6,tokens:production(p)}]
+    return [lang,{ms:median(p.ns)/1e6,tokens:production(p)}]
   }))
-  const percent = Math.round(100*(1-scores.qq.ms/scores.Rust.ms))
-  const difference = percent ? `<strong>${Math.abs(percent)}% ${percent>0?'less':'more'} time</strong> than Rust` : 'about the same time as Rust'
   const programs = Object.fromEntries(comparisons.map(key=>[
     key,times(key)+source(key,report.source_updates[key],html,repo)
   ]))
@@ -288,7 +329,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const body = template('benchmarks.html',{
     download,controls:controls('Compare programs by',metrics.map(([label])=>label)),overview:overview(),
     ...streamingPilot({save,read,repo,html}),
-    ...programs,difference,width,height,cells:count(width*height),runs:method.runs,
+    ...programs,date:html(method.date),width,height,cells:count(width*height),runs:method.runs,
     checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
     platform:html(platform),command:html(command),
     runners:repo+'/blob/'+sourceRevision+'/bench/apps/README.md#separate-runners',

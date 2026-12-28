@@ -7,8 +7,14 @@ module.exports = async function checkBenchmarkPilot(page) {
   const response = await page.request.get(download)
   assert(response.ok(),`Pilot receipt returned ${response.status()}`)
   const data = await response.json()
-  assert.equal(await pilot.locator('a:not([download])').getAttribute('href'),
-    'https://github.com/qq-core/qq/blob/'+data.base_revision+'/bench/apps/data/README.md#run')
+  const methods = 'https://github.com/qq-core/qq/blob/'+data.base_revision+'/bench/apps/data/README.md'
+  assert.deepEqual(await pilot.locator('a:not([download])').evaluateAll(links=>links.map(a=>a.href)),
+    [methods+'#comparison',methods+'#run'])
+  const copy = await pilot.innerText()
+  for (const detail of [data.tools.qq,data.receipt.bounds_retained+' bounds checks',
+    data.receipt.reachable_trust_count+' reachable',data.workload.invalid.toLocaleString('en-US')+' malformed']) {
+    assert(copy.includes(detail),detail)
+  }
   assert.deepEqual(await pilot.locator('tbody th').allTextContents(),Object.values(data.labels))
   assert.deepEqual(await pilot.locator('tbody td').allTextContents(),Object.keys(data.labels).flatMap(program=>{
     const {median_ms,iqr_ms,peak_kib} = data.summary[program]
