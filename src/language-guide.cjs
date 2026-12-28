@@ -18,12 +18,14 @@ function table(caption,left,right,rows) {
 <tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`
 }
 
-function exercise(id,{question,source,error,fix},file='example.qq') {
+function exercise(id,{question,source,error,why,repair},file='example.qq') {
   return `<div class="folds"><details id="${id}"><summary>${question}</summary>
 <p>Try this version with <code>qq check ${file}</code>.</p>
 <pre><code>${highlight(source)}</code></pre>
 <p>The compiler stops here.<br><code>${error}</code></p>
-<p>${fix}</p></details></div>`
+<p>${why}</p>
+<p>Save the repaired program as <code>${file}</code> and run <code>qq run -t interp ${file}</code>.</p>
+<pre><code>${highlight(repair)}</code></pre></details></div>`
 }
 
 const examples = {
@@ -61,12 +63,14 @@ main() uses io:
  print_u(slow)`
 }
 
+const sizeBroken = examples.size.replace(' print_u(area(.{w=w h=3}))',' rect=.{w=w h=3}\n print_u(area(rect))')
 const sizeChange = {
   id:'size-without-type',
   question:'What if you give the rectangle a name before calling area?',
-  source:examples.size.replace(' print_u(area(.{w=w h=3}))',' rect=.{w=w h=3}\n print_u(area(rect))'),
+  source:sizeBroken,
   error:'error[E116]: struct literal requires a struct type',
-  fix:'The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Write <code>rect Size=.{w=w h=3}</code> to give it the type here. Run <code>qq run -t interp size.qq</code> and you’ll see <code>12</code> again.'
+  why:'The literal is now in its own assignment. The type of the <code>area</code> parameter applies only at the call. Add <code>Size</code> to the declaration of <code>rect</code> and you’ll see <code>12</code> again.',
+  repair:sizeBroken.replace(' rect=.',' rect Size=.')
 }
 
 function syntaxGuide(book) {

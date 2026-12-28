@@ -24,14 +24,16 @@ assert.deepEqual(chapterLinks(edition(chapters,true)),
   [borrowing,chapters[1],borrowing+'#'+sections[borrowing],effects+'#'+sections[effects],...chapters.slice(3)])
 console.log('Ownership links use sections present in the selected edition')
 const sample = examples.parser+'\n\n'+examples.missing
-const fixedMove = changes['moved-buffer'].source.replace('show(name str.Buf) uses alloc io:', 'show(name str) uses io:')
 const sizeZero = examples.size.replace('width ?uint=none','width ?uint=0')
-const sizeTyped = sizeChange.source.replace(' rect=.',' rect Size=.')
-const programs = {sample,size:examples.size,sizeZero,sizeTyped,times:examples.slow,strict:examples.slow.replace('>=','>'),fixedMove,...samples}
+const programs = {sample,size:examples.size,sizeZero,times:examples.slow,strict:examples.slow.replace('>=','>'),...samples}
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const outputs = {
-  sample:'db took 17ms',size:'12',sizeZero:'0',sizeTyped:'12',times:'2',strict:'1',fixedMove:'Cocoa\nCocoa',
+  sample:'db took 17ms',size:'12',sizeZero:'0',times:'2',strict:'1',
   borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'
+}
+const repairOutputs = {
+  [sizeChange.id]:outputs.size,'live-view':outputs.borrowing,'moved-buffer':'Cocoa\nCocoa',
+  'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency
 }
 
 function call(file,args) {
@@ -47,21 +49,23 @@ function put(name,text) {
   fs.writeFileSync(path.join(temp,file),text+'\n')
   return file
 }
+function expectOutput(name,source,output) {
+  const file = put(name,source)
+  const check = call(file,['check'])
+  assert.equal(check.status,0,check.stderr)
+  const run = call(file,['run','-t','interp'])
+  assert.equal(run.status,0,run.stderr)
+  assert.equal(run.stdout.trimEnd(),output,name)
+  console.log(name+' passed on interp')
+}
 try {
-  for (const [name,source] of Object.entries(programs)) {
-    const file = put(name,source)
-    const check = call(file,['check'])
-    assert.equal(check.status,0,check.stderr)
-    const run = call(file,['run','-t','interp'])
-    assert.equal(run.status,0,run.stderr)
-    assert.equal(run.stdout.trimEnd(),outputs[name],name)
-    console.log(name+' passed on interp')
-  }
-  for (const [name,{error,source}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
+  for (const [name,source] of Object.entries(programs)) expectOutput(name,source,outputs[name])
+  for (const [name,{error,source,repair}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
     const check = call(put(name,source),['check'])
     assert.equal(check.status,1,check.stderr)
     assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
     console.log(name+' rejected with '+error)
+    expectOutput(name+'-repair',repair,repairOutputs[name])
   }
   for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
     const file = put('sample',sample.replace('parse("bad")','parse("'+input+'")'))

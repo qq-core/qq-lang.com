@@ -48,13 +48,17 @@ async function inspect(browser,origin) {
       await topic.press('Enter')
       await section.getByRole('heading',{name,exact:true}).and(page.locator(':target')).waitFor()
     }
-    for (const [id,{source,error}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
+    for (const [id,{source,error,repair}] of Object.entries({[sizeChange.id]:sizeChange,...changes})) {
       const question = article.locator('details#'+id)
       assert.equal(await question.count(),1,'Missing or duplicate exercise '+id)
       await question.locator('summary').press('Enter')
       await question.getByText(error,{exact:true}).waitFor()
-      await question.getByRole('button',{name:'Copy code'}).press('Enter')
-      await page.waitForFunction(code=>window.copied===code,source)
+      const versions = [source,repair]
+      assert.deepEqual(await question.locator('pre code').allTextContents(),versions,id)
+      for (const [i,code] of versions.entries()) {
+        await question.getByRole('button',{name:'Copy code'}).nth(i).press('Enter')
+        await page.waitForFunction(text=>window.copied===text,code)
+      }
     }
     const cells = article.getByRole('table').getByRole('rowheader')
     assert(await cells.count()>0)

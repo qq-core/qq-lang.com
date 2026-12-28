@@ -51,37 +51,43 @@ const topics = [
   ['concurrency-and-send-sync','Concurrency and Send/Sync'],
 ]
 
+const movedBuffer = samples.move+'\n puts(name)'
 const changes = {
   'live-view': {
     question:'What if you change the buffer first?',
     source:samples.borrowing.replace(' puts(view)\n buf.push("!")',' buf.push("!")\n puts(view)'),
     error:"error[E130]: use of 'view' invalidated by mutation of 'buf'",
-    fix:'Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.'
+    why:'Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.',
+    repair:samples.borrowing
   },
   'moved-buffer': {
     question:'Can you still print the name in main?',
-    source:samples.move+'\n puts(name)',
+    source:movedBuffer,
     error:"error[E123]: use of moved owning value 'name'",
-    fix:'The call handed the buffer to <code>show</code>. To keep it in <code>main</code>, change the first line of the function to <code>show(name str) uses io:</code>. Now the function borrows the bytes and you see <code>Cocoa</code> twice.'
+    why:'The call handed the buffer to <code>show</code>. Change the parameter to <code>str</code> to lend the bytes. Now <code>main</code> still owns the buffer and you see <code>Cocoa</code> twice.',
+    repair:movedBuffer.replace('show(name str.Buf) uses alloc io:', 'show(name str) uses io:')
   },
   'overlapping-slices': {
     question:'What if both arguments start at the first cell?',
     source:samples.disjoint.replace('cells[split..]','cells[..split]'),
     error:"error[E132]: cannot borrow 'cells' as mutable while also borrowed in the same call",
-    fix:'Both arguments let <code>paint</code> change the same cell. Pass <code>cells[split..]</code> as the second argument. It starts where the first slice ends.'
+    why:'Both arguments let <code>paint</code> change the same cell. Pass <code>cells[split..]</code> as the second argument. It starts where the first slice ends.',
+    repair:samples.disjoint
   },
   'missing-effect': {
     question:'Can you leave uses io off main?',
     source:samples.effects.replace('main() uses io:','main():'),
     error:"error[E105]: function 'main' performs undeclared effect(s): io",
-    fix:'Even though <code>main</code> never prints a number itself, it calls a function that does. Restore <code>main() uses io:</code> and run it again.'
+    why:'The call to <code>print_first</code> brings its <code>io</code> effect into <code>main</code>. Add <code>uses io</code> to <code>main</code> to declare that effect.',
+    repair:samples.effects
   },
   'sent-view': {
     question:'Can you send a view and join immediately?',
     source:samples.concurrency.replace('length(name str.Buf) uint uses alloc: name.as_str().len','length(name str) uint: name.len')
       .replace('par.go(length,name)','par.go(length,name.as_str())'),
     error:"error[E134]: 'par.go' requires a Send type argument, got 'str'",
-    fix:'The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Restore the <code>length</code> function from Listing 9 and pass <code>name</code> to <code>par.go</code>. The worker then owns the buffer.'
+    why:'The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Give <code>length</code> a <code>str.Buf</code> parameter and pass the buffer to <code>par.go</code>. The worker then owns it.',
+    repair:samples.concurrency
   }
 }
 
