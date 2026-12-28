@@ -1,4 +1,8 @@
 // Each index is a sticky column when it fits and a disclosure on narrow screens.
+function inViewport(element) {
+  const {top,bottom}=element.getBoundingClientRect()
+  return top<innerHeight&&bottom>0
+}
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {
   const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
@@ -21,7 +25,13 @@ for (const rail of rails) {
     }
   }
   const resize=()=>{
+    const closing=rail.open&&small.matches
+    const focused=document.activeElement
+    // The async script can arrive after the reader has started using the page.
+    if(closing&&rail.contains(focused))return
+    const keepVisible=closing&&focused&&focused!==document.body&&inViewport(focused)
     rail.open=!small.matches
+    if(keepVisible&&!inViewport(focused))focused.scrollIntoView({block:'nearest'})
     if(rail.open)revealCurrentChapter()
   }
   resize()

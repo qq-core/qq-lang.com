@@ -57,7 +57,9 @@ async function mobileMenu(browser, origin) {
 
 async function earlyLibrarySearch(browser, ...urls) {
   const prior = 'std/xml.normalize_text', typed = 'std/bytes.Reader.take'
-  for (const base of urls) for (const clear of [false,true]) {
+  const script = /\/library\.js\b/
+  for (const base of urls) for (const edit of ['type','clear','type-and-leave']) {
+    const clear = edit === 'clear', keepFocus = edit !== 'type-and-leave'
     const url = new URL(base)
     url.searchParams.set('q',prior)
     if (!clear) url.hash = 'xml.normalize_text'
@@ -65,28 +67,33 @@ async function earlyLibrarySearch(browser, ...urls) {
     let release
     const pending = new Promise(resolve => { release = resolve })
     try {
-      await page.route(/\/library\.js\b/,async route => { await pending; await route.continue() })
-      await page.goto(url.href,{waitUntil:'commit'})
+      await page.route(script,async route => { await pending; await route.continue() })
+      await Promise.all([page.waitForRequest(script),page.goto(url.href,{waitUntil:'commit'})])
       const filter = page.locator('#filter')
+      const isFocused = () => filter.evaluate(input => input === input.ownerDocument.activeElement)
       await filter.fill(typed)
       if (clear) await filter.fill('')
+      if (!keepFocus) await page.locator('.skip').focus()
       assert.equal(await filter.inputValue(),clear?'':typed)
+      assert.equal(await isFocused(),keepFocus,`initial focus for ${edit} at ${base}`)
       assert.equal(await page.locator('#matches').textContent(),'')
       release()
       await page.waitForLoadState()
       assert.equal(await filter.inputValue(),clear?'':typed)
       assert.equal(new URL(page.url()).searchParams.get('q'),clear?null:typed)
       assert.equal(new URL(page.url()).hash,'')
-      assert.equal(await page.locator(':focus').getAttribute('id'),'filter')
+      assert.equal(await isFocused(),keepFocus,`focus after startup for ${edit} at ${base}`)
       if (clear) assert.match(await page.locator('#matches').textContent(),/^\d+ modules$/)
       else assert(await page.locator('[id="bytes.Reader.take"]').isVisible())
     } finally { release(); await page.close() }
   }
-  console.log('SITE_LIBRARY_START_OK early typing and clearing survive hosted and downloaded startup')
+  console.log('SITE_LIBRARY_START_OK early edits and deliberate focus changes survive startup in both editions')
 }
 
 async function librarySearch(browser, origin) {
-  await earlyLibrarySearch(browser,origin+'/library/',pathToFileURL(path.join(__dirname,'..','out','library.html')).href)
+  // Serve both editions over HTTP so the browser can hold the script request.
+  // The file URL below checks opening the download directly.
+  await earlyLibrarySearch(browser,origin+'/library/',origin+'/offline/library.html')
   const page = await browser.newPage({viewport:{width:320,height:900}})
   const errors = []
   page.on('pageerror',error=>errors.push(error.message))

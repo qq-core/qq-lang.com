@@ -60,6 +60,20 @@ function alignAfterLoad(target) {
   if (document.readyState === 'complete') align()
   else addEventListener('load',align,{once:true,signal:controller.signal})
 }
+function preserveSearchFocus() {
+  if (document.readyState !== 'loading' || document.activeElement !== filter || !libraryTarget()) return
+  // The browser can finish the original fragment navigation after an edit removes the hash.
+  const controller = new AbortController()
+  const options = {capture:true,signal:controller.signal}
+  const stop = () => controller.abort()
+  addEventListener('pointerdown',event => { if (event.target !== filter) stop() },options)
+  addEventListener('keydown',event => { if (event.key === 'Tab') stop() },options)
+  addEventListener('focusin',event => { if (event.target !== filter && event.target !== document.body) stop() },options)
+  document.addEventListener('DOMContentLoaded',() => {
+    stop()
+    if (document.hasFocus() && document.activeElement === document.body) filter.focus({preventScroll:true})
+  },{once:true,signal:controller.signal})
+}
 filter.oninput = () => {
   search()
   const url = new URL(location.href)
@@ -73,8 +87,10 @@ filter.oninput = () => {
 window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',restore)
 // The search box can receive input while this script is loading.
-if (Object.hasOwn(filter.dataset,'edited')) filter.oninput()
-else {
+if (Object.hasOwn(filter.dataset,'edited')) {
+  preserveSearchFocus()
+  filter.oninput()
+} else {
   const target = restore()
   // Reload and history navigation can restore the reader's previous position.
   if (target && performance.getEntriesByType('navigation')[0]?.type === 'navigate') alignAfterLoad(target)
