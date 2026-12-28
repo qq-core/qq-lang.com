@@ -73,9 +73,6 @@ const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'u
 const mark = read('brand/qq.svg')
 const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base64')
 
-const book = loadBook(root)
-const bookPages = new Map(Array.from(book?.byFile.values() || [], chapter=>[chapter.slug,chapter]))
-const pageRoute = slug => bookPages.get(slug)?.route || (slug === 'index' ? '' : slug+'/')
 const urls = []
 const descriptions = {
   index: 'A general-purpose language for coding agents. Try qq in your browser, see what the compiler checks and compare run times and source tokens.',
@@ -172,7 +169,10 @@ const revision = releaseBuild ? requireReleaseCheckout(root,version)
   : fs.existsSync(path.join(root,'.git'))
     ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
 checkTree(__dirname,true)
-const {tagAvailable,has:hasReleaseFile} = releaseFiles(root,version)
+const {tagAvailable,has:hasReleaseFile,read:readReleaseFile} = releaseFiles(root,version)
+const book = loadBook(root,releaseBuild ? readReleaseFile : undefined)
+const bookPages = new Map(Array.from(book?.byFile.values() || [], chapter=>[chapter.slug,chapter]))
+const pageRoute = slug => bookPages.get(slug)?.route || (slug === 'index' ? '' : slug+'/')
 if (!tagAvailable) {
   console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)
 }

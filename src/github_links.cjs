@@ -71,9 +71,12 @@ function sourcePaths(root, revision, release, allowUnresolved = true) {
 
 function releaseFiles(root, release) {
   // A source archive cannot establish what the release tag contains.
-  const entries = fs.existsSync(path.join(root,'.git'))
-    ? gitSnapshot({cwd:root,encoding:'utf8'},'refs/tags/'+release) : null
-  return {tagAvailable:entries !== null,has:file => entries?.get(file) === 'blob'}
+  const options = {cwd:root,encoding:'utf8'}
+  const revision = fs.existsSync(path.join(root,'.git')) && gitRevision(options,'refs/tags/'+release)
+  const entries = revision ? gitSnapshot(options,revision) : null
+  const has = file => entries?.get(file) === 'blob'
+  const read = file => has(file) ? execFileSync('git',['show',revision+':'+file],options) : null
+  return {tagAvailable:entries !== null,has,read}
 }
 
 function requireReleaseCheckout(root, release) {

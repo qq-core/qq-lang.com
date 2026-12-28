@@ -140,7 +140,7 @@ function docs(repo, sources, origin, save, preview, book) {
         }
       },
     })
-    const text = fs.readFileSync(path.join(repo, file), "utf8")
+    const text = chapter ? chapter.source : fs.readFileSync(path.join(repo, file), "utf8")
     const plain = file.endsWith(".txt")
     const notice = plain ? previewNotice : ""
     const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [Coding agent trials](${origin}benchmarks/#agents)\n` : ""

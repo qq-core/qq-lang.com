@@ -11,10 +11,26 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const qqFence = /^qq\s+(run(?:\s+playground)?|check|test|expect-error:\s+E\d{3})$/
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
-function loadBook(root) {
-  const manifest = path.join(root,folder,'SUMMARY.json')
-  if (!fs.existsSync(manifest)) return null
-  const {parts} = JSON.parse(fs.readFileSync(manifest,'utf8'))
+function hasCleanBookFiles(root, files) {
+  if (!fs.existsSync(path.join(root,'.git'))) return false
+  const git = (...args) => execFileSync('git',args,{cwd:root,encoding:'utf8'})
+  if (git('--no-optional-locks','status','--porcelain','--untracked-files=all','--',...files)) return false
+  const tracked = new Set(git('ls-files','-z','--',...files).split('\0'))
+  return files.every(file => tracked.has(file))
+}
+
+function loadBook(root, readReleaseFile) {
+  const manifest = folder+'SUMMARY.json'
+  const read = readReleaseFile || (file => {
+    const fullPath = path.join(root,file)
+    const stat = fs.lstatSync(fullPath,{throwIfNoEntry:false})
+    if (!stat) return null
+    assert(stat.isFile(),'Expected a book file at '+file)
+    return fs.readFileSync(fullPath,'utf8')
+  })
+  const summary = read(manifest)
+  if (summary === null) return null
+  const {parts} = JSON.parse(summary)
   const index = {file:folder+'README.md',slug:'book',route:'book/'}
   const byFile = new Map([[index.file,index]])
   const chapters = []
@@ -36,10 +52,12 @@ function loadBook(root) {
       byFile.set(file,chapter)
     }
   }
-  for (const file of byFile.keys()) assert(fs.lstatSync(path.join(root,file)).isFile(),'Expected a book file at '+file)
-  // A source archive or an edited chapter need not match any published edition.
-  const tracked = fs.existsSync(path.join(root,'.git')) &&
-    !execFileSync('git',['--no-optional-locks','status','--porcelain','--untracked-files=all','--',folder],{cwd:root}).length
+  for (const [file, chapter] of byFile) {
+    chapter.source = read(file)
+    assert(chapter.source !== null,'Book file is missing: '+file)
+  }
+  // Link Markdown only when the Book agrees with the source revision.
+  const tracked = Boolean(readReleaseFile) || hasCleanBookFiles(root,[manifest,...byFile.keys()])
   return {byFile,index,chapters,examples,tracked}
 }
 

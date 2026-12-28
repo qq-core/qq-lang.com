@@ -52,7 +52,7 @@ node play/language-guide.cjs /path/to/playwright chromium
 
 ## The qq Book
 
-The site builds the book when the compiler checkout contains `docs/book/SUMMARY.json`. The manifest lists `parts` in number order. Each part has a `number`, a `title` and a `chapters` array of lowercase names such as `borrowing`. Put the introduction in `docs/book/README.md` and each chapter in `docs/book/<name>.md`. Use one level-one heading per file. Link to another chapter by its Markdown filename. Link to the specification or stability policy with `../../SPEC.md` or `../../STABILITY.md`.
+Release builds read the Book from the tag. A tag without `docs/book/SUMMARY.json` has no Book pages. A source preview uses the files in the working tree. The manifest lists `parts` in number order. Each part has a `number`, a `title` and a `chapters` array of lowercase names such as `borrowing`. Put the introduction in `docs/book/README.md` and each chapter in `docs/book/<name>.md`. Use one level-one heading per file. Link to another chapter by its Markdown filename. Link to the specification or stability policy with `../../SPEC.md` or `../../STABILITY.md`.
 
 Mark qq listings with `qq run`, `qq test`, `qq check` or `qq expect-error: E130`. Add `playground` after `qq run` to offer a browser run. The site compiles and runs those listings with its WebAssembly compiler. Use a `svg diagram` fence for diagrams. Include a `viewBox` and a `title`. The renderer supports simple shapes and labels with the classes `node`, `accent`, `edge`, `label` and `note`.
 
@@ -74,7 +74,7 @@ After building a full site, pass the same compiler checkout to check the Book ed
 node play/book.cjs --edition ../qq /path/to/playwright chromium /path/to/chromium
 ```
 
-The edition check follows the chapter order in the checkout. It runs every playground listing at the domain root, then runs one under a project path and one from the offline files. When the checkout has no Book, as in v0.8.21, the test checks that the build omits its pages and links.
+The edition check follows the chapter order in the checkout. It runs every playground listing at the domain root, then runs one under a project path and one from the offline files. When the checkout has no Book, as in v0.8.21, the test checks that the build omits its pages and links. Run `node --test play/github_links.cjs` to check how a release build selects files from the tag.
 
 ## Browser examples
 
