@@ -14,7 +14,7 @@ const {docs} = require('./src/markdown.cjs')
 const {loadBook,bookList} = require('./src/book.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
-const {profileAvailable,profileGuide} = require('./src/guides.cjs')
+const {borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
@@ -428,6 +428,8 @@ async function main() {
   const editorFormatters = editors.sdkFormatters
     ? '<p>The macOS and Linux SDKs include GDB and LLDB value formatters. <a href="editor.html#value-formatters">Load the scripts</a> to inspect qq values.</p>'
     : ''
+  // Source line numbers belong to the checkout that supplied the signatures.
+  const libraryPage = require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html)
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
@@ -435,13 +437,13 @@ async function main() {
       library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
       app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,editorFormatters,profileGuide:profile ? profileGuide(repo,version) : '',
-      book:slug === 'docs' && book ? '\n'+bookList(book,'book-overview') : ''
+      book:slug === 'docs' && book ? '\n'+bookList(book,'book-overview') : '',
+      borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})
   }
-  // Source line numbers belong to the checkout that supplied the signatures.
-  pages.push(require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html))
+  pages.push(libraryPage)
   require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
     agent,prompt,programs,editors,profile,book,releaseBuild})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')

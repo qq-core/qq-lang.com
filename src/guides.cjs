@@ -132,6 +132,12 @@ ${fold('extension-test','Test the extension',`<p>From <code>editors/vscode</code
 
 const profileDocs = 'bench/qq_profile/README.md'
 
+function borrowedLineGuide(library) {
+  if (!library.hasSymbol('bufio','Reader.read_line_view')) return ''
+  return `
+    <p>If you finish with each line before the next read, <a href="library.html#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a> gives you a <a href="guide.html#views-and-borrowing">borrowed <code>str</code></a>. Pass a scratch buffer for lines split across reads or missing a final newline. Finish using the view before you change the reader or scratch buffer. Use <code>Reader.read_line</code> to keep a line past the next read.</p>`
+}
+
 function profileAvailable(has,root,qq) {
   return ['selfhost/src/cli_profile.qq',profileDocs].every(has) &&
     spawnSync(qq,['profile','--help'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
@@ -178,4 +184,4 @@ function stability({sections}) {
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,editor,guide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {agents,editor,guide,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

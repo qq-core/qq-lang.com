@@ -8,8 +8,26 @@ const {examples,sizeChange} = require('../src/language-guide.cjs')
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const file = name=>pathToFileURL(path.join(root,'out',name+'.html')).href
 
+async function inspectLookup(page,route) {
+  const library = route('library'), docs = route('docs')
+  const borrowedId = 'bufio.Reader.read_line_view', ownedId = 'bufio.Reader.read_line'
+  await page.goto(library)
+  const borrowed = await page.locator(`[id="${borrowedId}"]`).count()
+  await page.goto(docs+'#lookup')
+  const lookup = page.locator('details#lookup')
+  const ownedLink = lookup.getByRole('link',{name:'Reader.read_line in the standard library',exact:true})
+  const borrowedLink = lookup.getByRole('link',{name:'Reader.read_line_view',exact:true})
+  await ownedLink.waitFor()
+  assert.equal(await borrowedLink.count(),borrowed,'Docs should link to the borrowed line reader when the library lists it')
+  const id = borrowed ? borrowedId : ownedId
+  await Promise.all([page.waitForURL(library+'#'+id),(borrowed ? borrowedLink : ownedLink).press('Enter')])
+  await page.locator(`[id="${id}"]:target`).waitFor()
+  console.log(docs+' links to '+id+' in this edition')
+}
+
 async function inspect(browser,origin) {
-  const guide = origin ? origin+'/guide/' : file('guide')
+  const route = name => origin ? origin+'/'+name+'/' : file(name)
+  const guide = route('guide')
   const page = await browser.newPage({
     viewport:{width:origin ? 1280 : 320,height:800},colorScheme:origin ? 'light' : 'dark'
   })
@@ -19,7 +37,8 @@ async function inspect(browser,origin) {
     await page.addInitScript(()=>{
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})
     })
-    await page.goto(origin ? origin+'/docs/' : file('docs'))
+    await inspectLookup(page,route)
+    await page.goto(route('docs'))
     const guideLink = article.getByRole('link',{name:'Language guide',exact:true})
     assert.equal(await guideLink.count(),1,'Docs links to the language guide by name')
     if (!origin) await page.locator('details.chapters > summary').press('Enter')
