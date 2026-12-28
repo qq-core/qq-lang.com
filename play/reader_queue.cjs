@@ -201,6 +201,12 @@ main() int uses alloc sync:
  group.wait() // joined
  (lock.get().total-1) as int
 `
+const parameterDefault = `score(
+ scale uint=(
+  2+1
+ ),
+) uint: scale
+`
 const rowCases = [
   {name:'vector', style:3, source:vector, mixed:false, rows:[
     ['  step(6)', /\bstep\(6\)/]
@@ -213,7 +219,9 @@ const rowCases = [
   {name:'moved', style:3, source:moved, mixed:true,
     projected:/^\s*defer group\.close\(\)\s*$/, rows:[
       ['c.total++', /^\s*c\.total\+\+ \/\/ one increment\s*$/]
-    ]}
+    ]},
+  ...[1,2,3].map(style => ({name:'parameter default, style '+style, style, source:parameterDefault,
+    mixed:false, rows:[['2+1', /\b2\b/]]}))
 ]
 
 function placeCaret(source, offset) {
@@ -253,7 +261,7 @@ async function checkSourceRows(browser,origin) {
       }
     }
     assert.deepEqual(errors,[])
-    console.log('SITE_READER_ROWS_OK multiline calls, hoisted callback headers and mixed Go reading')
+    console.log('SITE_READER_ROWS_OK calls, defaults, callback headers and mixed Go reading')
   } finally { await page.close() }
 }
 
