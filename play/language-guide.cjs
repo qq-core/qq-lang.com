@@ -25,6 +25,34 @@ async function inspectLookup(page,route) {
   console.log(docs+' links to '+id+' in this edition')
 }
 
+async function inspectTaskSearch(page,route) {
+  const docs = route('docs'), query = 'read line'
+  const results = route('library')+'?'+new URLSearchParams({q:query})
+  await page.goto(docs)
+  const search = page.getByRole('search',{name:'Standard library'}).getByRole('searchbox')
+  await search.fill(query)
+  await search.press('Enter')
+  await page.waitForURL(results)
+  await page.getByRole('status').filter({hasText:'No matching names.'}).waitFor()
+  const help = page.getByRole('link',{name:'Search by task with qq find',exact:true})
+  assert(await help.isVisible(),'An empty name search should link to the task search guide')
+  const filter = page.getByRole('searchbox',{name:'Find a module or function'})
+  await filter.focus()
+  await page.keyboard.press('Tab')
+  assert(await help.evaluate(link=>link===document.activeElement),'Tab from the search box reaches task search')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(docs+'#lookup')
+  await page.locator('details#lookup[open]').getByText('qq find "read line"',{exact:true}).waitFor()
+  await page.goBack()
+  await page.waitForURL(results)
+  await help.waitFor()
+  assert.equal(await filter.inputValue(),query)
+  await filter.fill('read_line')
+  await page.locator('[id="bufio.Reader.read_line"]').waitFor()
+  assert(!(await help.isVisible()),'Hide task search help when the name matches')
+  console.log(results+' offers task search help and preserves the query on Back')
+}
+
 async function inspect(browser,origin) {
   const route = name => origin ? origin+'/'+name+'/' : file(name)
   const guide = route('guide')
@@ -37,6 +65,7 @@ async function inspect(browser,origin) {
     await page.addInitScript(()=>{
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})
     })
+    await inspectTaskSearch(page,route)
     await inspectLookup(page,route)
     await page.goto(route('docs'))
     for (const [label,fragment] of [['Optionals and typed errors','optionals-and-errors'],['Modules and C calls','modules-and-c']]) {

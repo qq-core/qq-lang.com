@@ -1,4 +1,5 @@
 const filter = document.getElementById('filter')
+const taskSearch = document.getElementById('task-search')
 const modules = [...document.querySelectorAll('#modules details')].map(section => ({
   section,
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
@@ -23,6 +24,7 @@ function search() {
     if (!section.hidden) shown++
   }
   document.getElementById('matches').textContent = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
+  if (taskSearch) taskSearch.hidden = shown > 0
 }
 function libraryTarget() {
   let id
