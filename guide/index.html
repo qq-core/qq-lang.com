@@ -136,6 +136,26 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <figcaption>Listing 6. Check both the fields and the reason for a failure</figcaption></figure>
 <p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
+<div class="folds"><details id="parse-a-number"><summary>Can we use else with parse_u64?</summary>
+<p>Save this version as <code>time.qq</code> and run <code>qq check time.qq</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(raw <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+ ms=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw) <span class="kw">else</span> <span class="kw">return</span>
+ <span class="fn">print_u</span>(ms)
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ <span class="fn">show</span>(<span class="str">"slow"</span>)
+ <span class="fn">show</span>(<span class="str">"17"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler reports this error.</p>
+<p><code>error[E116]: cannot use 'else' on a fallible expression (use '!_: ...' or 'catch { _: ... }' for errors, 'else' is for '?T' optionals)</code></p>
+<p>Look at the return types. <code>split_once</code> returns an optional, so <code>else</code> handles <code>none</code>. <code>parse_u64</code> returns <code>uint!badint</code>. Use <code>catch</code> to return from <code>show</code> on <code>badint</code>. The first call prints nothing. The second prints <code>17</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(raw <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+ ms=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw) <span class="kw">catch</span> { badint: <span class="kw">return</span> }
+ <span class="fn">print_u</span>(ms)
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ <span class="fn">show</span>(<span class="str">"slow"</span>)
+ <span class="fn">show</span>(<span class="str">"17"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Save the fix and run <code>qq run -t interp time.qq</code>.</p></details></div>
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>
 <section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
 <aside class="ownership" aria-label="Who owns the name?">
