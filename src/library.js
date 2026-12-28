@@ -39,6 +39,26 @@ function restore() {
     target.closest('#modules details').open = true
     target.scrollIntoView()
   }
+  return target
+}
+function alignAfterLoad(target) {
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  // The narrow Browse docs disclosure and web fonts can move a deep link after the first scroll.
+  // Leave the reader in control as soon as they interact or navigate away.
+  for (const type of ['wheel','pointerdown','touchstart','keydown','input','hashchange','popstate','pagehide']) {
+    addEventListener(type,stop,{capture:true,passive:true,signal:controller.signal})
+  }
+  function align() {
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (controller.signal.aborted) return
+      stop()
+      const {top} = target.getBoundingClientRect()
+      if (top < 0 || top >= innerHeight) target.scrollIntoView()
+    }))
+  }
+  if (document.readyState === 'complete') align()
+  else addEventListener('load',align,{once:true,signal:controller.signal})
 }
 filter.oninput = () => {
   search()
@@ -54,4 +74,8 @@ window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',restore)
 // The search box can receive input while this script is loading.
 if (Object.hasOwn(filter.dataset,'edited')) filter.oninput()
-else restore()
+else {
+  const target = restore()
+  // Reload and history navigation can restore the reader's previous position.
+  if (target && performance.getEntriesByType('navigation')[0]?.type === 'navigate') alignAfterLoad(target)
+}

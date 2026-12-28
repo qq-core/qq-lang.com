@@ -332,6 +332,7 @@ module.exports = async (browser, origin) => {
   await playgroundHistory(browser,origin)
   await require('./dead_shift_draft.cjs')(browser,origin)
   await librarySearch(browser,origin)
+  await require('./library-fragments.cjs')(browser,origin)
   await currentGuide(browser,origin)
   await require('./reference-navigation.cjs')(browser,origin)
   await docsHistory(browser,origin)
