@@ -72,6 +72,9 @@ async function checkPage(browser,label,options,check) {
   const page = await browser.newPage(options)
   const errors = []
   page.on('pageerror',error=>errors.push(error.message))
+  if (options.offline) page.context().on('request',request=>{
+    if (/^https?:/.test(request.url())) errors.push('Unexpected network request '+request.url())
+  })
   page.on('response',response=>{
     const url = new URL(response.url())
     if (url.hostname==='127.0.0.1' && response.status()>=400) errors.push(`${response.status()} ${url.pathname}`)
@@ -148,8 +151,9 @@ async function hosted(browser,origin) {
 }
 
 async function keyboard(browser,index,ownership,compilation,reference) {
-  const label = new URL(index).protocol==='file:' ? 'offline keyboard' : 'hosted keyboard'
-  await checkPage(browser,label,phone,async page => {
+  const offline = new URL(index).protocol==='file:'
+  const label = offline ? 'offline keyboard' : 'hosted keyboard'
+  await checkPage(browser,label,{...phone,offline},async page => {
     await page.goto(index)
     await indexLinks(page,reference ? file('play') : new URL('../play/',index).href)
     await follow(page,link(article(page),'Ownership'),ownership,true)
@@ -256,7 +260,7 @@ async function checkEdition(browser,edition,origin = '',project = false) {
   const route = slug => origin ? index+slug+'/' : file('book-'+slug)
   const width = project ? 360 : origin ? 1440 : 375
   const label = project ? 'project path' : origin ? 'domain root' : 'offline files'
-  await checkPage(browser,'edition '+label,{viewport:{width,height:850}},async page => {
+  await checkPage(browser,'edition '+label,{viewport:{width,height:850},offline:!origin},async page => {
     const body = article(page)
     const targets = links => links.evaluateAll(anchors=>anchors.map(a=>a.href))
     for (const name of ['docs','learn']) {
