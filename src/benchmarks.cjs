@@ -241,6 +241,24 @@ function streamingPilot({save,read,repo,html}) {
   }
 }
 
+function applications(repo) {
+  const source = repo+'/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/'
+  const medians = [
+    ['qq',[25,45289,16520]],
+    ['Rust',[14,45195,18367]],
+    ['Go',[9,45572,21326]],
+    ['Blood',[29,60826,28555]]
+  ]
+  const head = ['Language','Build turns','Model output tokens','Production source tokens']
+  const rows = medians.map(([language,values])=>row(language,values.map(count)))
+  const contents = table(head,rows,'Median results across 15 applications')
+  return {
+    applicationComparison:source+'friction.md#building-15-applications',
+    applicationRecords:source+'paired-application-records.csv',
+    applicationTable:'<div class="table-scroll application-results" tabindex="0">'+contents+'</div>'
+  }
+}
+
 function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}) {
   const report = checkedSources(root,qq,sourceRevision,read)
   const trials = read('data/trials.json')
@@ -252,8 +270,8 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
   save('benchmarks.css',read('src/benchmarks.css'))
-  const applicationComparison = repo+'/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/friction.md#building-15-applications'
-  save('benchmarks.txt',forAgents(origin,agents,applicationComparison))
+  const applicationStudy = applications(repo)
+  save('benchmarks.txt',forAgents(origin,agents,applicationStudy.applicationComparison))
 
   const scores = Object.fromEntries(languages.map(lang=>{
     const p = tasks.reports.programs[lang]
@@ -274,7 +292,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
     checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
     platform:html(platform),command:html(command),
     runners:repo+'/blob/'+sourceRevision+'/bench/apps/README.md#separate-runners',
-    applicationComparison,agents:agents.html,programCount:agents.programCount,agentDate:html(trialData.date)
+    ...applicationStudy,agents:agents.html,programCount:agents.programCount,agentDate:html(trialData.date)
   })
   return {body,scores}
 }

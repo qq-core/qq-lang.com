@@ -48,6 +48,7 @@
 .measures .workload[open]>summary{font-weight:600}
 .table-scroll{overflow:auto;margin-block:14px}
 .measures .table-scroll table{margin:0}
+.measures .application-results th{white-space:normal}
 .workload th:nth-child(3){width:34%;text-align:center}
 .workload tbody tr:not(:first-child) .trials{color:var(--soft)}
 .trials{vertical-align:middle;overflow:visible;color:var(--fill);fill:currentColor}

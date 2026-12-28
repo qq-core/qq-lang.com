@@ -56,7 +56,12 @@
   </details>
 </div>
 <h2 id="agents">Coding agent comparisons</h2>
-<p>The <a href="<!--applicationComparison-->">15-application comparison</a> records build turns, model output tokens and production source tokens for qq, Rust, Go and Blood.</p>
+<h3 id="building-15-applications">Building 15 applications</h3>
+<p>For each application, fresh coding sessions used the same specification and acceptance tests across all four languages. The table shows medians across the 15 applications. The qq row uses <code>qq build --release</code> and the sessions that started with the project documentation.</p>
+<!--applicationTable-->
+<p>qq used fewer production source tokens than Rust on 11 tasks, Go on 11 and Blood on all 15. Rust and Go each took fewer build turns than qq on all 15 tasks.</p>
+<p>Model output tokens come from the session records. Production source counts use <code>o200k_base</code> and exclude tests. Rust could use crates on 11 tasks. The qq records cover 15 compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.</p>
+<p class="fine">A second qq group started with the standalone guide and took a median of 21 build turns. Each group ran once per task. <a href="<!--applicationComparison-->">Read the methodology</a> and <a href="<!--applicationRecords-->">see the per-task counts</a>.</p>
 <h3>Earlier coding agent trials</h3>
 <p>Historical results from <!--agentDate-->. Agents built three tools in qq, Rust, Go and Blood. All <!--programCount--> builds passed the reported acceptance tests.</p>
 <div class="folds agent-trials"><!--agents--></div>
