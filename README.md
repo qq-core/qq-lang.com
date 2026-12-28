@@ -74,7 +74,13 @@ After building a full site, pass the same compiler checkout to check the Book ed
 node play/book.cjs --edition ../qq /path/to/playwright chromium /path/to/chromium
 ```
 
-The edition check follows the chapter order in the checkout. It runs every playground listing at the domain root, then runs one under a project path and one from the offline files. When the checkout has no Book, as in v0.8.21, the test checks that the build omits its pages and links. Run `node --test play/github_links.cjs` to check how a release build selects files from the tag.
+For a release build, pass the same tag you used to build the site. The test reads the Book manifest from that tag and checks the edition label and Markdown links. It checks that a tag without a Book, such as v0.8.21, has no Book pages or links.
+
+```sh
+node play/book.cjs --edition ../qq-v0.8.21 --release v0.8.21 /path/to/playwright chromium /path/to/chromium
+```
+
+The edition check follows the chapter order. It runs every playground listing at the domain root, then runs one under a project path and one from the offline files. Run `node --test play/github_links.cjs` to check how a release build selects files from the tag.
 
 ## Browser examples
 

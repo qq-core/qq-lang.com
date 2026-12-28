@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const siteServer = require('./site_server.cjs')
+const {releaseFiles,requireReleaseCheckout} = require('../src/github_links.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const link = (parent,name) => parent.getByRole('link',{name,exact:true})
@@ -225,10 +226,14 @@ async function explicitIndex(browser,origin) {
   })
 }
 
-function readEdition(checkout) {
+function readEdition(checkout,release) {
   assert(fs.existsSync(path.join(checkout,'ai.txt')),'Pass the compiler checkout used to build the site')
-  const manifest = path.join(checkout,'docs/book/SUMMARY.json')
-  const parts = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest,'utf8')).parts : []
+  const manifest = 'docs/book/SUMMARY.json'
+  const revision = release ? requireReleaseCheckout(checkout,release) : null
+  const file = path.join(checkout,manifest)
+  const summary = release ? releaseFiles(checkout,release).read(manifest) :
+    fs.existsSync(file) ? fs.readFileSync(file,'utf8') : null
+  const parts = summary === null ? [] : JSON.parse(summary).parts
   const chapters = parts.flatMap(part=>part.chapters)
   const hosted = path.join(root,'public/book')
   const offline = fs.readdirSync(path.join(root,'out')).filter(name=>/^book(?:-[\w-]+)?\.html$/.test(name))
@@ -250,11 +255,11 @@ function readEdition(checkout) {
   }
   const examples = programs('public')
   assert.deepEqual(programs('out'),examples,'Hosted and offline Book programs')
-  return {parts,chapters,examples}
+  return {parts,chapters,examples,release,revision}
 }
 
 async function checkEdition(browser,edition,origin = '',project = false) {
-  const {parts,chapters,examples} = edition
+  const {parts,chapters,examples,release,revision} = edition
   const url = slug => origin ? origin+'/'+slug+'/' : file(slug)
   const index = url('book')
   const route = slug => origin ? index+slug+'/' : file('book-'+slug)
@@ -263,6 +268,13 @@ async function checkEdition(browser,edition,origin = '',project = false) {
   await checkPage(browser,'edition '+label,{viewport:{width,height:850},offline:!origin},async page => {
     const body = article(page)
     const targets = links => links.evaluateAll(anchors=>anchors.map(a=>a.href))
+    async function checkEditionNote(filename) {
+      if (!release) return
+      const note = body.locator('.edition')
+      assert.equal(await note.textContent(),`Edition ${release} · View Markdown`,filename)
+      assert.equal(await note.getByRole('link',{name:'View Markdown'}).getAttribute('href'),
+        `https://github.com/qq-core/qq/blob/${revision}/docs/book/${filename}.md`)
+    }
     for (const name of ['docs','learn']) {
       await page.goto(url(name))
       const nav = page.locator('#navbar a')
@@ -290,6 +302,7 @@ async function checkEdition(browser,edition,origin = '',project = false) {
     assert.deepEqual(await targets(browse.locator('a')),[index,...routes],'Book links in Browse docs')
     await follow(page,link(overview,'The qq Book'),index,true)
     await heading(page,'The qq Book').waitFor()
+    await checkEditionNote('README')
     assert.deepEqual(await targets(body.locator('.book-list a')),routes,'Book chapter order')
     if (width >= 791) await currentChapterInView(page)
     await follow(page,body.locator('.book-list a').first(),routes[0],true)
@@ -298,6 +311,7 @@ async function checkEdition(browser,edition,origin = '',project = false) {
     let ran = 0
     for (const [i,address] of routes.entries()) {
       await body.getByRole('heading',{level:1}).waitFor()
+      await checkEditionNote(chapters[i])
       assert.equal(await browse.locator('a[aria-current="page"]').evaluate(a=>a.href),address,'Current Book chapter')
       if (width >= 791) await currentChapterInView(page)
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Book overflow at '+address)
@@ -343,9 +357,13 @@ async function serve(prefix,check) {
 async function main() {
   let args = process.argv.slice(2), edition
   if (args[0] === '--edition') {
-    assert(args[1],'Usage: node play/book.cjs --edition QQ_CHECKOUT [PLAYWRIGHT] [chromium|firefox] [BROWSER]')
-    edition = readEdition(args[1])
+    const usage = 'Usage: node play/book.cjs --edition QQ_CHECKOUT [--release TAG] [PLAYWRIGHT] [chromium|firefox] [BROWSER]'
+    const checkout = args[1]
+    assert(checkout,usage)
     args = args.slice(2)
+    const release = args[0] === '--release' ? args.splice(0,2)[1] : null
+    assert(release === null || /^v\d+\.\d+\.\d+$/.test(release),usage)
+    edition = readEdition(checkout,release)
   }
   const [playwrightPath = 'playwright',engine = 'chromium',executablePath] = args
   const playwright = require(playwrightPath)
