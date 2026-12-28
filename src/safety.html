@@ -28,12 +28,13 @@
 <div class="borrow">
   <div class="reason">
     <<!--subheading--> id="graph-title">How qq checks memory</<!--subheading-->>
-    <p>qq checks each branch before the program runs. The borrow must still be valid on every path that reaches <code>*name</code>.</p>
+    <p><code>&amp;seat</code> borrows the booking. You don’t write a lifetime annotation. qq checks each path from that borrow to the last read through <code>name</code>.</p>
+    <p>Suppose Pip takes the seat. If that branch returns before <code>*name</code>, only Cocoa’s branch reaches the read. The borrow is still valid there.</p>
     <p>See <a href="guide.html#move-and-cleanup">Move and cleanup</a> to follow a buffer when you hand it to another function.</p>
   </div>
   <div class="trace">
     <!--diagrams-->
-    <p id="route-note">The printer reads directly from <code>seat</code>. If the booking can change before that read, qq rejects the program at compile time.</p>
+    <p id="route-note">You can change <code>seat</code> before <code>&amp;seat</code> or after <code>*name</code>. A change between them would invalidate the borrow.</p>
     <button id="early" hidden>Try an early return</button>
   </div>
 </div>
