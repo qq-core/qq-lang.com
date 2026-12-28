@@ -1,6 +1,0 @@
-{
-  "parts": [
-    {"number":2,"title":"Ownership and borrowing","chapters":["ownership"]},
-    {"number":3,"title":"Compilation","chapters":["compilation"]}
-  ]
-}

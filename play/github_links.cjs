@@ -117,41 +117,6 @@ test('the release build requires the tag and a clean checkout',t => {
   assert.throws(requireTag,/clean checkout/)
 })
 
-test('the Book uses the release file list even when local previews are ignored',t => {
-  const {source} = fixture(t)
-  const {loadBook} = require('../src/book.cjs')
-  const release = 'v0.8.21'
-  const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
-  git('init','-q')
-  git('add','std')
-  fs.writeFileSync(path.join(source,'.git/info/exclude'),'/docs/book/\n')
-  const book = 'docs/book'
-  fs.cpSync(path.join(__dirname,'fixtures/book'),path.join(source,book),{recursive:true})
-  const tag = () => {
-    const tree = git('write-tree')
-    const revision = git('-c','user.name=Test','-c','user.email=test@example.com','commit-tree',tree,'-m','Fixture')
-    git('update-ref','HEAD',revision)
-    git('update-ref','refs/tags/'+release,revision)
-    assert.equal(requireReleaseCheckout(source,release),revision)
-    return releaseFiles(source,release).read
-  }
-
-  assert.equal(loadBook(source,tag()),null)
-  assert.equal(loadBook(source).tracked,false)
-  git('add','-f',book+'/SUMMARY.json',book+'/README.md')
-  const incomplete = tag()
-  assert.throws(() => loadBook(source,incomplete),/Book file is missing: docs\/book\/ownership[.]md/)
-  git('add','-f',book)
-  const read = tag()
-  const edition = loadBook(source,read)
-  assert.equal(edition.chapters.length,2)
-  assert.equal(loadBook(source).tracked,true)
-  fs.appendFileSync(path.join(source,book,'README.md'),'\nDraft sentence.\n')
-  assert.equal(loadBook(source).tracked,false)
-  assert.equal(loadBook(source,read).index.source,edition.index.source)
-  assert.match(loadBook(source).index.source,/Draft sentence[.]/)
-})
-
 test('optional editor instructions require a Git tag and DAP needs a working command',t => {
   const {source} = fixture(t)
   const release = 'v0.8.21'

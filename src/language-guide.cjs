@@ -1,12 +1,5 @@
 const highlight = require('./highlight.js')
 
-function chapterLink(book,name,label,section) {
-  const chapter = book?.byFile.get('docs/book/'+name+'.md')
-  if (!chapter) return label
-  const fragment = section && chapter.toc?.some(({id})=>id===section) ? '#'+section : ''
-  return `<a href="${chapter.slug}.html${fragment}">${label}</a>`
-}
-
 function listing(number,source,caption) {
   return `<figure><pre><code>${highlight(source)}</code></pre>
 <figcaption>Listing ${number}. ${caption}</figcaption></figure>`
@@ -73,7 +66,7 @@ const sizeChange = {
   repair:sizeBroken.replace(' rect=.',' rect Size=.')
 }
 
-function syntaxGuide(book) {
+function syntaxGuide() {
   return `<h2 id="write-and-test-a-program">Write and test a program</h2>
 <p>Suppose your log says <code>db=17</code>. Let’s split that line into a name and a time in milliseconds. Save this program as <code>sample.qq</code>.</p>
 ${listing(1,examples.parser,'Read one timing from a log')}
@@ -91,7 +84,7 @@ ${table('What happens inside parse','Input','Result',[
 <p>How do you know the parser rejects a line for the right reason? Add this test to <code>sample.qq</code>.</p>
 ${listing(2,examples.missing,'Check that a missing separator gives you badline')}
 <p>Run <code>qq test -t interp sample.qq</code> again. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
-<p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference.html#statements--expressions">control flow</a> works with ${chapterLink(book,'optionals-and-errors','optionals and errors')}.</p>
+<p>Try <code>"db=slow"</code> in the second test. You’ll see <code>badint</code> in the failure. Put <code>"bad"</code> back before you carry on. See how <a href="reference.html#statements--expressions">control flow</a> works with optionals and errors.</p>
 <h2 id="names-and-types">Names and types</h2>
 <p>In Listing 1, <code>Sample</code> has two fields of different types. The name <code>key</code> is a <code>str</code> and the time <code>ms</code> is a <code>uint</code>. Let’s group two fields of the same type in a <code>Size</code>. Save this example as <code>size.qq</code>.</p>
 ${listing(3,examples.size,'Use a default width when you have no measurement')}
@@ -134,4 +127,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>Run all the tests again with <code>qq test -t interp sample.qq</code>. Use <code>qq help test</code> for the other options.</p>`
 }
 
-module.exports = {chapterLink,listing,table,exercise,examples,sizeChange,syntaxGuide,toolsGuide}
+module.exports = {listing,table,exercise,examples,sizeChange,syntaxGuide,toolsGuide}

@@ -1,4 +1,4 @@
-const {chapterLink,listing,table,exercise} = require('./language-guide.cjs')
+const {listing,table,exercise} = require('./language-guide.cjs')
 
 const samples = {
   borrowing: `import std/str
@@ -93,45 +93,44 @@ const changes = {
 
 const tryChange = id => exercise(id,changes[id])
 
-function ownershipGuide(book) {
+function ownershipGuide() {
   const links = topics.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')
   const title = i => `<h3 id="${topics[i][0]}">${topics[i][1]}</h3>`
-  const readMore = book ? ' Follow a ticket through <a href="book.html">The qq Book</a>.' : ''
   return `<section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
 <p>Let’s print a passenger’s name and then change it. Who owns the bytes? Save each example in turn as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics">${links}</nav>
 ${title(0)}
-<p>Start with one buffer. The line <code>view str=buf</code> ${chapterLink(book,'borrowing-and-views','borrows its bytes')}. You can read the name without making a copy.</p>
+<p>Start with one buffer. The line <code>view str=buf</code> borrows its bytes. You can read the name without making a copy.</p>
 ${listing(5,samples.borrowing,'Read a name before you change it')}
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety.html">ferry booking example</a> in your browser.</p>
 ${tryChange('live-view')}
 ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 ${listing(6,samples.move,'Hand the buffer to the printer')}
-<p>You see <code>Cocoa</code>. The buffer ${chapterLink(book,'ownership-and-cleanup','closes when <code>show</code> returns')}. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+<p>You see <code>Cocoa</code>. The buffer closes when <code>show</code> returns. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
 ${tryChange('moved-buffer')}
 ${title(2)}
-<p>Suppose you want to update two cells in one call. ${chapterLink(book,'borrowing-and-views','Split the array','split-a-slice-for-a-call')} at the same <code>uint</code> index for both arguments. The function can write through each slice and keeps neither.</p>
+<p>Suppose you want to update two cells in one call. Split the array at the same <code>uint</code> index for both arguments. The function can write through each slice and keeps neither.</p>
 ${listing(7,samples.disjoint,'Write to adjacent slices of one array')}
 <p>The two slices each have a first element. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. You get <code>6 + 7</code>, so the program prints <code>13</code>.</p>
 ${tryChange('overlapping-slices')}
 ${title(3)}
 <p>An effect tells you what a function can do. In the next example, <code>print_first</code> declares <code>io</code> because it writes to the terminal.</p>
 ${listing(8,samples.effects,'Follow an effect through a call')}
-<p>You see <code>42</code>. Notice that <code>main</code> ${chapterLink(book,'effects-and-capabilities','declares <code>io</code> too','follow-an-effect-through-a-call')}.</p>
+<p>You see <code>42</code>. Notice that <code>main</code> declares <code>io</code> too.</p>
 ${tryChange('missing-effect')}
-<p>The slice carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you ${chapterLink(book,'trust-and-auditing','take responsibility for the memory access')}. Other effects still count. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
+<p>The slice carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 ${title(4)}
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
 ${listing(9,samples.concurrency,'Move a name to a worker and wait for its length')}
 <p><a href="library.html#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Otherwise <code>join()</code> waits for the worker and you see <code>5</code>, the number of bytes in the name.</p>
 ${tryChange('sent-view')}
 ${table('Rules for sharing work','What you want to do','What the worker needs',[
-  ['Move a value','A <code>Send</code> value '+chapterLink(book,'concurrency-and-send-sync','can move to another thread')+'.'],
+  ['Move a value','A <code>Send</code> value can move to another thread.'],
   ['Share read-only access','Use <a href="library.html#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.'],
   ['Take turns making changes','Use <a href="library.html#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.']
 ])}
-<p>When a function needs only the bytes, lend it a view. When it should take over cleanup, give it the buffer.${readMore}</p></section>`
+<p>When a function needs only the bytes, lend it a view. When it should take over cleanup, give it the buffer.</p></section>`
 }
 
 module.exports = {ownershipGuide,samples,changes}

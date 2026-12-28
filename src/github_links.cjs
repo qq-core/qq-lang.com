@@ -75,8 +75,7 @@ function releaseFiles(root, release) {
   const revision = fs.existsSync(path.join(root,'.git')) && gitRevision(options,'refs/tags/'+release)
   const entries = revision ? gitSnapshot(options,revision) : null
   const has = file => entries?.get(file) === 'blob'
-  const read = file => has(file) ? execFileSync('git',['show',revision+':'+file],options) : null
-  return {tagAvailable:entries !== null,has,read}
+  return {tagAvailable:entries !== null,has}
 }
 
 function requireReleaseCheckout(root, release) {

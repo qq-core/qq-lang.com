@@ -154,14 +154,14 @@ cat "$out/stacks.folded"`)}
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 
-function guide({notice},{html,book}) {
+function guide({notice},{html}) {
  // Keep title links from the old cheatsheet builds through v0.8.21.
  let aliases = ''
  for (let patch=9; patch<=21; patch++) aliases += `<span id="qq-v08${patch}-cheatsheet"></span>`
  return `<div class="doc-top"><h1 id="language-guide">${aliases}Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}<p>qq checks types and borrows at compile time. There are no lifetime annotations and no garbage collector.</p>
-${syntaxGuide(book)}
-${ownershipGuide(book)}
+${syntaxGuide()}
+${ownershipGuide()}
 ${toolsGuide()}`
 }
 

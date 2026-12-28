@@ -3,7 +3,6 @@ const path = require("node:path")
 const { Marked, Renderer } = require("marked")
 
 const highlight = require("./highlight.js")
-const { captionListings, listing } = require("./book.cjs")
 
 const cheatsheet = "ai.txt"
 const pages = new Map([
@@ -14,8 +13,6 @@ const pages = new Map([
   ["llms.txt", "agents"],
   ["editors/vscode/README.md", "editor"],
 ])
-
-const bookShellIds = new Set(["main","menu","navbar","theme","message","clipboard"])
 
 const short={
  'stability-tiers':'Stability tiers','standard-library-module-status':'Library modules',
@@ -43,9 +40,7 @@ function addPreviewNotice(text, notice) {
   return text.replace(heading, (prefix, line) => prefix + line + notice + line)
 }
 
-function docs(repo, sources, origin, save, preview, book) {
-  const allPages = new Map(pages)
-  for (const [file, chapter] of book?.byFile || []) allPages.set(file, chapter.slug)
+function docs(repo, sources, origin, save, preview) {
   const previewNotice = preview
     ? "This preview documents the source used for this build. The published SDK may have different commands."
     : ""
@@ -72,34 +67,26 @@ function docs(repo, sources, origin, save, preview, book) {
     saveText(file, addPreviewNotice(fs.readFileSync(path.join(repo, file), "utf8"), previewNotice))
   }
   const anchors = new Set(), fragments = []
-  const result = Array.from(allPages, ([file, slug]) => {
-    const chapter = book?.byFile.get(file)
-    if (chapter) chapter.snippets = 0
-    let title, titleCount = 0
+  const result = Array.from(pages, ([file, slug]) => {
+    let title
     const md = new Marked({
       renderer: {
         code(token) {
-          if (chapter) return listing(token,chapter,book.examples,this.parser)
           const {text, lang} = token
           if (lang !== 'qq') return false
           return '<pre><code>' + highlight(text) + '</code></pre>'
         },
-        html(token) {
-          if (!chapter) return false
-          if (/^<!--[\s\S]*-->$/.test(token.text.trim())) return ""
-          throw new Error("Use Markdown or a diagram fence in "+file)
-        },
         heading(token) {
           const { depth, tokens } = token
           const label = this.parser.parseInline(tokens, this.parser.textRenderer)
-          const base = label.toLowerCase().replace(/<[^>]+>|[^\p{L}\p{N}_ -]/gu, "").replaceAll(" ", "-") || (chapter ? "section" : "")
+          const base = label.toLowerCase().replace(/<[^>]+>|[^\p{L}\p{N}_ -]/gu, "").replaceAll(" ", "-")
           let id = base
-          for (let i = 1; anchors.has(slug + ".html#" + id) || (chapter && bookShellIds.has(id)); i++) id = base + "-" + i
+          for (let i = 1; anchors.has(slug + ".html#" + id); i++) id = base + "-" + i
           anchors.add(slug + ".html#" + id)
           token.id = id
           token.label = label
           if (depth === 1) title = label
-          const name = !chapter && short[id]
+          const name = short[id]
           const inline = this.parser.parseInline(tokens)
           const status = inline.match(/ \(<code>[^<]+<\/code>\)$/)?.[0] || ""
           return `<h${depth} id="${id}">${name ? name + status : inline}</h${depth}>\n`
@@ -115,11 +102,7 @@ function docs(repo, sources, origin, save, preview, book) {
         },
       },
       walkTokens(token) {
-        if (chapter && token.type === "heading" && token.depth === 1) titleCount++
         if (token.type !== "link") return
-        if (chapter && /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(token.href) && !/^(?:https?:\/\/|mailto:)/i.test(token.href)) {
-          throw new Error("Use a relative link or a full web address in "+file+": "+token.href)
-        }
         const page = token.href.startsWith(origin) && /^(install|library|benchmarks|play)\/([?#].*)?$/.exec(token.href.slice(origin.length))
         if (page) {
           token.href = page[1] + ".html" + (page[2] || "")
@@ -131,34 +114,24 @@ function docs(repo, sources, origin, save, preview, book) {
         const target = relative ? path.posix.join(path.posix.dirname(file), relative) : file
         if (target === cheatsheet) {
           token.href = cheatsheet + hash
-        } else if (allPages.has(target)) {
-          token.href = allPages.get(target) + ".html" + hash
+        } else if (pages.has(target)) {
+          token.href = pages.get(target) + ".html" + hash
           if (hash) fragments.push([file, token.href])
         } else {
-          if (chapter && (target.startsWith("../") || (target.startsWith("docs/book/") && target.endsWith(".md")))) {
-            throw new Error("Unknown book link in "+file+": "+token.href)
-          }
           token.href = url(target,hash)
-          // Keep the label and inline code when the source revision is unknown.
-          if (chapter && !book.tracked) token.type = "text"
         }
       },
     })
-    const text = chapter ? chapter.source : fs.readFileSync(path.join(repo, file), "utf8")
+    const text = fs.readFileSync(path.join(repo, file), "utf8")
     const plain = file.endsWith(".txt")
     const notice = plain ? previewNotice : ""
     const extra = slug === "agents" ? `\n[Whole programs and agent effort in plain text](benchmarks.txt) · [Coding agent trials](${origin}benchmarks/#agents)\n` : ""
     if (plain) saveText(file, addPreviewNotice(text, notice) + extra)
     // Keep source sections and code samples available for the interactive guides.
     const tokens = md.lexer(text + extra)
-    if (chapter) {
-      const headings = tokens.filter(token => token.type === "heading" && token.depth === 1)
-      if (headings.length !== 1 || !headings[0].text.trim()) throw new Error("Use one chapter title in "+file)
-    }
     md.walkTokens(tokens, md.defaults.walkTokens)
-    if (chapter && titleCount !== 1) throw new Error("Use one chapter title in "+file)
     const sections = []
-    for (const token of chapter ? captionListings(tokens) : tokens) {
+    for (const token of tokens) {
       // The JavaScript example shares a heading with the flame graph in examples/README.md.
       if (slug === 'examples' && token.type === 'paragraph' && token.tokens.some(t=>t.href===sources.blob+'/examples/web_counter.qq')) {
         sections.push({id:'counter', title:'Call qq from JavaScript', head:'', tokens:[]})
@@ -172,13 +145,11 @@ function docs(repo, sources, origin, save, preview, book) {
       sections.at(-1).tokens.push(token)
     }
     if (slug === "reference") orderReference(sections)
-    const toc = sections.filter(({depth}) => depth === 2).map(({id, title}) => ({id, title}))
     const body = sections.map(section => {
       section.body = md.parser(section.tokens)
       return section.head + section.body
     }).join("")
-    if (chapter) Object.assign(chapter,{title,toc})
-    return { file, slug, title, body, toc, sections, notice, chapter }
+    return { file, slug, title, body, sections, notice }
   })
   for (const [file, href] of fragments) {
     if (!anchors.has(decodeURI(href))) throw new Error(`Broken link in ${file}: ${href}`)

@@ -1,4 +1,4 @@
-/* The two indexes keep their space across chapters. */
+/* The two indexes keep their space across pages. */
 .docs{
  --space:clamp(28px,3.55vw,52px);
  display:grid;grid-template-columns:182px minmax(0,1fr) 176px;
@@ -122,7 +122,10 @@
  .rail summary{display:flex;position:absolute;top:0;left:0;width:fit-content;height:48px;border-bottom:none;gap:8px}
  .contents summary{left:auto;right:0}
  .rail>div{border-top:var(--rule1);padding:10px 0;margin:0}
- .chapters>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .chapters>div{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+  max-block-size:60vh;overflow:auto;scrollbar-width:thin
+ }
  .chapters h2{padding-left:10px;margin-bottom:4px}
  .chapters a{padding-left:10px;min-height:41px}
  .chapters section+section{margin-top:0}
@@ -135,8 +138,7 @@
 }
 @media(max-width:560px){
  .doc-top a{font-size:14px}
- /* Keep the column names visible in Book comparisons. */
- .docs:not(.install-page) .scroll-table:where(:not(.book-page :has(thead th:nth-child(3)))){
+ .docs:not(.install-page) .scroll-table{
   & thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   & tbody tr{display:grid;gap:6px;border-bottom:var(--rule1);padding:14px 0}
   & tbody :is(td,th){padding:0;border:0;min-width:0;overflow-wrap:anywhere;font-size:15px}

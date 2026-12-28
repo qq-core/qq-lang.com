@@ -50,37 +50,7 @@ node play/ownership-guide.cjs ../qq-sdk/bin/qq ../qq-sdk/std
 node play/language-guide.cjs /path/to/playwright chromium
 ```
 
-## The qq Book
-
-Release builds read the Book from the tag. A tag without `docs/book/SUMMARY.json` has no Book pages. A source preview uses the files in the working tree. The manifest lists `parts` in number order. Each part has a `number`, a `title` and a `chapters` array of lowercase names such as `borrowing`. Put the introduction in `docs/book/README.md` and each chapter in `docs/book/<name>.md`. Use one level-one heading per file. Link to another chapter by its Markdown filename. Link to the specification or stability policy with `../../SPEC.md` or `../../STABILITY.md`.
-
-Mark qq listings with `qq run`, `qq test`, `qq check` or `qq expect-error: E130`. Add `playground` after `qq run` to offer a browser run. The site compiles and runs those listings with its WebAssembly compiler. Follow the code block with an italic caption such as `*Listing 2.2a. Read the number of free seats*`. The caption names the listing and its playground link. Use a `svg diagram` fence for diagrams. Include a `viewBox` and a `title`. The renderer supports simple shapes and labels with the classes `node`, `accent`, `edge`, `label` and `note`.
-
-To check the book reader against the small fixture, use the compiler and source for the same release. From this directory, run
-
-```sh
-source=$(mktemp -d)
-git -C ../qq archive v0.8.21 | tar -x -C "$source"
-cp -R play/fixtures/book "$source/docs/book"
-npm run build -- "$source" ../qq-sdk/bin/qq
-node play/book.cjs /path/to/playwright chromium /path/to/chromium
-```
-
-The test follows links under the domain root and a project path. It also opens the offline files and runs a chapter listing in the playground. Use `firefox` or `webkit` in place of `chromium` to check another browser. Omit the executable path to use the browser installed by Playwright.
-
-After building a full site, pass the same compiler checkout to check the Book edition.
-
-```sh
-node play/book.cjs --edition ../qq /path/to/playwright chromium /path/to/chromium
-```
-
-For a release build, pass the same tag you used to build the site. The test reads the Book manifest from that tag and checks the edition label and Markdown links. It checks that a tag without a Book, such as v0.8.21, has no Book pages or links.
-
-```sh
-node play/book.cjs --edition ../qq-v0.8.21 --release v0.8.21 /path/to/playwright chromium /path/to/chromium
-```
-
-The edition check follows the chapter order. It runs every playground listing at the domain root, then runs one under a project path and one from the offline files. Run `node --test play/github_links.cjs` to check how a release build selects files from the tag.
+Use `node --test play/github_links.cjs` to check which links and editor instructions the release tag supports.
 
 ## Browser examples
 

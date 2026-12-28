@@ -48,7 +48,7 @@ async function render() {
     const art = read('scenes.svg')
     const pictures = {
       play:place(read('terminal.svg'),594,177,566,354),
-      learn:place(read('book.svg'),743,56,299,468),
+      learn:place(read('reader.svg'),743,56,299,468),
       agents:place(read('quokka.svg'),718,97,354,389),
       safety:`<g transform="rotate(-8 910 301)">
         <use href="#ticket" x="664" y="185"/>

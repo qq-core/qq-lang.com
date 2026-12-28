@@ -6,24 +6,6 @@ function inViewport(element) {
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {
   const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
-  const current=rail.querySelector('.book-group a[aria-current="page"]')
-  async function revealCurrentChapter(){
-    if(!current)return
-    // Wait for the web font to settle wrapped chapter titles.
-    await document.fonts.ready
-    if(!rail.open)return
-    const list=small.matches?current.closest('[role="navigation"]'):rail
-    if(small.matches&&list.contains(document.activeElement))return
-    const closedPart=current.closest('.book-group details:not([open])')
-    const row=(closedPart?.querySelector('summary')??current).getBoundingClientRect()
-    if(!row.height)return
-    const offset=row.top-list.getBoundingClientRect().top
-    const height=list.clientHeight
-    if(offset<0||offset+row.height>height){
-      // Keep nearby chapters in view without scrolling the article.
-      list.scrollTop+=offset-(height-row.height)/2
-    }
-  }
   const resize=()=>{
     const closing=rail.open&&small.matches
     const focused=document.activeElement
@@ -32,14 +14,12 @@ for (const rail of rails) {
     const keepVisible=closing&&focused&&focused!==document.body&&inViewport(focused)
     rail.open=!small.matches
     if(keepVisible&&!inViewport(focused))focused.scrollIntoView({block:'nearest'})
-    if(rail.open)revealCurrentChapter()
   }
   resize()
   small.addEventListener('change',resize)
   rail.addEventListener('toggle',()=>{
     if(!small.matches||!rail.open)return
     for(const other of rails)if(other!==rail&&other.querySelector('summary').offsetWidth)other.open=false
-    revealCurrentChapter()
   })
   rail.addEventListener('click',e=>{
     if(small.matches&&e.target.closest('a'))rail.open=false

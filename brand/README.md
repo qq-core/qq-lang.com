@@ -14,9 +14,9 @@ Use [the two q’s](qq.svg) at small sizes. They share an arrow. Keep the gap op
 
 ## Cocoa the quokka
 
-| [At the summit](pack.svg) | [Reading](book.svg) | [With the sign](quokka.svg) | [Waving](wave.svg) | [At the keyboard](terminal.svg) |
+| [At the summit](pack.svg) | [Reading](reader.svg) | [With the sign](quokka.svg) | [Waving](wave.svg) | [At the keyboard](terminal.svg) |
 | --- | --- | --- | --- | --- |
-| <img src="pack.svg" width="156" alt="Planting the flag"> | <img src="book.svg" width="92" alt="Reading a handbook"> | <img src="quokka.svg" width="112" alt="Holding the qq sign"> | <img src="wave.svg" width="120" alt="Waving hello"> | <img src="terminal.svg" width="180" alt="Pressing Enter"> |
+| <img src="pack.svg" width="156" alt="Planting the flag"> | <img src="reader.svg" width="92" alt="Reading a handbook"> | <img src="quokka.svg" width="112" alt="Holding the qq sign"> | <img src="wave.svg" width="120" alt="Waving hello"> | <img src="terminal.svg" width="180" alt="Pressing Enter"> |
 
 Keep the face, paws and props in view. Cocoa’s fur is `#895742` and the outline is `#1C2224`. The homepage positions Cocoa and the [landscape](alpine.svg) on the same 1600 × 510 scene. The forest extends beyond both edges for wide displays. The build [changes the colours](night.cjs) for dark mode.
 

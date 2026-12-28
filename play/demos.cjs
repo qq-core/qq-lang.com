@@ -385,11 +385,9 @@ function checkGuideLinks() {
 // Links written in HTML can point to sections generated from a different qq checkout.
 async function checkSections(page, sitemap) {
   const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>new URL(url).pathname)
-  // Hosted chapters use nested routes while the offline build writes flat files.
-  const offline = fs.readdirSync(path.join(root,'out'),{withFileTypes:true})
-    .filter(file=>file.isFile() && file.name.endsWith('.html'))
-    .map(file=>'/offline/'+encodeURIComponent(file.name))
-  assert.equal(offline.length,routes.length,'Each hosted page should have an offline copy')
+  const offline = fs.readdirSync(path.join(root,'out')).filter(name=>name.endsWith('.html'))
+  const expected = routes.map(route=>(route.slice(1,-1)||'index')+'.html')
+  assert.deepEqual(offline.sort(),expected.sort(),'Each hosted page should have one offline copy')
   const missing = await page.evaluate(async variants=>{
     const missing = []
     for (const paths of variants) {
@@ -409,7 +407,7 @@ async function checkSections(page, sitemap) {
       }
     }
     return missing
-  },[routes,offline])
+  },[routes,offline.map(name=>'/offline/'+name)])
   assert.deepEqual(missing,[])
 }
 
