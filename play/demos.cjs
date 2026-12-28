@@ -257,26 +257,7 @@ async function benchmarks(page, origin) {
   page.off('request',countTerrain)
   await page.locator('#terrain-map').press('ArrowUp')
   assert((await page.textContent('#route')).startsWith('('+(snapshot.width-1)+', '+(snapshot.height-2)+')'))
-  assert.match(await page.locator('#agent-method').textContent({timeout:2000}),/effort settings.*three interleaved runs.*warmup policy.*Only the CSV rules checker report records CPU pinning/s)
-  const trials = JSON.parse(fs.readFileSync(path.join(root,'public/trials.json'),'utf8')).trials
-  const main = arms=>arms.filter(a=>a.id!=='qq_skill')
-  const languages = ['qq','Rust','Go','Blood']
-  await page.click('#totals summary')
-  const totals = page.locator('#totals .effort')
-  assert.deepEqual(await totals.locator('thead th').allTextContents(),['Measure',...languages])
-  const sum = (i,key)=>trials.reduce((n,t)=>n+main(t.arms)[i][key],0)
-  for (const [name,key] of [['Source tokens','sourceTokens'],['Elapsed time (s)','wallSeconds'],['Input tokens','inputTokens'],['Output tokens','outputTokens']]) {
-    const row = totals.locator('tbody tr').filter({hasText:name})
-    assert.deepEqual(await row.locator('td').allTextContents(),languages.map((_,i)=>count(sum(i,key))))
-  }
-  for (const trial of trials) {
-    const section = page.locator('#trial-'+trial.id)
-    await section.locator('summary').click()
-    const table = section.locator('table').last()
-    assert.deepEqual(await table.locator('tbody th').allTextContents(),languages)
-    assert.deepEqual(await table.locator('tbody td:first-of-type').allTextContents(),
-      main(trial.arms).map(a=>a.runtimeMs.toSorted((a,b)=>a-b)[1].toFixed(1)))
-  }
+  await require('./agent_trials.cjs')(page,path.join(root,'public'))
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 }
 

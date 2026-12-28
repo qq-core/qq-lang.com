@@ -66,7 +66,6 @@
 .agent-trials caption{text-align:left;padding-block:6px 10px;font-weight:550}
 .agent-trials th{white-space:normal;vertical-align:bottom;line-height:1.3}
 .agent-trials .effort th:first-child{width:26%}
-.agent-trials .effort tr>:nth-child(2){font-weight:600}
 @media(min-width:791px) and (max-width:1090px),(max-width:740px){
  .measures .table-scroll :is(th,td){padding:8px}
  .side-by-side{grid-template-columns:minmax(0,1fr)}
