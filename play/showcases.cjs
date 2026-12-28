@@ -123,7 +123,8 @@ async function canvasDensity(browser,origin) {
         return list
       }
     })
-    await page.goto(origin+'/galaxy/')
+    // Ink and Galaxy share the resize handler. Ink avoids drawing a million stars per scale in software.
+    await page.goto(origin+'/inks/')
     await page.waitForSelector('.instrument[data-ready=true]')
     const canvas = page.locator('#screen')
     await canvas.evaluate(c => { c.style.width='400px'; c.style.height='240px' })
