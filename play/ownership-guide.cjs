@@ -16,7 +16,7 @@ const qqEnv = {...process.env,QQ_STD:path.resolve(std)}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'}
 const repairOutputs = {
-  'size-without-type':'fast','external-call':'17','live-view':outputs.borrowing,'moved-buffer':'Cocoa\nCocoa',
+  'size-without-type':'fast','external-call':'17','live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency
 }
 

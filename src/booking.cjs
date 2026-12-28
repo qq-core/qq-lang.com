@@ -44,6 +44,7 @@ function render({run,compiler,template,highlight}) {
     ...require('./icons.cjs'),diagrams:paths,guest:'Cocoa',
     source:highlight(programs.keep).split('\n').map(l=>'<span>'+l+'</span>').join('\n'),
     programs:JSON.stringify(programs).replaceAll('<','\\u003c'),
+    tradeoffs:home?'':'<p>qq cleans up values you still own when you leave a scope. You can <a href="guide.html#views-and-borrowing">return a view</a> when qq can see that its storage will stay alive. <a href="guide.html#concurrency-and-send-sync">Scoped workers</a> still need <code>Send</code> inputs. For async I/O, you write the task’s <code>poll</code> method.</p>\n',
     heading:home?'h2':'h1',subheading:home?'h3':'h2',
     panel:home?'hidden role="tabpanel" aria-labelledby="tab-safe"':'aria-labelledby="memory"'
   })

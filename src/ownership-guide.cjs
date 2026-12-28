@@ -49,6 +49,22 @@ const topics = [
   ['concurrency-and-send-sync','Concurrency and Send/Sync'],
 ]
 
+const returningView = `import std/str
+
+passenger() str uses alloc:
+ name=str.buf_from("Cocoa")
+ name.as_str()
+
+main() uses alloc io:
+ puts(passenger())`
+const returningBuffer = `import std/str
+
+passenger() str.Buf uses alloc:
+ str.buf_from("Cocoa")
+
+main() uses alloc io:
+ name=passenger()
+ puts(name.as_str())`
 const movedBuffer = samples.move+'\n puts(name)'
 const changes = {
   'live-view': {
@@ -57,6 +73,13 @@ const changes = {
     error:"error[E130]: use of 'view' invalidated by mutation of 'buf'",
     why:'Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.',
     repair:samples.borrowing
+  },
+  'returned-view': {
+    question:'Can you return a view of a buffer you just made?',
+    source:returningView,
+    error:"error[E122]: returned value refers to local or temporary storage (return str.Buf and take the view in the caller)",
+    why:'The buffer is local to <code>passenger</code>. When the function returns, its storage is freed. Return the <code>str.Buf</code> to pass ownership to <code>main</code>. Now <code>main</code> can print the name before it frees the buffer.',
+    repair:returningBuffer
   },
   'moved-buffer': {
     question:'Can you still print the name in main?',
@@ -114,13 +137,16 @@ function ownershipGuide(listing) {
   const links = topics.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')
   const title = i => `<h3 id="${topics[i][0]}">${topics[i][1]}</h3>`
   return `<section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
-<p>The name in our log borrows bytes from the line. What if the owner changes them? Let’s try that with a passenger’s name. Save each example in turn as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<p>You can lend bytes without copying them. qq checks where the view comes from and whether it stays valid while you use it. If you hand off an owner, the recipient takes over cleanup. A worker can only take values that are safe to send to another thread.</p>
+<p>Let’s try this with a passenger’s name. Save each example in turn as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics">${links}</nav>
 ${title(0)}
 <p>The buffer owns the bytes in <code>Cocoa</code>. The line <code>view str=buf</code> lets you read those bytes without copying them.</p>
 ${listing(samples.borrowing,'Read a name before you change it')}
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety.html">ferry booking example</a> in your browser.</p>
 ${tryChange('live-view')}
+<p>The <a href="#read-a-log">log parser</a> returns a key borrowed from its input. qq can trace the key back to bytes the caller still owns. If your function builds its own buffer, return that buffer so the caller can keep it alive.</p>
+${tryChange('returned-view')}
 ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 ${listing(samples.move,'Hand the buffer to the printer')}
@@ -148,6 +174,8 @@ ${table('Rules for sharing work','What you want to do','What the worker needs',[
   ['Share read-only access','Use <a href="library.html#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.'],
   ['Take turns making changes','Use <a href="library.html#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.']
 ])}
+<p>To run several workers together, use <a href="library.html#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
+<p>For tasks that wait on I/O, <a href="library.html#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
 <p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p></section>`
 }
 
