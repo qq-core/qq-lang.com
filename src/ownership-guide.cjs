@@ -25,12 +25,11 @@ main() uses io:
  split uint=1
  paint(cells[..split],cells[split..])
  print_u(cells[0]+cells[1])`,
-  effects: `print_first(values const []uint) uses io:
- if values.len>0: print_u(values[0])
+  effects: `log(n uint) uses io:
+ print_u(n)
 
 main() uses io:
- values uint[1]=[42]
- print_first(values)`,
+ log(42)`,
   concurrency: `import std/par
 import std/str
 length(name str.Buf) uint uses alloc: name.as_str().len
@@ -66,6 +65,7 @@ main() uses alloc io:
  name=passenger()
  puts(name.as_str())`
 const movedBuffer = samples.move+'\n puts(name)'
+const packagePrinter = 'pkg '+samples.effects.replace(' uses io:',':')
 const changes = {
   'live-view': {
     question:'What if you change the buffer first?',
@@ -97,10 +97,10 @@ const changes = {
   },
   'missing-effect': {
     question:'Can you leave uses io off main?',
-    source:samples.effects.replace('main() uses io:','main():'),
+    source:packagePrinter.replace('main() uses io:','main():'),
     error:"error[E105]: function 'main' performs undeclared effect(s): io",
-    why:'The call to <code>print_first</code> brings its <code>io</code> effect into <code>main</code>. Add <code>uses io</code> to <code>main</code> to declare that effect.',
-    repair:samples.effects
+    why:'The call to <code>print_u</code> still needs <code>io</code>. qq infers this effect for <code>log</code>. As a public function, <code>main</code> must declare it. Put <code>uses io</code> back on <code>main</code>.',
+    repair:packagePrinter
   },
   'sent-view': {
     question:'Can you send a view and join immediately?',
@@ -168,11 +168,13 @@ ${splitFigure}
 <p>The two slices each have a first element. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. You get <code>6 + 7</code>, so the program prints <code>13</code>.</p>
 ${tryChange('overlapping-slices')}
 ${title(3)}
-<p>An effect tells you what a function can do. In the next example, <code>print_first</code> declares <code>io</code> because it writes to the terminal.</p>
+<p>An effect tells you what a function can do. In the next example, <code>log</code> declares <code>io</code> because it writes to the terminal.</p>
 ${listing(samples.effects,'Follow an effect through a call')}
-<p>You see <code>42</code>. Calling <code>print_first</code> is enough to require <code>io</code> in <code>main</code> too.</p>
+<p>Save this as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>. You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
+<p>Remove <code>uses io</code> from the first line. Save the file and run <code>qq check example.qq</code>. You get <code>E105</code> because <code>log</code> is public.</p>
+<p>Now put <code>pkg</code> before <code>log</code> on that line. Run <code>qq run -t interp example.qq</code>. You see <code>42</code> again. qq infers effects for <a href="#modules"><code>pkg</code> and file-private functions</a>.</p>
 ${tryChange('missing-effect')}
-<p>The slice carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="#calling-c">call C</a>. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
+<p>Each <a href="#disjoint-writes">slice</a> carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="#calling-c">call C</a>. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 ${title(4)}
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
 ${listing(samples.concurrency,'Move a name to a worker and wait for its length')}

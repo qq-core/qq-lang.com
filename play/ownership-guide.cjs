@@ -201,6 +201,10 @@ try {
   const fix = 'show(name str.Buf) uses io alloc:'
   assert(preview.stdout.includes(fix),preview.stdout)
   expectOutput('cleanup preview','example.qq',missing.replace(/^show\(.*$/m,fix),outputs.move)
+  const printer = changes['missing-effect'].repair.replace(/^pkg /,'')
+  const effect = call(['check',put('example.qq',printer)])
+  assert.equal(effect.status,1,effect.stderr)
+  assert.match(effect.stderr,/error\[E105\]: function 'log' performs undeclared effect\(s\): io/)
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
   // The introduction links to the C example before the reader creates modules.
   expectOutput('C call',moduleFiles.distance,modules.distance,'17','native')
