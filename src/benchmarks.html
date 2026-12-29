@@ -36,7 +36,7 @@
     <p>Unpack the <a href="apps.zip" download>source ZIP</a> and install the dependencies in its README. Set <code>QQ_BIN</code> to the compiler built from <a href="<!--checkout-->"><!--version--> at <!--revision--></a>.</p>
     <pre tabindex="0"><code>export QQ_BIN=/path/to/qq/bin/qq
 <!--command--></code></pre>
-    <p class="fine"><!--platform-->. Pick an available CPU on another Linux host. On Apple Silicon macOS, omit <code>taskset</code> and <code>--rss</code>.</p>
+    <p class="fine"><!--platform-->. Pick an available CPU on another Linux host. On a Mac with Apple silicon, omit <code><!--affinity--></code> and <code>--rss</code>.</p>
     <p>The qq row uses <code>qq build --release</code> with the default Linux target. We report the median of <!--runs--> runs after one warmup. Peak memory comes from a separate run.</p>
     <p>The three jobs above match the reference byte for byte in every language. The raw samples also include HTML extraction, where the runner checks the decoded JSON.</p>
   </details>

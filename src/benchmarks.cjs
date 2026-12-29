@@ -157,7 +157,7 @@ function forAgents(origin, agents, study) {
   lines.push('', '15-application comparison. Build turns, model output tokens and production source tokens.',
     'One run per setup and task. The qq group used the project documentation and qq build --release. Source counts use o200k_base and exclude tests.',
     study.applicationScope,...study.text,study.applicationMethod,study.applicationComparison,study.applicationRecords,'',
-    agents.text,origin+'results.json',origin+'trials.json',origin+'apps.zip','')
+    agents.text,origin+'benchmarks/#method',origin+'results.json',origin+'trials.json',origin+'apps.zip','')
   return lines.join('\n')
 }
 
@@ -263,7 +263,7 @@ function streamingPilot({save,read,repo,html}) {
 }
 
 function applications(repo,read) {
-  const source = repo+'/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/'
+  const source = repo+'/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/'
   const file = 'paired-application-records.csv'
   const csv = read('data/'+file).replaceAll('\r\n','\n')
   assert.equal(hash(csv),'cc89e4946936fefc1de24b33e04e01bee7ede9db567a595341dd00bee768cb02',
@@ -336,14 +336,15 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   ]))
   const cpu = method.cpu_affinity[0]
   const platform = [method.cpu.replaceAll(/\((R|TM)\)/g,''),snapshot.platform,'CPU '+cpu].join(' · ')
-  const command = `GOTOOLCHAIN=${snapshot.versions.Go} taskset -c ${cpu} python3 -B bench/apps/run.py --runs ${method.runs} --rss --json`
+  const affinity = `taskset -c ${cpu}`
+  const command = `GOTOOLCHAIN=${snapshot.versions.Go} ${affinity} python3 -B bench/apps/run.py --runs ${method.runs} --rss --json`
   const body = template('benchmarks.html',{
     runScope,latencySorts:latencySorts(name=>`<code>${name}</code>`),
     download,controls:controls('Compare programs by',metrics.map(([label])=>label)),overview:overview(),
     ...streamingPilot({save,read,repo,html}),
     ...programs,date:html(method.date),width,height,cells:count(width*height),runs:method.runs,
     checkout:repo+'/tree/'+revision,revision:revision.slice(0,7),version:html(snapshot.versions.qq),
-    platform:html(platform),command:html(command),
+    platform:html(platform),affinity,command:html(command),
     runners:repo+'/blob/'+sourceRevision+'/bench/apps/README.md#separate-runners',
     ...applicationStudy,agents:agents.html,programCount:agents.programCount,agentDate:html(trialData.date)
   })
