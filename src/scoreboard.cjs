@@ -105,11 +105,13 @@ function scoreboard(data,escape) {
 
   trials.forEach((t,i)=>{
     const deps = t.rustCrates.length ? 'Rust used '+t.rustCrates.join(', ')+'.' : 'All programs used the standard library only.'
-    text.push('### '+t.name,'',t.task+' qq '+versions.qq+' at '+t.qqCommit+'. '+deps,'')
+    const setup = 'qq '+versions.qq+' at '+t.qqCommit+'. '+deps
+    text.push('### '+t.name,'',t.task+' '+setup,'')
     const effort = builds(comparisons[i],t.name)
     text.push(t.workload,'')
     html.push(`<details id="trial-${t.id}"><summary>${t.name}</summary><p>${escape(t.workload)}</p>
       ${t.id==='http-queue'?'<p>'+escape(method.scope)+'</p>':''}
+      <p>${escape(setup)}</p>
       ${effort}
       ${timings(comparisons[i],t.name)}
     </details>`)

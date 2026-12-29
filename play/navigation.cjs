@@ -311,6 +311,8 @@ async function currentGuide(browser, origin) {
       const offline = pathToFileURL(path.join(__dirname,'..','out',route+'.html')).href
       for (const value of [url,url+'index.html',offline]) {
         await page.goto(value)
+        const broken = await page.evaluate(()=>Array.from(document.images).filter(img=>!img.naturalWidth).map(img=>img.src))
+        assert.deepEqual(broken,[],value)
         const current = page.locator('#navbar a[aria-current]')
         assert.deepEqual(await current.allTextContents(),[label],value)
         assert.equal(await current.getAttribute('aria-current'),state,value)

@@ -19,7 +19,7 @@ function respond(req,res,root,hosted,intercept) {
     res.writeHead(404).end()
     return
   }
-  const type = {'.html':'text/html','.js':'text/javascript','.css':'text/css'}[path.extname(file)]
+  const type = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'}[path.extname(file)]
   res.setHeader('Content-Type',type || 'application/octet-stream')
   res.end(fs.readFileSync(file))
 }

@@ -32,7 +32,8 @@ async function checkRuntime(section, names, arms) {
 module.exports = async function agentTrials(page, output) {
   await page.locator('#agent-method').waitFor()
   assert.match(await page.locator('#agent-method').textContent(),/effort settings.*three interleaved runs.*warmup policy.*Only the CSV rules checker report records CPU pinning/s)
-  const {method:trialMethod,trials} = JSON.parse(fs.readFileSync(path.join(output,'trials.json'),'utf8'))
+  const report = fs.readFileSync(path.join(output,'benchmarks.txt'),'utf8')
+  const {method:trialMethod,versions,trials} = JSON.parse(fs.readFileSync(path.join(output,'trials.json'),'utf8'))
   assert.match(await page.getByText('builds passed the reported acceptance tests',{exact:false}).textContent(),
     new RegExp(`All ${trials.flatMap(t=>t.arms).length} builds passed`))
 
@@ -45,8 +46,13 @@ module.exports = async function agentTrials(page, output) {
   for (const [i,trial] of trials.entries()) {
     const section = page.locator('#trial-'+trial.id)
     await section.locator('summary').click()
-    assert.deepEqual(await section.locator('p').allTextContents(),
-      trial.id==='http-queue'?[trial.workload,trialMethod.scope]:[trial.workload])
+    const context = [trial.workload]
+    if (trial.id==='http-queue') context.push(trialMethod.scope)
+    const setup = await section.locator('p').last().textContent()
+    assert(setup.startsWith('qq '+versions.qq+' at '+trial.qqCommit+'. '))
+    assert(report.includes(trial.task+' '+setup+'\n'))
+    for (const name of trial.rustCrates) assert(setup.includes(name))
+    assert.deepEqual(await section.locator('p').allTextContents(),[...context,setup])
     await effort(section,languages,primary[i])
     await checkRuntime(section,languages,primary[i])
   }
@@ -57,7 +63,6 @@ module.exports = async function agentTrials(page, output) {
   await effort(skill,[...names,'Total'],[...skillRuns,sum(skillRuns)])
   await checkRuntime(skill,names,skillRuns)
 
-  const report = fs.readFileSync(path.join(output,'benchmarks.txt'),'utf8')
   const method = report.split('\njob\t',1)[0]
   assert.match(method,/three tasks.*identical output/)
   assert.match(method,/For reports, .*radix hybrid.*comparison sorts/)
