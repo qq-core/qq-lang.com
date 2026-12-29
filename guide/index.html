@@ -316,34 +316,33 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">print_u</span>(cells[<span class="num">0</span>]+cells[<span class="num">1</span>])</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <code>qq run -t interp example.qq</code>.</p></details></div>
 <h3 id="effects-and-trust">Effects and trust</h3>
-<p>An effect tells you what a function can do. In the next example, <code>print_first</code> declares <code>io</code> because it writes to the terminal.</p>
-<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
- <span class="kw">if</span> values.len&gt;<span class="num">0</span>: <span class="fn">print_u</span>(values[<span class="num">0</span>])
+<p>An effect tells you what a function can do. In the next example, <code>log</code> declares <code>io</code> because it writes to the terminal.</p>
+<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">log</span>(n <span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+ <span class="fn">print_u</span>(n)
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
- values <span class="kw">uint</span>[<span class="num">1</span>]=[<span class="num">42</span>]
- <span class="fn">print_first</span>(values)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+ <span class="fn">log</span>(<span class="num">42</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 10. Follow an effect through a call</figcaption></figure>
-<p>You see <code>42</code>. Calling <code>print_first</code> is enough to require <code>io</code> in <code>main</code> too.</p>
+<p>Save this as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>. You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
+<p>Remove <code>uses io</code> from the first line. Save the file and run <code>qq check example.qq</code>. You get <code>E105</code> because <code>log</code> is public.</p>
+<p>Now put <code>pkg</code> before <code>log</code> on that line. Run <code>qq run -t interp example.qq</code>. You see <code>42</code> again. qq infers effects for <a href="guide/#modules"><code>pkg</code> and file-private functions</a>.</p>
 <div class="folds"><details id="missing-effect"><summary>Can you leave uses io off main?</summary>
 <p>Save this version as <code>example.qq</code> and run <code>qq check example.qq</code>.</p>
-<div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
- <span class="kw">if</span> values.len&gt;<span class="num">0</span>: <span class="fn">print_u</span>(values[<span class="num">0</span>])
+<div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">log</span>(n <span class="kw">uint</span>):
+ <span class="fn">print_u</span>(n)
 
 <span class="fn">main</span>():
- values <span class="kw">uint</span>[<span class="num">1</span>]=[<span class="num">42</span>]
- <span class="fn">print_first</span>(values)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+ <span class="fn">log</span>(<span class="num">42</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
 <p><code>error[E105]: function 'main' performs undeclared effect(s): io</code></p>
-<p>The call to <code>print_first</code> brings its <code>io</code> effect into <code>main</code>. Add <code>uses io</code> to <code>main</code> to declare that effect.</p>
-<div class="clip"><pre tabindex="0"><code><span class="fn">print_first</span>(values <span class="kw">const</span> []<span class="kw">uint</span>) <span class="kw">uses</span> <span class="kw">io</span>:
- <span class="kw">if</span> values.len&gt;<span class="num">0</span>: <span class="fn">print_u</span>(values[<span class="num">0</span>])
+<p>The call to <code>print_u</code> still needs <code>io</code>. qq infers this effect for <code>log</code>. As a public function, <code>main</code> must declare it. Put <code>uses io</code> back on <code>main</code>.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">log</span>(n <span class="kw">uint</span>):
+ <span class="fn">print_u</span>(n)
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
- values <span class="kw">uint</span>[<span class="num">1</span>]=[<span class="num">42</span>]
- <span class="fn">print_first</span>(values)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+ <span class="fn">log</span>(<span class="num">42</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <code>qq run -t interp example.qq</code>.</p></details></div>
-<p>The slice carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="guide/#calling-c">call C</a>. See the <a href="reference/#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
+<p>Each <a href="guide/#disjoint-writes">slice</a> carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="guide/#calling-c">call C</a>. See the <a href="reference/#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 <h3 id="concurrency-and-send-sync">Concurrency and Send/Sync</h3>
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/par
