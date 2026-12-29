@@ -76,7 +76,7 @@ main() uses io: print_u(lib.kib(2))`,
 members = ["demo", "units"]`
 }
 
-const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'modules/distance.qq'}
+const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'distance.qq'}
 const modules = {
   timing: `struct Sample: key str,ms uint
 
@@ -197,9 +197,11 @@ ${listing(modules.main,'Use the timing module from main.qq')}
 <p>Run <code>qq run -t interp ${moduleFiles.main}</code>. You see <code>db</code>. Change 25 to 17 and run it again. This time the program prints nothing.</p>
 <p>Each file is a module. In <code>timing.slow</code>, the part before the dot tells qq to look for <code>timing.qq</code> beside <code>main.qq</code>. You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
 <h3 id="calling-c">Call a C function</h3>
-<p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>${moduleFiles.distance}</code>.</p>
+<p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>${moduleFiles.distance}</code> in your practice folder.</p>
 ${listing(modules.distance,'Call the C library’s abs function')}
-<p>Run <code>qq run -t native ${moduleFiles.distance}</code>. You see <code>17</code>. The interpreter can’t run this C call.</p>
+<p>Run this command in the same folder.</p>
+<pre><code>qq run -t native ${moduleFiles.distance}</code></pre>
+<p>The program prints <code>17</code>. We use <code>-t native</code> because the interpreter can’t run this C call.</p>
 <p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
 ${exercise('external-call',challenges['external-call'])}
 <p><strong>Rule.</strong> Before you use <code>trust</code>, check that the declaration matches the C function and that the argument meets its requirements. Keep the block as small as you can.</p>
