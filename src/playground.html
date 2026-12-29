@@ -1,18 +1,18 @@
 <section class="wrap play" id="play" <!--panel-->>
-  <div class="choose" role="group" aria-label="Choose an example">
+  <div class="choose">
     <!--heading-->
-    <div class="samples">
+    <p class="preview">The editor needs JavaScript. <a href="tour.html">See how qq extracts links from HTML</a> or <a href="learn.html">try qq locally</a>.</p>
+    <div class="samples" role="group" aria-label="Choose an example">
       <!--examples-->
       <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><!--gamepad--> Dead Shift</button>
     </div>
   </div>
   <qq-game id="shift" role="region" tabindex="-1" aria-label="Dead Shift playground" hidden></qq-game>
-  <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="tour.html">read the program</a> or <a href="learn.html">run it locally</a>.</p></noscript>
   <div class="pad">
     <div class="codearea">
       <div class="tools">
         <strong id="programName">links.qq</strong>
-        <span class="hint" id="source-hint">Loading editor…</span>
+        <span class="hint" id="source-hint">Read only</span>
         <button id="reset" title="Restore this example and its input"><!--reset--> Reset</button>
         <button id="copy-code" class="icon" title="Copy qq source" aria-label="Copy qq source"><!--copy--></button>
       </div>
@@ -29,6 +29,7 @@
     <!--compare-->
     <div class="reading" <!--comparison-->>
       <div class="tools">
+        <span class="preview">Python style</span>
         <span class="read-label">
           <span class="hint">Read as</span>
           <span id="read-status" role="status" data-message="Updating…"></span>

@@ -3,6 +3,9 @@
 .tools,.choose,.samples,.below,#reset,#open-game{display:flex;align-items:center}
 .choose{position:relative;gap:clamp(16px,2vw,30px);padding-bottom:13px}
 .choose :is(h1,h2){flex-shrink:0}
+.choose p{grid-column:1/-1}
+.play:has(#source[readonly]) :is(.samples,.tools button,.execution,.styles,.read-label){display:none}
+.play:not(:has(#source[readonly])) .preview:not(:focus-within){display:none}
 .samples{flex:1;flex-wrap:wrap;gap:5px}
 .samples button{min-height:36px;border-radius:var(--round);padding:5px 15px;color:var(--accent);font-weight:500}
 .samples button:hover{background:var(--tint)}
@@ -82,7 +85,8 @@ qq-game[aria-busy=true]{min-height:370px;border:var(--rule1);background:var(--pa
 }
 @media(max-width:999px){#status{font-size:13px}}
 @media(max-width:760px){
-  .terminal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(53px,auto)}
+  .terminal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+  .execution{min-height:53px}
   .terminal label{grid-area:1/1}
   .result{grid-area:2/1;border-left:0;border-top:var(--rule1)}
   .terminal strong{background:none;min-height:35px;padding:7px var(--side) 0;border-bottom:0}

@@ -491,7 +491,7 @@ document.addEventListener('keydown',e=>{
     if(!game.hidden && game.collapseSource?.())return
     if(expanded())expand(false)
   }
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&play.contains(e.target)){
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&play.contains(e.target)&&!e.target.closest('a[href]')){
     e.preventDefault()
     if(e.repeat)return
     if(game.hidden)run()

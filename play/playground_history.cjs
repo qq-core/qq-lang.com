@@ -203,10 +203,19 @@ async function checkStartup(browser, origin) {
     await page.goto(origin+'/play/', {waitUntil:'commit'})
     assert.equal(await source.isEditable(), false)
     assert.equal(await input.isEditable(), false)
+    const play = page.locator('#play')
+    assert.equal(await play.getByRole('button').count(), 0)
+    const tour = play.getByRole('link',{name:/extracts links/})
+    await tour.focus()
     start()
     await page.waitForLoadState('domcontentloaded')
     assert.equal(await source.isEditable(), true)
     assert.equal(await input.isEditable(), true)
+    assert(await tour.evaluate(link=>link===document.activeElement))
+    assert(await tour.evaluate(link=>['ctrlKey','metaKey'].every(key=>
+      link.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',[key]:true,bubbles:true,cancelable:true})))))
+    await play.getByRole('button',{name:/^Run/}).focus()
+    assert.equal(await tour.count(), 0)
   } finally { start(); await page.close() }
 }
 
