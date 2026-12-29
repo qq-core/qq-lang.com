@@ -1,6 +1,9 @@
 <section class="wrap safety" id="how" <!--panel-->>
 <<!--heading--> id="memory">Who gets seat 1A?</<!--heading-->>
-<!--tradeoffs--><p>If Pip takes Cocoa’s seat, can the printer still use the name it borrowed?</p>
+<aside class="ownership" aria-label="Borrowing a booking">
+  <p><code>&amp;seat</code> borrows the booking. You don’t write a lifetime annotation.</p>
+  <!--tradeoffs--></aside>
+<p>If Pip takes Cocoa’s seat, can the printer still use the name it borrowed?</p>
 <div class="pad" data-result="keep">
 <div class="ticket-code">
 <div class="tools"><code>main.qq</code><button id="copy-ferry" class="icon" aria-label="Copy ticket printer code" title="Copy main.qq" hidden><!--copy--></button>
@@ -28,7 +31,7 @@
 <div class="borrow">
   <div class="reason">
     <<!--subheading--> id="graph-title">How qq checks memory</<!--subheading-->>
-    <p><code>&amp;seat</code> borrows the booking. You don’t write a lifetime annotation. qq checks each path from that borrow to the last read through <code>name</code>.</p>
+    <p>qq checks each path from <code>&amp;seat</code> to the last read through <code>name</code>.</p>
     <p>Suppose Pip takes the seat. If that branch returns before <code>*name</code>, only Cocoa’s branch reaches the read. The borrow is still valid there.</p>
     <p>See <a href="guide.html#move-and-cleanup">Move and cleanup</a> to follow a buffer when you hand it to another function.</p>
   </div>
