@@ -408,6 +408,7 @@ async function main() {
   const shell = (id,title,label='',code='') => template('shell.html',{id,title,label,code,copy:icons.copy})
   const commands = shell('commands','install commands')
   const setup = template('setup.html',{number,commands})
+  const commandHint = '<span class="setup-note" hidden>In the docs, replace <code>qq</code> at the start of a command with <code id="guide-command"></code>.</span>'
   const starter = shell('starter','first program commands','Terminal',
     'qq init hello\ncd hello\nqq t -t interp\nqq run -t interp -- hello')
   const highlight = require('./src/highlight.js')
@@ -431,7 +432,7 @@ async function main() {
   page('safety','Memory safety · qq','memory-page',ticket(false)+
     '<div class="wrap next-read"><a href="learn.html">Back to Learn</a> · <a href="guide.html#ownership-and-effects">Ownership and effects</a></div>',
     ['highlight','runtime','ticket'])
-  page('learn','Get started with qq','first-visit',template('learn.html',{...icons,agent,setup,starter}),['install','prompt'],'welcome')
+  page('learn','Get started with qq','first-visit',template('learn.html',{...icons,agent,setup,starter,commandHint}),['install','prompt'],'welcome')
   const packages = files.map(([os,cpu,file])=>[os,cpu,`${assets}/qq-${version}-${file}`])
   packages.push(['VS Code','Extension',`${assets}/qq-${version}.vsix`])
   const transfers = Object.entries(Object.groupBy(packages,([os])=>os)).map(([os,items])=>{
@@ -452,7 +453,7 @@ async function main() {
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
-      ...icons,sample:highlight(p.source), version,number,repo,setup,downloads,checksums,vsix,
+      ...icons,sample:highlight(p.source), version,number,repo,setup,commandHint,downloads,checksums,vsix,
       library:highlight(packageExample.library),app:highlight(packageExample.app),workspace:html(packageExample.workspace),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',
       agentFiles,borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''

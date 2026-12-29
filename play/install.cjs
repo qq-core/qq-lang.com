@@ -62,6 +62,10 @@ module.exports = async function install(page) {
   const learn = new URL('learn.html#first',file)
   const program = page.getByRole('link',{name:'run your first program',exact:true})
   assert.equal(await page.locator('#starter').count(),0)
+  const qq = '& "$HOME\\.qq\\bin\\qq.exe"'
+  const hint = page.locator('#guide-command')
+  assert(await hint.isVisible())
+  assert.equal(await hint.textContent(),qq)
   await Promise.all([
     page.waitForURL(url=>url.pathname===learn.pathname && url.hash===learn.hash),
     program.press('Enter')
@@ -69,9 +73,8 @@ module.exports = async function install(page) {
   assert(await page.locator('#ci').isChecked())
   assert.equal(await page.locator('[data-os=windows]').getAttribute('aria-pressed'),'true')
   const starter = await page.textContent('#starter')
-  const qq = '& "$HOME\\.qq\\bin\\qq.exe"'
   assert.equal(starter,[qq+' init hello','Set-Location hello',qq+' t -t interp',qq+' run -t interp -- hello'].join('\n'))
-  assert.equal(await page.textContent('#guide-command'),qq)
+  assert.equal(await hint.textContent(),qq)
   await page.locator('#first a[href="guide.html#write-and-test-a-program"]').press('Enter')
   await page.locator('#write-and-test-a-program:target').waitFor()
   await page.goBack()
