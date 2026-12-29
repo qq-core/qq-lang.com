@@ -165,13 +165,16 @@ function profileAvailable(has,root,qq) {
 }
 
 function profileGuide(repo,version) {
-  return fold('profile','Profile a program',`<p>On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples CPU time. Use a CPU-heavy run to collect samples. Replace <code>app.qq</code> with your entry file. Put its arguments after <code>--</code>.</p>
-${cmd(`out=$(mktemp -d)
-qq profile --save "$out/run.json" app.qq &amp;&amp;
-qq profile --report "$out/run.json" --folded "$out/stacks.folded" &amp;&amp;
-cat "$out/stacks.folded"`)}
-<p>The profiler runs your program once. A run that ends before the first sample leaves no capture to open.</p>
-<p>Paste <code>stacks.folded</code> into the <a href="flame.html">flame graph</a>. It accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
+  return fold('profile','Profile a program',`<p>Where does your program spend CPU time? On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples one run. Choose a program that keeps the CPU busy. Replace <code>app.qq</code> with your entry file. If it takes arguments, put <code>--</code> and the arguments just after the filename.</p>
+${cmd(String.raw`out=$(mktemp -d) &amp;&amp;
+qq profile \
+  --save "$out/run.json" \
+  --folded "$out/cpu.folded" \
+  app.qq &gt;"$out/report" &amp;&amp;
+cat "$out/cpu.folded"`)}
+<p>Paste the printed lines into the <a href="flame.html">flame graph</a>. Each line shows a stack of calls and a sample count. Read the summary with <code>cat "$out/report"</code>. The capture in <code>run.json</code> lets you compare runs.</p>
+<p>If your program finishes before the first sample, there’s no capture. Try a larger input.</p>
+<p>The graph accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 

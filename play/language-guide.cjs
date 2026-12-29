@@ -119,6 +119,17 @@ async function inspectExerciseHistory(page,route,topic) {
   assert.deepEqual(await open(),['vendor-drift'],'Forward restores the package question')
 }
 
+async function inspectExamples(article) {
+  for (const question of await article.locator('.folds details').all()) {
+    if (!await question.evaluate(d=>d.open)) await question.locator('summary').press('Enter')
+  }
+  const clipped = await article.locator('pre').evaluateAll(async blocks=>{
+    await document.fonts.ready
+    return blocks.filter(p=>!p.clientWidth || p.scrollWidth>p.clientWidth).map(p=>p.textContent)
+  })
+  assert.deepEqual(clipped,[],'Examples should fit beside Copy')
+}
+
 async function inspect(browser,origin) {
   const route = name => origin ? origin+'/'+name+'/' : file(name)
   const guide = route('guide')
@@ -135,6 +146,15 @@ async function inspect(browser,origin) {
     await inspectTaskSearch(page,route)
     await inspectLookup(page,route)
     await page.goto(route('docs'))
+    await inspectExamples(article)
+    await article.locator('#lookup').getByRole('button',{name:'Copy code'}).last().press('Enter')
+    await page.waitForFunction(()=>window.copied==='qq doc std/bufio.Reader.read_line')
+    const profile = article.locator('#profile')
+    if (await profile.count()) {
+      await profile.getByRole('button',{name:'Copy code'}).press('Enter')
+      assert.match(await page.evaluate(()=>window.copied),/\$\(mktemp -d\) &&\nqq profile /,
+        'Only start profiling if the temporary directory was created')
+    }
     for (const [label,fragment] of [['Optionals and typed errors','optionals-and-errors'],['Modules and C calls','modules-and-c']]) {
       const link = article.getByRole('link',{name:label,exact:true})
       await Promise.all([page.waitForURL(guide+'#'+fragment),link.press('Enter')])
@@ -188,14 +208,7 @@ async function inspect(browser,origin) {
         await page.waitForFunction(text=>window.copied===text,code)
       }
     }
-    for (const question of await article.locator('.folds details').all()) {
-      if (!await question.evaluate(d=>d.open)) await question.locator('summary').press('Enter')
-    }
-    const clipped = await article.locator('pre').evaluateAll(async blocks=>{
-      await document.fonts.ready
-      return blocks.filter(p=>!p.clientWidth || p.scrollWidth>p.clientWidth).map(p=>p.textContent)
-    })
-    assert.deepEqual(clipped,[],'Guide examples should fit beside Copy')
+    await inspectExamples(article)
     const cells = article.getByRole('table').getByRole('rowheader')
     assert(await cells.count()>0)
     const fits = await article.evaluate(body=>document.documentElement.scrollWidth<=innerWidth &&

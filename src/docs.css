@@ -62,6 +62,8 @@
 .clip{display:flex;align-items:flex-start;gap:6px;border:var(--rule1);border-radius:var(--round);background:var(--paper)}
 .clip pre{margin:0;overflow:auto;tab-size:4;padding:14px 0 14px 16px;flex:1;font:15px/1.55 var(--mono)}
 .clip pre code{font:inherit}
+.clip .command{white-space:pre-wrap}
+.clip .command span{white-space:pre}
 .clip button{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:3px;color:var(--soft);border-radius:var(--round)}
 .clip button:hover{background:var(--tint);color:var(--accent)}
 .clip :focus-visible{outline-offset:-2px}
