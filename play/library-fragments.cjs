@@ -14,11 +14,27 @@ async function settled(page) {
   })
 }
 
+function entry(page) {
+  return page.locator('[id="'+id+'"]')
+}
+
 async function entryInView(page) {
-  return page.locator('[id="'+id+'"]').evaluate(row => {
+  return entry(page).evaluate(row => {
     const {top} = row.getBoundingClientRect()
     return row.closest('details').open && top >= 0 && top < innerHeight
   })
+}
+
+async function entryTop(page) {
+  return entry(page).evaluate(row => row.getBoundingClientRect().top)
+}
+
+async function scrollEntry(page,distance) {
+  const start = await page.evaluate(() => scrollY)
+  await page.mouse.move(230,420)
+  await page.mouse.wheel(0,distance)
+  await page.waitForFunction(y => Math.abs(scrollY-y) <= 1,start+distance)
+  return entryTop(page)
 }
 
 async function fieldInView(filter) {
@@ -36,6 +52,7 @@ async function delayedRail(browser, url, intent) {
   let release
   const pending = new Promise(resolve => { release = resolve })
   const filter = page.locator('#filter')
+  const distance = intent === 'down' ? 180 : intent === 'up' ? -180 : 0
   const firstLink = page.locator('.chapters a').first()
   try {
     // Make the late disclosure change repeatable without the browser's scroll anchoring.
@@ -46,15 +63,14 @@ async function delayedRail(browser, url, intent) {
     await page.route(docs,async route => { await pending; await route.continue() })
     await page.goto(url,{waitUntil:'domcontentloaded'})
     assert(await page.locator('.chapters[open]').count(),'Browse docs has yet to close')
-    const start = await page.evaluate(() => scrollY)
     if (!clearing && !usingRail) {
-      assert(await page.locator('[id="'+id+'"]').isVisible(),'The initial scroll opens the entry')
-      assert(start > 0,'The initial link scrolls the page')
+      assert(await entry(page).isVisible(),'The initial scroll opens the entry')
+      assert(await page.evaluate(() => scrollY > 0),'The initial link scrolls the page')
     }
-    if (intent === 'scroll') {
-      await page.mouse.move(230,420)
-      await page.mouse.wheel(0,180)
-      await page.waitForFunction(y => scrollY > y + 40,start)
+    let before
+    if (distance) {
+      await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())))
+      before = await scrollEntry(page,distance)
     } else if (intent === 'search') {
       await filter.fill(query)
     } else if (clearing) {
@@ -73,9 +89,10 @@ async function delayedRail(browser, url, intent) {
     release()
     await settled(page)
     assert.equal(await page.locator('.chapters[open]').count(),Number(usingRail))
-    if (intent === 'scroll') {
+    if (distance) {
       assert.equal(page.url(),url)
-      assert(await page.evaluate(y => scrollY > y + 40,start),'Keep the reader beyond the entry')
+      // The menu can move the text even when scrollY stays the same.
+      assert(Math.abs(await entryTop(page)-before) <= 1,'Closing Browse docs moved the reader')
     } else if (intent === 'search') {
       const current = new URL(page.url())
       assert.equal(current.hash,'')
@@ -100,7 +117,7 @@ async function delayedRail(browser, url, intent) {
 
 module.exports = async (browser, origin) => {
   const hosted = origin+'/library/#'+id
-  for (const intent of ['follow','scroll','search']) await delayedRail(browser,hosted,intent)
+  for (const intent of ['follow','down','up','search']) await delayedRail(browser,hosted,intent)
   for (const route of ['/library/','/offline/library.html']) {
     for (const intent of ['clear','clear-and-scroll','use-rail']) await delayedRail(browser,origin+route,intent)
   }
@@ -111,6 +128,14 @@ module.exports = async (browser, origin) => {
     await settled(page)
     assert.equal(page.url(),offline)
     assert(await entryInView(page),'The downloaded library opens at the entry')
+    await page.goto(hosted)
+    await settled(page)
+    const before = await scrollEntry(page,260)
+    await page.goto(origin+'/docs/')
+    await page.goBack()
+    await settled(page)
+    assert.equal(page.url(),hosted)
+    assert(Math.abs(await entryTop(page)-before) <= 1,'Back lost the reading position')
   } finally { await page.close() }
   console.log('SITE_LIBRARY_FRAGMENT_OK visible deep links preserve deliberate scroll and search')
 }
