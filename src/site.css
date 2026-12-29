@@ -34,7 +34,7 @@ svg,img{vertical-align:middle;flex-shrink:0}
 svg.fill{fill:currentColor;stroke:none}
 h1,h2,h3{line-height:1.15;color:var(--heading);font-weight:640;letter-spacing:-.035em;text-wrap:balance}
 h1{font-size:clamp(32px,3.55vw,48px);overflow-wrap:anywhere}
-h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.022em}
+h2,.choose h1{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.022em}
 h3{font-size:22px}
 .wrap{width:min(1190px,100% - 2 * var(--pad));margin-inline:auto}
 .wrap>*{min-width:0}

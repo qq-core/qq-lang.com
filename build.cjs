@@ -211,7 +211,7 @@ function page(slug, title, cls, body, scripts, style='home') {
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="${style}.css">
 </head>
-<body class="${cls}"><a class="skip" href="#main">Skip to content</a>${slug==='learn' ? headerWithCurrent('learn','page') : header}
+<body class="${cls}">${slug==='learn' ? headerWithCurrent('learn','page') : header}
 <main id="main" tabindex="-1">${body}</main>
 ${footer}${tags ? clipboard : ''}
 ${tags}</body></html>`)
@@ -417,6 +417,7 @@ async function main() {
   const playground = home => template('playground.html', {
     ...icons,examples:buttons.join(''),first:html(p.source),input:html(p.input),output:html(p.output),
     reading:html(p.views[0].text),
+    heading:home?'<h2>Try qq</h2>':'<h1>Try qq</h1>',
     panel:home?'hidden role="tabpanel" aria-labelledby="tab-try"':'aria-label="qq playground"',
     comparison:home?'id="comparison"':'',
     compare:home?'<button id="compare" aria-expanded="false" aria-controls="comparison">Read as Python, JS or Go</button>':''

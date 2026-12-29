@@ -57,6 +57,7 @@ ${rows.join('\n')}
   _: ""
 `)
 
+    const demoScript = readFileSync(here('../src/demos.js'), 'utf8')
     function demo(file, source, title, link, release = false) {
       const wasm = compile(repo, qq, stage, file, source, release)
       const asset = name => readFileSync(join(stage, file, name), 'utf8')
@@ -67,8 +68,9 @@ ${rows.join('\n')}
         .replace(/<style>[\s\S]*?<\/style>/, '<meta name="theme-color" content="#fffaf0"><script src="site.js"></script><link rel="stylesheet" href="site.css">')
         .replace('</head>', '<link rel="stylesheet" href="demos.css"></head>')
         .replace('<body>', () => `<body class="example-app ${file==='graph'?'flame':file}-app">${header}
-          <div class="back"><a href="examples.html">${arrow} Examples</a>${capture}<a href="${link}">Build instructions ${arrow}</a></div>`)
-        .replace('<script type="module" src="./qq_web.js">', () => '<script type="module">' + runtime)
+          <div class="back"><a href="examples.html">${arrow} Examples</a>${capture}<a href="${link}">Build instructions ${arrow}</a></div>
+          <main id="main" tabindex="-1"><h1>${title}</h1><p>This example needs JavaScript and WebAssembly.</p></main>`)
+        .replace('<script type="module" src="./qq_web.js">', () => '<script type="module">' + runtime + '\n' + demoScript)
       if (!page.includes('data:application/wasm')) throw Error('Cannot inline the generated WebAssembly module.')
       if (runtime.includes('./app.wasm')) throw Error('Cannot inline every generated WebAssembly URL.')
       return page

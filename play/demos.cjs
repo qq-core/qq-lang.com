@@ -326,7 +326,12 @@ async function checkSections(page, sitemap) {
           if ([...label.childNodes].some(n=>n.nodeType===Node.TEXT_NODE && n.data.trim()))
             throw Error(path+' needs one wrapper around the whole label: '+label.textContent)
         }
-        const base = new URL(doc.querySelector('base')?.getAttribute('href')||'',new URL(path,location.origin))
+        const pageUrl = new URL(path,location.origin)
+        const base = new URL(doc.querySelector('base')?.getAttribute('href')||'',pageUrl)
+        const skip = doc.querySelector('body > a.skip:first-child')
+        if (!skip || new URL(skip.getAttribute('href'),base).href!==pageUrl.href+'#main')
+          throw Error(path+' needs a way past its own navigation')
+        if (doc.querySelectorAll('main h1').length!==1) throw Error(path+' needs one page heading')
         for (const a of doc.links) {
           const href = a.getAttribute('href')
           const url = new URL(href,base)
@@ -338,6 +343,36 @@ async function checkSections(page, sitemap) {
     return missing
   },[routes,offline.map(name=>'/offline/'+name)])
   assert.deepEqual(missing,[])
+}
+
+async function exampleEntry(browser,origin) {
+  const page = await browser.newPage()
+  try {
+    await page.addInitScript(()=>{
+      const load = window.fetch
+      const gate = new Promise(resolve=>window.startDemo=resolve)
+      window.fetch = async (...args)=>{
+        if (String(args[0]).startsWith('data:application/wasm')) await gate
+        return load(...args)
+      }
+    })
+    const url = origin+'/ui/?test=keyboard'
+    await page.goto(url)
+    await page.keyboard.press('Tab')
+    assert.equal(await page.locator(':focus').textContent(),'Skip to content')
+    await page.keyboard.press('Enter')
+    const main = page.getByRole('main')
+    const focused = () => main.evaluate(node=>node===document.activeElement)
+    assert(await focused())
+    assert.equal(await page.locator('#ui').count(),0)
+    await page.evaluate(()=>startDemo())
+    await main.locator('#ui').waitFor()
+    assert(await focused())
+    assert.equal(await main.getByRole('heading',{level:1}).count(),1)
+    await page.locator('.skip').press('Enter')
+    assert(await focused())
+    assert.equal(page.url(),url)
+  } finally { await page.close() }
 }
 
 async function main() {
@@ -356,6 +391,7 @@ async function main() {
     await require('./diagnostic_position.cjs')(browser,origin)
     await require('./input_limits.cjs')(browser,origin)
     await navigation(browser,origin)
+    await exampleEntry(browser,origin)
     await flame(browser,origin)
     await gameDownload(browser,root)
     await require('./game_first_frame.cjs')(browser,origin)

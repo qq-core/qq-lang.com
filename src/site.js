@@ -23,9 +23,11 @@ function decodeBytes(s) {
   refresh()
   system.addEventListener('change', refresh)
   document.addEventListener('DOMContentLoaded', () => {
-    const skip = document.querySelector('.skip'), main = document.getElementById('main')
-    if (skip && main) skip.onclick = event => {
+    const skip = document.querySelector('.skip')
+    if (skip) skip.onclick = event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const main = document.getElementById('main')
+      if (!main) return
       event.preventDefault()
       main.focus({preventScroll:true})
       main.scrollIntoView()

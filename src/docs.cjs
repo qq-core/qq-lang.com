@@ -79,7 +79,7 @@ function render(pages, options) {
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>${html(name)}${/\bqq\b/.test(name)?'':' · qq'}</title>
 <link rel="icon" href="qq.svg" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css">${styles}</head>
-<body><a class="skip" href="#main">Skip to content</a>${nav}
+<body>${nav}
 <main class="wrap docs${wide.has(slug)?' wide':''} ${slug}-page${benchmarks?' measures':''}">
 ${navigation(slug,body)}
 <article id="main" tabindex="-1">${body}</article>
