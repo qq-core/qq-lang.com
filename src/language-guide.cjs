@@ -76,6 +76,7 @@ main() uses io: print_u(lib.kib(2))`,
 members = ["demo", "units"]`
 }
 
+const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'modules/distance.qq'}
 const modules = {
   timing: `struct Sample: key str,ms uint
 
@@ -116,7 +117,7 @@ const challenges = {
     repair:showTime
   },
   'external-call': {
-    file:'distance.qq',target:'native',
+    file:moduleFiles.distance,target:'native',
     question:'What happens if you call abs without trust?',
     source:modules.distance.replace('trust { abs(-17) }','abs(-17)'),
     error:"error[E105]: function 'main' performs undeclared effect(s): mem",
@@ -189,16 +190,16 @@ function coverageExercise() {
 function toolsGuide(listing,coverage) {
   return `<h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
-<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. In <code>modules</code>, save the type and the rule as <code>timing.qq</code>.</p>
+<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <code>${moduleFiles.timing}</code>.</p>
 ${listing(modules.timing,'Define Sample and slow in timing.qq')}
-<p>Save the caller as <code>main.qq</code> in the same folder.</p>
+<p>Save the caller as <code>${moduleFiles.main}</code>.</p>
 ${listing(modules.main,'Use the timing module from main.qq')}
-<p>Run <code>qq run -t interp main.qq</code>. You see <code>db</code>. Change 25 to 17 and run it again. This time the program prints nothing.</p>
-<p>Each file is a module. In <code>timing.slow</code>, the part before the dot tells qq to look in <code>timing.qq</code>. You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
+<p>Run <code>qq run -t interp ${moduleFiles.main}</code>. You see <code>db</code>. Change 25 to 17 and run it again. This time the program prints nothing.</p>
+<p>Each file is a module. In <code>timing.slow</code>, the part before the dot tells qq to look for <code>timing.qq</code> beside <code>main.qq</code>. You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
 <h3 id="calling-c">Call a C function</h3>
-<p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>distance.qq</code> in the <code>modules</code> folder.</p>
+<p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>${moduleFiles.distance}</code>.</p>
 ${listing(modules.distance,'Call the C library’s abs function')}
-<p>Run <code>qq run -t native distance.qq</code>. You see <code>17</code>. The interpreter can’t run this C call.</p>
+<p>Run <code>qq run -t native ${moduleFiles.distance}</code>. You see <code>17</code>. The interpreter can’t run this C call.</p>
 <p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
 ${exercise('external-call',challenges['external-call'])}
 <p><strong>Rule.</strong> Before you use <code>trust</code>, check that the declaration matches the C function and that the argument meets its requirements. Keep the block as small as you can.</p>
@@ -211,7 +212,7 @@ ${table('Choose a reader','Task','Function',[
 ])}
 <p>When you don’t know the name of a function, <a href="docs.html#lookup">search by task</a>.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
-<p>Return to your practice folder with <code>sample.qq</code>. Suppose you want to change <code>parse</code>. Start by finding its callers.</p>
+<p>Suppose you want to change <code>parse</code> in <code>sample.qq</code>. Start by finding its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[
   ['Where is the function used?','<code>qq refs parse sample.qq</code>'],
   ['Which input does the result borrow from?','<code>qq ownership parse --json sample.qq</code>'],
@@ -225,4 +226,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listings,table,exercise,examples,modules,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}
+module.exports = {listings,table,exercise,examples,modules,moduleFiles,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}

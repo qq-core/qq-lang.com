@@ -6,13 +6,12 @@ const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage} = require('../src/guides.cjs')
 const {samples,changes} = require('../src/ownership-guide.cjs')
-const {examples,modules,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
 const sample = examples.parser+'\n\n'+examples.tests
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
-const moduleDir = path.join(temp,'modules')
 const qq = path.resolve(compiler)
 const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
@@ -38,14 +37,14 @@ function put(file,text,cwd=temp) {
   fs.writeFileSync(path.join(cwd,file),text+'\n')
   return file
 }
-function expectOutput(name,file,source,output,target='interp',cwd=temp) {
-  put(file,source,cwd)
-  success(['check',file],cwd)
+function expectOutput(name,file,source,output,target='interp') {
+  put(file,source)
+  success(['check',file])
   if (target==='native' && !native) {
     console.log(name+' checked only. Running the C example needs x86-64 Linux and Clang.')
     return
   }
-  assert.equal(success(['run','-t',target,file],cwd).trimEnd(),output,name)
+  assert.equal(success(['run','-t',target,file]).trimEnd(),output,name)
   console.log(name+' passed on '+target)
 }
 function expectTests(file,source,count,failure) {
@@ -75,12 +74,12 @@ function expectPacket() {
   success(['check','--warn-leaks','--dead','frame.qq'])
   success(['test','-t','interp','--strict-borrows','frame.qq'])
 }
-function expectChallenge(name,{file='example.qq',source,error,repair,target},cwd=temp) {
-  const check = call(['check',put(file,source,cwd)],cwd)
+function expectChallenge(name,{file='example.qq',source,error,repair,target}) {
+  const check = call(['check',put(file,source)])
   assert.equal(check.status,1,check.stderr)
   assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
   console.log(name+' rejected with '+error)
-  expectOutput(name+'-repair',file,repair,repairOutputs[name],target,cwd)
+  expectOutput(name+'-repair',file,repair,repairOutputs[name],target)
 }
 function expectVendorRefresh(root,app,locked) {
   const vendor = ['vendor']
@@ -203,12 +202,12 @@ try {
   assert(preview.stdout.includes(fix),preview.stdout)
   expectOutput('cleanup preview','example.qq',missing.replace(/^show\(.*$/m,fix),outputs.move)
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
-  fs.mkdirSync(moduleDir)
-  put('timing.qq',modules.timing,moduleDir)
-  expectOutput('sibling module','main.qq',modules.main,'db','interp',moduleDir)
-  expectOutput('fast sibling module','main.qq',modules.main.replace('ms=25','ms=17'),'','interp',moduleDir)
-  expectOutput('C call','distance.qq',modules.distance,'17','native',moduleDir)
-  expectChallenge('external-call',challenges['external-call'],moduleDir)
+  fs.mkdirSync(path.join(temp,'modules'))
+  put(moduleFiles.timing,modules.timing)
+  expectOutput('sibling module',moduleFiles.main,modules.main,'db')
+  expectOutput('fast sibling module',moduleFiles.main,modules.main.replace('ms=25','ms=17'),'')
+  expectOutput('C call',moduleFiles.distance,modules.distance,'17','native')
+  expectChallenge('external-call',challenges['external-call'])
   assert.match(success(['doc','std/str.split_once']),/Signature: split_once\b/)
   const refs = success(['refs','parse','sample.qq'])
   assert.match(refs,/sample\.qq:\d+ \(main\):.*parse\(/)

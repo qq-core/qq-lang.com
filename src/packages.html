@@ -14,21 +14,26 @@ cd ../demo
 qq add ../units --dry-run --json
 qq add ../units</pre>
 <h2 id="import">Import the library</h2>
-<p>Replace <code>demo/src/main.qq</code> with this program. The first part of the import is the package name. The second is the module in its <code>src</code> directory.</p>
+<p>You’re now in <code>demo</code>. Replace <code>src/main.qq</code> with this program. In <code>units/lib</code>, <code>units</code> names the package and <code>lib</code> names the module in its <code>src</code> directory.</p>
 <pre><code><!--app--></code></pre>
-<p>From <code>demo</code>, run <code>qq run -t interp</code>. It prints <code>2048</code>. To see the exports of the locked version, run <code>qq info units --json</code>.</p>
+<p>Run <code>qq run -t interp</code>. It prints <code>2048</code>. To see what the library exports, run <code>qq info units --json</code>.</p>
 <p>Each time you run the app, qq reads the library at the path in <code>qq.toml</code>. The hash in <code>qq.lock</code> records the library’s contents when you added it.</p>
-<p>In <a href="editor.html">VS Code</a>, Go to Definition on <code>lib.kib</code> opens <code>units/src/lib.qq</code>.</p>
+<p>In <a href="editor.html">VS Code</a>, Go to Definition on <code>lib.kib</code> opens <code>../units/src/lib.qq</code>.</p>
 <div class="folds"><details id="local-edits"><summary>Why does the app run when the lockfile check fails?</summary>
-<p>Rename <code>kib</code> to <code>kib_to_bytes</code> in the function, its test and the call in <code>demo/src/main.qq</code>. From <code>demo</code>, try both commands.</p>
+<p>In <code>../units/src/lib.qq</code>, rename <code>kib</code> to <code>kib_to_bytes</code> in the function and its test. Update the call in <code>src/main.qq</code> too. From <code>demo</code>, try both commands.</p>
 <pre>qq run -t interp
 qq sync --locked</pre>
 <p>The app uses your new function and still prints <code>2048</code>. The second command reports <code>drift:units</code> because the library’s contents no longer match the recorded hash.</p>
-<p>Run <code>qq t -t interp</code> in <code>units</code>. If the test passes, return to <code>demo</code> and run <code>qq add ../units</code> to update the lockfile. If you keep <code>vendor/units</code> beside the lockfile, <a href="#vendor-drift">update that copy too</a>. Now <code>qq sync --locked</code> passes and <code>qq info units --json</code> lists <code>lib.kib_to_bytes</code>.</p>
+<p>Test the library again. If the test passes, return to the app and update its lockfile.</p>
+<pre>cd ../units
+qq t -t interp
+cd ../demo
+qq add ../units</pre>
+<p>If you keep <code>vendor/units</code> beside the lockfile, <a href="#vendor-drift">update that copy too</a>. Now <code>qq sync --locked</code> passes and <code>qq info units --json</code> lists <code>lib.kib_to_bytes</code>.</p>
 </details></div>
 <h2 id="permissions">Review dependency permissions</h2>
 <p>The conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code>, <code>extern</code> or <code>mmio</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
-<p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>demo/qq.toml</code> and repeat the preview.</p>
+<p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>qq.toml</code> in <code>demo</code> and repeat the preview.</p>
 <pre><code>[allow-unsafe]
 units = ["trust"]</code></pre>
 <p>Each name needs its own grant, including aliases and transitive dependencies. A library can’t grant itself permission. <code>--allow-effects</code> can restrict the result further. See the <a href="reference.html#ecosystem--package-manager">package rules</a>.</p>
@@ -40,7 +45,8 @@ units = ["trust"]</code></pre>
 <pre>qq add github.com/OWNER/units@COMMIT</pre>
 <p>The preview may fill the cache. Only the second command changes your project. The import stays the same. You can also use <code>gitlab.com</code>, <code>codeberg.org</code> or <code>git:URL#REV</code>. Use <code>--as units</code> if the repository has a different name.</p>
 <h2 id="sync">Reproduce a build</h2>
-<p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. The lock records the exact Git commit and the source tree’s SHA-256. Run <code>qq cache dir</code> to find the shared cache. It defaults to <code>~/.qq/pkg</code>. Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
+<p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. For a Git dependency, the lockfile records the exact commit and the source tree’s SHA-256. For a local dependency, keep the source at the path in <code>qq.toml</code>. In our example, copy <code>units</code> alongside <code>demo</code>.</p>
+<p>Run <code>qq cache dir</code> to find the shared cache. It defaults to <code>~/.qq/pkg</code>. Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
 <table>
   <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
   <tbody>
@@ -68,7 +74,8 @@ qq sync --locked</pre>
 <pre>qq sync
 qq test --workspace -t interp</pre>
 <p>The test runner checks both packages. You’ll see one passing test, <code>two kibibytes</code>. Only the library defines a test.</p>
-<p><code>qq sync</code> writes <code>qq.lock</code> in the workspace root. If you <a href="#local-edits">edit the library</a> and run <code>qq add ../units</code> from <code>demo</code>, check the diff in that root lockfile. The old <code>demo/qq.lock</code> stays unchanged.</p>
+<p><code>qq sync</code> writes <code>qq.lock</code> in the workspace root. To see which lockfile changes, rename <code>kib</code> to <code>kib_to_bytes</code> in <code>units/src/lib.qq</code> and <code>demo/src/main.qq</code>, including the test. If you <a href="#local-edits">already made that change</a>, rename it back in both files.</p>
+<p>Run <code>qq add ../units</code> from <code>demo</code>. Only the workspace lockfile changes. The old <code>demo/qq.lock</code> stays the same.</p>
 <h2 id="native-links">Link native code</h2>
 <p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. For the SQLite example, download <strong>Source code</strong> from the <a href="<!--release-->">SDK release page</a> and open <code>examples/sqlite/README.md</code>. The example declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
 <p>To bundle C code with a package, list its source files in <code>c_sources</code> and its header directories in <code>include_dirs</code>. Both paths are relative to the package that declares them.</p>
