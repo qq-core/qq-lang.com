@@ -55,7 +55,7 @@
 .docs article>:is(details,.folds,#modules):nth-last-child(2 of :not(script))~.edition{margin-top:14px;padding-top:0;border-top:0}
 .docs code{font-size:.875em}
 .docs :not(pre)>code{padding:.06em .2em;background:var(--tint);border-radius:3px}
-.docs :is(p,li,td)>code{display:inline-block;max-inline-size:100%}
+.docs :is(p,li,td)>code,#update-commands span{display:inline-block;max-inline-size:100%}
 .docs kbd{font-size:.87em;white-space:nowrap;background:var(--tint);border:var(--rule1);border-radius:var(--round);padding:1px 5px}
 .docs blockquote{margin:18px 0;padding:1px 18px;background:var(--tint);border-left:3px solid var(--fill)}
 .docs blockquote p{margin-block:12px}
@@ -67,7 +67,7 @@
 .clip :focus-visible{outline-offset:-2px}
 .docs .shell{margin-block:12px}
 .docs .setup-note{margin:0}
-#update-commands span{white-space:nowrap}
+#update-commands code{display:inline}
 .docs .scroll-table table{margin:0;font-size:15px;line-height:1.5}
 .docs :is(td,th){white-space:normal;vertical-align:top;text-align:left;padding:10px 12px;min-width:105px;overflow-wrap:normal}
 .docs td code{overflow-wrap:anywhere}
@@ -96,6 +96,12 @@
 .docs input::placeholder{color:var(--soft);opacity:1}
 .lookup{display:block;font-weight:550;font-size:16px}
 .lookup input{display:block;width:100%;margin-top:8px}
+@media (scripting:none){
+ .docs-page form[role=search],#name-search{display:none}
+}
+@media (scripting:enabled){
+ #name-search:not([hidden])+#browse-library{display:none}
+}
 #matches{font-size:15px;color:var(--soft);margin:14px 0}
 #modules{border-top:var(--rule1)}
 #modules summary code,#modules dt code{background:none;padding:0}
