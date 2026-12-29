@@ -62,8 +62,15 @@ qq add ../units</pre><button aria-label="Copy code" title="Copy code" hidden><sv
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>: <span class="fn">print_u</span>(lib.<span class="fn">kib</span>(<span class="num">2</span>))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>From <code>demo</code>, run <code>qq run -t interp</code>. It prints <code>2048</code>. To see the exports of the locked version, run <code>qq info units --json</code>.</p>
-<p>Adding the library records its path in <code>qq.toml</code> and a hash of its contents in <code>qq.lock</code>. Edits to <code>units/src/lib.qq</code> take effect the next time you run the app. Test the library and repeat <code>qq add ../units</code> from <code>demo</code> to update the lockfile. Until then, <code>qq sync --locked</code> fails because the source has changed.</p>
+<p>Each time you run the app, qq reads the library at the path in <code>qq.toml</code>. The hash in <code>qq.lock</code> records the library’s contents when you added it.</p>
 <p>In <a href="editor/">VS Code</a>, Go to Definition on <code>lib.kib</code> opens <code>units/src/lib.qq</code>.</p>
+<div class="folds"><details id="local-edits"><summary>Why does the app run when the lockfile check fails?</summary>
+<p>Rename <code>kib</code> to <code>kib_to_bytes</code> in the function, its test and the call in <code>demo/src/main.qq</code>. From <code>demo</code>, try both commands.</p>
+<div class="clip"><pre tabindex="0">qq run -t interp
+qq sync --locked</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The app uses your new function and still prints <code>2048</code>. The second command reports <code>drift:units</code> because the library’s contents no longer match the recorded hash.</p>
+<p>Run <code>qq t -t interp</code> in <code>units</code>. If the test passes, return to <code>demo</code> and run <code>qq add ../units</code> to update the lockfile. Now <code>qq sync --locked</code> passes and <code>qq info units --json</code> lists <code>lib.kib_to_bytes</code>.</p>
+</details></div>
 <h2 id="permissions">Review dependency permissions</h2>
 <p>The conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code>, <code>extern</code> or <code>mmio</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
 <p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>demo/qq.toml</code> and repeat the preview.</p>
@@ -82,10 +89,10 @@ units = ["trust"]</code></pre><button aria-label="Copy code" title="Copy code" h
 <div tabindex="0" class="scroll-table"><table>
   <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Restore on a fresh machine</th><td><code>qq sync --json</code></td><td>Fetches the locked dependencies.</td></tr>
+    <tr><th scope="row">Restore on a fresh machine</th><td><code>qq sync --json</code></td><td>Restores the cache. For a local path, this can update <code>qq.lock</code> to match the files on disk. Review the diff before committing.</td></tr>
     <tr><th scope="row">Check the lockfile in CI</th><td><code>git diff --exit-code -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
     <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</td></tr>
-    <tr><th scope="row">Restore with the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks the lockfile and local sources. Uses <code>vendor/NAME</code> when present, then the shared cache if that directory is missing.</td></tr>
+    <tr><th scope="row">Check the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks local sources against the lock. Looks in <code>vendor/NAME</code> first and falls back to the shared cache if that directory is missing. Without either copy, it reports <code>cache_missing</code>.</td></tr>
     <tr><th scope="row">Check package sources and effects</th><td><code>qq pkg-verify --json</code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
     <tr><th scope="row">Inspect the dependency graph</th><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <code>units</code>.</td></tr>
     <tr><th scope="row">Remove a direct dependency</th><td><code>qq rm units</code></td><td>Removes <code>units</code> from the app.</td></tr>

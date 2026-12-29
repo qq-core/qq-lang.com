@@ -449,7 +449,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">assert</span>(<span class="kw">false</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Run the command again. All three tests pass. The remaining entries in <code>coverage.uncovered</code> are all in <code>main</code>. Our tests call <code>parse</code> directly, so they never run <code>main</code>.</p>
 </details></div>
-<p>To reuse the parser, <a href="packages/#library">make a library</a> and <a href="packages/#import">import it from your app</a>. Before you add a dependency, <a href="packages/#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages/#sync">reproduce the build</a>.</p></article>
+<p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages/#library">make a library</a> and <a href="packages/#import">use it from an app</a>. Before you add a dependency, <a href="packages/#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages/#sync">reproduce the build</a>.</p></article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
