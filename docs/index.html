@@ -107,19 +107,17 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
   </details>
   <details id="compression">
     <summary>Read compressed data in chunks</summary>
-    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. It splits a Zstandard frame after four bytes and prints <code>cocoa</code>.</p>
-    <div class="clip"><pre tabindex="0"><code>import std/str
-import std/zstd
-
-main() uses alloc io panic:
- wire=zstd.compress("cocoa")
- use reader=zstd.decoder(5)
- result=str.buf_new()
- reader.write(wire.as_str()[..4],&amp;result)?
- reader.write(wire.as_str()[4..],&amp;result)?
- reader.finish(&amp;result)?
- puts(result)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p><a href="library/#zstd.decoder"><code>zstd.decoder(5)</code></a> caps the decoded output at five bytes. Call <code>finish</code> at the end of the stream to check the final frame boundary.</p>
+    <p>What if a Zstandard frame arrives in two pieces? Give the first four bytes to the decoder, then pass it the rest.</p>
+    <div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ wire=zstd.<span class="fn">compress</span>(<span class="str">"cocoa"</span>)
+ <span class="kw">use</span> reader=zstd.<span class="fn">decoder</span>(<span class="num">5</span>)
+ out=<span class="kw">str</span>.<span class="fn">buf_new</span>()
+ reader.<span class="fn">write</span>(wire[..<span class="num">4</span>],&amp;out)?
+ reader.<span class="fn">write</span>(wire[<span class="num">4</span>..],&amp;out)?
+ reader.<span class="fn">finish</span>(&amp;out)?
+ <span class="fn">puts</span>(out)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. You see <code>cocoa</code>. The <code>5</code> in <a href="library/#zstd.decoder"><code>zstd.decoder(5)</code></a> limits the decoded output to five bytes.</p>
+    <p>Remove the second <code>write</code>, save the file and run it again. The first <code>write</code> succeeds because more bytes can follow. When you call <code>finish</code>, the decoder reports <code>badzstd</code> because the frame is incomplete.</p>
     <p>Use <a href="library/#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
   </details>
   <details id="profile"><summary>Profile a program</summary><p>On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples CPU time. Use a CPU-heavy run to collect samples. Replace <code>app.qq</code> with your entry file. Put its arguments after <code>--</code>.</p>
