@@ -10,14 +10,15 @@ const {examples,modules,moduleFiles,exampleFile,packageExample,challenges,invali
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
-const sample = examples.parser+'\n\n'+examples.tests
+const reader = examples.parser+'\n\n'+examples.read
+const sample = reader+'\n\n'+examples.tests
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const qq = path.resolve(compiler)
 const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'}
 const repairOutputs = {
-  'size-without-type':'fast','parse-a-number':'17','external-call':'17',
+  'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17','external-call':'17',
   'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency,
   'worker-result':'Cocoa'
@@ -182,16 +183,16 @@ try {
   expectOutput('strict limit','limit.qq',strict,'slow')
   expectTests('limit.qq',strict,1,['at the limit','assert failed at limit.qq:4'])
   expectTests('limit.qq',examples.limit,1)
-  expectOutput('types','types.qq',examples.types,'fast')
-  expectOutput('slow type','types.qq',examples.types.replace('ms=17','ms=20'),'slow')
   expectChallenge('size-without-type',challenges['size-without-type'])
+  expectChallenge('missing-arm',challenges['missing-arm'])
+  expectOutput('slow variant','pace.qq',examples.pace.replace('pace(17)','pace(20)'),'slow')
   expectOutput('times','times.qq',examples.times,'2')
   expectOutput('steps','times.qq',examples.times.replace(' print_u','  print_u'),'0\n1\n2')
   expectOutput('limit setting','limit-setting.qq',examples.fallback,'20')
   expectOutput('zero setting','limit-setting.qq',examples.fallback.replace('none','0'),'0')
-  expectOutput('sample','sample.qq',examples.parser,'17')
   expectChallenge('parse-a-number',challenges['parse-a-number'])
   for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
+    expectOutput('read '+input,'sample.qq',reader.replace('db=17',input),input==='db=17'?'17':'')
     const source = sample.replace('parse("bad")','parse("'+input+'")')
     expectTests('sample.qq',source,2,failure && ['missing separator',failure])
   }

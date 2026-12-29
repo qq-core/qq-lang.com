@@ -34,12 +34,19 @@ test "at the limit":
 main() uses io:
  if slow(25): puts("slow")`,
   types: `struct Sample: key str,ms uint
-enum Pace: fast slow
 
 main() uses io:
  s Sample=.{key="db" ms=17}
- p=if s.ms>=20: Pace.slow else: Pace.fast
- puts(match p { Pace.fast: "fast" Pace.slow: "slow" })`,
+ puts(s.key)
+ print_u(s.ms)`,
+  pace: `enum Pace: fast slow
+pace(ms uint) Pace:
+ if ms>=20: .slow else: .fast
+
+main() uses io:
+ match pace(17):
+  .fast: puts("fast")
+  .slow: puts("slow")`,
   times: `main() uses io:
  times uint[3]=[17,20,25]
  slow=0
@@ -50,11 +57,14 @@ main() uses io:
  limit ?uint=none
  print_u(limit ?? 20)`,
   parser: `struct Sample: key str,ms uint
-parse(line str) Sample!badline|badint:
- pair=str.split_once(line,"=") else badline
- key,raw=pair
- .{key=key ms=str.parse_u64(raw)?}
-main() uses io:
+type Reason=badline|badint
+
+parse(line str) Sample!Reason:
+ pair=str.split_once(line,"=")
+ key,raw=pair else badline
+ ms=str.parse_u64(raw)?
+ .{key=key ms=ms}`,
+  read: `main() uses io:
  s=parse("db=17") !_: return
  print_u(s.ms)`,
   tests: `test "parse a sample":
@@ -62,7 +72,8 @@ main() uses io:
  assert(s.key=="db"&&s.ms==17)
 
 test "missing separator":
- _=parse("bad") catch { badline: return }?
+ _=parse("bad") !badline:
+  return
  assert(false)`
 }
 
@@ -84,7 +95,9 @@ const modules = {
 
 slow(s Sample) bool: s.ms>=20`,
   main: `main() uses io:
- s=timing.Sample{key="db" ms=25}
+ s=timing.Sample{
+  key="db" ms=25
+ }
  if timing.slow(s): puts(s.key)`,
   distance: `extern abs(n i32) i32 uses mem
 
@@ -94,7 +107,8 @@ main() uses io:
 }
 
 const showTime = `show(raw str) uses io:
- ms=str.parse_u64(raw) catch { badint: return }
+ ms=str.parse_u64(raw) catch:
+  badint: return
  print_u(ms)
 
 main() uses io:
@@ -110,10 +124,18 @@ const challenges = {
     why:'Several structs could have fields named <code>key</code> and <code>ms</code>. The literal <code>.{…}</code> needs an expected type. Put <code>Sample</code> after <code>s</code> to tell qq which struct to build.',
     repair:examples.types
   },
+  'missing-arm': {
+    file:'pace.qq',
+    question:'Do we need the slow arm when we pass 17?',
+    source:examples.pace.replace('\n  .slow: puts("slow")',''),
+    error:"error[E116]: non-exhaustive match on enum 'Pace' (cover all variants or add '_')",
+    why:'The compiler checks the type of <code>pace(17)</code>. It’s <code>Pace</code>, so the <code>match</code> has to cover both variants. Put the <code>.slow</code> arm back.',
+    repair:examples.pace
+  },
   'parse-a-number': {
     file:'time.qq',
     question:'Can we use else with parse_u64?',
-    source:showTime.replace('catch { badint: return }','else return'),
+    source:showTime.replace('catch:\n  badint: return','else:\n  return'),
     error:"error[E116]: cannot use 'else' on a fallible expression (use '!_: ...' or 'catch { _: ... }' for errors, 'else' is for '?T' optionals)",
     why:'Look at the return types. <code>split_once</code> returns an optional, so <code>else</code> handles <code>none</code>. <code>parse_u64</code> returns <code>uint!badint</code>. Use <code>catch</code> to return from <code>show</code> on <code>badint</code>. The first call prints nothing. The second prints <code>17</code>.',
     repair:showTime
@@ -142,11 +164,15 @@ qq test -t interp limit.qq</code></pre>
 <p><code>assert failed at limit.qq:4</code></p>
 <p>Now <code>slow(20)</code> returns <code>false</code>. Put the equals sign back and run the test again. When you choose a limit, test the value right on it.</p>
 <h2 id="names-and-types">Structs and enums</h2>
-<p>A log entry gives us two things to keep together, a name and a time. A <code>struct</code> holds both. An <code>enum</code> lets us choose one of several alternatives. Save this as <code>types.qq</code>.</p>
-${listing(examples.types,'Give a reading a name and classify it')}
-<p>Run <code>qq run -t interp types.qq</code>. The field <code>s.ms</code> holds 17, so the <code>if</code> expression gives <code>p</code> the value <code>Pace.fast</code>. The <code>match</code> expression chooses the text to print. You see <code>fast</code>.</p>
-<p>Try <code>ms=20</code>. Which arm of <code>match</code> runs now? You should see <code>slow</code>. Put 17 back before the next exercise.</p>
+<p>A log entry gives us a name and a time. A <code>struct</code> keeps them together. Save this as <code>types.qq</code>.</p>
+${listing(examples.types,'Read both fields of a sample')}
+<p>Run <code>qq run -t interp types.qq</code>. You see <code>db</code> and <code>17</code> on separate lines. The name is a string (<code>str</code>) and the time is an unsigned integer (<code>uint</code>).</p>
 ${exercise('size-without-type',challenges['size-without-type'])}
+<p>Is 17 milliseconds fast or slow? An <code>enum</code> gives us a choice. Each value of <code>Pace</code> is one of two variants, <code>fast</code> or <code>slow</code>. Save this as <code>pace.qq</code>.</p>
+${listing(examples.pace,'Choose a variant and match it')}
+<p>Run <code>qq run -t interp pace.qq</code>. The <code>if</code> in <code>pace</code> gives us <code>.fast</code>, short for <code>Pace.fast</code>. The first arm of <code>match</code> prints <code>fast</code>.</p>
+<p>Change <code>pace(17)</code> to <code>pace(20)</code> and run it again. Now the second arm prints <code>slow</code>.</p>
+${exercise('missing-arm',challenges['missing-arm'])}
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>
 <p>We used <code>if</code> to choose a value. You can also use it to decide whether to do something. Let’s count the slow requests in an array. Save this as <code>times.qq</code>.</p>
 ${listing(examples.times,'Visit each time once')}
@@ -157,27 +183,31 @@ ${listing(examples.times,'Visit each time once')}
 ${listing(examples.fallback,'Use a default only when the setting is absent')}
 <p>Run <code>qq run -t interp limit-setting.qq</code>. The <code>?</code> in <code>?uint</code> means the limit can be a number or <code>none</code>. With <code>none</code>, <code>??</code> supplies the default and you see <code>20</code>. Replace <code>none</code> with <code>0</code>. This time you see <code>0</code>.</p>
 <h3 id="read-a-log">Read a line from a log</h3>
-<p>A missing setting is fine. A missing time in a log needs an explanation. Let’s give the caller a different error for each way a line can go wrong. Save this as <code>sample.qq</code>.</p>
+<p>A missing setting is fine. A missing time in a log needs an explanation. Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
 ${listing(examples.parser,'Turn a line such as db=17 into a Sample')}
-<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. The return type tells you what else can happen. Read <code>Sample!badline|badint</code> as “a sample, or one of these two errors”.</p>
+<p><code>Reason</code> names the two errors. Read <code>Sample!Reason</code> as “a sample, or one of those errors”.</p>
 ${table('Follow a line through parse','Input','What happens',[
   ['<code>db=17</code>','<code>split_once</code> finds <code>=</code>. We unpack the pair into <code>key</code> and <code>raw</code>. The number fits, so we return a <code>Sample</code>.'],
   ['<code>bad</code>','There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.'],
   ['<code>db=slow</code>','The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller.']
 ])}
+<p>Append <code>main</code> to <code>sample.qq</code>.</p>
+${listing(examples.read,'Print the time if the line parses')}
+<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly. Put <code>"db=17"</code> back.</p>
 <h3 id="test-an-error">Test an error</h3>
-<p>In <code>main</code>, <code>!_: return</code> returns quietly on either error. How can you tell which one you got? Append these tests to <code>sample.qq</code>.</p>
+<p>How can you tell which error you got? Append these tests to <code>sample.qq</code>.</p>
 ${listing(examples.tests,'Check both the fields and the reason for a failure')}
-<p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. The second test returns as soon as it catches <code>badline</code>. Any other error fails the test. A successful parse reaches <code>assert(false)</code>.</p>
+<p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. In the second test, <code>!badline</code> handles just that error. A <code>badint</code> fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
 ${exercise('parse-a-number',challenges['parse-a-number'])}
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>`
 }
 
-const parserAndTests = '<a href="#read-a-log">log reader</a> and <a href="#test-an-error">both tests</a>'
+const parserAndTests = '<a href="#read-a-log">log reader, including <code>main</code></a>, and <a href="#test-an-error">both tests</a>'
 
 const invalidTime = `test "invalid time":
- _=parse("db=slow") catch { badint: return }?
+ _=parse("db=slow") !badint:
+  return
  assert(false)`
 
 function coverageExercise() {
