@@ -164,6 +164,11 @@
  .rail a{font-size:14px}
  .docs .clip pre{font-size:13px;padding:12px 0 12px 12px}
  .docs .clip{gap:2px}
+ /* Align the first character with the text and keep Copy beside the code. */
+ .docs:not(.measures) .clip{
+  margin-inline:-8px;
+  & pre{padding-left:8px}
+ }
  .docs .clip button{width:36px;height:36px;margin:2px}
  .docs .scroll-table :is(td,th){padding:8px;min-width:94px}
 }
