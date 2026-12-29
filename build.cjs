@@ -171,6 +171,7 @@ if (!tagAvailable) {
   console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)
 }
 const profile = profileAvailable(hasReleaseFile,root,qq)
+const coverage = execFileSync(qq,['test','--help'],{cwd:root,encoding:'utf8',timeout:5000}).includes('--coverage')
 const guide = read('llms.txt',root)
 assert.equal(guide.split('\n',1)[0], '# qq '+version)
 for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
@@ -461,7 +462,7 @@ async function main() {
   }
   pages.push(libraryPage)
   require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
-    agent,prompt,programs,editors,profile})
+    agent,prompt,programs,editors,profile,coverage})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

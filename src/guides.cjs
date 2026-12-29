@@ -158,16 +158,20 @@ cat "$out/stacks.folded"`)}
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 
-function guide({notice},{html}) {
+function guide({notice},{html,coverage}) {
  const listing = listings()
+ const cExample = '<a href="#calling-c">C example</a>'
+ const clang = coverage
+   ? `The ${cExample} and the <a href="#test-coverage">coverage exercise</a> use Clang on x86-64 Linux.`
+   : `Only the ${cExample} needs Clang.`
  // Keep title links from the old cheatsheet builds through v0.8.21.
  const aliases = []
  for (let patch=9; patch<=21; patch++) aliases.push(`qq-v08${patch}-cheatsheet`)
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
-${previewNotice(notice,html)}<p>To follow along, <a href="install.html">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. Only the <a href="#calling-c">C example</a> needs Clang.</p>
+${previewNotice(notice,html)}<p>To follow along, <a href="install.html">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. ${clang}</p>
 ${syntaxGuide(listing)}
 ${ownershipGuide(listing)}
-${toolsGuide(listing)}`
+${toolsGuide(listing,coverage)}`
 }
 
 function article([first,...sections],{label,id=first.id,aliases},...intro) {

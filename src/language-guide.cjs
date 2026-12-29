@@ -159,7 +159,22 @@ ${exercise('parse-a-number',challenges['parse-a-number'])}
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>`
 }
 
-function toolsGuide(listing) {
+const invalidTime = `test "invalid time":
+ _=parse("db=slow") catch { badint: return }?
+ assert(false)`
+
+function coverageExercise() {
+  return `
+<div class="folds"><details id="test-coverage"><summary>Which error did the tests miss?</summary>
+<p>On x86-64 Linux with Clang, run this command in the <a href="#projects-and-dependencies"><code>demo</code> project</a>.</p>
+<pre><code>qq test --coverage --json</code></pre>
+<p>In <code>coverage.uncovered</code>, find the entry with <code>"function":"parse"</code> and <code>"error":"badint"</code>. We tested a line without <code>=</code>. What if the separator is there but the time isn’t a number? Append this test to <code>src/main.qq</code>.</p>
+<pre><code>${highlight(invalidTime)}</code></pre>
+<p>Run the command again. All three tests pass. The remaining entries in <code>coverage.uncovered</code> are all in <code>main</code>. Our tests call <code>parse</code> directly, so they never run <code>main</code>.</p>
+</details></div>`
+}
+
+function toolsGuide(listing,coverage) {
   return `<h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
 <p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. In <code>modules</code>, save the type and the rule as <code>timing.qq</code>.</p>
@@ -194,8 +209,8 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>Look for <code>"return_from":["line"]</code> in the ownership report. That’s the connection between the input line and the name in the returned sample.</p>
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
 <p>You now have a log reader and two tests. Run <code>qq init demo</code> to give them a project. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
-<p>Replace the contents of <code>demo/src/main.qq</code> with your <code>sample.qq</code>. From the <code>demo</code> directory, run <code>qq test -t interp</code>. Both tests should still pass.</p>
+<p>Replace the contents of <code>demo/src/main.qq</code> with your <code>sample.qq</code>. From the <code>demo</code> directory, run <code>qq test -t interp</code>. Both tests should still pass.</p>${coverage ? coverageExercise() : ''}
 <p>To reuse the parser, <a href="packages.html#library">make a library</a> and <a href="packages.html#import">import it from your app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listings,table,exercise,examples,modules,challenges,syntaxGuide,toolsGuide}
+module.exports = {listings,table,exercise,examples,modules,challenges,invalidTime,syntaxGuide,toolsGuide}

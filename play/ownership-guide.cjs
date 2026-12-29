@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {samples,changes} = require('../src/ownership-guide.cjs')
-const {examples,modules,challenges} = require('../src/language-guide.cjs')
+const {examples,modules,challenges,invalidTime} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
@@ -115,6 +115,18 @@ try {
   assert.match(projectTests,/PASS\s+src[\\/]main\.qq :: "missing separator"/)
   assert.match(projectTests,/2 tests, 2 passed, 0 failed/)
   console.log('demo/src/main.qq passed both tests from the project directory')
+  if (native && success(['test','--help']).includes('--coverage')) {
+    const uncovered = count => {
+      const {passed,coverage} = JSON.parse(success(['test','--coverage','--json'],project))
+      assert.equal(passed,count)
+      return coverage.uncovered
+    }
+    const before = uncovered(2).filter(site=>site.function==='parse')
+    assert.deepEqual(before.map(site=>site.error),['badint'])
+    fs.appendFileSync(path.join(project,'src','main.qq'),'\n'+invalidTime+'\n')
+    assert.deepEqual([...new Set(uncovered(3).map(site=>site.function))],['main'])
+    console.log('The invalid time test covered badint in parse. Only main remains uncovered.')
+  }
 } finally {
   fs.rmSync(temp,{recursive:true,force:true})
 }
