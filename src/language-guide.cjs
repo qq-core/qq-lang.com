@@ -64,6 +64,16 @@ test "missing separator":
  assert(false)`
 }
 
+const packageExample = {
+  library: `kib(n uint) uint: n*1024
+
+test "two kibibytes":
+ assert(kib(2)==2048)`,
+  app: `import units/lib
+
+main() uses io: print_u(lib.kib(2))`
+}
+
 const modules = {
   timing: `struct Sample: key str,ms uint
 
@@ -210,7 +220,7 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
 <p>You now have a log reader and two tests. Run <code>qq init demo</code> to give them a project. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
 <p>Replace the contents of <code>demo/src/main.qq</code> with your <code>sample.qq</code>. From the <code>demo</code> directory, run <code>qq test -t interp</code>. Both tests should still pass.</p>${coverage ? coverageExercise() : ''}
-<p>To reuse the parser, <a href="packages.html#library">make a library</a> and <a href="packages.html#import">import it from your app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
+<p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listings,table,exercise,examples,modules,challenges,invalidTime,syntaxGuide,toolsGuide}
+module.exports = {listings,table,exercise,examples,modules,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}

@@ -11,6 +11,7 @@ const {build, buildReader, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {docs} = require('./src/markdown.cjs')
+const {packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
 const {agentFiles,borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
@@ -452,8 +453,7 @@ async function main() {
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
       ...icons,sample:highlight(p.source), version,number,repo,setup,downloads,checksums,vsix,
-      library:highlight('kib(n uint) uint: n*1024\n\ntest "two kibibytes":\n assert(kib(2)==2048)'),
-      app:highlight('import units/lib\n\nmain() uses io: print_u(lib.kib(2))'),
+      library:highlight(packageExample.library),app:highlight(packageExample.app),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',
       agentFiles,borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
     })

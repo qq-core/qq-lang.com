@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {samples,changes} = require('../src/ownership-guide.cjs')
-const {examples,modules,challenges,invalidTime} = require('../src/language-guide.cjs')
+const {examples,modules,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
@@ -12,7 +12,7 @@ const sample = examples.parser+'\n\n'+examples.tests
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const moduleDir = path.join(temp,'modules')
 const qq = path.resolve(compiler)
-const qqEnv = {...process.env,QQ_STD:path.resolve(std)}
+const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'}
 const repairOutputs = {
@@ -64,6 +64,48 @@ function expectChallenge(name,{file='example.qq',source,error,repair,target},cwd
   assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
   console.log(name+' rejected with '+error)
   expectOutput(name+'-repair',file,repair,repairOutputs[name],target,cwd)
+}
+function expectLocalEdits() {
+  const root = path.join(temp,'packages')
+  const units = path.join(root,'units'), app = path.join(root,'demo')
+  fs.mkdirSync(root)
+  success(['init','--lib','units'],root)
+  success(['init','demo'],root)
+  const manifest = () => fs.readFileSync(path.join(app,'qq.toml'),'utf8')
+  const lock = path.join(app,'qq.lock')
+  const add = ['add','../units']
+  const locked = ['sync','--locked']
+  const run = () => success(['run','-t','interp'],app).trimEnd()
+  const info = () => JSON.parse(success(['info','units','--json'],app))
+  put('src/lib.qq',packageExample.library,units)
+  success(['t','-t','interp'],units)
+  const before = manifest()
+  const preview = JSON.parse(success([...add,'--dry-run','--json'],app))
+  assert.equal(preview.dry,true)
+  assert.equal(manifest(),before)
+  assert(!fs.existsSync(lock))
+  success(add,app)
+  put('src/main.qq',packageExample.app,app)
+  assert.equal(run(),'2048')
+  const added = info()
+  assert.match(added.sha256,/^[a-f0-9]{64}$/)
+  assert.equal(added.sha256,preview.pkgs[0].sha256)
+  const original = fs.readFileSync(lock,'utf8')
+  const rename = code => code.replaceAll('kib(','kib_to_bytes(')
+  put('src/lib.qq',rename(packageExample.library),units)
+  put('src/main.qq',rename(packageExample.app),app)
+  assert.equal(run(),'2048')
+  const stale = call(locked,app)
+  assert.equal(stale.status,1,stale.stderr)
+  assert.match(stale.stderr,/\bdrift:units\b/)
+  assert.equal(fs.readFileSync(lock,'utf8'),original)
+  success(['t','-t','interp'],units)
+  success(add,app)
+  success(locked,app)
+  const refreshed = info()
+  assert.notEqual(refreshed.sha256,added.sha256)
+  assert(refreshed.sigs.some(sig=>sig.startsWith('lib.kib_to_bytes(')))
+  console.log('The app used the renamed function before the lockfile changed. Adding units again fixed drift:units.')
 }
 try {
   // The output stays the same when only the boundary is wrong.
@@ -136,6 +178,7 @@ try {
     assert.deepEqual([...new Set(uncovered(3).map(site=>site.function))],['main'])
     console.log('The invalid time test covered badint in parse. Only main remains uncovered.')
   }
+  expectLocalEdits()
 } finally {
   fs.rmSync(temp,{recursive:true,force:true})
 }
