@@ -279,6 +279,19 @@ async function reopenDisclosure(browser, ...urls) {
         await page.locator('#reports[open]').waitFor({timeout:3000})
         assert.equal(page.url(),url+'#reports')
       }
+      // Close on the first open, even when popstate and hashchange arrive apart.
+      await reports.evaluate(panel=>{
+        const first = new MutationObserver(()=>{
+          first.disconnect()
+          panel.querySelector('summary').click()
+          window.closedReports = !panel.open
+        })
+        first.observe(panel,{attributes:true,attributeFilter:['open']})
+        addEventListener('hashchange',()=>{window.followedReports = true},{once:true})
+      })
+      await link.press('Enter')
+      await page.waitForFunction(()=>window.followedReports && window.closedReports)
+      assert(!await reports.evaluate(panel=>panel.open),'One link must not reopen a panel after a deliberate close')
       await link.press('Enter')
       await opened()
       await summary.press('Enter')

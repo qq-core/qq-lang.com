@@ -15,6 +15,41 @@ async function visibleLink(page,selector) {
   },selector,{timeout:5000})
 }
 
+async function checkTopics(page,article,reference,docs) {
+  const chapters = await article.locator('h2[id],h3[id]').evaluateAll(headings=>{
+    const rows = []
+    for (const h of headings) {
+      if (h.tagName==='H2') rows.push([h.id])
+      else rows.at(-1).push(h.id)
+    }
+    return rows.filter(row=>row.length>=3)
+  })
+  const lists = await article.locator('.topics').evaluateAll(nodes=>nodes.map(node=>[
+    node.previousElementSibling.id,...Array.from(node.querySelectorAll('a'),a=>a.hash.slice(1))
+  ]))
+  assert.deepEqual(lists,chapters,'Topic links belong to their chapter in reading order')
+  if (!chapters.length) return
+
+  const longest = chapters.sort((a,b)=>b.length-a.length)[0]
+  await page.goto(reference+'#'+longest[0])
+  const topics = article.locator('h2:target + .topics')
+  await topics.locator('summary').press('Enter')
+  // Leaving before hashchange can lose the open list and shift the saved viewport.
+  await page.evaluate(()=>addEventListener('popstate',()=>{
+    window.savedTopics = history.state?.openSections
+  },{once:true}))
+  await topics.getByRole('link').last().press('Enter')
+  const target = reference+'#'+longest.at(-1)
+  await page.waitForURL(target)
+  assert.deepEqual(await page.evaluate(()=>window.savedTopics),['topics-'+longest[0]],'Save the list with the new heading')
+  await visibleLink(page,'article h3:target')
+  await page.goto(docs)
+  await page.goBack()
+  await page.waitForURL(target)
+  assert(await article.locator('#topics-'+longest[0]+'[open]').count(),'Lost the open topic list on Back')
+  await visibleLink(page,'article h3:target')
+}
+
 async function lateIndex(browser, origin, distance) {
   const page = await browser.newPage({viewport:{width:790,height:720}})
   let release
@@ -125,6 +160,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       }
       await page.goto(reference)
       const subsections = await article.locator('h3[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
+      await checkTopics(page,article,reference,url('docs'))
       await article.getByRole('link',{name:'counter example',exact:true}).press('Enter')
       await page.waitForURL(url('examples')+'#*')
       assert.equal(page.url(),url('examples')+'#counter')

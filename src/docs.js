@@ -75,8 +75,11 @@ for (const button of document.querySelectorAll('.clip button')){
   button.hidden=false
   button.onclick=()=>copy(button.previousElementSibling.textContent,'Copied')
 }
-// Open a linked exercise before recording the new entry's open sections.
-addEventListener('hashchange',revealSection)
+// Reveal a linked exercise once. A reader may close it before the next event.
+const closedSection='article details:not([open])'
+addEventListener('hashchange',e=>{
+  if(e.newURL===location.href)revealSection()
+})
 // Back can recreate the document after its live copy leaves the browser cache.
 const disclosures = [...document.querySelectorAll('article .folds details[id]')]
 if (disclosures.length) {
@@ -97,7 +100,11 @@ if (disclosures.length) {
   // Save each change before the next navigation, even before toggle fires.
   const changes = new MutationObserver(rememberSections)
   for (const disclosure of disclosures) changes.observe(disclosure,{attributeFilter:['open']})
-  // A heading link creates an entry without opening or closing anything.
+  // A heading link changes no disclosures. Save the list before we can leave
+  // again. If a section needs to open, hashchange will save it after opening.
+  addEventListener('popstate',()=>{
+    if(!sectionTarget()?.closest(closedSection))rememberSections()
+  })
   addEventListener('hashchange',rememberSections)
   rememberSections()
 }
@@ -105,15 +112,17 @@ function fragmentId(hash){
   try{return decodeURIComponent(hash.slice(1))}
   catch{return hash.slice(1)}
 }
-function revealSection(){
+function sectionTarget(){
   const target=document.getElementById(fragmentId(location.hash))
-  if(!target||target.closest('#modules'))return
-  const closed='article details:not([open])'
-  let fold=target.closest(closed)
+  if(target&&!target.closest('#modules'))return target
+}
+function revealSection(){
+  const target=sectionTarget()
+  let fold=target?.closest(closedSection)
   if(!fold)return
   while(fold){
     fold.open=true
-    fold=fold.parentElement.closest(closed)
+    fold=fold.parentElement.closest(closedSection)
   }
   target.scrollIntoView()
 }
