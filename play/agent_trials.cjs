@@ -31,9 +31,14 @@ async function checkRuntime(section, names, arms) {
 
 module.exports = async function agentTrials(page, output) {
   await page.locator('#agent-method').waitFor()
-  assert.match(await page.locator('#agent-method').textContent(),/effort settings.*three interleaved runs.*warmup policy.*Only the CSV rules checker report records CPU pinning/s)
   const report = fs.readFileSync(path.join(output,'benchmarks.txt'),'utf8')
   const {method:trialMethod,versions,trials} = JSON.parse(fs.readFileSync(path.join(output,'trials.json'),'utf8'))
+  const notes = await page.locator('#agent-method p').allTextContents()
+  assert(notes[0]?.includes(`qq v${versions.qq} and Blood v${versions.blood} (${versions.bloodCommit})`))
+  assert.match(notes[0],/omit the Rust and Go versions, the agent model and effort settings/)
+  assert.deepEqual(notes.slice(1),[trialMethod.runtime,trialMethod.build])
+  assert.match(trialMethod.runtime,/three interleaved runs.*warmup policy.*Only the CSV rules checker report specifies CPU pinning/)
+  assert(report.includes(notes.join('\n\n')))
   assert.match(await page.getByText('builds passed the reported acceptance tests',{exact:false}).textContent(),
     new RegExp(`All ${trials.flatMap(t=>t.arms).length} builds passed`))
 

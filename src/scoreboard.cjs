@@ -67,14 +67,13 @@ function scoreboard(data,escape) {
   const totals = comparisons[0].map(([name],i)=>[name,sum(comparisons.map(entries=>entries[i]))])
   const guideSetup = 'The language tables use the qq runs that started with ai.txt. The second qq setup used the standalone SKILL.md. Both setups could query compiler documentation. There was one session per task and setup.'
   const tokenCounts = 'Source tokens count whole files with o200k_base, including comments and tests. The agent service reported input and output tokens. Input includes cached tokens. The counts alone do not establish price.'
-  const qqBuild = 'Both sets of qq programs were rebuilt with qq build --release. The rebuilt executables matched the measured ones byte for byte.'
+  const tools = `The trials used qq v${versions.qq} and Blood v${versions.blood} (${versions.bloodCommit}). The records omit the Rust and Go versions, the agent model and effort settings.`
   const buildTotals = 'Build totals across three tasks'
   const secondSetup = 'Second qq setup with SKILL.md'
-  const limits = 'The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.'
   const text = [
     '## Earlier coding agent trials','',
-    `Historical results from ${date} with qq v${versions.qq}. Blood’s queue task includes a reported 760-second stall.`,'',
-    guideSetup,'',tokenCounts,'',qqBuild,limits,''
+    `Historical results from ${date}. ${method.scope}`,'',
+    guideSetup,'',tools,'',method.runtime,'',method.build,'',tokenCounts,''
   ]
   function plainTable(title, columns, rows) {
     text.push(title,columns.join('\t'),...rows.map(row=>row.join('\t')),'')
@@ -98,7 +97,9 @@ function scoreboard(data,escape) {
     return table('','Program runtime',columns,rows)
   }
   const html = [`<p>${guideSetup.replace(/ai\.txt|SKILL\.md/g, file=>'<code>'+file+'</code>')}</p>`,
-    `<p id="agent-method">The trials used qq v${versions.qq}. ${qqBuild.replace('qq build --release','<code>qq build --release</code>')} ${limits}</p>`,
+    `<div id="agent-method"><p>${tools}</p>
+    <p>${escape(method.runtime).replace('qq build --release','<code>qq build --release</code>')}</p>
+    <p>${escape(method.build)}</p></div>`,
     `<details id="totals"><summary>${buildTotals}</summary>
     <p>${escape(method.scope)}</p>
     ${builds(totals,buildTotals)}</details>`]
@@ -122,7 +123,7 @@ function scoreboard(data,escape) {
     ${timings(skill,secondSetup,'Task')}
   </details>`)
   html.push(`<p>${tokenCounts.replace('o200k_base','<code>o200k_base</code>')}</p>`)
-  text.push(method.build,'',method.provenance,'')
+  text.push(method.provenance,'')
   return {html:html.join('\n'),text:text.join('\n'),programCount:trials.reduce((n,t)=>n+t.arms.length,0)}
 }
 
