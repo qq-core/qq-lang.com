@@ -1,5 +1,7 @@
 (() => {
-  const tabs = [...document.querySelectorAll('.sections [role="tab"]')]
+  if (typeof startPlayground !== 'function' || typeof programs === 'undefined' || typeof highlight !== 'function') return
+  const group = document.querySelector('.sections')
+  const tabs = [...group.querySelectorAll('a')]
   const workspace = document.querySelector('.aperture')
   const projects = document.querySelector('.projects')
   const match = document.querySelector('.switch .match')
@@ -82,13 +84,23 @@
   el('tab-try').onfocus = event => {
     if (event.relatedTarget === sample) revealControl(event)
   }
+  group.setAttribute('role','tablist')
+  el('benchmarks').setAttribute('role','tabpanel')
   for (const [i,tab] of tabs.entries()) {
-    tab.onclick = () => {
+    tab.setAttribute('role','tab')
+    tab.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
       const view = tab.id.slice(4)
       visit(view)
       position(view)
     }
     tab.onkeydown = event => {
+      if (event.key === ' ') {
+        event.preventDefault()
+        if (!event.repeat) tab.click()
+        return
+      }
       const n = tabs.length
       const to = {ArrowRight:(i+1)%n, ArrowLeft:(i+n-1)%n, Home:0, End:n-1}[event.key]
       if (to == null) return
@@ -98,7 +110,6 @@
     }
   }
 
-  el('copy-report').onclick = () => copy(el('report-code').content.textContent,'Copied reports.qq')
   const compare = el('compare')
   compare.onclick = () => {
     const visible = el('comparison').classList.toggle('shown')
