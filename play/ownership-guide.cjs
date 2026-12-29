@@ -6,7 +6,7 @@ const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed} = require('../src/guides.cjs')
 const {samples,changes} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,exampleFile,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
@@ -19,7 +19,8 @@ const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'4
 const repairOutputs = {
   'size-without-type':'fast','parse-a-number':'17','external-call':'17',
   'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
-  'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency
+  'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency,
+  'worker-result':'Cocoa'
 }
 
 function call(args,cwd=temp) {
@@ -74,7 +75,7 @@ function expectPacket() {
   success(['check','--warn-leaks','--dead','frame.qq'])
   success(['test','-t','interp','--strict-borrows','frame.qq'])
 }
-function expectChallenge(name,{file='example.qq',source,error,repair,target}) {
+function expectChallenge(name,{file=exampleFile,source,error,repair,target}) {
   const check = call(['check',put(file,source)])
   assert.equal(check.status,1,check.stderr)
   assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
@@ -195,19 +196,19 @@ try {
     expectTests('sample.qq',source,2,failure && ['missing separator',failure])
   }
   put('sample.qq',sample)
-  for (const [name,source] of Object.entries(samples)) expectOutput(name,'example.qq',source,outputs[name])
-  expectOutput('worker byte count','example.qq',samples.concurrency.replace('Cocoa','Zoë Green'),'10')
+  for (const [name,source] of Object.entries(samples)) expectOutput(name,exampleFile,source,outputs[name])
+  expectOutput('worker byte count',exampleFile,samples.concurrency.replace('Cocoa','Zoë Green'),'10')
   const missing = samples.move.replace('uses alloc io:', 'uses io:')
-  const preview = call(['check','--fix','--dry-run',put('example.qq',missing)])
+  const preview = call(['check','--fix','--dry-run',put(exampleFile,missing)])
   assert.equal(preview.status,1,preview.stderr)
   assert.match(preview.stderr,/error\[E105\]: function 'show' performs undeclared effect\(s\): alloc/)
   assert.match(preview.stderr,/note: implicit cleanup calling 'str\.Buf\.close' requires alloc/)
-  assert.equal(fs.readFileSync(path.join(temp,'example.qq'),'utf8'),missing+'\n')
-  const fix = 'show(name str.Buf) uses io alloc:'
+  assert.equal(fs.readFileSync(path.join(temp,exampleFile),'utf8'),missing+'\n')
+  const fix = 'show(s str.Buf) uses io alloc:'
   assert(preview.stdout.includes(fix),preview.stdout)
-  expectOutput('cleanup preview','example.qq',missing.replace(/^show\(.*$/m,fix),outputs.move)
+  expectOutput('cleanup preview',exampleFile,missing.replace(/^show\(.*$/m,fix),outputs.move)
   const printer = changes['missing-effect'].repair.replace(/^pkg /,'')
-  const effect = call(['check',put('example.qq',printer)])
+  const effect = call(['check',put(exampleFile,printer)])
   assert.equal(effect.status,1,effect.stderr)
   assert.match(effect.stderr,/error\[E105\]: function 'log' performs undeclared effect\(s\): io/)
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)

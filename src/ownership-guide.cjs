@@ -1,4 +1,4 @@
-const {table,exercise} = require('./language-guide.cjs')
+const {table,exampleFile} = require('./language-guide.cjs')
 
 const samples = {
   borrowing: `import std/str
@@ -9,10 +9,8 @@ main() uses alloc io:
  puts(view)
  buf.push("!")
  puts(buf)`,
-  move: `import std/str
-
-show(name str.Buf) uses alloc io:
- puts(name)
+  move: `show(s str.Buf) uses alloc io:
+ puts(s)
 
 main() uses alloc io:
  name=str.buf_from("Cocoa")
@@ -22,19 +20,18 @@ main() uses alloc io:
  right[0]=7
 main() uses io:
  cells uint[2]=[0,0]
- split uint=1
- paint(cells[..split],cells[split..])
+ i uint=1
+ paint(cells[..i],cells[i..])
  print_u(cells[0]+cells[1])`,
   effects: `log(n uint) uses io:
  print_u(n)
 
 main() uses io:
  log(42)`,
-  concurrency: `import std/par
-import std/str
-length(name str.Buf) uint uses alloc: name.as_str().len
+  concurrency: `pkg length(name str.Buf) uint:
+ name.as_str().len
 
-main()!thread uses alloc io sync:
+main() uses alloc io sync:
  name=str.buf_from("Cocoa")
  worker=par.go(length,name)?
  print_u(worker.join())`
@@ -86,13 +83,13 @@ const changes = {
     source:movedBuffer,
     error:"error[E123]: use of moved owning value 'name'",
     why:'The call handed the buffer to <code>show</code>. Change the parameter to <code>str</code> to lend the bytes. Now <code>main</code> still owns the buffer and you see <code>Cocoa</code> twice.',
-    repair:movedBuffer.replace('show(name str.Buf) uses alloc io:', 'show(name str) uses io:')
+    repair:movedBuffer.replace('show(s str.Buf) uses alloc io:', 'show(s str) uses io:')
   },
   'overlapping-slices': {
     question:'What if both arguments start at the first cell?',
-    source:samples.disjoint.replace('cells[split..]','cells[..split]'),
+    source:samples.disjoint.replace('cells[i..]','cells[..i]'),
     error:"error[E132]: cannot borrow 'cells' as mutable while also borrowed in the same call",
-    why:'Both arguments let <code>paint</code> change the same cell. Pass <code>cells[split..]</code> as the second argument. It starts where the first slice ends.',
+    why:'Both arguments let <code>paint</code> change the same cell. Pass <code>cells[i..]</code> as the second argument. It starts where the first slice ends.',
     repair:samples.disjoint
   },
   'missing-effect': {
@@ -104,44 +101,62 @@ const changes = {
   },
   'sent-view': {
     question:'Can you send a view and join immediately?',
-    source:samples.concurrency.replace('length(name str.Buf) uint uses alloc: name.as_str().len','length(name str) uint: name.len')
-      .replace('par.go(length,name)','par.go(length,name.as_str())'),
+    source:samples.concurrency.replace('length(name str.Buf) uint:\n name.as_str().len','length(name str) uint:\n name.len')
+      .replace(' worker=par.go(length,name)', ' view str=name\n worker=par.go(length,view)'),
     error:"error[E134]: 'par.go' requires a Send type argument, got 'str'",
     why:'The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Give <code>length</code> a <code>str.Buf</code> parameter and pass the buffer to <code>par.go</code>. The worker then owns it.',
     repair:samples.concurrency
+  },
+  'worker-result': {
+    question:'Can a worker send a name back as a view?',
+    source:`pkg name(id uint) str:
+ if id==7: "Cocoa" else: "Jo"
+
+main() uses alloc io sync:
+ worker=par.go(name,7)?
+ puts(worker.join())`,
+    error:"error[E134]: 'Future<str>' requires a Send result type",
+    why:'This time the argument is a <code>uint</code>. The compiler checks the result too. Even when both names are literals, the result type is <code>str</code>. A view isn’t <code>Send</code>. Return a <code>str.Buf</code> so <code>main</code> takes ownership when it calls <code>join</code>. You’ll see <code>Cocoa</code>.',
+    repair:`pkg name(id uint) str.Buf:
+ if id==7:
+  return str.buf_from("Cocoa")
+ str.buf_from("Jo")
+
+main() uses alloc io sync:
+ worker=par.go(name,7)?
+ puts(worker.join())`
   }
 }
-
-const tryChange = id => exercise(id,changes[id])
 
 const splitFigure = `<figure class="slice-split">
 <svg viewBox="0 0 264 100" role="img" aria-labelledby="slice-title slice-desc">
   <title id="slice-title">Split an array of two cells</title>
-  <desc id="slice-desc">The left slice contains cell zero. The right slice starts at the split and contains cell one.</desc>
+  <desc id="slice-desc">The left slice contains cell zero. The right slice starts at index i and contains cell one.</desc>
   <g stroke="currentColor">
     <path d="M8 34h248v40H8z" fill="var(--tint)"/>
     <path d="M132 26v48" fill="none"/>
   </g>
   <g fill="currentColor" text-anchor="middle" font-family="monospace" font-size="14">
-    <text x="132" y="20">split = 1</text>
+    <text x="132" y="20">i = 1</text>
     <text x="70" y="59">cells[0]</text>
     <text x="194" y="59">cells[1]</text>
-    <text x="70" y="94">cells[..split]</text>
-    <text x="194" y="94">cells[split..]</text>
+    <text x="70" y="94">cells[..i]</text>
+    <text x="194" y="94">cells[i..]</text>
   </g>
 </svg>
 <figcaption>The left slice stops before cell 1. The right slice starts at cell 1.</figcaption>
 </figure>`
 
-function ownershipGuide(listing) {
+function ownershipGuide({listing,exercise}) {
+  const tryChange = id => exercise(id,changes[id])
   const links = topics.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')
   const title = i => `<h3 id="${topics[i][0]}">${topics[i][1]}</h3>`
   return `<section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
 <aside class="ownership" aria-label="Who owns the name?">
 <p>Suppose you want to print a passenger’s name. Borrow a view of the bytes. You don’t need to copy them or write lifetime annotations. You can return the view only if qq can tell the bytes will stay alive. If you made the buffer inside the function, <a href="#returned-view">return the buffer</a> instead.</p>
-<p>qq frees the buffers you still own when you leave a scope. To <a href="#sent-view">hand the name to a worker</a>, move the buffer. Even a scoped worker needs a <code>Send</code> input. For <a href="library.html#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
+<p>qq frees the buffers you still own when you leave a scope. To <a href="#sent-view">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. For <a href="library.html#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
 </aside>
-<p>Save each example in turn as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>.</p>
+<p>Save each example in turn as <code>${exampleFile}</code> and run <code>qq run -t interp ${exampleFile}</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics">${links}</nav>
 ${title(0)}
 <p>The buffer owns the bytes in <code>Cocoa</code>. The line <code>view str=buf</code> lets you read those bytes without copying them.</p>
@@ -153,16 +168,16 @@ ${tryChange('returned-view')}
 ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 ${listing(samples.move,'Hand the buffer to the printer')}
-<p>Save this as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>. It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+<p>Save this as <code>${exampleFile}</code> and run <code>qq run -t interp ${exampleFile}</code>. It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
 <div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <code>alloc</code>?</span></summary>
-<p>In <a href="#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save <code>example.qq</code> and preview a fix.</p>
-<pre><code>qq check --fix --dry-run example.qq</code></pre>
-<p>Inside <code>show</code> you wrote just <code>puts(name)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
-<p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check example.qq</code>.</p>
+<p>In <a href="#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save <code>${exampleFile}</code> and preview a fix.</p>
+<pre><code>qq check --fix --dry-run ${exampleFile}</code></pre>
+<p>Inside <code>show</code> you wrote just <code>puts(s)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
+<p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check ${exampleFile}</code>.</p>
 </details></div>
 ${tryChange('moved-buffer')}
 ${title(2)}
-<p>Suppose you want to update two cells in one call. Split the array at the same <code>uint</code> index for both arguments. The first slice ends just before that index. The second starts there.</p>
+<p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>
 ${listing(samples.disjoint,'Write to adjacent slices of one array')}
 ${splitFigure}
 <p>The two slices each have a first element. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. You get <code>6 + 7</code>, so the program prints <code>13</code>.</p>
@@ -170,17 +185,19 @@ ${tryChange('overlapping-slices')}
 ${title(3)}
 <p>An effect tells you what a function can do. In the next example, <code>log</code> declares <code>io</code> because it writes to the terminal.</p>
 ${listing(samples.effects,'Follow an effect through a call')}
-<p>Save this as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>. You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
-<p>Remove <code>uses io</code> from the first line. Save the file and run <code>qq check example.qq</code>. You get <code>E105</code> because <code>log</code> is public.</p>
-<p>Now put <code>pkg</code> before <code>log</code> on that line. Run <code>qq run -t interp example.qq</code>. You see <code>42</code> again. qq infers effects for <a href="#modules"><code>pkg</code> and file-private functions</a>.</p>
+<p>Save this as <code>${exampleFile}</code> and run <code>qq run -t interp ${exampleFile}</code>. You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
+<p>Remove <code>uses io</code> from the first line. Save the file and run <code>qq check ${exampleFile}</code>. You get <code>E105</code> because <code>log</code> is public.</p>
+<p>Now put <code>pkg</code> before <code>log</code> on that line. Run <code>qq run -t interp ${exampleFile}</code>. You see <code>42</code> again. qq infers effects for <a href="#modules"><code>pkg</code> and file-private functions</a>.</p>
 ${tryChange('missing-effect')}
 <p>Each <a href="#disjoint-writes">slice</a> carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="#calling-c">call C</a>. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 ${title(4)}
-<p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
+<p>Let’s give the name to a worker and get its length back. Run this example with the installed compiler. The browser playground is single-threaded.</p>
 ${listing(samples.concurrency,'Move a name to a worker and wait for its length')}
-<p><a href="library.html#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Starting and joining a worker both need <code>sync</code>.</p>
+<p>Follow the values in both directions. <a href="library.html#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
+<p>Starting and joining the worker both need <code>sync</code>. If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
 <p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <code>5</code>, the number of bytes in <code>Cocoa</code>. Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
 ${tryChange('sent-view')}
+${tryChange('worker-result')}
 ${table('Rules for sharing work','What you want to do','What the worker needs',[
   ['Move a value','A <code>Send</code> value can move to another thread.'],
   ['Share read-only access','Use <a href="library.html#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.'],

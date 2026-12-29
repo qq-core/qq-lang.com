@@ -188,6 +188,12 @@ async function inspect(browser,origin) {
         await page.waitForFunction(text=>window.copied===text,code)
       }
     }
+    await section.locator('#cleanup-effect > summary').press('Enter')
+    const clipped = await section.locator('pre').evaluateAll(async blocks=>{
+      await document.fonts.ready
+      return blocks.filter(p=>!p.clientWidth || p.scrollWidth>p.clientWidth).map(p=>p.textContent)
+    })
+    assert.deepEqual(clipped,[],'Ownership examples should fit beside Copy')
     const cells = article.getByRole('table').getByRole('rowheader')
     assert(await cells.count()>0)
     const fits = await article.evaluate(body=>document.documentElement.scrollWidth<=innerWidth &&

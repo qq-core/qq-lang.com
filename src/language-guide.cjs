@@ -1,26 +1,28 @@
 const highlight = require('./highlight.js')
 
-function listings() {
+const exampleFile = 'app.qq'
+
+function listings(html) {
   let number = 0
-  return (source,caption)=>`<figure class="listing"><pre><code>${highlight(source)}</code></pre>
+  const listing = (source,caption)=>`<figure class="listing"><pre><code>${highlight(source)}</code></pre>
 <figcaption>Listing ${++number}. ${caption}</figcaption></figure>`
+  function exercise(id,{question,source,error,why,repair,file=exampleFile,target='interp'}) {
+    return `<div class="folds"><details id="${id}"><summary>${question}</summary>
+<p>Save this version as <code>${file}</code> and run <code>qq check ${file}</code>.</p>
+<pre><code>${highlight(source)}</code></pre>
+<p>The compiler reports this error.</p>
+<p><code>${html(error)}</code></p>
+<p>${why}</p>
+<pre><code>${highlight(repair)}</code></pre>
+<p>Save the fix and run <code>qq run -t ${target} ${file}</code>.</p></details></div>`
+  }
+  return {listing,exercise}
 }
 
 function table(caption,left,right,rows) {
   return `<table><caption>${caption}</caption>
 <thead><tr><th scope="col">${left}</th><th scope="col">${right}</th></tr></thead>
 <tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`
-}
-
-function exercise(id,{question,source,error,why,repair,file='example.qq',target='interp'}) {
-  return `<div class="folds"><details id="${id}"><summary>${question}</summary>
-<p>Save this version as <code>${file}</code> and run <code>qq check ${file}</code>.</p>
-<pre><code>${highlight(source)}</code></pre>
-<p>The compiler reports this error.</p>
-<p><code>${error}</code></p>
-<p>${why}</p>
-<pre><code>${highlight(repair)}</code></pre>
-<p>Save the fix and run <code>qq run -t ${target} ${file}</code>.</p></details></div>`
 }
 
 const examples = {
@@ -126,7 +128,7 @@ const challenges = {
   }
 }
 
-function syntaxGuide(listing) {
+function syntaxGuide({listing,exercise}) {
   return `<h2 id="write-and-test-a-program">Write and test a program</h2>
 <p>When is a request slow? Let’s count anything that takes 20 milliseconds or more. Save this as <code>limit.qq</code>.</p>
 ${listing(examples.limit,'Test the exact point where a request becomes slow')}
@@ -189,7 +191,7 @@ function coverageExercise() {
 </details></div>`
 }
 
-function toolsGuide(listing,coverage) {
+function toolsGuide({listing,exercise},coverage) {
   return `<h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
 <p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <code>${moduleFiles.timing}</code>.</p>
@@ -230,4 +232,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listings,table,exercise,examples,modules,moduleFiles,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}
+module.exports = {listings,table,exampleFile,examples,modules,moduleFiles,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}
