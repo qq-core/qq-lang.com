@@ -33,6 +33,10 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         const heading = await article.locator('#compilers--targets').boundingBox()
         assert(heading.y>=0 && heading.y+heading.height<=360,'Scrolling the indexes moved the article')
       }
+      const errors = await article.locator('#typed-errors-and-effects').count() ? '#typed-errors-and-effects' : '#declarations'
+      await article.getByRole('link',{name:'typed errors and effects',exact:true}).press('Enter')
+      await page.waitForURL(reference+errors)
+      await article.locator(errors+':target').waitFor()
       const headings = await article.locator('h2[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
       assert.deepEqual(headings.filter(id=>sections.includes(id)),sections,'Reference section order')
       const rail = page.locator('details.contents')

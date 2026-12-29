@@ -184,10 +184,11 @@ function contributing({sections}) {
     '<p><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">qq logos and illustrations</a></p>'
 }
 function reference({sections},{editors,profile,version}) {
+  const errors = sections.find(s => s.id === 'typed-errors-and-effects')?.id ?? 'declarations'
   return article(sections, {id:'language-reference',label:'Language reference',
     aliases:['qq-language-specification-v0821',sections[0].id]},
     'Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide.html">language guide</a>.',
-    'Use <a href="#types">Types</a> to check what a value can hold. See <a href="#declarations">Declarations</a> for the errors a function can return and the effects it must declare.',
+    `Use <a href="#types">Types</a> to check what a value can hold. If you see <code>!badint</code> or <code>uses io</code> in a function signature, look up <a href="#${errors}">typed errors and effects</a>.`,
     'See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors,version) +
     (profile ? ' <a href="docs.html#profile">Profile a program</a> on Linux.' : ''))
 }
