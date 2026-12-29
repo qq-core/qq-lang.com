@@ -201,7 +201,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>qq frees the buffers you still own when you leave a scope. To <a href="guide/#sent-view">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. For <a href="library/#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
 </aside>
 <p>Save each example in turn as <code>app.qq</code> and run <code>qq run -t interp app.qq</code>.</p>
-<nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a></nav>
+<nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a><a href="guide/#wake-a-poller">Wake a poller</a></nav>
 <h3 id="views-and-borrowing">Views and borrowing</h3>
 <p>The buffer owns the bytes in <code>Cocoa</code>. The line <code>view str=buf</code> lets you read those bytes without copying them.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
@@ -295,6 +295,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">show</span>(name)
  <span class="fn">puts</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <code>qq run -t interp app.qq</code>.</p></details></div>
+<p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p>
 <h3 id="disjoint-writes">Disjoint writes</h3>
 <p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
@@ -434,21 +435,35 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <tbody><tr><th scope="row">Move a value</th><td>A <code>Send</code> value can move to another thread.</td></tr><tr><th scope="row">Share read-only access</th><td>Use <a href="library/#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.</td></tr><tr><th scope="row">Take turns making changes</th><td>Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.</td></tr></tbody></table></div>
 <p>To run several workers together, use <a href="library/#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
 <p>For tasks that wait on I/O, <a href="library/#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
-<p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p></section>
+<h3 id="wake-a-poller">Wake a poller</h3>
+<p>Your server is waiting for a connection. How can a worker get its attention before the next client arrives?</p>
+<p><a href="library/#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker. Try it with an empty poller.</p>
+<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">wake</span>(w <span class="kw">net</span>.PollWaker) <span class="kw">bool</span>:
+ w.<span class="fn">wake</span>()
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">net</span> <span class="kw">sync</span>:
+ p,w=<span class="kw">net</span>.<span class="fn">poller_with_waker</span>()?
+ job=par.<span class="fn">go</span>(wake,w)?
+ <span class="fn">print_u</span>(p.<span class="fn">wait</span>(<span class="num">5000</span>)?)
+ ok=job.<span class="fn">join</span>()
+ <span class="kw">if</span> ok&amp;&amp;p.<span class="fn">woken</span>(): <span class="fn">puts</span>(<span class="str">"wake"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<figcaption>Listing 14. Wake a waiting thread</figcaption></figure>
+<p>Why does it print <code>0</code> before <code>wake</code>? <a href="library/#net.Poller.wait"><code>wait(5000)</code></a> waits up to five seconds and counts ready slots. You registered no sockets. A <a href="library/#net.PollWaker.wake">wake request</a> ends the wait without adding to that count.</p>
+<p>Move <code>ok=job.join()</code> up one line and change <code>5000</code> to <code>0</code>. You still see <code>wake</code>. The poller remembers a request that arrived before you called <code>wait</code>.</p>
+<p><strong>Rule.</strong> Check <a href="library/#net.Poller.woken"><code>woken()</code></a> after each wait, even if a socket is ready. Use <code>join()</code> to wait for the worker to finish and get its result.</p></section>
 <h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
 <p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <code>modules/timing.qq</code>.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
 
 <span class="fn">slow</span>(s Sample) <span class="kw">bool</span>: s.ms&gt;=<span class="num">20</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 14. Define Sample and slow in timing.qq</figcaption></figure>
+<figcaption>Listing 15. Define Sample and slow in timing.qq</figcaption></figure>
 <p>Save the caller as <code>modules/main.qq</code>.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  s=timing.Sample{
   key=<span class="str">"db"</span> ms=<span class="num">25</span>
  }
  <span class="kw">if</span> timing.<span class="fn">slow</span>(s): <span class="fn">puts</span>(s.key)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 15. Use the timing module from main.qq</figcaption></figure>
+<figcaption>Listing 16. Use the timing module from main.qq</figcaption></figure>
 <p>Run <code>qq run -t interp modules/main.qq</code>. You see <code>db</code>. Change 25 to 17 and run it again. This time the program prints nothing.</p>
 <p>Each file is a module. In <code>timing.slow</code>, the part before the dot tells qq to look for <code>timing.qq</code> beside <code>main.qq</code>. You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
 <h3 id="calling-c">Call a C function</h3>
@@ -458,7 +473,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  delta=<span class="kw">trust</span> { <span class="fn">abs</span>(-<span class="num">17</span>) }
  <span class="fn">print_i</span>(delta)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 16. Call the C library’s abs function</figcaption></figure>
+<figcaption>Listing 17. Call the C library’s abs function</figcaption></figure>
 <p>Run this command in the same folder.</p>
 <div class="clip"><pre tabindex="0"><code>qq run -t native distance.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The program prints <code>17</code>. We use <code>-t native</code> because the interpreter can’t run this C call.</p>
@@ -496,7 +511,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="kw">while</span> <span class="kw">true</span>:
   s=r.<span class="fn">read_line</span>()? <span class="kw">else</span> <span class="kw">break</span>
   <span class="fn">print_u</span>(s.len)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 17. Count the bytes in each line</figcaption></figure>
+<figcaption>Listing 18. Count the bytes in each line</figcaption></figure>
 <p>Run <code>qq run -t interp lines.qq</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library/#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
 <p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes.</p>
