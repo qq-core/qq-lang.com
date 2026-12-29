@@ -80,6 +80,25 @@ async function checkSource(article) {
   assert.deepEqual(problems,[],'Keep names on one line and preserve the selected source in Reference examples')
 }
 
+async function backToChapters(browser, origin) {
+  const page = await browser.newPage({viewport:{width:320,height:480}})
+  try {
+    const guide = origin+'/guide/'
+    const link = '.chapters a[href$="reference/"]'
+    await page.goto(guide)
+    await page.locator('.chapters summary').press('Enter')
+    await page.locator(link).focus()
+    await visibleLink(page,link)
+    await page.keyboard.press('Enter')
+    await page.waitForURL(origin+'/reference/')
+    // Browse docs has its own scroll position. The same offset can hide the link in landscape.
+    await page.setViewportSize({width:560,height:375})
+    await page.goBack()
+    await page.waitForURL(guide)
+    await visibleLink(page,link)
+  } finally { await page.close() }
+}
+
 async function backToIndex(browser, reference) {
   const page = await browser.newPage({viewport:{width:820,height:420}})
   try {
@@ -128,6 +147,7 @@ async function lateIndex(browser, origin, distance) {
 }
 
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
+  await backToChapters(browser,origin)
   await backToIndex(browser,origin+'/reference/')
   for (const distance of [180,-815]) await lateIndex(browser,origin,distance)
   const offline = pathToFileURL(path.join(root,'out','docs.html'))

@@ -12,23 +12,32 @@ function revealFocus(element){
 // Scroll only the index. Leave the article and keyboard focus where the reader put them.
 function showCurrent(rail){
   if(!rail.open||rail.scrollHeight<=rail.clientHeight)return
-  const link=rail.querySelector('a:focus')||rail.querySelector('a[aria-current]')
+  showLink(rail,rail.querySelector('a:focus')||rail.querySelector('a[aria-current]'))
+}
+function showLink(panel,link){
   if(!link)return
-  const panel=rail.getBoundingClientRect()
+  const box=panel.getBoundingClientRect()
   const {top,bottom}=link.getBoundingClientRect()
-  if(top<panel.top||bottom>panel.bottom){
-    rail.scrollTop+=(top+bottom-panel.top-panel.bottom)/2
+  if(top<box.top||bottom>box.bottom){
+    panel.scrollTop+=(top+bottom-box.top-box.bottom)/2
   }
 }
 // A browser can follow a link into the article before the menus close.
 // Keep the same lines on screen if the reader has scrolled in either direction.
+const navigationType=performance.getEntriesByType('navigation')[0]?.type
 const linkedArticle=location.hash&&scrollY&&document.activeElement===document.body&&
-  performance.getEntriesByType('navigation')[0]?.type==='navigate'&&
+  navigationType==='navigate'&&
   document.querySelector('article :target')?.closest('article')
 const articleTop=linkedArticle&&linkedArticle.getBoundingClientRect().top
+const narrow=matchMedia('(max-width: 790px)')
+// On a phone only the links below the summary scroll. On a wider screen the whole column scrolls.
+function chapterPanel(rail){
+  return narrow.matches?rail.querySelector('[role="navigation"]'):rail
+}
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {
-  const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
+  const chapters=rail.classList.contains('chapters')
+  const small=chapters?narrow:matchMedia('(max-width: 1120px)')
   const resize=event=>{
     const closing=rail.open&&small.matches
     const focused=document.activeElement
@@ -41,12 +50,28 @@ for (const rail of rails) {
     rail.open=!small.matches
     if(keepVisible&&!inViewport(focused))focused.scrollIntoView({block:'nearest'})
   }
-  resize()
+  // A recreated document starts with both menus open. Keep the list the reader left.
+  const returning=navigationType==='back_forward'
+  if(!chapters||!returning||!history.state?.chapter)resize()
+  if(chapters)addEventListener('pageshow',event=>{
+    const saved=history.state?.chapter
+    if(!saved||!rail.open||!returning&&!event.persisted)return
+    const panel=chapterPanel(rail)
+    const link=[...panel.querySelectorAll('a')].find(a=>a.href===saved.href)
+    if(document.activeElement!==document.body&&document.activeElement!==link)return
+    if(!event.persisted&&!panel.scrollTop)panel.scrollTop=saved.top
+    // The same offset can hide the link after a resize.
+    showLink(panel,link)
+  })
   small.addEventListener('change',resize)
   rail.addEventListener('focusin',e=>{
     if(!small.matches&&e.target.matches('a:focus-visible'))showCurrent(rail)
   })
   rail.addEventListener('toggle',()=>{
+    if(chapters&&!rail.open&&history.state?.chapter){
+      const {chapter,...state}=history.state
+      history.replaceState(state,'')
+    }
     if(!small.matches||!rail.open)return
     for(const other of rails)if(other!==rail&&other.querySelector('summary').offsetWidth)other.open=false
   })
@@ -123,11 +148,17 @@ function revealSection(){
   }
   target.scrollIntoView()
 }
-// Following the current fragment does not fire hashchange.
 addEventListener('click',e=>{
-  if(!location.hash||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+  if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
   const link=e.target.closest?.('a[href]:not([download])')
-  if(link?.href===location.href&&(!link.target||link.target==='_self'))revealSection()
+  if(!link||link.target&&link.target!=='_self')return
+  const menu=link.closest('.chapters')
+  if(menu){
+    const chapter={href:link.href,top:chapterPanel(menu).scrollTop}
+    history.replaceState({...history.state,chapter},'')
+  }
+  // Following the current fragment does not fire hashchange.
+  if(location.hash&&link.href===location.href)revealSection()
 })
 revealSection()
 
