@@ -211,6 +211,25 @@ async function inspect(browser,origin) {
   } finally { await page.close() }
 }
 
+async function inspectLibraryFallback(browser,origin) {
+  for (const enabled of [false,true]) {
+    const page = await browser.newPage({javaScriptEnabled:enabled})
+    try {
+      if (enabled) await page.route(/\/library\.js\b/,route=>route.abort())
+      else {
+        await page.goto(origin+'/docs/')
+        assert(await page.getByRole('search',{name:'Standard library'}).isHidden())
+      }
+      await page.goto(origin+'/library/?q=read_line')
+      assert(await page.locator('#filter').isHidden())
+      const help = page.locator('#browse-library')
+      assert(await help.getByText('qq find "read line"',{exact:true}).isVisible())
+      await page.locator('#bufio > summary').press('Enter')
+      assert(await page.locator('[id="bufio.Reader.read_line"]').isVisible())
+    } finally { await page.close() }
+  }
+}
+
 async function inspectTitleLinks(browser,origin) {
   const page = await browser.newPage({javaScriptEnabled:false})
   try {
@@ -249,6 +268,7 @@ async function main() {
     const origin = 'http://127.0.0.1:'+server.address().port
     await inspect(browser,origin)
     await inspect(browser,null)
+    await inspectLibraryFallback(browser,origin)
     await inspectTitleLinks(browser,origin)
   } finally {
     await browser.close()

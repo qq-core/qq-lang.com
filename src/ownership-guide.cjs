@@ -153,9 +153,9 @@ ${tryChange('returned-view')}
 ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 ${listing(samples.move,'Hand the buffer to the printer')}
-<p>You see <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+<p>Save this as <code>example.qq</code> and run <code>qq run -t interp example.qq</code>. It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
 <div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <code>alloc</code>?</span></summary>
-<p>In <code>example.qq</code>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save the file and preview a fix.</p>
+<p>In <a href="#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save <code>example.qq</code> and preview a fix.</p>
 <pre><code>qq check --fix --dry-run example.qq</code></pre>
 <p>Inside <code>show</code> you wrote just <code>puts(name)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
 <p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check example.qq</code>.</p>

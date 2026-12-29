@@ -7,8 +7,7 @@
 .learn-banner .button{font-size:15px;min-height:44px}
 .learn-banner a{font-weight:570}
 .course{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(282px,1fr);gap:30px clamp(36px,6.6vw,92px);padding-block:36px 48px}
-.course .fine{font-size:15px;color:var(--soft)}
-.fine a{white-space:nowrap}
+.course .fine{font-size:15px;color:var(--soft);overflow-wrap:anywhere}
 .topic{display:block;padding:15px 0;border-bottom:var(--rule1);text-decoration:none}
 .topic b{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:640;gap:8px}
 .topic span{display:block;color:var(--soft);margin-top:3px;line-height:1.42}
@@ -28,7 +27,7 @@
 .course .tip,.course div.fine{display:flex;flex-wrap:wrap;gap:6px 20px}
 .course #first .shell[hidden]+.fine,.course #first .shell:not([hidden])~.choose-os{display:none}
 .course #first p:last-child{margin-top:12px}
-.course #first .fine code{white-space:nowrap;padding:.06em .2em;background:var(--tint);border-radius:3px}
+.course #first .fine code{padding:.06em .2em;background:var(--tint);border-radius:3px}
 .course .setup{margin-block:8px 10px}
 .transfer h3{min-width:120px;font-size:17px;font-weight:600;letter-spacing:0}
 .transfer a{text-decoration:none}

@@ -26,10 +26,15 @@ module.exports = async function install(page) {
   assert.equal(await page.evaluate(()=>history.length),entries)
   const commands = await page.textContent('#commands')
   assert.match(commands,/--json/)
-  const fresh = await page.context().browser().newPage({userAgent:'Mozilla/5.0 (Android 13; Mobile)'})
+  const fresh = await page.context().browser().newPage({userAgent:'Mozilla/5.0 (Android 13; Mobile)',viewport:{width:320,height:740}})
+  async function checkLargeText(selector) {
+    await fresh.addStyleTag({content:selector+'{font-size:48px}'})
+    assert(await fresh.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),selector+' should fit at large text sizes')
+  }
   try {
     await fresh.goto(saved.href)
     assert.equal(await fresh.textContent('#commands'),commands)
+    await checkLargeText('#update-commands code')
     await fresh.goto(new URL('learn.html?mode=ci#first',file).href)
     const result = fresh.locator('#first .fine')
     assert(await fresh.locator('#starter').isHidden())
@@ -43,6 +48,7 @@ module.exports = async function install(page) {
     assert(await fresh.locator('.choose-os').isHidden())
     assert(await command.isVisible())
     assert.equal(await command.textContent(),'~/.qq/bin/qq')
+    await checkLargeText('.course .fine')
     await fresh.uncheck('#ci')
     assert(await command.isHidden())
   } finally { await fresh.close() }

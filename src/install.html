@@ -11,9 +11,9 @@
 <h2 id="updates">Updates</h2>
 <p>Builds and tests never check for updates. If you chose a different directory, use the full path to your copy of qq.</p>
 <ul id="update-commands">
-  <li><code>qq <span>update --check --json</span></code> shows the installed version and the latest release without installing anything.</li>
+  <li><code>qq update <span>--check</span> <span>--json</span></code> shows the installed version and the latest release without installing anything.</li>
   <li><code>qq update</code> installs the latest release.</li>
-  <li><code>qq <span>update --version <!--number--></span></code> installs that exact version.</li>
+  <li><code>qq update <span>--version</span> <!--number--></code> installs that exact version.</li>
 </ul>
 <p>Close running language servers before updating. The installer checks the archive’s SHA-256 against the release, runs the new compiler and checks that it can find its library before replacing the old copy. If Windows keeps the old executable open, the next install or update retries cleanup.</p>
 <p>If the installer reports a legacy installation, run <code>sh scripts/install.sh --uninstall --modify-path</code> from the old checkout, then install again. Include the original <code>--prefix DIR</code> if you used one.</p>
