@@ -17,7 +17,7 @@
 .wave-app #play{background:var(--fill);color:var(--inverse);font-weight:550}
 .ui-app{--limit:440px}
 .ui-app main{text-align:center}
-.ui-app main h2{font-size:24px}
+.ui-app main h1{font-size:24px;letter-spacing:-.022em}
 #ui{margin:auto;max-width:100%;height:auto!important;aspect-ratio:4/3}
 #ui~pre{font-size:13px}
 .flame-app{--limit:912px;--page:var(--paper);--panel:var(--paper);--sub:var(--soft);--edge:var(--rule);--accent:var(--fill);--ink:var(--heading)}

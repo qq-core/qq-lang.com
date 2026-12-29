@@ -2,7 +2,7 @@
 .play>*,.pad>*,.terminal>*,.tools,.result>*,.terminal label>*{min-width:0}
 .tools,.choose,.samples,.below,#reset,#open-game{display:flex;align-items:center}
 .choose{position:relative;gap:clamp(16px,2vw,30px);padding-bottom:13px}
-.choose h2{flex-shrink:0}
+.choose :is(h1,h2){flex-shrink:0}
 .samples{flex:1;flex-wrap:wrap;gap:5px}
 .samples button{min-height:36px;border-radius:var(--round);padding:5px 15px;color:var(--accent);font-weight:500}
 .samples button:hover{background:var(--tint)}
@@ -135,7 +135,7 @@ body.expanded{overflow:hidden}
 @media(max-width:850px){
   .play{padding:20px 0}
   .choose{display:block}
-  .choose h2{width:fit-content;margin-bottom:12px}
+  .choose :is(h1,h2){width:fit-content;margin-bottom:12px}
   #open-game{position:absolute;right:0;top:0;line-height:1.25;padding-block:0}
   .samples button{flex:auto}
   .pad{grid-template-columns:47% 53%}
@@ -157,11 +157,11 @@ body.expanded{overflow:hidden}
 }
 @media(max-width:650px){
   .play .choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(30%,9ch)),1fr));gap:4px 7px}
-  .play .choose h2{max-width:100%;margin:0}
+  .play .choose :is(h1,h2){max-width:100%;margin:0}
   .play .samples{display:contents}
   .play .samples button{min-height:44px;padding:5px 1px;overflow-wrap:anywhere}
   #open-game{position:static;margin:0;justify-content:center;white-space:normal}
-  .choose h2,.samples [data-example=hello],#open-game{order:-1}
+  .choose :is(h1,h2),.samples [data-example=hello],#open-game{order:-1}
 }
 @media(max-width:540px){
   #input,#out{font-size:12px}
