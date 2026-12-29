@@ -3,6 +3,12 @@ function inViewport(element) {
   const {top,bottom}=element.getBoundingClientRect()
   return top<innerHeight&&bottom>0
 }
+// Wait for the new layout. A keyboard user may have moved on by then.
+function revealFocus(element){
+  requestAnimationFrame(()=>{
+    if(element.matches(':focus-visible'))element.scrollIntoView({block:'nearest'})
+  })
+}
 // Scroll only the index. Leave the article and keyboard focus where the reader put them.
 function showCurrent(rail){
   if(!rail.open||rail.scrollHeight<=rail.clientHeight)return
@@ -17,17 +23,23 @@ function showCurrent(rail){
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {
   const small=matchMedia(rail.classList.contains('chapters')?'(max-width: 790px)':'(max-width: 1120px)')
-  const resize=()=>{
+  const resize=event=>{
     const closing=rail.open&&small.matches
     const focused=document.activeElement
     // The async script can arrive after the reader has started using the page.
-    if(closing&&rail.contains(focused))return
+    if(closing&&rail.contains(focused)){
+      if(event)revealFocus(focused)
+      return
+    }
     const keepVisible=closing&&focused&&focused!==document.body&&inViewport(focused)
     rail.open=!small.matches
     if(keepVisible&&!inViewport(focused))focused.scrollIntoView({block:'nearest'})
   }
   resize()
   small.addEventListener('change',resize)
+  rail.addEventListener('focusin',e=>{
+    if(!small.matches&&e.target.matches('a:focus-visible'))showCurrent(rail)
+  })
   rail.addEventListener('toggle',()=>{
     if(!small.matches||!rail.open)return
     for(const other of rails)if(other!==rail&&other.querySelector('summary').offsetWidth)other.open=false
@@ -38,7 +50,9 @@ for (const rail of rails) {
   rail.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&small.matches&&rail.open){
       rail.open=false
-      rail.querySelector('summary').focus()
+      const summary=rail.querySelector('summary')
+      summary.focus()
+      revealFocus(summary)
     }
   })
 }

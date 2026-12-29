@@ -32,6 +32,17 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         await visibleLink(page,'.contents a[aria-current][href$="#compilers--targets"]')
         const heading = await article.locator('#compilers--targets').boundingBox()
         assert(heading.y>=0 && heading.y+heading.height<=360,'Scrolling the indexes moved the article')
+        for (const index of ['.contents','.chapters']) {
+          await article.locator('#compilers--targets').scrollIntoViewIfNeeded()
+          await page.locator(index+' a').nth(-2).focus()
+          await page.keyboard.press('Tab')
+          await visibleLink(page,index+' a:focus')
+          await page.setViewportSize({width:375,height:360})
+          await visibleLink(page,index+'[open] a:focus')
+          await page.keyboard.press('Escape')
+          await visibleLink(page,index+':not([open]) summary:focus')
+          await page.setViewportSize({width,height:360})
+        }
       }
       const errors = await article.locator('#typed-errors-and-effects').count() ? '#typed-errors-and-effects' : '#declarations'
       await article.getByRole('link',{name:'typed errors and effects',exact:true}).press('Enter')
@@ -57,6 +68,10 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await page.waitForURL(reference+'#core-design-principles')
       await article.locator('#core-design-principles:target').waitFor()
       if (width===1280) {
+        await page.setViewportSize({width,height:480})
+        await contents.getByRole('link').nth(-2).focus()
+        await page.keyboard.press('Tab')
+        await visibleLink(page,'.contents a:focus[href$="#compilers--targets"]')
         await page.setViewportSize({width,height:800})
         await contents.getByRole('link',{name:'Compilers and targets',exact:true}).focus()
         await page.setViewportSize({width,height:360})
