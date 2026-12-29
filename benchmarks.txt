@@ -33,14 +33,17 @@ https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/benc
 
 ## Earlier coding agent trials
 
-Historical results from 2026-12-24 with qq v0.8.17. Blood’s queue task includes a reported 760-second stall.
+Historical results from 2026-12-24. The time to build the Blood job queue includes a reported 760-second stall.
 
 The language tables use the qq runs that started with ai.txt. The second qq setup used the standalone SKILL.md. Both setups could query compiler documentation. There was one session per task and setup.
 
-Source tokens count whole files with o200k_base, including comments and tests. The agent service reported input and output tokens. Input includes cached tokens. The counts alone do not establish price.
+The trials used qq v0.8.17 and Blood v0.0.22 (22a8a91f). The records omit the Rust and Go versions, the agent model and effort settings.
 
-Both sets of qq programs were rebuilt with qq build --release. The rebuilt executables matched the measured ones byte for byte.
-The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.
+Times cover three interleaved runs of each workload. We rebuilt all six qq programs with qq build --release using their original compilers and standard libraries. Each executable matched the one measured, byte for byte. The reports omit the processor model, full build flags and warmup policy. Only the CSV rules checker report specifies CPU pinning.
+
+Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.
+
+Source tokens count whole files with o200k_base, including comments and tests. The agent service reported input and output tokens. Input includes cached tokens. The counts alone do not establish price.
 
 Build totals across three tasks · Agent effort
 Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
@@ -123,8 +126,6 @@ Task	Median (ms)	Min (ms)	Max (ms)
 Release verifier	259.8	240.4	294.6
 HTTP job queue	44.8	33.0	50.3
 CSV rules checker	65.3	64.0	66.7
-
-Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.
 
 Build and file counts come from the individual scorecards. The final reports supply the counts of turns before coding, test results and timings. The data omit adjusted times and derived context totals because some reports disagree with the scorecards.
 

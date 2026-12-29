@@ -643,7 +643,9 @@ GOTOOLCHAIN=go1.27.5 taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss 
 <h3>Earlier coding agent trials</h3>
 <p>Historical results from 2026-12-24. Agents built three tools in qq, Rust, Go and Blood. All 15 builds passed the reported acceptance tests.</p>
 <div class="folds agent-trials"><p>The language tables use the qq runs that started with <code>ai.txt</code>. The second qq setup used the standalone <code>SKILL.md</code>. Both setups could query compiler documentation. There was one session per task and setup.</p>
-<p id="agent-method">The trials used qq v0.8.17. Both sets of qq programs were rebuilt with <code>qq build --release</code>. The rebuilt executables matched the measured ones byte for byte. The reports omit the agent model and effort settings. Each timing range covers three interleaved runs. The reports omit the processor, full build flags and warmup policy. Only the CSV rules checker report records CPU pinning.</p>
+<div id="agent-method"><p>The trials used qq v0.8.17 and Blood v0.0.22 (22a8a91f). The records omit the Rust and Go versions, the agent model and effort settings.</p>
+    <p>Times cover three interleaved runs of each workload. We rebuilt all six qq programs with <code>qq build --release</code> using their original compilers and standard libraries. Each executable matched the one measured, byte for byte. The reports omit the processor model, full build flags and warmup policy. Only the CSV rules checker report specifies CPU pinning.</p>
+    <p>Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.</p></div>
 <details id="totals"><summary>Build totals across three tasks</summary>
     <p>The time to build the Blood job queue includes a reported 760-second stall.</p>
     <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
