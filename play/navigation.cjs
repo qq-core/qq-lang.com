@@ -124,7 +124,7 @@ async function mobileMenu(browser, origin) {
 async function earlyLibrarySearch(browser, ...urls) {
   const prior = 'std/xml.normalize_text', typed = 'std/bytes.Reader.take'
   const script = /\/library\.js\b/
-  for (const base of urls) for (const edit of ['type','clear','type-and-leave']) {
+  for (const base of urls) for (const edit of ['type','clear','type-and-leave','open']) {
     const clear = edit === 'clear', keepFocus = edit !== 'type-and-leave'
     const url = new URL(base)
     url.searchParams.set('q',prior)
@@ -137,6 +137,16 @@ async function earlyLibrarySearch(browser, ...urls) {
       await Promise.all([page.waitForRequest(script),page.goto(url.href,{waitUntil:'commit'})])
       const filter = page.locator('#filter')
       const isFocused = () => filter.evaluate(input => input === input.ownerDocument.activeElement)
+      if (edit==='open') {
+        await filter.fill('htt')
+        await page.locator('#http > summary').press('Enter')
+        assert.equal(await page.locator('#matches').textContent(),'')
+        release()
+        await page.waitForLoadState()
+        assert.equal(await filter.inputValue(),'htt')
+        assert(await page.locator('#http[open] > summary').isVisible(),'Keep a module opened before startup')
+        continue
+      }
       await filter.fill(typed)
       if (clear) await filter.fill('')
       if (!keepFocus) await page.locator('.skip').focus()
@@ -197,6 +207,32 @@ async function librarySearch(browser, origin) {
     assert.equal(await row('bytes.Reader.take').isVisible(),true)
     await filter.fill('')
     assert.equal(await query(),null)
+
+    // A partial search lists the module but leaves the reader to open it.
+    const http = page.locator('#http > summary')
+    const open = () => http.evaluate(summary=>summary.parentElement.open)
+    await filter.fill('htt')
+    assert(!await open())
+    await http.press('Enter')
+    assert(await open())
+    await page.goto(origin+'/docs/')
+    await page.goBack()
+    assert(await open(),'Back should reopen the module')
+    await page.reload()
+    assert.equal(await filter.inputValue(),'htt')
+    assert(await open(),'Reload should reopen the module')
+
+    await filter.fill('http')
+    await http.click()
+    await page.reload()
+    assert.equal(await filter.inputValue(),'http')
+    assert(await http.isVisible() && !await open(),'Keep an explicitly closed result closed')
+
+    await page.goto(origin+'/library/#bytes.Reader.take_str')
+    await page.locator('#bytes > summary').click()
+    await page.reload()
+    assert.equal(new URL(page.url()).hash,'','Closing the module should clear its symbol link')
+    assert.equal(await page.locator('#bytes').evaluate(section=>section.open),false)
 
     await filter.fill('std/csv.qq')
     const results = page.locator('#modules details:not([hidden])')

@@ -80,6 +80,8 @@
 #sample{white-space:normal;text-overflow:ellipsis;border:var(--rule1);border-radius:var(--round);min-height:36px;font-size:15px;max-width:100%;color:var(--heading);background-color:var(--paper)}
 .tabs-home:not(.expanded) .choose,.tabs-home .below a,.expanded .switch,#compare{display:none}
 .tabs-home:not(.expanded) .play{padding:0 0 5px}
+/* In the shared stylesheet this rule can slow library searches in WebKit. */
+.aperture:has(#benchmarks[hidden]) + .ownership,.expanded .wrap.ownership{display:none}
 .aperture .safety{padding:clamp(1px,4svh - 27px,26px) 0 18px}
 .aperture .safety>p{margin:10px 0 20px}
 .match{display:flex;column-gap:21px;align-items:center;color:var(--soft);font-size:15px;line-height:1.35}
