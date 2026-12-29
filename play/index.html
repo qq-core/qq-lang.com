@@ -21,7 +21,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
 <script src="site.js?v=55fee7152f1c"></script>
 <link rel="stylesheet" href="site.css?v=8ff14984bf3a">
-<link rel="stylesheet" href="home.css?v=bed4748dfd65">
+<link rel="stylesheet" href="home.css?v=154a5cea343b">
 </head>
 <body class="solo"><a class="skip" href="play/#main">Skip to content</a><header class="nav">
   <div class="wrap">
@@ -44,20 +44,20 @@
 </header>
 
 <main id="main" tabindex="-1"><section class="wrap play" id="play" aria-label="qq playground">
-  <div class="choose" role="group" aria-label="Choose an example">
+  <div class="choose">
     <h1>Try qq</h1>
-    <div class="samples">
+    <p class="preview">The editor needs JavaScript. <a href="tour/">See how qq extracts links from HTML</a> or <a href="learn/">try qq locally</a>.</p>
+    <div class="samples" role="group" aria-label="Choose an example">
       <button data-example="links" aria-pressed="true">Extract links</button><button data-example="requests" aria-pressed="false">HTTP logs</button><button data-example="latency" aria-pressed="false">Latency</button><button data-example="counts" aria-pressed="false">Word counts</button><button data-example="packet" aria-pressed="false">Binary packet</button><button data-example="fib" aria-pressed="false">Fibonacci</button><button data-example="hello" aria-pressed="false">Hello, world</button>
       <button id="open-game" aria-controls="shift" aria-pressed="false" title="Play Dead Shift here"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift</button>
     </div>
   </div>
   <qq-game id="shift" role="region" tabindex="-1" aria-label="Dead Shift playground" hidden></qq-game>
-  <noscript><p>Enable JavaScript to edit, run and switch examples. You can also <a href="tour/">read the program</a> or <a href="learn/">run it locally</a>.</p></noscript>
   <div class="pad">
     <div class="codearea">
       <div class="tools">
         <strong id="programName">links.qq</strong>
-        <span class="hint" id="source-hint">Loading editor…</span>
+        <span class="hint" id="source-hint">Read only</span>
         <button id="reset" title="Restore this example and its input"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 4v6h6M4 10a8 8 0 1 1 1 7"/></svg> Reset</button>
         <button id="copy-code" class="icon" title="Copy qq source" aria-label="Copy qq source"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
       </div>
@@ -83,6 +83,7 @@
     
     <div class="reading" >
       <div class="tools">
+        <span class="preview">Python style</span>
         <span class="read-label">
           <span class="hint">Read as</span>
           <span id="read-status" role="status" data-message="Updating…"></span>
@@ -129,4 +130,4 @@
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
 
-<script src="highlight.js?v=acec4e0f867a"></script><script src="programs.js?v=de0b508ba924"></script><script src="playground.js?v=0c59e80892df"></script></body></html>
+<script src="highlight.js?v=acec4e0f867a"></script><script src="programs.js?v=de0b508ba924"></script><script src="playground.js?v=0f387c040a22"></script></body></html>

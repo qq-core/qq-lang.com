@@ -143,7 +143,7 @@ lldb ./debug-demo</code></pre><button aria-label="Copy code" title="Copy code" h
 run</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>It stops at <code>print_u(n)</code>. Enter <code>continue</code> to print <code>42</code> and exit.</p>
 <h3 id="value-formatters">Show qq values in your debugger</h3>
-
+<p>On macOS and Linux, the default install puts the formatters in <code>~/.qq/current/share/qq/debug/</code>. In an extracted SDK, look under <code>share/qq/debug/</code>.</p>
 
 <p>To get them from source, copy <code>qq_debug.py</code>, <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="https://github.com/qq-core/qq/tree/v0.8.23/editors/vscode">release source</a> into one directory.</p>
 <p>Build with <code>-g -O0</code>. Optimised builds can leave local values unavailable.</p>
