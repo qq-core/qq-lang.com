@@ -28,8 +28,8 @@ Rust	14	45195	39769	18367
 Go	9	45572	51974	21326
 Blood	29	60826	57216	28555
 Rust could use crates on 11 tasks. The qq records cover 15 compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.
-https://github.com/qq-core/qq/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/friction.md#building-15-applications
-https://github.com/qq-core/qq/blob/0d03cfede1304f13b65029d465c40ea034ab959e/bench/agent_cost/paired-application-records.csv
+https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/friction.md#building-15-applications
+https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/paired-application-records.csv
 
 ## Earlier coding agent trials
 
@@ -128,6 +128,7 @@ Build turns count agent responses through task completion, excluding the debrief
 
 Build and file counts come from the individual scorecards. The final reports supply the counts of turns before coding, test results and timings. The data omit adjusted times and derived context totals because some reports disagree with the scorecards.
 
+https://qq-lang.com/benchmarks/#method
 https://qq-lang.com/results.json
 https://qq-lang.com/trials.json
 https://qq-lang.com/apps.zip
