@@ -99,10 +99,14 @@ units = ["trust"]</code></pre><button aria-label="Copy code" title="Copy code" h
   </tbody>
 </table></div>
 <h2 id="workspace">Use a workspace</h2>
-<p>To keep several packages in one repository, list member directories in a root <code>qq.toml</code>.</p>
+<p>A workspace lets you test several packages with one command. Start with the <a href="packages/#library">local example</a> where <code>demo</code> depends on <code>../units</code>. Keep both package manifests. In the directory that contains <code>demo</code> and <code>units</code>, create this <code>qq.toml</code>.</p>
 <div class="clip"><pre tabindex="0"><code>[workspace]
-members = ["apps/app", "libs/units"]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Run <code>qq sync</code> from the root to resolve the workspace and write its <code>qq.lock</code>. Run <code>qq test --workspace</code> to test all declared members.</p>
+members = [&quot;demo&quot;, &quot;units&quot;]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Run both commands from that directory.</p>
+<div class="clip"><pre tabindex="0">qq sync
+qq test --workspace -t interp</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The test runner checks both packages. You’ll see one passing test, <code>two kibibytes</code>. Only the library defines a test.</p>
+<p><code>qq sync</code> writes <code>qq.lock</code> in the workspace root. If you <a href="packages/#local-edits">edit the library</a> and run <code>qq add ../units</code> from <code>demo</code>, check the diff in that root lockfile. The old <code>demo/qq.lock</code> stays unchanged.</p>
 <h2 id="native-links">Link native code</h2>
 <p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. For the SQLite example, download <strong>Source code</strong> from the <a href="https://github.com/qq-core/qq/releases/tag/v0.8.23">SDK release page</a> and open <code>examples/sqlite/README.md</code>. The example declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
 <p>To bundle C code with a package, list its source files in <code>c_sources</code> and its header directories in <code>include_dirs</code>. Both paths are relative to the package that declares them.</p>
