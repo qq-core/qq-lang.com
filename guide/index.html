@@ -233,6 +233,12 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">show</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 8. Hand the buffer to the printer</figcaption></figure>
 <p>You see <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+<div class="folds"><details id="cleanup-effect"><summary>Which call needs <code>alloc</code>?</summary>
+<p>In <code>example.qq</code>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save the file and preview a fix.</p>
+<div class="clip"><pre tabindex="0"><code>qq check --fix --dry-run example.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Inside <code>show</code> you wrote just <code>puts(name)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
+<p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check example.qq</code>.</p>
+</details></div>
 <div class="folds"><details id="moved-buffer"><summary>Can you still print the name in main?</summary>
 <p>Save this version as <code>example.qq</code> and run <code>qq check example.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
