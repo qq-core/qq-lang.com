@@ -50,6 +50,55 @@ async function checkTopics(page,article,reference,docs) {
   await visibleLink(page,'article h3:target')
 }
 
+async function checkSource(article) {
+  const examples = article.locator('pre code')
+  await examples.first().waitFor()
+  const problems = await examples.evaluateAll(async blocks=>{
+    await document.fonts.ready
+    const selection = getSelection()
+    const range = document.createRange()
+    function splitName(code) {
+      const nodes = document.createTreeWalker(code,NodeFilter.SHOW_TEXT)
+      while (nodes.nextNode()) {
+        const node = nodes.currentNode
+        for (const word of node.data.matchAll(/\w{2,}/g)) {
+          range.setStart(node,word.index)
+          range.setEnd(node,word.index+word[0].length)
+          if (range.getClientRects().length>1) return true
+        }
+      }
+      return false
+    }
+    return blocks.filter(code=>{
+      const pre = code.closest('pre')
+      selection.selectAllChildren(code)
+      const text = selection.toString()
+      selection.removeAllRanges()
+      return !pre.clientWidth || pre.scrollWidth>pre.clientWidth || text!==code.textContent || splitName(code)
+    }).map(code=>code.textContent)
+  })
+  assert.deepEqual(problems,[],'Keep names on one line and preserve the selected source in Reference examples')
+}
+
+async function backToIndex(browser, reference) {
+  const page = await browser.newPage({viewport:{width:820,height:420}})
+  try {
+    await page.goto(reference)
+    const index = page.locator('.contents')
+    await index.locator('summary').press('Enter')
+    const last = '.contents a[href$="#compilers--targets"]'
+    await index.getByRole('link',{name:'Compilers and targets',exact:true}).focus()
+    await visibleLink(page,last)
+    await page.keyboard.press('Enter')
+    await visibleLink(page,'#compilers--targets:target')
+    await page.goBack()
+    await page.waitForURL(reference)
+    await visibleLink(page,last)
+    await page.goForward()
+    await visibleLink(page,'#compilers--targets:target')
+  } finally { await page.close() }
+}
+
 async function lateIndex(browser, origin, distance) {
   const page = await browser.newPage({viewport:{width:790,height:720}})
   let release
@@ -79,6 +128,7 @@ async function lateIndex(browser, origin, distance) {
 }
 
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
+  await backToIndex(browser,origin+'/reference/')
   for (const distance of [180,-815]) await lateIndex(browser,origin,distance)
   const offline = pathToFileURL(path.join(root,'out','docs.html'))
   for (const [local,width] of [[false,1280],[true,320]]) {
@@ -159,6 +209,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         assert.equal(await page.evaluate(()=>scrollY),0,'Opening a chapter scrolled the page')
       }
       await page.goto(reference)
+      await checkSource(article)
       const subsections = await article.locator('h3[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
       await checkTopics(page,article,reference,url('docs'))
       await article.getByRole('link',{name:'counter example',exact:true}).press('Enter')

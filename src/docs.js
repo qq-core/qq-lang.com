@@ -50,9 +50,6 @@ for (const rail of rails) {
     if(!small.matches||!rail.open)return
     for(const other of rails)if(other!==rail&&other.querySelector('summary').offsetWidth)other.open=false
   })
-  rail.addEventListener('click',e=>{
-    if(small.matches&&e.target.closest('a'))rail.open=false
-  })
   rail.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&small.matches&&rail.open){
       rail.open=false

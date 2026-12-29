@@ -89,7 +89,7 @@ main() uses io: print_u(lib.kib(2))`,
 members = ["demo", "units"]`
 }
 
-const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'distance.qq'}
+const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'distance.qq',lines:'lines.qq'}
 const modules = {
   timing: `struct Sample: key str,ms uint
 
@@ -103,7 +103,15 @@ slow(s Sample) bool: s.ms>=20`,
 
 main() uses io:
  delta=trust { abs(-17) }
- print_i(delta)`
+ print_i(delta)`,
+  lines: `import std/bufio
+type ReadErr=read|toolong
+
+main()!ReadErr uses alloc io:
+ r=bufio.reader_str("a\\n\\nbc")
+ while true:
+  s=r.read_line()? else break
+  print_u(s.len)`
 }
 
 const showTime = `show(raw str) uses io:
@@ -247,6 +255,12 @@ ${table('Choose a reader','Task','Function',[
   ['Read a number','<a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.']
 ])}
 <p>When you don’t know the name of a function, <a href="docs.html#lookup">search by task</a>.</p>
+<h3 id="read-lines">Read past a blank line</h3>
+<p>Let’s read three lines from a string. The middle one is blank. Will the loop reach <code>bc</code>? Save this as <code>${moduleFiles.lines}</code>.</p>
+${listing(modules.lines,'Count the bytes in each line')}
+<p>Run <code>qq run -t interp ${moduleFiles.lines}</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library.html#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
+<p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
+<p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the ${parserAndTests} together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[

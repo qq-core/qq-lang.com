@@ -80,8 +80,10 @@ function docs(repo, sources, origin, save, preview) {
       renderer: {
         code(token) {
           const {text, lang} = token
-          if (lang !== 'qq') return false
-          return '<pre><code>' + highlight(text) + '</code></pre>'
+          if (lang === 'qq') return '<pre><code>' + highlight(text) + '</code></pre>'
+          if (slug !== 'reference' || lang !== 'text') return false
+          // Prefer a break between alternatives to one in the middle of a name.
+          return Renderer.prototype.code.call(this, token).replace(/\b\|\b/g, '|<wbr>')
         },
         heading(token) {
           const { depth, tokens } = token
