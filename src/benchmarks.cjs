@@ -249,14 +249,15 @@ function streamingPilot({save,read,repo,html}) {
   assert(host.arch === 'x86_64' && Number.isSafeInteger(host.cpu) && host.cpu >= 0)
   save('qq-data.json',read('data/qq-data.json'))
   const contents = table(['Program','Median (ms)','IQR (ms)','Peak RSS (KiB)'],rows,'Streaming data pilot')
-  const methods = repo+'/blob/'+pin+'/bench/apps/data/README.md'
+  const source = repo+'/blob/'+pin+'/bench/apps/data/'
+  const methods = source+'README.md'
   return {
     streamingTable:'<div class="table-scroll" tabindex="0">'+contents+'</div>',
     inputRows:count(dataPilot.workload.rows),streamBytes:(dataPilot.stream_bytes/2**20).toFixed(2),
     streamingHost:html('CPU '+host.cpu+' on '+host.model.replaceAll(/\((R|TM)\)/g,'')+' (Linux x86-64)'),
     controlsCount:controls.length,invalidRows:count(dataPilot.workload.invalid),
     streamingVersion:html(dataPilot.tools.qq),bounds:count(receipt.bounds_retained),trusted:count(receipt.reachable_trust_count),
-    streamingSource:methods+'#run',streamingMethods:methods+'#comparison',
+    streamingSource:methods+'#run',streamingMethods:methods+'#comparison',streamingReader:source+'data.qq',
     streamingRevision:pin.slice(0,8)
   }
 }
@@ -316,7 +317,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const report = checkedSources(root,qq,sourceRevision,read)
   const trials = read('data/trials.json')
   const trialData = JSON.parse(trials)
-  const agents = scoreboard(trialData)
+  const agents = scoreboard(trialData,html)
   save('trials.json',trials)
   save('results.json',JSON.stringify(report,null,2)+'\n')
   save('apps.zip',archive)

@@ -41,11 +41,6 @@ function check(data) {
   }
 }
 
-const descriptions = {
-  'release-verifier': 'Verify a release containing 300 files. qq and Go used hardware SHA instructions. Rust used scalar SHA-256.',
-  'http-queue': 'Four clients sent 4,000 requests to a job queue. Blood’s build time includes a reported 760-second stall.',
-  'csv-rules': 'Check 50,000 rows against 30 rules and write an HTML report.'
-}
 const number = n => n.toLocaleString('en-GB')
 
 function table(attributes, caption, columns, rows) {
@@ -56,7 +51,7 @@ function table(attributes, caption, columns, rows) {
     <thead><tr>${head}</tr></thead><tbody>${cells.join('')}</tbody></table></div>`
 }
 
-function scoreboard(data) {
+function scoreboard(data,escape) {
   check(data)
   const {date,versions,method,trials} = data
   const comparisons = trials.map(t=>t.arms.filter(a=>a.id!=='qq_skill').map(a=>[labels[a.id],a]))
@@ -105,7 +100,7 @@ function scoreboard(data) {
   const html = [`<p>${guideSetup.replace(/ai\.txt|SKILL\.md/g, file=>'<code>'+file+'</code>')}</p>`,
     `<p id="agent-method">The trials used qq v${versions.qq}. ${qqBuild.replace('qq build --release','<code>qq build --release</code>')} ${limits}</p>`,
     `<details id="totals"><summary>${buildTotals}</summary>
-    <p>Blood’s total includes a reported 760-second stall.</p>
+    <p>${escape(method.scope)}</p>
     ${builds(totals,buildTotals)}</details>`]
 
   trials.forEach((t,i)=>{
@@ -113,7 +108,8 @@ function scoreboard(data) {
     text.push('### '+t.name,'',t.task+' qq '+versions.qq+' at '+t.qqCommit+'. '+deps,'')
     const effort = builds(comparisons[i],t.name)
     text.push(t.workload,'')
-    html.push(`<details id="trial-${t.id}"><summary>${t.name}</summary><p>${descriptions[t.id]}</p>
+    html.push(`<details id="trial-${t.id}"><summary>${t.name}</summary><p>${escape(t.workload)}</p>
+      ${t.id==='http-queue'?'<p>'+escape(method.scope)+'</p>':''}
       ${effort}
       ${timings(comparisons[i],t.name)}
     </details>`)

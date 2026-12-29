@@ -34,7 +34,15 @@ main() uses io:
 main() uses alloc io sync:
  name=str.buf_from("Cocoa")
  worker=par.go(length,name)?
- print_u(worker.join())`
+ print_u(worker.join())`,
+  wake: `pkg wake(w net.PollWaker) bool:
+ w.wake()
+main() uses alloc io net sync:
+ p,w=net.poller_with_waker()?
+ job=par.go(wake,w)?
+ print_u(p.wait(5000)?)
+ ok=job.join()
+ if ok&&p.woken(): puts("wake")`
 }
 
 const topics = [
@@ -43,6 +51,7 @@ const topics = [
   ['disjoint-writes','Disjoint writes'],
   ['effects-and-trust','Effects and trust'],
   ['concurrency-and-send-sync','Concurrency and Send/Sync'],
+  ['wake-a-poller','Wake a poller'],
 ]
 
 const returningView = `import std/str
@@ -176,6 +185,7 @@ ${listing(samples.move,'Hand the buffer to the printer')}
 <p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check ${exampleFile}</code>.</p>
 </details></div>
 ${tryChange('moved-buffer')}
+<p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p>
 ${title(2)}
 <p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>
 ${listing(samples.disjoint,'Write to adjacent slices of one array')}
@@ -205,7 +215,13 @@ ${table('Rules for sharing work','What you want to do','What the worker needs',[
 ])}
 <p>To run several workers together, use <a href="library.html#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
 <p>For tasks that wait on I/O, <a href="library.html#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
-<p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p></section>`
+${title(5)}
+<p>Your server is waiting for a connection. How can a worker get its attention before the next client arrives?</p>
+<p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker. Try it with an empty poller.</p>
+${listing(samples.wake,'Wake a waiting thread')}
+<p>Why does it print <code>0</code> before <code>wake</code>? <a href="library.html#net.Poller.wait"><code>wait(5000)</code></a> waits up to five seconds and counts ready slots. You registered no sockets. A <a href="library.html#net.PollWaker.wake">wake request</a> ends the wait without adding to that count.</p>
+<p>Move <code>ok=job.join()</code> up one line and change <code>5000</code> to <code>0</code>. You still see <code>wake</code>. The poller remembers a request that arrived before you called <code>wait</code>.</p>
+<p><strong>Rule.</strong> Check <a href="library.html#net.Poller.woken"><code>woken()</code></a> after each wait, even if a socket is ready. Use <code>join()</code> to wait for the worker to finish and get its result.</p></section>`
 }
 
 module.exports = {ownershipGuide,samples,changes}

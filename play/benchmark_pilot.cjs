@@ -7,9 +7,13 @@ module.exports = async function checkBenchmarkPilot(page) {
   const response = await page.request.get(download)
   assert(response.ok(),`Pilot receipt returned ${response.status()}`)
   const data = await response.json()
-  const methods = 'https://github.com/qq-core/qq/blob/'+data.base_revision+'/bench/apps/data/README.md'
+  const source = 'https://github.com/qq-core/qq/blob/'+data.base_revision+'/bench/apps/data/'
+  const methods = source+'README.md'
+  assert.equal(data.sources['data.qq'],'a2248e10c0123c36d94c4d824ca650a7bc4f0291f8ca1c219f7498f59df9fac4',
+    'Check the reader line numbers against the measured data.qq')
+  assert.deepEqual(await pilot.locator('a code').allTextContents(),['next_u64','next_span_with_u64'])
   assert.deepEqual(await pilot.locator('a:not([download])').evaluateAll(links=>links.map(a=>a.href)),
-    [methods+'#comparison',methods+'#run'])
+    [source+'data.qq#L75-L91',source+'data.qq#L103-L152',methods+'#comparison',methods+'#run'])
   const copy = await pilot.innerText()
   for (const detail of [data.tools.qq,data.receipt.bounds_retained+' bounds checks',
     data.receipt.reachable_trust_count+' reachable',data.workload.invalid.toLocaleString('en-US')+' malformed']) {

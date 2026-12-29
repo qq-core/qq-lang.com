@@ -32,7 +32,7 @@ async function checkRuntime(section, names, arms) {
 module.exports = async function agentTrials(page, output) {
   await page.locator('#agent-method').waitFor()
   assert.match(await page.locator('#agent-method').textContent(),/effort settings.*three interleaved runs.*warmup policy.*Only the CSV rules checker report records CPU pinning/s)
-  const {trials} = JSON.parse(fs.readFileSync(path.join(output,'trials.json'),'utf8'))
+  const {method:trialMethod,trials} = JSON.parse(fs.readFileSync(path.join(output,'trials.json'),'utf8'))
   assert.match(await page.getByText('builds passed the reported acceptance tests',{exact:false}).textContent(),
     new RegExp(`All ${trials.flatMap(t=>t.arms).length} builds passed`))
 
@@ -40,10 +40,13 @@ module.exports = async function agentTrials(page, output) {
   const primary = trials.map(t=>t.arms.filter(a=>a.id!=='qq_skill'))
   const totals = page.locator('#totals')
   await totals.locator('summary').click()
+  assert.equal(await totals.locator('p').textContent(),trialMethod.scope)
   await effort(totals,languages,languages.map((_,i)=>sum(primary.map(arms=>arms[i]))))
   for (const [i,trial] of trials.entries()) {
     const section = page.locator('#trial-'+trial.id)
     await section.locator('summary').click()
+    assert.deepEqual(await section.locator('p').allTextContents(),
+      trial.id==='http-queue'?[trial.workload,trialMethod.scope]:[trial.workload])
     await effort(section,languages,primary[i])
     await checkRuntime(section,languages,primary[i])
   }

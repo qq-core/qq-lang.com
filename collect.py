@@ -1,6 +1,7 @@
 """Freeze a whole-program run for the site."""
 import ast
 import gzip
+import io
 import json
 import os
 import re
@@ -90,11 +91,11 @@ helper_names = {
     "bench/agent_cost/compare_langs.py": ("ROOT", "resolve_tiktoken", "tokenize_batch", "split_qq_tests"),
 }
 archived_helpers = {path: pinned_helpers(path, *names) for path, names in helper_names.items()}
-imports = ast.parse(runner.read_text(encoding="utf-8")).body
-if any(isinstance(node, ast.ImportFrom) and node.module == "verify_receipts" for node in imports):
-    # The receipt checker also imports the Wasm section reader.
-    for name in ("direct_host", "verify_receipts", "wasm_sections"):
-        path = f"bench/{name}.py"
+# Some runners load the receipt checker through apps.release. Pin the helpers Python actually loaded.
+for name in ("direct_host", "verify_receipts", "wasm_sections", "apps.release"):
+    if name in sys.modules:
+        path = "bench/" + name.replace(".", "/") + ".py"
+        assert Path(sys.modules[name].__file__).resolve() == root / path, f"Expected the measured {path}."
         archived_helpers[path] = pinned_file(path)
 metrics = source_metrics(paths, qq, env)
 sources = {}
@@ -149,9 +150,6 @@ method = {k: result[k] for k in ("date", "cpu", "cpu_affinity", "os_version", "r
                                  "peak_rss", "order_including_warmup")}
 report = dict(compiler_revision=compiler_revision, method=method, platform=result["platform"], target=result["target"],
               versions=result["versions"], tasks=result["tasks"], sources=sources, width=width, height=height)
-data.mkdir(exist_ok=True)
-with (data / "terrain.gz").open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as out:
-    out.write(grid)
 
 
 # The guide and its links can be newer than the measured compiler.
@@ -171,7 +169,8 @@ def guide_link(match):
     return f"]({href})"
 
 
-with zipfile.ZipFile(data / "apps.zip", "w") as archive:
+bundle = io.BytesIO()
+with zipfile.ZipFile(bundle, "w") as archive:
     def write(name, contents):
         info = zipfile.ZipInfo(name)
         info.external_attr = 0o100644 << 16
@@ -195,5 +194,15 @@ with zipfile.ZipFile(data / "apps.zip", "w") as archive:
     for file in [root / "LICENSE", *files]:
         write(file.relative_to(root).as_posix(), file.read_bytes())
 
-report["archive_sha256"] = sha((data / "apps.zip").read_bytes())
+# Check the extracted runner without the checkout, PYTHONPATH or installed packages.
+with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(bundle) as archive:
+    archive.extractall(tmp)
+    subprocess.run([sys.executable, "-B", "-E", "-S", "bench/apps/run.py", "--help"],
+                   cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+
+data.mkdir(exist_ok=True)
+with (data / "terrain.gz").open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as out:
+    out.write(grid)
+(data / "apps.zip").write_bytes(bundle.getvalue())
+report["archive_sha256"] = sha(bundle.getvalue())
 (data / "results.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

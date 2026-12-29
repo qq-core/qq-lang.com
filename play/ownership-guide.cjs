@@ -16,7 +16,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const qq = path.resolve(compiler)
 const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
-const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5'}
+const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5',wake:'0\nwake'}
 const repairOutputs = {
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17','external-call':'17',
   'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
@@ -199,6 +199,9 @@ try {
   put('sample.qq',sample)
   for (const [name,source] of Object.entries(samples)) expectOutput(name,exampleFile,source,outputs[name])
   expectOutput('worker byte count',exampleFile,samples.concurrency.replace('Cocoa','Zoë Green'),'10')
+  const early = samples.wake.replace(' print_u(p.wait(5000)?)\n ok=job.join()', ' ok=job.join()\n print_u(p.wait(0)?)')
+  assert.notEqual(early,samples.wake)
+  expectOutput('wake before wait',exampleFile,early,outputs.wake)
   const missing = samples.move.replace('uses alloc io:', 'uses io:')
   const preview = call(['check','--fix','--dry-run',put(exampleFile,missing)])
   assert.equal(preview.status,1,preview.stderr)
