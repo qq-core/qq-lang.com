@@ -77,7 +77,12 @@ function expectLocalEdits() {
   const locked = ['sync','--locked']
   const run = () => success(['run','-t','interp'],app).trimEnd()
   const info = () => JSON.parse(success(['info','units','--json'],app))
-  put('src/lib.qq',packageExample.library,units)
+  function writeExample(name) {
+    const rename = code => code.replaceAll('kib(',name+'(')
+    put('src/lib.qq',rename(packageExample.library),units)
+    put('src/main.qq',rename(packageExample.app),app)
+  }
+  writeExample('kib')
   success(['t','-t','interp'],units)
   const before = manifest()
   const preview = JSON.parse(success([...add,'--dry-run','--json'],app))
@@ -85,15 +90,12 @@ function expectLocalEdits() {
   assert.equal(manifest(),before)
   assert(!fs.existsSync(lock))
   success(add,app)
-  put('src/main.qq',packageExample.app,app)
   assert.equal(run(),'2048')
   const added = info()
   assert.match(added.sha256,/^[a-f0-9]{64}$/)
   assert.equal(added.sha256,preview.pkgs[0].sha256)
   const original = fs.readFileSync(lock,'utf8')
-  const rename = code => code.replaceAll('kib(','kib_to_bytes(')
-  put('src/lib.qq',rename(packageExample.library),units)
-  put('src/main.qq',rename(packageExample.app),app)
+  writeExample('kib_to_bytes')
   assert.equal(run(),'2048')
   const stale = call(locked,app)
   assert.equal(stale.status,1,stale.stderr)
@@ -106,6 +108,25 @@ function expectLocalEdits() {
   assert.notEqual(refreshed.sha256,added.sha256)
   assert(refreshed.sigs.some(sig=>sig.startsWith('lib.kib_to_bytes(')))
   console.log('The app used the renamed function before the lockfile changed. Adding units again fixed drift:units.')
+
+  const memberLock = fs.readFileSync(lock,'utf8')
+  function expectRootLock(hash) {
+    const file = path.join(root,'qq.lock')
+    assert(fs.existsSync(file),'Expected a lockfile in the workspace root')
+    assert(fs.readFileSync(file,'utf8').includes(hash))
+  }
+  put('qq.toml',packageExample.workspace,root)
+  success(['sync'],root)
+  expectRootLock(refreshed.sha256)
+  const tests = JSON.parse(success(['test','--workspace','-t','interp','--json'],root))
+  assert.equal(tests.passed,1)
+  assert.deepEqual(tests.cases?.map(test=>test.name),['two kibibytes'])
+  writeExample('kib')
+  success(add,app)
+  expectRootLock(added.sha256)
+  assert.equal(fs.readFileSync(lock,'utf8'),memberLock)
+  success(locked,root)
+  console.log('The workspace ran the library test. Adding units from demo updated only the root lockfile.')
 }
 try {
   // The output stays the same when only the boundary is wrong.

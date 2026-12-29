@@ -71,7 +71,9 @@ test "two kibibytes":
  assert(kib(2)==2048)`,
   app: `import units/lib
 
-main() uses io: print_u(lib.kib(2))`
+main() uses io: print_u(lib.kib(2))`,
+  workspace: `[workspace]
+members = ["demo", "units"]`
 }
 
 const modules = {

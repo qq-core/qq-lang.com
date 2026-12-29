@@ -453,7 +453,7 @@ async function main() {
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
       ...icons,sample:highlight(p.source), version,number,repo,setup,downloads,checksums,vsix,
-      library:highlight(packageExample.library),app:highlight(packageExample.app),
+      library:highlight(packageExample.library),app:highlight(packageExample.app),workspace:html(packageExample.workspace),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',
       agentFiles,borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
     })

@@ -54,10 +54,13 @@ units = ["trust"]</code></pre>
   </tbody>
 </table>
 <h2 id="workspace">Use a workspace</h2>
-<p>To keep several packages in one repository, list member directories in a root <code>qq.toml</code>.</p>
-<pre><code>[workspace]
-members = ["apps/app", "libs/units"]</code></pre>
-<p>Run <code>qq sync</code> from the root to resolve the workspace and write its <code>qq.lock</code>. Run <code>qq test --workspace</code> to test all declared members.</p>
+<p>A workspace lets you test several packages with one command. Start with the <a href="#library">local example</a> where <code>demo</code> depends on <code>../units</code>. Keep both package manifests. In the directory that contains <code>demo</code> and <code>units</code>, create this <code>qq.toml</code>.</p>
+<pre><code><!--workspace--></code></pre>
+<p>Run both commands from that directory.</p>
+<pre>qq sync
+qq test --workspace -t interp</pre>
+<p>The test runner checks both packages. You’ll see one passing test, <code>two kibibytes</code>. Only the library defines a test.</p>
+<p><code>qq sync</code> writes <code>qq.lock</code> in the workspace root. If you <a href="#local-edits">edit the library</a> and run <code>qq add ../units</code> from <code>demo</code>, check the diff in that root lockfile. The old <code>demo/qq.lock</code> stays unchanged.</p>
 <h2 id="native-links">Link native code</h2>
 <p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. For the SQLite example, download <strong>Source code</strong> from the <a href="<!--release-->">SDK release page</a> and open <code>examples/sqlite/README.md</code>. The example declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
 <p>To bundle C code with a package, list its source files in <code>c_sources</code> and its header directories in <code>include_dirs</code>. Both paths are relative to the package that declares them.</p>
