@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62958a988fe5","worker.js":"run-worker.js?v=1d6e4cfd5f27","reader.wasm":"reader.wasm?v=de628bae1a79","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=5996cfdeeb19"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62958a988fe5","worker.js":"run-worker.js?v=1d6e4cfd5f27","reader.wasm":"reader.wasm?v=de628bae1a79","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=159a374c7c77"}
 const columnSection="qq.character-columns"
 const runEncoder = new TextEncoder()
 function utf8Length(text) {
@@ -220,6 +220,15 @@ function draftText(value, limit, fallback) {
   return typeof value === 'string' && value.length <= limit ? value.replace(/\r\n?/g,'\n') : fallback
 }
 
+// Keyboard focus can leave a control under the sticky header or clip its outline.
+function revealPlayControl({target}) {
+  if (!target.matches(':is(.samples,.pad) :focus-visible') || target.matches(':active')) return
+  const nav = document.querySelector('.nav')
+  const top = !expanded() && getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height : 0
+  target.style.scrollMarginTop = Math.ceil(top)+7+'px'
+  target.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+
 // Convert the compiler's byte or character column to a UTF-16 textarea offset.
 function sourceOffset(text,row,col,byteColumns = true) {
   const lines = text.split('\n')
@@ -300,6 +309,7 @@ function readingWords(node) {
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
 let name, current, running, style = 1, revision = 0
+source.closest('.play').addEventListener('focusin',revealPlayControl)
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 // A direct link to an example starts a separate draft for that history entry.
 const documentStart = performance.timeOrigin
@@ -659,7 +669,11 @@ const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
 let closingExpansion = false
 function revealGame() {
-  if (!game.hidden && !expanded()) (play.closest('.aperture') || play).scrollIntoView()
+  if (game.hidden || expanded()) return
+  if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded',revealGame,{once:true})
+  const panel = play.closest('.aperture') || play
+  panel.scrollIntoView()
+  panel.querySelector('#tab-game')?.scrollIntoView({block:'nearest'})
 }
 async function loadGame() {
   if (game.hasAttribute('aria-busy')) return
