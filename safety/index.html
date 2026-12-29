@@ -46,7 +46,7 @@
 <main id="main" tabindex="-1"><section class="wrap safety" id="how" aria-labelledby="memory">
 <h1 id="memory">Who gets seat 1A?</h1>
 <aside class="ownership" aria-label="Borrowing a booking">
-  <p><code>&amp;seat</code> borrows the booking. You don’t write a lifetime annotation.</p>
+  <p><code>&amp;seat</code> borrows the booking. You don’t write a lifetime annotation. <a href="guide/#ownership-and-effects">Can a worker borrow the name?</a></p>
   <p>qq cleans up values you still own when you leave a scope. You can <a href="guide/#views-and-borrowing">return a view</a> when qq can see that its storage will stay alive. <a href="guide/#concurrency-and-send-sync">Scoped workers</a> still need <code>Send</code> inputs. For async I/O, you write the task’s <code>poll</code> method.</p>
 </aside>
 <p>If Pip takes Cocoa’s seat, can the printer still use the name it borrowed?</p>
