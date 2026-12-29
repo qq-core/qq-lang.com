@@ -107,3 +107,46 @@ async function copy(text, success) {
     area.select()
   }
 }
+
+function afterLoad(adjust) {
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  // The narrow Browse docs disclosure and web fonts can move a deep link after the first scroll.
+  // Leave the reader in control as soon as they interact or navigate away.
+  for (const type of ['wheel','pointerdown','touchstart','keydown','input','hashchange','popstate','pagehide']) {
+    addEventListener(type,stop,{capture:true,passive:true,signal:controller.signal})
+  }
+  function align() {
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (controller.signal.aborted) return
+      stop()
+      adjust()
+    }))
+  }
+  if (document.readyState === 'complete') align()
+  else addEventListener('load',align,{once:true,signal:controller.signal})
+  return controller.signal
+}
+
+// A late font can move a linked heading out of view. Track the first
+// scroll even when the browser follows the link before docs.js loads.
+if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  let last, moved = false
+  const sample = () => {
+    const heading = document.querySelector('.docs article :is(h1,h2,h3,h4):target')
+    if (!heading || !scrollY || moved) return
+    const {top,bottom} = heading.getBoundingClientRect()
+    const offset = Math.round(top + scrollY)
+    // If only the viewport moved, keep the reader's new position.
+    if (last) moved = last.offset === offset && last.y !== scrollY
+    else moved = bottom <= 0 || top >= innerHeight
+    last = {offset,y:scrollY}
+    if (!moved && (top < 0 || bottom > innerHeight)) return heading
+  }
+  const signal = afterLoad(() => {
+    if (document.activeElement === document.body) sample()?.scrollIntoView()
+  })
+  window.sampleHeading = sample
+  addEventListener('scroll',sample,{signal})
+  signal.addEventListener('abort',() => { delete window.sampleHeading })
+}

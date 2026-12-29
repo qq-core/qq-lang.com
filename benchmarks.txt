@@ -1,5 +1,8 @@
 # qq 0.8.19 benchmarks · 12 runs
 
+Each run includes startup, file I/O and exit. For each of these three tasks, all four programs wrote identical output.
+For reports, qq used a radix hybrid to sort the latency samples. Rust, Go and Python used comparison sorts. Rust called sort_unstable, Go called slices.Sort and Python called list.sort.
+
 Median run time in ms. Peak memory in KiB from a separate run. The comparison counts o200k_base tokens after qq fmt --pretty for qq and on the original files for the other languages. Full file counts use the original source for all four.
 
 job	program	lines	full_tokens	median_ms	min_ms	max_ms	peak_kib	prod_o200k	test_o200k	qq_pretty_prod_o200k
