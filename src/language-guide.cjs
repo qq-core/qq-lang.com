@@ -172,6 +172,8 @@ ${exercise('parse-a-number',challenges['parse-a-number'])}
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>`
 }
 
+const parserAndTests = '<a href="#read-a-log">log reader</a> and <a href="#test-an-error">both tests</a>'
+
 const invalidTime = `test "invalid time":
  _=parse("db=slow") catch { badint: return }?
  assert(false)`
@@ -214,7 +216,7 @@ ${table('Choose a reader','Task','Function',[
 ])}
 <p>When you don’t know the name of a function, <a href="docs.html#lookup">search by task</a>.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
-<p>Suppose you want to change <code>parse</code> in <code>sample.qq</code>. Start by finding its callers.</p>
+<p>Save the ${parserAndTests} together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[
   ['Where is the function used?','<code>qq refs parse sample.qq</code>'],
   ['Which input does the result borrow from?','<code>qq ownership parse --json sample.qq</code>'],
@@ -223,8 +225,8 @@ ${table('Check a change to the parser','What you want to know','Command',[
 ])}
 <p>Look for <code>"return_from":["line"]</code> in the ownership report. That’s the connection between the input line and the name in the returned sample.</p>
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
-<p>You now have a log reader and two tests. Run <code>qq init demo</code> to give them a project. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
-<p>Replace the contents of <code>demo/src/main.qq</code> with your <code>sample.qq</code>. From the <code>demo</code> directory, run <code>qq test -t interp</code>. Both tests should still pass.</p>${coverage ? coverageExercise() : ''}
+<p>In your practice folder, run <code>qq init demo</code>. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
+<p>Replace the contents of <code>demo/src/main.qq</code> with the ${parserAndTests}. If you followed along, copy them from <code>sample.qq</code>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>${coverage ? coverageExercise() : ''}
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
