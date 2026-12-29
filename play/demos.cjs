@@ -379,6 +379,11 @@ async function checkSections(page, sitemap) {
         return [path,new DOMParser().parseFromString(await response.text(),'text/html')]
       })))
       for (const [path,doc] of pages) {
+        // A flex summary splits a sentence into columns if the code and text are siblings.
+        for (const label of doc.querySelectorAll('article summary:has(> code)')) {
+          if ([...label.childNodes].some(n=>n.nodeType===Node.TEXT_NODE && n.data.trim()))
+            throw Error(path+' needs one wrapper around the whole label: '+label.textContent)
+        }
         const base = new URL(doc.querySelector('base')?.getAttribute('href')||'',new URL(path,location.origin))
         for (const a of doc.links) {
           const href = a.getAttribute('href')

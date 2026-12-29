@@ -43,6 +43,17 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
           await visibleLink(page,index+':not([open]) summary:focus')
           await page.setViewportSize({width,height:360})
         }
+      } else {
+        const large = await page.addStyleTag({content:'.rail summary{font-size:28px}'})
+        const arrow = page.locator('.chapters summary svg')
+        await arrow.scrollIntoViewIfNeeded()
+        const {x,y,width:w,height:h} = await arrow.boundingBox()
+        await page.mouse.click(x+w/2,y+h/2)
+        assert(await page.locator('.chapters[open]').count(),'The Browse docs arrow must open its own menu at large text sizes')
+        await page.keyboard.press('Tab')
+        await visibleLink(page,'.chapters a:focus')
+        await page.keyboard.press('Escape')
+        await large.evaluate(style=>style.remove())
       }
       const errors = await article.locator('#typed-errors-and-effects').count() ? '#typed-errors-and-effects' : '#declarations'
       await article.getByRole('link',{name:'typed errors and effects',exact:true}).press('Enter')

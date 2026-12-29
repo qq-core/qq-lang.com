@@ -65,6 +65,27 @@ function expectChallenge(name,{file='example.qq',source,error,repair,target},cwd
   console.log(name+' rejected with '+error)
   expectOutput(name+'-repair',file,repair,repairOutputs[name],target,cwd)
 }
+function expectVendorRefresh(root,app,locked) {
+  const vendor = ['vendor']
+  const dir = path.join(root,'vendor','units')
+  const lock = () => fs.readFileSync(path.join(root,'qq.lock'),'utf8')
+  const copy = folder => fs.readFileSync(path.join(folder,'vendor/units/src/lib.qq'),'utf8')
+  const before = lock(), saved = copy(app)
+  for (const args of [locked,vendor]) {
+    const stale = call(args,root)
+    assert.equal(stale.status,1,stale.stderr)
+    assert.match(stale.stderr,/\bvendor_drift:units\b/)
+    assert.equal(copy(root),saved)
+    assert.equal(lock(),before)
+  }
+  fs.renameSync(dir,path.join(temp,'saved-units'))
+  success(vendor,root)
+  success(locked,root)
+  assert.equal(lock(),before)
+  assert.equal(copy(root),packageExample.library+'\n')
+  assert.equal(copy(app),saved)
+  console.log('Saving the old copy before running qq vendor fixed vendor_drift:units.')
+}
 function expectLocalEdits() {
   const root = path.join(temp,'packages')
   const units = path.join(root,'units'), app = path.join(root,'demo')
@@ -115,17 +136,19 @@ function expectLocalEdits() {
     assert(fs.existsSync(file),'Expected a lockfile in the workspace root')
     assert(fs.readFileSync(file,'utf8').includes(hash))
   }
+  success(['vendor'],app)
   put('qq.toml',packageExample.workspace,root)
   success(['sync'],root)
   expectRootLock(refreshed.sha256)
   const tests = JSON.parse(success(['test','--workspace','-t','interp','--json'],root))
   assert.equal(tests.passed,1)
   assert.deepEqual(tests.cases?.map(test=>test.name),['two kibibytes'])
+  success(['vendor'],root)
   writeExample('kib')
   success(add,app)
   expectRootLock(added.sha256)
+  expectVendorRefresh(root,app,locked)
   assert.equal(fs.readFileSync(lock,'utf8'),memberLock)
-  success(locked,root)
   console.log('The workspace ran the library test. Adding units from demo updated only the root lockfile.')
 }
 try {
@@ -151,6 +174,7 @@ try {
   }
   put('sample.qq',sample)
   for (const [name,source] of Object.entries(samples)) expectOutput(name,'example.qq',source,outputs[name])
+  expectOutput('worker byte count','example.qq',samples.concurrency.replace('Cocoa','Zoë Green'),'10')
   const missing = samples.move.replace('uses alloc io:', 'uses io:')
   const preview = call(['check','--fix','--dry-run',put('example.qq',missing)])
   assert.equal(preview.status,1,preview.stderr)
@@ -181,6 +205,11 @@ try {
   success(['init','demo'])
   const project = path.join(temp,'demo')
   assert.match(fs.readFileSync(path.join(project,'qq.toml'),'utf8'),/^entry = "src\/main\.qq"\r?$/m)
+  // Check the starter from Learn before replacing it with the Guide's parser.
+  assert.equal(success(['t','-t','interp'],project).trimEnd(),'ok 1')
+  const starter = ['run','-t','interp']
+  assert.equal(success([...starter,'--','hello'],project).trimEnd(),'hello')
+  assert.equal(success(starter,project).trimEnd(),'hi')
   fs.copyFileSync(path.join(temp,'sample.qq'),path.join(project,'src','main.qq'))
   const projectTests = success(['test','-t','interp'],project)
   assert.match(projectTests,/PASS\s+src[\\/]main\.qq :: "parse a sample"/)

@@ -34,7 +34,7 @@
 .docs h1{font-size:clamp(34px,3.28vw,42px);line-height:1.14;margin:0 0 16px}
 .doc-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
 .doc-top h1{margin-bottom:0}
-.doc-top a{font-size:16px;white-space:nowrap}
+.doc-top a{font-size:16px;scroll-margin-block:min(1.5lh,15svh)}
 .docs article h2{font-size:clamp(23px,2vw,26px);margin:32px 0 14px;letter-spacing:-.025em}
 .docs h3{margin:24px 0 10px;font-size:20px}
 .docs article :is(h1,h2,h3){text-wrap:pretty}
@@ -50,7 +50,6 @@
 .docs .text-link{display:inline-flex;align-items:center;gap:6px;font-weight:550;text-decoration:none}
 .docs .text-link:hover{text-decoration:underline}
 .docs .edition{padding-top:16px;margin-top:32px;border-top:var(--rule1);font-size:14px;color:var(--soft)}
-.docs .edition a{white-space:nowrap}
 .docs h1+.edition{margin:0;padding:0;border:0}
 /* A trailing list already draws the divider above Source. */
 .docs article>:is(details,.folds,#modules):nth-last-child(2 of :not(script))~.edition{margin-top:14px;padding-top:0;border-top:0}
@@ -112,17 +111,25 @@
  .contents>div>h2{display:none}
  .rail summary{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:44px;font-weight:550;list-style:none;border-bottom:var(--rule1)}
  .chapters summary{display:none}
+ /* In WebKit, hitting the SVG can trap Tab on the summary. */
+ .rail summary svg{pointer-events:none}
  .rail[open] summary svg{transform:rotate(180deg)}
  .contents>div{margin-top:12px}
  .contents a{min-height:38px;font-size:15px}
 }
 @media(max-width:790px){
  .docs,.docs.wide,.docs:not(.wide){display:block;padding-block:0 36px}
- .rails{display:block;position:relative;padding-top:48px;margin-bottom:24px;border-bottom:var(--rule1)}
- .rail{position:static;max-height:none;overflow:visible;padding:0;margin:0}
- .rail summary{display:flex;position:absolute;top:0;left:0;width:fit-content;height:48px;border-bottom:none;gap:8px}
- .contents summary{left:auto;right:0}
+ .rails{display:block;margin-bottom:24px;border-bottom:var(--rule1)}
+ .rail{position:static;max-height:none;overflow:visible;padding:0}
+ .rail summary{display:flex;width:fit-content;max-width:100%;min-height:48px;overflow-wrap:anywhere;border-bottom:none;gap:8px}
  .rail>div{border-top:var(--rule1);padding:10px 0;margin:0}
+ /* Keep both controls above the menus, even when larger text needs a second row. */
+ @supports selector(::details-content){
+  .rails{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px}
+  .rail{display:contents}
+  .rail summary{order:-1}
+  .rail::details-content{width:100%}
+ }
  .chapters>div{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
   max-block-size:60vh;overflow:auto;scrollbar-width:thin

@@ -37,7 +37,13 @@ module.exports = async function gameDownload(browser,root) {
     assert.equal(await page.locator('#shift').getAttribute('aria-busy'),null)
     assert.equal(requests,1)
     await retry.press('Enter')
-    await page.locator('#shift iframe:not(.pending)').waitFor()
+    const frame = page.locator('#shift iframe:not(.pending)')
+    const diagnostic = page.locator('#shift #diagnostic:visible')
+    await frame.or(diagnostic).or(retry).waitFor()
+    if (!await frame.isVisible()) {
+      const error = await retry.isVisible() ? page.locator('#shift') : diagnostic
+      assert.fail(await error.innerText())
+    }
     assert.equal(requests,2)
     assert(incomplete.destroyed)
     assert.equal(await page.evaluate(()=>window.incompleteGameRan),undefined)

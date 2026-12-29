@@ -9,6 +9,7 @@
   const base = document.querySelector('base')
   const guide = new URL(base ? 'install/' : 'install.html', document.baseURI)
   const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
+  const guideCommand = document.getElementById('guide-command')
   const firstProgram = document.getElementById('first-program')
   if (firstProgram) links.push(firstProgram)
   const platform = (navigator.userAgentData?.platform || navigator.platform).toLowerCase()
@@ -50,6 +51,13 @@
     setup.querySelector('[role=status]').textContent = labels[os] || ''
     const win = os === 'windows'
     const compiler = ci.checked && os ? (win ? '& "$HOME\\.qq\\bin\\qq.exe"' : '~/.qq/bin/qq') : 'qq'
+    if (guideCommand) {
+      guideCommand.parentElement.hidden = compiler === 'qq'
+      guideCommand.textContent = compiler
+      // Let a long PowerShell command wrap at the directory boundary.
+      const bin = compiler.indexOf('\\bin')
+      if (bin > 0) guideCommand.firstChild.splitText(bin).before(document.createElement('wbr'))
+    }
     for (const [block, text] of snippets) {
       const container = block.closest('.shell,#update-commands')
       container.hidden = ci.checked && !os

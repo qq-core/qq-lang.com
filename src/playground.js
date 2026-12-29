@@ -1,6 +1,7 @@
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
 let name, current, running, style = 1, revision = 0
+source.closest('.play').addEventListener('focusin',revealPlayControl)
 el('copy-code').onclick = () => copy(source.value,'Code copied')
 // A direct link to an example starts a separate draft for that history entry.
 const documentStart = performance.timeOrigin
@@ -360,7 +361,11 @@ const home = new URL('./',document.baseURI)
 const playground = new URL(location.protocol === 'file:' ? 'play.html' : 'play/',document.baseURI)
 let closingExpansion = false
 function revealGame() {
-  if (!game.hidden && !expanded()) (play.closest('.aperture') || play).scrollIntoView()
+  if (game.hidden || expanded()) return
+  if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded',revealGame,{once:true})
+  const panel = play.closest('.aperture') || play
+  panel.scrollIntoView()
+  panel.querySelector('#tab-game')?.scrollIntoView({block:'nearest'})
 }
 async function loadGame() {
   if (game.hasAttribute('aria-busy')) return

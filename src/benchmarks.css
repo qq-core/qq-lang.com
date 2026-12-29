@@ -1,9 +1,9 @@
 .measures #programs{margin-top:16px}
-.measures .styles{min-height:44px;font-size:16px;flex-wrap:nowrap}
-.measures .styles button{white-space:nowrap;border:0;text-underline-offset:.27em;line-height:1.35}
+.measures .styles{min-height:44px;font-size:16px}
+.measures .styles button{border:0;text-underline-offset:.27em;line-height:1.35}
 .measures .styles [aria-pressed=true]{text-decoration:underline var(--fill) 2px;text-decoration-skip-ink:none}
 .score .styles{margin-bottom:6px}
-.scores{display:grid;grid-template-columns:minmax(0,1fr);container-type:inline-size}
+.scores{display:grid;container-type:inline-size;overflow-x:auto;scroll-padding-inline:45%}
 .scores>div{grid-area:1/1}
 .scores [hidden]{display:block!important;visibility:hidden}
 .scores table{table-layout:fixed;margin:0}
@@ -11,7 +11,7 @@
 .measures .scores :is(th,td){padding:10px 14px;font-size:16px}
 .scores thead th:first-child{width:15%}
 .measures .scores thead th{text-align:left}
-.scores td span{display:grid;grid-template-columns:3.6em 1fr;align-items:center;gap:10px}
+.scores td span{display:grid;grid-template-columns:max(3.6em,5.75ch) 1fr;align-items:center;gap:10px}
 .scores td span::after{
  content:"";height:8px;--bar:color-mix(in srgb,var(--soft) 64%,var(--page));
  background:linear-gradient(to right,var(--bar) var(--w),color-mix(in srgb,var(--soft) 14%,transparent) 0)
@@ -21,11 +21,14 @@
  .measures .scores :is(th,td){padding:9px 8px;font-size:15px}
  .scores thead th:first-child{width:21%}
 }
-@container (max-width:570px){
+@container (max-width:570px) or (max-width:51ch){
  .scores thead th:first-child{width:24%}
  .measures .scores thead th:not(:first-child){text-align:center}
  .scores td span{display:flex;flex-direction:column;text-align:center;gap:6px;margin-inline:4px}
  .scores td span::after{height:4px;width:100%}
+}
+@container (width < 36ch) or (570px < width < 51ch) or (680px < width < 61ch){
+ .scores table{table-layout:auto}
 }
 .measures th:first-child{text-align:left}
 .measures thead th{font-weight:550}
@@ -33,7 +36,7 @@
 .measures :is(.scores,.workload) tbody tr:first-child{color:var(--accent);background:color-mix(in srgb,var(--fill) 8%,transparent)}
 .measures :is(.scores,.workload) tbody tr:first-child>*{font-weight:650}
 .measures .scores p,.measures .file-size,.measures figcaption{font-size:14px;color:var(--soft);line-height:1.5}
-.measures .scores p{margin:12px 0 0}
+.measures .scores p{position:sticky;left:0;max-width:100cqi;margin:12px 0 0}
 .measures #map{margin:12px 0 20px;display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:clamp(18px,2.4vw,36px);align-items:center}
 .measures #map p{font-size:17px;color:var(--ink);margin:0 0 18px}
 .measures #map:has(canvas[hidden]){display:block}
@@ -76,6 +79,7 @@
  #route{font-size:13px}
 }
 @media(max-width:660px){
+ .scores{font-size:14px}
  .measures .styles{gap:18px;font-size:15px}
  .measures .scores :is(th,td){padding:8px 4px;font-size:14px}
  .measures .table-scroll :is(th,td){font-size:14px}
@@ -104,6 +108,7 @@
  .agent-trials .effort tbody td{padding-top:4px}
 }
 @media(max-width:385px){
+ .scores{font-size:13px}
  .measures :is(.styles,.bench-links){gap:13px;font-size:14px}
  .measures .scores :is(th,td){font-size:13px;padding:8px 2px}
  .measures .table-scroll :is(th,td){font-size:13px;padding:8px 2px}

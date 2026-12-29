@@ -169,6 +169,19 @@ async function inspect(browser,origin) {
     const fits = await article.evaluate(body=>document.documentElement.scrollWidth<=innerWidth &&
       [...body.querySelectorAll('.scroll-table')].every(table=>table.scrollWidth<=table.clientWidth))
     assert(fits,'Guide text and tables should fit the viewport')
+    if (!origin) {
+      await page.addStyleTag({content:'nav.actions a,.end a,.end .credit{font-size:28px}'})
+      for (const selector of ['nav.actions','.end-links']) {
+        const wraps = await page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth)
+        assert(wraps,selector+' should fit at large text sizes')
+      }
+      const spaced = await page.locator('.end .credit').evaluate(el=>{
+        const text = document.createRange()
+        text.selectNodeContents(el)
+        return [...text.getClientRects()].every((line,i,lines)=>!i || line.top>=lines[i-1].bottom)
+      })
+      assert(spaced,'The footer credit should wrap without overlapping itself')
+    }
     console.log(guide+' passed listings, topic links, compiler messages, copying and layout')
   } finally { await page.close() }
 }

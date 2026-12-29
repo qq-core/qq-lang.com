@@ -1,3 +1,12 @@
+// Keyboard focus can leave a control under the sticky header or clip its outline.
+function revealPlayControl({target}) {
+  if (!target.matches(':is(.samples,.pad) :focus-visible') || target.matches(':active')) return
+  const nav = document.querySelector('.nav')
+  const top = !expanded() && getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height : 0
+  target.style.scrollMarginTop = Math.ceil(top)+7+'px'
+  target.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+
 // Convert the compiler's byte or character column to a UTF-16 textarea offset.
 function sourceOffset(text,row,col,byteColumns = true) {
   const lines = text.split('\n')

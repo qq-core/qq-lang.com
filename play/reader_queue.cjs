@@ -96,6 +96,29 @@ async function retryAssets(browser,origin) {
   } finally { release(); await page.close() }
 }
 
+async function checkControls(page,origin) {
+  await page.goto(origin+'/?example=requests#play')
+  await page.addStyleTag({content:'.play .pad :is(.tools,#programName,#status,#run,.terminal strong),.play .pad .tools button{font-size:24px}'})
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    const data = new DataTransfer()
+    data.setData('text/plain','a'.repeat(16385))
+    document.getElementById('source').dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,cancelable:true}))
+  })
+  assert.match(await page.locator('#status').textContent(),/Paste cancelled/)
+  for (const [width,height,from,id] of [[540,320,'reset','copy-code'],[320,640,'out','run']]) {
+    await page.setViewportSize({width,height})
+    await page.locator('#'+from).press('Tab')
+    assert(await page.locator('#'+id).evaluate(button => {
+      const pad = button.closest('.pad')
+      const box = button.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)
+      return button.matches(':focus-visible') && button.contains(hit) &&
+        pad.scrollLeft === 0 && pad.scrollWidth <= pad.clientWidth+1
+    }),id+' must be reachable without panning the editor')
+  }
+}
+
 async function readQueue(browser,origin) {
   await stopDownload(browser)
   await retryAssets(browser,origin)
@@ -154,6 +177,7 @@ self.onmessage = e => e.data.resume ? resume() : held.then(() => read(e))`})
     assert.equal(await reading.getAttribute('aria-busy'),'false')
     assert.equal(await status.textContent(),'')
     assert(await page.evaluate(()=>reads.draws.every(text=>!/first read|middle read/.test(text))))
+    await checkControls(page,origin)
     console.log('SITE_READER_QUEUE_OK pending edits mark the previous reading until the latest one arrives')
   } finally { await page.close() }
 }

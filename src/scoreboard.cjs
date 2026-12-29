@@ -119,7 +119,7 @@ function scoreboard(data) {
     </details>`)
   })
   text.push('### '+secondSetup,'')
-  html.push(`<details id="skill-runs"><summary>${secondSetup.replace('SKILL.md','<code>SKILL.md</code>')}</summary>
+  html.push(`<details id="skill-runs"><summary><span>${secondSetup.replace('SKILL.md','<code>SKILL.md</code>')}</span></summary>
     ${builds([...skill,['Total',sum(skill)]],secondSetup,'Task')}
     ${timings(skill,secondSetup,'Task')}
   </details>`)

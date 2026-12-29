@@ -13,8 +13,8 @@
 .topic b{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:640;gap:8px}
 .topic span{display:block;color:var(--soft);margin-top:3px;line-height:1.42}
 .topic:hover b{text-decoration:underline}
-.transfer{display:flex;align-items:center;gap:18px;padding:12px 0;border-bottom:var(--rule1)}
-.transfer a{display:inline-flex;align-items:center;gap:7px;min-height:42px;font-weight:550}
+.transfer{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:12px 0;border-bottom:var(--rule1)}
+.transfer a{scroll-margin-block:min(1.5lh,15svh);display:inline-flex;align-items:center;gap:7px;min-height:42px;font-weight:550}
 .transfer>div{display:flex;gap:20px;flex-wrap:wrap}
 .tip{margin:18px 0 0;font-size:15px}
 .learn-banner h1{font-size:clamp(34px,3.28vw,42px)}
@@ -26,7 +26,9 @@
 .course aside h2{margin-bottom:10px}
 .course aside .topic:last-child{border-bottom:0}
 .course .tip,.course div.fine{display:flex;flex-wrap:wrap;gap:6px 20px}
-.course #first .fine code{padding:.06em .2em;background:var(--tint);border-radius:3px}
+.course #first .shell[hidden]+.fine,.course #first .shell:not([hidden])~.choose-os{display:none}
+.course #first p:last-child{margin-top:12px}
+.course #first .fine code{white-space:nowrap;padding:.06em .2em;background:var(--tint);border-radius:3px}
 .course .setup{margin-block:8px 10px}
 .transfer h3{min-width:120px;font-size:17px;font-weight:600;letter-spacing:0}
 .transfer a{text-decoration:none}

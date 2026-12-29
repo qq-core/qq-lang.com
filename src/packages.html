@@ -24,7 +24,7 @@ qq add ../units</pre>
 <pre>qq run -t interp
 qq sync --locked</pre>
 <p>The app uses your new function and still prints <code>2048</code>. The second command reports <code>drift:units</code> because the library’s contents no longer match the recorded hash.</p>
-<p>Run <code>qq t -t interp</code> in <code>units</code>. If the test passes, return to <code>demo</code> and run <code>qq add ../units</code> to update the lockfile. Now <code>qq sync --locked</code> passes and <code>qq info units --json</code> lists <code>lib.kib_to_bytes</code>.</p>
+<p>Run <code>qq t -t interp</code> in <code>units</code>. If the test passes, return to <code>demo</code> and run <code>qq add ../units</code> to update the lockfile. If you keep <code>vendor/units</code> beside the lockfile, <a href="#vendor-drift">update that copy too</a>. Now <code>qq sync --locked</code> passes and <code>qq info units --json</code> lists <code>lib.kib_to_bytes</code>.</p>
 </details></div>
 <h2 id="permissions">Review dependency permissions</h2>
 <p>The conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code>, <code>extern</code> or <code>mmio</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
@@ -53,6 +53,14 @@ units = ["trust"]</code></pre>
     <tr><th scope="row">Remove a direct dependency</th><td><code>qq rm units</code></td><td>Removes <code>units</code> from the app.</td></tr>
   </tbody>
 </table>
+<div class="folds"><details id="vendor-drift"><summary><span>Why does <code>qq vendor</code> report <code>vendor_drift:units</code>?</span></summary>
+<p>After a <a href="#local-edits">local edit</a>, <code>qq add ../units</code> updates the lockfile. The copy in <code>vendor/units</code> still has the old code. <code>qq vendor</code> checks existing copies and leaves them in place.</p>
+<p>For the standalone app, work in <code>demo</code>. In a <a href="#workspace">workspace</a>, work in its root, even if <code>demo</code> still has its own <code>qq.lock</code>.</p>
+<p>Review the library and lockfile changes. If you meant to update <code>units</code>, move <code>vendor/units</code> outside the project. Then run both commands.</p>
+<pre>qq vendor
+qq sync --locked</pre>
+<p>If <code>qq vendor</code> reports <code>cache_missing</code>, run <code>qq sync --json</code> to fill the cache. Review any lockfile changes and repeat both commands. Before you commit, compare the new copy with the one you saved.</p>
+</details></div>
 <h2 id="workspace">Use a workspace</h2>
 <p>A workspace lets you test several packages with one command. Start with the <a href="#library">local example</a> where <code>demo</code> depends on <code>../units</code>. Keep both package manifests. In the directory that contains <code>demo</code> and <code>units</code>, create this <code>qq.toml</code>.</p>
 <pre><code><!--workspace--></code></pre>

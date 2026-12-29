@@ -154,7 +154,7 @@ ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 ${listing(samples.move,'Hand the buffer to the printer')}
 <p>You see <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
-<div class="folds"><details id="cleanup-effect"><summary>Which call needs <code>alloc</code>?</summary>
+<div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <code>alloc</code>?</span></summary>
 <p>In <code>example.qq</code>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save the file and preview a fix.</p>
 <pre><code>qq check --fix --dry-run example.qq</code></pre>
 <p>Inside <code>show</code> you wrote just <code>puts(name)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
@@ -176,7 +176,8 @@ ${tryChange('missing-effect')}
 ${title(4)}
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for this example. The browser playground is single-threaded.</p>
 ${listing(samples.concurrency,'Move a name to a worker and wait for its length')}
-<p><a href="library.html#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Otherwise <code>join()</code> waits for the worker and you see <code>5</code>, the number of bytes in the name. Starting and joining a worker are coordination operations, so <code>main</code> also declares <code>sync</code>.</p>
+<p><a href="library.html#par.go"><code>par.go</code></a> takes the buffer even if the worker fails to start. In that case, <code>?</code> returns the error. Starting and joining a worker both need <code>sync</code>.</p>
+<p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <code>5</code>, the number of bytes in <code>Cocoa</code>. Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
 ${tryChange('sent-view')}
 ${table('Rules for sharing work','What you want to do','What the worker needs',[
   ['Move a value','A <code>Send</code> value can move to another thread.'],
