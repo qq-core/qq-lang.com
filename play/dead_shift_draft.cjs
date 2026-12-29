@@ -35,9 +35,23 @@ async function check(page,url) {
   await page.goBack()
   await checkDraft('Back')
 
+  // A failed preview can leave the draft editable without a compiler diagnostic.
+  const progress = []
+  page.on('framenavigated',f=>{ if (f===page.mainFrame()) progress.length=0 })
+  page.on('response',r=>{
+    if (r.status()>=400) progress.push(r.status()+' '+new URL(r.url()).pathname)
+  })
+  page.on('worker',()=>progress.push('worker started'))
+  page.on('frameattached',()=>progress.push('frame attached'))
   await page.reload()
   await checkDraft('Reload')
-  await game.locator('iframe:not(.pending)').waitFor()
+  try {
+    await game.locator('#workbench[aria-busy=false]').waitFor()
+    assert(await game.locator('iframe:not(.pending)').isVisible(),'Expected a visible game frame')
+  } catch (cause) {
+    const notes = await game.locator('#status:visible, #boot:visible, #diagnostic:visible').allInnerTexts().catch(()=>[])
+    throw new Error([url,'No game preview after reload',...progress,...notes,...errors].join(' · '),{cause})
+  }
   assert.equal(await game.locator('#status').getAttribute('data-state'),'edit')
   assert(await game.locator('#error').isHidden(),'A recovered draft was compiled without Rebuild')
 
