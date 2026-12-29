@@ -20,11 +20,11 @@ function showCurrent(rail){
     rail.scrollTop+=(top+bottom-panel.top-panel.bottom)/2
   }
 }
-// A browser can follow a heading link before the menus close.
+// A browser can follow a link into the article before the menus close.
 // Keep the same lines on screen if the reader has scrolled in either direction.
 const linkedArticle=location.hash&&scrollY&&document.activeElement===document.body&&
   performance.getEntriesByType('navigation')[0]?.type==='navigate'&&
-  document.querySelector('article :is(h1,h2,h3,h4):target')?.closest('article')
+  document.querySelector('article :target')?.closest('article')
 const articleTop=linkedArticle&&linkedArticle.getBoundingClientRect().top
 const rails=document.querySelectorAll('.rail')
 for (const rail of rails) {

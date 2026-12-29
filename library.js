@@ -64,15 +64,17 @@ function libraryTarget() {
   const target = document.getElementById(id)
   return target?.closest('#modules details') ? target : null
 }
-function restore() {
+function restore(event) {
   const target = libraryTarget()
   filter.value = target ? '' : new URLSearchParams(location.search).get('q') || ''
   search()
-  if (target) {
-    target.closest('#modules details').open = true
-    target.scrollIntoView()
-  }
-  return target
+  if (!target) return
+  target.closest('#modules details').open = true
+  // Reload and Back can restore the reader's place before this script runs.
+  const navigation = event ? null : performance.getEntriesByType('navigation')[0]?.type
+  if (navigation === 'reload' || navigation === 'back_forward') return
+  target.scrollIntoView()
+  if (navigation === 'navigate') alignAfterLoad(target)
 }
 function alignAfterLoad(target) {
   const controller = new AbortController()
@@ -123,8 +125,4 @@ window.addEventListener('hashchange',restore)
 if (Object.hasOwn(filter.dataset,'edited')) {
   preserveSearchFocus()
   filter.oninput()
-} else {
-  const target = restore()
-  // Reload and history navigation can restore the reader's previous position.
-  if (target && performance.getEntriesByType('navigation')[0]?.type === 'navigate') alignAfterLoad(target)
-}
+} else restore()
