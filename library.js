@@ -35,7 +35,7 @@ function libraryQuery(value) {
   const matches = (node,name) => anchored ? name.startsWith(q) : name.includes(q)
   return {q,matches}
 }
-function search() {
+function search(open) {
   const {q,matches,builtin} = libraryQuery(filter.value)
   const result = builtins.find(row=>row.dataset.builtin===builtin)
   for (const row of builtins) row.hidden = row!==result
@@ -50,9 +50,11 @@ function search() {
     }
     section.hidden = !count && !all
     section.querySelector('small').textContent = count
-    section.open = !!q && !section.hidden && (!all || q===section.id)
+    section.open = !section.hidden && (open ? open.has(section.id) : !!q && (!all || q===section.id))
     if (!section.hidden) shown++
   }
+  // Ignore the changes made by the filter itself.
+  choices.takeRecords()
   const status = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
   document.getElementById('matches').textContent = result ? '1 compiler built-in' : status
   if (taskSearch) taskSearch.hidden = shown > 0 || !!result
@@ -67,9 +69,11 @@ function libraryTarget() {
 function restore(event) {
   const target = libraryTarget()
   filter.value = target ? '' : new URLSearchParams(location.search).get('q') || ''
-  search()
-  if (!target) return
-  target.closest('#modules details').open = true
+  const saved = history.state?.openModules
+  const section = target?.closest('details')
+  const open = Array.isArray(saved) ? new Set(saved) : section && new Set([section.id])
+  search(open)
+  if (!section?.open) return
   // Reload and Back can restore the reader's place before this script runs.
   const navigation = event ? null : performance.getEntriesByType('navigation')[0]?.type
   if (navigation === 'reload' || navigation === 'back_forward') return
@@ -109,20 +113,37 @@ function preserveSearchFocus() {
     if (document.hasFocus() && document.activeElement === document.body) filter.focus({preventScroll:true})
   },{once:true,signal:controller.signal})
 }
+function remember(openModules) {
+  const url = new URL(location.href)
+  const target = libraryTarget()
+  // A symbol link takes precedence on reload. Drop it when the reader closes its module or edits the search.
+  if (!openModules || target && !target.closest('details').open) {
+    const value = filter.value.trim()
+    if (value) url.searchParams.set('q',value)
+    else url.searchParams.delete('q')
+    if (target) url.hash = ''
+  }
+  if (!openModules && !history.state?.openModules && url.href === location.href) return
+  const state = {...history.state}
+  if (openModules) state.openModules = openModules
+  else delete state.openModules
+  history.replaceState(state,'',url)
+}
+// A reload can start before the browser dispatches a toggle event.
+const choices = new MutationObserver(() => {
+  remember(modules.filter(m => m.section.open).map(m => m.section.id))
+})
+choices.observe(document.getElementById('modules'),{subtree:true,attributeFilter:['open']})
 filter.oninput = () => {
   search()
-  const url = new URL(location.href)
-  const value = filter.value.trim()
-  if (value) url.searchParams.set('q',value)
-  else url.searchParams.delete('q')
-  // A symbol link takes precedence on reload.
-  if (libraryTarget()) url.hash = ''
-  if (url.href !== location.href) history.replaceState(history.state,'',url)
+  remember()
 }
 window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',restore)
-// The search box can receive input while this script is loading.
+// Someone can start typing or open a module before this script arrives.
+const early = modules.filter(m => m.section.open)
 if (Object.hasOwn(filter.dataset,'edited')) {
   preserveSearchFocus()
   filter.oninput()
 } else restore()
+for (const {section} of early) if (!section.hidden && !section.open) section.open = true
