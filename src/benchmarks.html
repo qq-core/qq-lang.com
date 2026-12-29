@@ -1,5 +1,5 @@
 <div class="doc-top"><h1>Benchmarks</h1><a class="text-link" href="apps.zip" download><!--download--> Source ZIP</a></div>
-<p>We measured <a href="<!--checkout-->"><!--version--></a> on <!--date-->. Each run includes startup, file I/O and exit. For each of these three tasks, all four programs wrote identical output.</p>
+<p>We measured <a href="<!--checkout-->"><!--version--></a> on <!--date-->. <!--runScope--></p>
 <div id="programs">
   <div class="score" id="size" data-picker="metric">
     <!--controls-->
@@ -11,7 +11,7 @@
 <div class="folds">
   <details id="reports" class="workload">
     <summary>HTTP logs<small>1,000,000 requests</small></summary>
-    <p>Count server errors and bytes sent per route and calculate latency percentiles for one million valid, synthetic requests. qq used a radix hybrid to sort the latency samples. Rust, Go and Python used comparison sorts. Rust called <code>sort_unstable</code>, Go called <code>slices.Sort</code> and Python called <code>list.sort</code>. The times cover the whole program.</p>
+    <p>Count server errors and bytes sent per route and calculate latency percentiles for one million valid, synthetic requests. <!--latencySorts--> The times cover the whole program.</p>
     <!--reports-->
   </details>
   <details id="stacks" class="workload">

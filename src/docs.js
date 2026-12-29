@@ -29,6 +29,8 @@ const linkedArticle=location.hash&&scrollY&&document.activeElement===document.bo
   navigationType==='navigate'&&
   document.querySelector('article :target')?.closest('article')
 const articleTop=linkedArticle&&linkedArticle.getBoundingClientRect().top
+// A pending scroll event may arrive after both menus close.
+if(linkedArticle)window.sampleHeading?.()
 const narrow=matchMedia('(max-width: 790px)')
 // On a phone only the links below the summary scroll. On a wider screen the whole column scrolls.
 function chapterPanel(rail){

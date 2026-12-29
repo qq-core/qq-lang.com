@@ -78,28 +78,10 @@ function restore(event) {
   const navigation = event ? null : performance.getEntriesByType('navigation')[0]?.type
   if (navigation === 'reload' || navigation === 'back_forward') return
   target.scrollIntoView()
-  if (navigation === 'navigate') afterLoad(() => {
+  if (navigation === 'navigate') window.afterLoad?.(() => {
     const {top} = target.getBoundingClientRect()
     if (top < 0 || top >= innerHeight) target.scrollIntoView()
   })
-}
-function afterLoad(adjust) {
-  const controller = new AbortController()
-  const stop = () => controller.abort()
-  // The narrow Browse docs disclosure and web fonts can move a deep link after the first scroll.
-  // Leave the reader in control as soon as they interact or navigate away.
-  for (const type of ['wheel','pointerdown','touchstart','keydown','input','hashchange','popstate','pagehide']) {
-    addEventListener(type,stop,{capture:true,passive:true,signal:controller.signal})
-  }
-  function align() {
-    document.fonts.ready.then(() => requestAnimationFrame(() => {
-      if (controller.signal.aborted) return
-      stop()
-      adjust()
-    }))
-  }
-  if (document.readyState === 'complete') align()
-  else addEventListener('load',align,{once:true,signal:controller.signal})
 }
 function preserveSearchFocus() {
   if (document.readyState !== 'loading' || document.activeElement !== filter || !libraryTarget()) return
@@ -195,7 +177,7 @@ if (Object.hasOwn(filter.dataset,'edited')) {
 } else {
   restore()
   if (position && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
-    afterLoad(() => restorePosition(position))
+    window.afterLoad?.(() => restorePosition(position))
   }
 }
 for (const {section} of early) if (!section.hidden && !section.open) section.open = true

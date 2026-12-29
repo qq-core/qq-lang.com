@@ -119,27 +119,39 @@ async function backToIndex(browser, reference) {
 }
 
 async function lateIndex(browser, origin, distance) {
-  const page = await browser.newPage({viewport:{width:790,height:720}})
+  const page = await browser.newPage({viewport:{width:distance ? 790 : 320,height:720}})
   let release
   const pending = new Promise(resolve => { release = resolve })
   try {
-    await page.route(/\/docs\.js\b/,async route => { await pending; await route.continue() })
-    await page.goto(origin+'/reference/#compilers--targets',{waitUntil:'domcontentloaded'})
-    // Exercise browsers that leave scrollY unchanged when the menus close.
+    // Run the script after the first scroll. Some browsers wait for the
+    // request to finish before following the fragment.
+    await page.route(/\/docs\.js\b/,route => route.fulfill({contentType:'application/javascript',body:''}),{times:1})
+    if (!distance) await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
+    await page.goto(origin+'/reference/#compilers--targets',{waitUntil:distance ? 'load' : 'domcontentloaded'})
     await page.addStyleTag({content:'html{overflow-anchor:none}'})
-    const heading = page.locator('#compilers--targets:target')
+    const heading = page.locator('#compilers--targets')
+    const settled = () => heading.evaluate(async node => {
+      await document.fonts.ready
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return node.getBoundingClientRect().top
+    })
     assert.equal(await page.locator('.rail[open]').count(),2)
-    const before = await heading.evaluate(async (node,y) => {
-      await Promise.all([...document.fonts].map(font => font.load()))
+    if (distance) await settled()
+    const before = await heading.evaluate((node,y) => {
       node.scrollIntoView()
-      scrollBy(0,y)
+      // Stop the browser from following the fragment through another layout.
+      scrollBy(0,8)
+      scrollBy(0,y-8)
       return node.getBoundingClientRect().top
     },distance)
+    await page.addScriptTag({url:origin+'/docs.js'})
+    assert.equal(await page.locator('.rail[open]').count(),0)
+    if (!distance) assert.equal(await page.evaluate(() => document.fonts.status),'loading')
     release()
     await page.waitForLoadState()
-    assert.equal(await page.locator('.rail[open]').count(),0)
-    const after = await heading.evaluate(node => node.getBoundingClientRect().top)
-    assert(Math.abs(after-before)<=1,'Closing the indexes moved the reader')
+    const after = await settled()
+    if (distance) assert(Math.abs(after-before)<=1,'Closing the indexes moved the reader')
+    else await visibleLink(page,'article h2:target')
   } finally {
     release()
     await page.close()
@@ -149,7 +161,7 @@ async function lateIndex(browser, origin, distance) {
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
   await backToChapters(browser,origin)
   await backToIndex(browser,origin+'/reference/')
-  for (const distance of [180,-815]) await lateIndex(browser,origin,distance)
+  for (const distance of [0,180,-815]) await lateIndex(browser,origin,distance)
   const offline = pathToFileURL(path.join(root,'out','docs.html'))
   for (const [local,width] of [[false,1280],[true,320]]) {
     const url = slug => local ? new URL(slug+'.html',offline).href : origin+'/'+slug+'/'

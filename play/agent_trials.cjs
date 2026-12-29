@@ -55,6 +55,12 @@ module.exports = async function agentTrials(page, output) {
   await checkRuntime(skill,names,skillRuns)
 
   const report = fs.readFileSync(path.join(output,'benchmarks.txt'),'utf8')
+  const method = report.split('\njob\t',1)[0]
+  assert.match(method,/three tasks.*identical output/)
+  assert.match(method,/For reports, .*radix hybrid.*comparison sorts/)
+  const sorts = await page.locator('#reports > p code').allTextContents()
+  assert.equal(sorts.length,3)
+  for (const sort of sorts) assert(method.includes(sort),'Missing latency sort in benchmarks.txt: '+sort)
   const study = page.getByRole('table',{name:'Results across 15 applications',exact:true})
   assert.deepEqual(await study.locator('tbody th').allTextContents(),languages)
   const records = await study.locator('tr').evaluateAll(rows=>rows.map(row=>

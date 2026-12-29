@@ -25,12 +25,11 @@ function report(scores, html) {
     const other = others[lang]
     const time = difference(qq.ms,other.ms,'time','less',lang)
     const tokens = difference(qq.tokens,other.tokens,'source tokens','fewer')
-    const sort = {Rust:'sort_unstable',Go:'slices.Sort',Python:'list.sort'}[lang]
-    assert(sort,'Identify the latency sort for '+lang)
+    assert(qq.sort && other.sort,'Identify the latency sort for '+lang)
     const limit = Math.max(other.ms,qq.ms)
     const row = (name,{ms,tokens})=>`<div role="row"><b role="rowheader">${name}</b><span role="cell"><i aria-hidden="true" style="--w:${(100*ms/limit).toFixed(2)}%"></i>${ms.toFixed(2)} ms</span><span role="cell">${tokens}</span></div>`
     return `<div ${attr}>
-      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took ${time} with ${tokens}. qq used a radix hybrid to sort latencies. ${lang} used a comparison sort, <code>${sort}</code>.</p>
+      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took ${time} with ${tokens}. qq used ${qq.sort} to sort latencies. ${lang} used a comparison sort, <code>${other.sort}</code>.</p>
       <div class="pace" role="table" aria-label="${lang} and qq on one million HTTP log entries">
         <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
         ${row(lang,other)}${row('qq',qq)}
