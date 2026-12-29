@@ -41,7 +41,7 @@
 <section><h2>Runtime and tools</h2><a href="reference/#builtins--runtime">Built-ins and runtime</a><a href="reference/#ecosystem--package-manager">Projects and packages</a><a href="reference/#trusted-base--threat-model">Trust boundaries</a><a href="reference/#compilers--targets">Compilers and targets</a></section></div></details></div>
 <article id="main" tabindex="-1"><h1 id="language-reference"><span id="qq-language-specification-v0821"></span><span id="qq-language-specification-v0823"></span>Language reference</h1><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/SPEC.md">qq 61c9728</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.23/SPEC.md">v0.8.23 release</a></p>
 <p>Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide/">language guide</a>.</p>
-<p>Use <a href="reference/#types">Types</a> to check what a value can hold. See <a href="reference/#declarations">Declarations</a> for the errors a function can return and the effects it must declare.</p>
+<p>Use <a href="reference/#types">Types</a> to check what a value can hold. If you see <code>!badint</code> or <code>uses io</code> in a function signature, look up <a href="reference/#typed-errors-and-effects">typed errors and effects</a>.</p>
 <p>See <a href="editor/">editor setup</a> for the language server and syntax highlighting. <a href="editor/#vscode-debug">Debug a file or test in VS Code</a> on Linux. <a href="docs/#profile">Profile a program</a> on Linux.</p>
 <h2 id="core-design-principles">Design principles</h2>
 <h3 id="a-program-and-a-test">A program and a test</h3>
