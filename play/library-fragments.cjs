@@ -115,7 +115,38 @@ async function delayedRail(browser, url, intent) {
   }
 }
 
+async function backFromSource(browser,origin,home) {
+  const page = await browser.newPage({viewport})
+  const url = origin+'/library/?q=htt'
+  try {
+    await page.route(url => url.origin !== origin,route => route.fulfill({contentType:'text/html',body:'<title>Source</title>'}))
+    await page.goto(url)
+    await page.locator('#http > summary').press('Enter')
+    await settled(page)
+    const link = entry(page).locator('dt a')
+    await link.evaluate(node => node.scrollIntoView({block:'center'}))
+    const before = await entryTop(page)
+    const source = await link.getAttribute('href')
+    // Give the browser an incorrect position to restore after the link opens.
+    await page.evaluate(() => navigation.addEventListener('navigate',() => scrollTo(0,0),{once:true}))
+    await link.press('Enter')
+    await page.waitForURL(source)
+    if (home) await page.addInitScript(() => addEventListener('DOMContentLoaded',() => {
+      dispatchEvent(new KeyboardEvent('keydown',{key:'Home'}))
+      scrollTo(0,0)
+    }))
+    await page.goBack()
+    await settled(page)
+    assert.equal(page.url(),url)
+    assert.equal(await page.locator('#filter').inputValue(),'htt')
+    assert(await entry(page).isVisible(),'Keep the module open')
+    if (home) assert.equal(await page.evaluate(() => scrollY),0,'Honor Home during load')
+    else assert(Math.abs(await entryTop(page)-before) <= 2,'Back lost the source link')
+  } finally { await page.close() }
+}
+
 module.exports = async (browser, origin) => {
+  for (const home of [false,true]) await backFromSource(browser,origin,home)
   const hosted = origin+'/library/#'+id
   for (const intent of ['follow','down','up','search']) await delayedRail(browser,hosted,intent)
   for (const route of ['/library/','/offline/library.html']) {
