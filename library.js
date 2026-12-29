@@ -78,9 +78,12 @@ function restore(event) {
   const navigation = event ? null : performance.getEntriesByType('navigation')[0]?.type
   if (navigation === 'reload' || navigation === 'back_forward') return
   target.scrollIntoView()
-  if (navigation === 'navigate') alignAfterLoad(target)
+  if (navigation === 'navigate') afterLoad(() => {
+    const {top} = target.getBoundingClientRect()
+    if (top < 0 || top >= innerHeight) target.scrollIntoView()
+  })
 }
-function alignAfterLoad(target) {
+function afterLoad(adjust) {
   const controller = new AbortController()
   const stop = () => controller.abort()
   // The narrow Browse docs disclosure and web fonts can move a deep link after the first scroll.
@@ -92,8 +95,7 @@ function alignAfterLoad(target) {
     document.fonts.ready.then(() => requestAnimationFrame(() => {
       if (controller.signal.aborted) return
       stop()
-      const {top} = target.getBoundingClientRect()
-      if (top < 0 || top >= innerHeight) target.scrollIntoView()
+      adjust()
     }))
   }
   if (document.readyState === 'complete') align()
@@ -140,10 +142,60 @@ filter.oninput = () => {
 }
 window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',restore)
+// Back from a source file can leave the reader at the top or at an old fragment.
+// Keep one link per tab and use it only on return to the same history entry.
+const sourceKey = 'qq.library.source'
+let leavingForSource = false
+function takePosition() {
+  leavingForSource = false
+  const key = window.navigation?.currentEntry?.key
+  if (!key) return
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(sourceKey))
+    if (saved?.key === key) {
+      sessionStorage.removeItem(sourceKey)
+      return saved
+    }
+  } catch {} // The browser can disable storage, including for local files.
+}
+window.navigation?.addEventListener('navigate',event => {
+  // A response with no content can leave this page active without an abort.
+  if (leavingForSource) takePosition()
+  const link = event.sourceElement
+  const key = navigation.currentEntry?.key
+  if (!key || !link?.matches('#modules dt a') || event.defaultPrevented || event.destination.sameDocument) return
+  const saved = {key,id:link.closest('div').id,top:link.getBoundingClientRect().top}
+  try { sessionStorage.setItem(sourceKey,JSON.stringify(saved)) } catch { return }
+  leavingForSource = true
+  event.signal.addEventListener('abort',takePosition,{once:true})
+})
+addEventListener('pageshow',event => { if (event.persisted) takePosition() })
+function restorePosition(saved) {
+  const row = document.getElementById(saved.id)
+  const link = row?.querySelector('dt a')
+  if (!link || !Number.isFinite(saved.top) || history.scrollRestoration === 'manual') return
+  const {top,bottom,height} = link.getBoundingClientRect()
+  if (!height) return
+  const target = libraryTarget()
+  // A fragment can open its own module before this script loads.
+  // Leave the reader at any other module they opened in the meantime.
+  if (early.some(({section}) => !section.contains(target))) return
+  const margin = target && parseFloat(getComputedStyle(target).scrollMarginTop)
+  const atFragment = target && Math.abs(target.getBoundingClientRect().top - margin) < 2
+  if (top >= 0 && bottom <= innerHeight && !(atFragment && target === row)) return
+  if (saved.top < 0 || saved.top+height > innerHeight) link.scrollIntoView({block:'center'})
+  else if (!scrollY || atFragment) scrollBy(0,top-saved.top)
+}
 // Someone can start typing or open a module before this script arrives.
 const early = modules.filter(m => m.section.open)
+const position = takePosition()
 if (Object.hasOwn(filter.dataset,'edited')) {
   preserveSearchFocus()
   filter.oninput()
-} else restore()
+} else {
+  restore()
+  if (position && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    afterLoad(() => restorePosition(position))
+  }
+}
 for (const {section} of early) if (!section.hidden && !section.open) section.open = true
