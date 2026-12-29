@@ -19,9 +19,9 @@
 <meta name="theme-color" content="#fffaf0">
 <title>The qq Programming Language</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml">
-<script src="site.js?v=55fee7152f1c"></script>
+<script src="site.js?v=24df9f1a2c8c"></script>
 <link rel="stylesheet" href="site.css?v=8ff14984bf3a">
-<link rel="stylesheet" href="home.css?v=154a5cea343b">
+<link rel="stylesheet" href="home.css?v=664ac984e0a5">
 </head>
 <body class="tabs-home"><a class="skip" href="#main">Skip to content</a><header class="nav">
   <div class="wrap">
@@ -52,20 +52,20 @@
 </section>
 <div class="aperture" data-picker="versus">
   <div class="wrap switch">
-    <div role="tablist" aria-label="Explore qq" class="sections">
-      <button id="tab-speed" role="tab" aria-selected="true" aria-controls="benchmarks">Speed</button>
-      <button id="tab-safe" role="tab" aria-selected="false" aria-controls="how" tabindex="-1">Memory safety</button>
-      <button id="tab-try" role="tab" aria-selected="false" aria-controls="play" tabindex="-1">Playground</button>
-      <button id="tab-game" role="tab" aria-selected="false" aria-controls="play" tabindex="-1"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift</button>
+    <div role="group" aria-label="Explore qq" class="sections">
+      <a id="tab-speed" href="benchmarks/#reports" aria-controls="benchmarks">Speed</a>
+      <a id="tab-safe" href="safety/" aria-controls="how">Memory safety</a>
+      <a id="tab-try" href="play/" aria-controls="play">Playground</a>
+      <a id="tab-game" href="examples/#web" aria-controls="play"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10q3.5 0 4.2 5l1 7q.1 2-2 2h-1l-4-4H8.8l-4 4h-1q-2.2 0-2-2l1-7Q3.5 5 7 5ZM5.5 10.5h5m-2.5-2.5v5m7-2h.4m2.4-2h.4"/></svg> Dead Shift</a>
     </div>
     <div class="match"><span>Compare with</span><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div></div>
     <select hidden id="sample" aria-label="Example"><option value="links">Extract links</option><option value="requests">HTTP logs</option><option value="latency">Latency</option><option value="counts">Word counts</option><option value="packet">Binary packet</option><option value="fib">Fibonacci</option><option value="hello">Hello, world</option></select>
   </div>
-  <section class="wrap field" id="benchmarks" role="tabpanel" aria-labelledby="tab-speed">
+  <section class="wrap field" id="benchmarks" aria-labelledby="tab-speed">
     <section class="sample-text pad" aria-label="Excerpt from reports.qq">
       <div class="file tools">
         <b>reports.qq</b><a data-panel="Rust" href="benchmarks/?versus=Rust#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-panel="Go" hidden href="benchmarks/?versus=Go#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-panel="Python" hidden href="benchmarks/?versus=Python#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-        <button id="copy-report" class="icon" title="Copy full reports.qq" aria-label="Copy full reports.qq"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
+        <button hidden id="copy-report" class="icon" title="Copy full reports.qq" aria-label="Copy full reports.qq"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
       </div>
       <template id="report-code">struct Report: errors, total uint, times Vec&lt;uint&gt;
 
@@ -268,4 +268,4 @@ Report.print(route str) uses io alloc:
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
 
-<script src="highlight.js?v=acec4e0f867a"></script><script src="programs.js?v=de0b508ba924"></script><script src="playground.js?v=0f387c040a22"></script><script src="prompt.js?v=de69f6dd2978"></script><script src="ticket.js?v=e980332933e1"></script><script src="tabs.js?v=f4251d31ca45"></script></body></html>
+<script src="highlight.js?v=acec4e0f867a"></script><script src="programs.js?v=de0b508ba924"></script><script src="playground.js?v=0f387c040a22"></script><script src="prompt.js?v=de69f6dd2978"></script><script src="ticket.js?v=e980332933e1"></script><script src="tabs.js?v=c77e65b9fea7"></script></body></html>

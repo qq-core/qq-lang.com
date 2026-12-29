@@ -429,13 +429,14 @@ body.expanded{overflow:hidden}
   .trail .start-row{margin-top:min(27px,6.5cqh)}
 }
 
-.switch,.sections,.sections button{display:flex;align-items:center}
+.switch,.sections,.sections a{display:flex;align-items:center}
 .switch,.sections,.match{flex-wrap:wrap;row-gap:7px}
 .switch{border-bottom:var(--rule1);column-gap:22px;margin-bottom:17px}
 .sections{column-gap:30px;margin-right:auto}
-.sections button,#sample{scroll-margin-block:6px}
-.sections button{border-bottom:3px solid transparent;padding:12px 0;font-weight:600;font-size:19px;color:var(--soft);margin-bottom:-1px;gap:.32em;overflow-wrap:anywhere}
-.sections button:hover{color:var(--accent)}
+.sections a,#sample{scroll-margin-block:6px}
+.sections a{border-bottom:3px solid transparent;padding:12px 0;font-weight:600;font-size:19px;color:var(--soft);margin-bottom:-1px;gap:.32em;overflow-wrap:anywhere}
+.sections a:hover{color:var(--accent)}
+.sections [role=tab]{text-decoration:none}
 .sections [aria-selected=true]{color:var(--accent);border-color:currentColor}
 #tab-game svg{width:1.28em;height:1.28em;fill:var(--gold);stroke:#163b36}
 #sample{white-space:normal;text-overflow:ellipsis;border:var(--rule1);border-radius:var(--round);min-height:36px;font-size:15px;max-width:100%;color:var(--heading);background-color:var(--paper)}
@@ -445,6 +446,7 @@ body.expanded{overflow:hidden}
 .aperture:has(#benchmarks[hidden]) + .ownership,.expanded .wrap.ownership{display:none}
 .aperture .safety{padding:clamp(1px,4svh - 27px,26px) 0 18px}
 .aperture .safety>p{margin:10px 0 20px}
+.aperture:not(.picker-ready) .match{display:none}
 .match{display:flex;column-gap:21px;align-items:center;color:var(--soft);font-size:15px;line-height:1.35}
 .match .styles{min-height:40px;gap:20px;align-items:stretch}
 .match .styles button{min-width:40px;font-size:16px;margin-block:-1px}
@@ -456,7 +458,7 @@ body.expanded{overflow:hidden}
 }
 @media(max-width:960px){
   .sections{column-gap:20px}
-  .sections button{font-size:17px}
+  .sections a{font-size:17px}
   .switch{column-gap:14px}
   .match .styles{gap:12px}
   .match{column-gap:11px}
@@ -464,7 +466,7 @@ body.expanded{overflow:hidden}
 @media(max-width:760px){
   .switch{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border:0;margin-bottom:12px}
   .sections{flex-grow:1;margin:0;border-bottom:var(--rule1);justify-content:space-between;column-gap:7px}
-  .sections button{min-height:46px;padding-block:10px;font-size:clamp(12.5px,3.8vw,16px)}
+  .sections a{min-height:46px;padding-block:10px;font-size:clamp(12.5px,3.8vw,16px)}
   .switch .match .styles{margin-inline-start:auto;gap:26px}
   .aperture .safety{padding:0 0 20px}
   .aperture .safety>p{font-size:15px;margin:8px 0 13px}
@@ -715,7 +717,7 @@ body.expanded{overflow:hidden}
 /* In landscape the console fits beside the program. */
 @media(min-width:540px) and (max-width:760px) and (max-height:520px){
   .switch:has(#tab-try[aria-selected=true]){display:flex;gap:14px}
-  .sections button{font-size:clamp(12.5px,2.2vw,15px)}
+  .sections a{font-size:clamp(12.5px,2.2vw,15px)}
   .switch #sample{flex:none;font-size:16px}
   .tabs-home:not(.expanded) .play{
     --side:8px;
@@ -739,7 +741,7 @@ body.expanded{overflow:hidden}
 }
 @media(min-width:540px) and (max-height:520px){
   .aperture .switch{margin-bottom:5px}
-  .sections button{min-height:42px;padding-block:6px}
+  .sections a{min-height:42px;padding-block:6px}
   .aperture .safety{padding-block:0;--line:1.36;--inset:5px}
   .aperture .safety>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .aperture .safety>p{font-size:14px;margin:0 0 6px}

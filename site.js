@@ -67,8 +67,14 @@ function decodeBytes(s) {
         for (const other of buttons) other.setAttribute('aria-pressed',other===button)
         for (const panel of panels) panel.hidden=panel.dataset.panel!==button.dataset.show
       }
+      picker.classList.add('picker-ready')
       const initial=query.get(picker.dataset.picker)
       if (initial) buttons.find(b=>b.dataset.show===initial)?.click()
+    }
+    const report = document.getElementById('copy-report')
+    if (report) {
+      report.onclick = () => copy(document.getElementById('report-code').content.textContent,'Copied reports.qq')
+      report.hidden = false
     }
     const indexPage = document.querySelector('base[href]') && location.pathname.endsWith('/index.html')
     const pagePath = indexPage ? location.pathname.slice(0,-'index.html'.length) : location.pathname
