@@ -95,6 +95,30 @@ async function inspectOwnership(page,origin,guide) {
   await page.locator('#sent-view[open]:target').getByText(changes['sent-view'].error,{exact:true}).waitFor()
 }
 
+async function inspectExerciseHistory(page,route,topic) {
+  const guide = await topic.evaluate(a=>a.href)
+  const packages = route('packages')+'#sync'
+  const open = () => page.locator('article .folds details[id][open]').evaluateAll(nodes=>nodes.map(d=>d.id))
+  const exercises = await open()
+  // Follow a heading so the fragment itself won't reopen an exercise.
+  await topic.press('Enter')
+  await page.waitForURL(guide)
+  // The URL can change before the browser dispatches hashchange.
+  const saved = await page.waitForFunction(()=>history.state?.openSections)
+  assert.deepEqual(await saved.jsonValue(),exercises,'Save open exercises with the heading')
+  await page.getByRole('link',{name:'reproduce the build',exact:true}).press('Enter')
+  await page.waitForURL(packages)
+  await page.locator('#vendor-drift > summary').press('Enter')
+  await page.goBack()
+  await page.waitForURL(guide)
+  await page.locator('#sent-view > summary').waitFor()
+  assert.deepEqual(await open(),exercises,'Back restores the open exercises')
+  await page.goForward()
+  await page.waitForURL(packages)
+  await page.locator('#vendor-drift > summary').waitFor()
+  assert.deepEqual(await open(),['vendor-drift'],'Forward restores the package question')
+}
+
 async function inspect(browser,origin) {
   const route = name => origin ? origin+'/'+name+'/' : file(name)
   const guide = route('guide')
@@ -182,7 +206,8 @@ async function inspect(browser,origin) {
       })
       assert(spaced,'The footer credit should wrap without overlapping itself')
     }
-    console.log(guide+' passed listings, topic links, compiler messages, copying and layout')
+    await inspectExerciseHistory(page,route,topics.first())
+    console.log(guide+' passed listings, topic links, compiler messages, copying, layout and exercise history')
   } finally { await page.close() }
 }
 

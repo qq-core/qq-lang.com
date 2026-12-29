@@ -24,6 +24,10 @@ const agentFiles = `<div class="link-list agent-files">
   <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
 </div>`
 
+const shortMessage = String.raw`test "short message":
+ _=payload("\x00\x03ok") catch short: return
+ assert(false)`
+
 function agents({sections,notice},{agent,prompt,version,html}) {
  const packet=cmd(highlight(sample(sections,'first-task','qq')))
  return `${heading('using-qq-with-an-agent','Using qq with an agent',['qq-v0821',sections[0].id])}
@@ -36,13 +40,17 @@ ${agentFiles}
 <h2 id="first-task">Try a packet reader</h2>
 <p>Save this as <code>frame.qq</code>. The first two bytes tell the reader how many bytes to take. If the packet ends early, it returns <code>short</code>.</p>
 ${packet}
-<p>Ask your agent to test a packet that promises three bytes but contains two. Then run the tests and check who owns the message.</p>
+<p>The first packet asks for two bytes. The reader takes <code>ok</code> and leaves <code>!</code> unread. The second packet ends halfway through the length. Ask your agent to test a packet that promises three bytes but contains only two.</p>
+<div class="folds">${fold('short-message','Check your test',`<p>Add a separate test at the end of <code>frame.qq</code>. The first test returns as soon as it catches <code>short</code>.</p>
+${cmd(highlight(shortMessage))}
+<p><code>u16_be</code> reads 3. Only <code>ok</code> remains, so <code>take_str</code> returns <code>short</code> and the test passes. With <code>\\x02</code> in place of <code>\\x03</code>, the read would succeed and the assertion would fail.</p>`)}</div>
+<p>Run these commands in the folder containing <code>frame.qq</code>. If you used the noninteractive installer, replace <code>qq</code> with the path to the installed binary.</p>
 ${cmd('qq test -t interp frame.qq\nqq ownership payload --json frame.qq')}
 <p><code>"return_from":["packet"]</code> means the result points into the original packet. The reader doesn’t copy the message.</p>
 <h2 id="find-apis-and-verify">Review a change</h2>
 <p>Check the file for leaks and unused functions, then run its tests with strict borrow checks.</p>
 ${cmd('qq check --warn-leaks --dead frame.qq\nqq test -t interp --strict-borrows frame.qq')}
-<p>Run <code>qq sync --locked --json</code> to check <code>qq.lock</code> offline. qq looks in <code>vendor/</code> before the shared cache. See <a href="packages.html#sync">reproducible builds</a> and the <a href="benchmarks.html#agents">agent trials</a>.</p>
+<p>For a project, run <code>qq sync --locked --json</code> in the directory with <code>qq.toml</code> and <code>qq.lock</code>. It checks the lockfile offline, looking in <code>vendor/</code> before the shared cache. See <a href="packages.html#sync">reproducible builds</a> and the <a href="benchmarks.html#agents">agent trials</a>.</p>
 <script src="prompt.js"></script>`
 }
 
@@ -197,4 +205,4 @@ function stability({sections}) {
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,agentFiles,editor,guide,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {agents,agentFiles,shortMessage,editor,guide,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

@@ -3,6 +3,8 @@ const {spawnSync} = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const {lexer} = require('marked')
+const {shortMessage} = require('../src/guides.cjs')
 const {samples,changes} = require('../src/ownership-guide.cjs')
 const {examples,modules,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
 
@@ -57,6 +59,21 @@ function expectTests(file,source,count,failure) {
     assert(cases.find(t=>t.name===label)?.detail.startsWith(detail),test.stdout)
   }
   console.log(file+' produced '+(failure ? failure[1] : count+' passing tests'))
+}
+function expectPacket() {
+  const guide = fs.readFileSync(path.resolve(std,'../llms.txt'),'utf8')
+  const tokens = lexer(guide)
+  const task = tokens.findIndex(t=>t.type==='heading' && t.text==='First task')
+  assert(task>=0,'Expected First task in llms.txt')
+  const reader = tokens.slice(task+1).find(t=>t.type==='heading' || (t.type==='code' && t.lang==='qq'))
+  assert.equal(reader?.type,'code','Expected a qq listing in First task')
+  const frame = reader.text+'\n\n'
+  expectTests('frame.qq',frame+shortMessage.replace('\\x03','\\x02'),2,['short message','assert failed'])
+  expectTests('frame.qq',frame+shortMessage,2)
+  const view = JSON.parse(success(['ownership','payload','--json','frame.qq']))
+  assert.deepEqual(view.return_from,['packet'])
+  success(['check','--warn-leaks','--dead','frame.qq'])
+  success(['test','-t','interp','--strict-borrows','frame.qq'])
 }
 function expectChallenge(name,{file='example.qq',source,error,repair,target},cwd=temp) {
   const check = call(['check',put(file,source,cwd)],cwd)
@@ -124,7 +141,7 @@ function expectLocalEdits() {
   assert.equal(fs.readFileSync(lock,'utf8'),original)
   success(['t','-t','interp'],units)
   success(add,app)
-  success(locked,app)
+  assert(JSON.parse(success([...locked,'--json'],app)).ok)
   const refreshed = info()
   assert.notEqual(refreshed.sha256,added.sha256)
   assert(refreshed.sigs.some(sig=>sig.startsWith('lib.kib_to_bytes(')))
@@ -152,6 +169,7 @@ function expectLocalEdits() {
   console.log('The workspace ran the library test. Adding units from demo updated only the root lockfile.')
 }
 try {
+  expectPacket()
   // The output stays the same when only the boundary is wrong.
   const strict = examples.limit.replace('>=','>')
   expectOutput('limit','limit.qq',examples.limit,'slow')

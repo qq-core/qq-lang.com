@@ -75,6 +75,8 @@ for (const button of document.querySelectorAll('.clip button')){
   button.hidden=false
   button.onclick=()=>copy(button.previousElementSibling.textContent,'Copied')
 }
+// Open a linked exercise before recording the new entry's open sections.
+addEventListener('hashchange',revealSection)
 // Back can recreate the document after its live copy leaves the browser cache.
 const disclosures = [...document.querySelectorAll('article .folds details[id]')]
 if (disclosures.length) {
@@ -91,8 +93,12 @@ if (disclosures.length) {
     if (earlier?.length === openSections.length && openSections.every((id,i) => earlier[i] === id)) return
     history.replaceState({...history.state, openSections}, '')
   }
-  for (const disclosure of disclosures) disclosure.addEventListener('toggle',rememberSections)
-  addEventListener('pagehide',rememberSections)
+  // By pagehide WebKit can already expose the destination's history entry.
+  // Save each change before the next navigation, even before toggle fires.
+  const changes = new MutationObserver(rememberSections)
+  for (const disclosure of disclosures) changes.observe(disclosure,{attributeFilter:['open']})
+  // A heading link creates an entry without opening or closing anything.
+  addEventListener('hashchange',rememberSections)
   rememberSections()
 }
 function fragmentId(hash){
@@ -111,7 +117,6 @@ function revealSection(){
   }
   target.scrollIntoView()
 }
-addEventListener('hashchange',revealSection)
 // Following the current fragment does not fire hashchange.
 addEventListener('click',e=>{
   if(!location.hash||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
