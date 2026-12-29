@@ -66,19 +66,10 @@ qq test -t interp limit.qq</code></pre>
   </details>
   <details id="compression">
     <summary>Read compressed data in chunks</summary>
-    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. It splits a Zstandard frame after four bytes and prints <code>cocoa</code>.</p>
-    <pre><code>import std/str
-import std/zstd
-
-main() uses alloc io panic:
- wire=zstd.compress("cocoa")
- use reader=zstd.decoder(5)
- result=str.buf_new()
- reader.write(wire.as_str()[..4],&amp;result)?
- reader.write(wire.as_str()[4..],&amp;result)?
- reader.finish(&amp;result)?
- puts(result)</code></pre>
-    <p><a href="library.html#zstd.decoder"><code>zstd.decoder(5)</code></a> caps the decoded output at five bytes. Call <code>finish</code> at the end of the stream to check the final frame boundary.</p>
+    <p>What if a Zstandard frame arrives in two pieces? Give the first four bytes to the decoder, then pass it the rest.</p>
+    <pre><code><!--compressed--></code></pre>
+    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. You see <code>cocoa</code>. The <code>5</code> in <a href="library.html#zstd.decoder"><code>zstd.decoder(5)</code></a> limits the decoded output to five bytes.</p>
+    <p>Remove the second <code>write</code>, save the file and run it again. The first <code>write</code> succeeds because more bytes can follow. When you call <code>finish</code>, the decoder reports <code>badzstd</code> because the frame is incomplete.</p>
     <p>Use <a href="library.html#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
   </details>
   <!--profileGuide-->

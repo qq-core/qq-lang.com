@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {lexer} = require('marked')
-const {shortMessage} = require('../src/guides.cjs')
+const {shortMessage,compressed} = require('../src/guides.cjs')
 const {samples,changes} = require('../src/ownership-guide.cjs')
 const {examples,modules,moduleFiles,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
 
@@ -169,6 +169,11 @@ function expectLocalEdits() {
 }
 try {
   expectPacket()
+  expectOutput('complete frame','compressed.qq',compressed,'cocoa')
+  const partial = compressed.replace(' reader.write(wire[4..],&out)?\n','')
+  const ended = call(['run','-t','interp',put('compressed.qq',partial)])
+  assert.equal(ended.status,1,ended.stdout)
+  assert.match(ended.stderr,/returned error 'badzstd'/)
   // The output stays the same when only the boundary is wrong.
   const strict = examples.limit.replace('>=','>')
   expectOutput('limit','limit.qq',examples.limit,'slow')

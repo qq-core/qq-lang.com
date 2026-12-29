@@ -142,6 +142,15 @@ ${fold('extension-test','Test the extension',`<p>From <code>editors/vscode</code
 </div>`
 }
 
+const compressed = `main() uses alloc io:
+ wire=zstd.compress("cocoa")
+ use reader=zstd.decoder(5)
+ out=str.buf_new()
+ reader.write(wire[..4],&out)?
+ reader.write(wire[4..],&out)?
+ reader.finish(&out)?
+ puts(out)`
+
 const profileDocs = 'bench/qq_profile/README.md'
 
 function borrowedLineGuide(library) {
@@ -218,4 +227,4 @@ function stability({sections}) {
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,agentFiles,shortMessage,editor,guide,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {agents,agentFiles,shortMessage,editor,guide,compressed,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

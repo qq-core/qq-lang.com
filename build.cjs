@@ -14,7 +14,7 @@ const {docs} = require('./src/markdown.cjs')
 const {packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
-const {agentFiles,borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
+const {agentFiles,compressed,borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
@@ -456,7 +456,7 @@ async function main() {
       ...icons,sample:highlight(p.source), version,number,repo,setup,commandHint,downloads,checksums,vsix,
       library:highlight(packageExample.library),app:highlight(packageExample.app),workspace:html(packageExample.workspace),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',
-      agentFiles,borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
+      agentFiles,compressed:highlight(compressed),borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})
