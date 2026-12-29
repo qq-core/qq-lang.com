@@ -15,7 +15,36 @@ async function visibleLink(page,selector) {
   },selector,{timeout:5000})
 }
 
+async function lateIndex(browser, origin, distance) {
+  const page = await browser.newPage({viewport:{width:790,height:720}})
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  try {
+    await page.route(/\/docs\.js\b/,async route => { await pending; await route.continue() })
+    await page.goto(origin+'/reference/#compilers--targets',{waitUntil:'domcontentloaded'})
+    // Exercise browsers that leave scrollY unchanged when the menus close.
+    await page.addStyleTag({content:'html{overflow-anchor:none}'})
+    const heading = page.locator('#compilers--targets:target')
+    assert.equal(await page.locator('.rail[open]').count(),2)
+    const before = await heading.evaluate(async (node,y) => {
+      await Promise.all([...document.fonts].map(font => font.load()))
+      node.scrollIntoView()
+      scrollBy(0,y)
+      return node.getBoundingClientRect().top
+    },distance)
+    release()
+    await page.waitForLoadState()
+    assert.equal(await page.locator('.rail[open]').count(),0)
+    const after = await heading.evaluate(node => node.getBoundingClientRect().top)
+    assert(Math.abs(after-before)<=1,'Closing the indexes moved the reader')
+  } finally {
+    release()
+    await page.close()
+  }
+}
+
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
+  for (const distance of [180,-815]) await lateIndex(browser,origin,distance)
   const offline = pathToFileURL(path.join(root,'out','docs.html'))
   for (const [docs, reference, width] of [[origin+'/docs/',origin+'/reference/',1280],
     [offline.href,new URL('reference.html',offline).href,320]]) {
@@ -64,7 +93,9 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       const rail = page.locator('details.contents')
       if (await rail.getAttribute('open')===null) await rail.locator('summary').press('Enter')
       const contents = rail.getByRole('navigation',{name:'On this page'})
-      const links = await contents.getByRole('link').evaluateAll(nodes=>nodes.map(node=>node.hash.slice(1)))
+      const topics = contents.getByRole('link')
+      await topics.first().waitFor({timeout:5000})
+      const links = await topics.evaluateAll(nodes=>nodes.map(node=>node.hash.slice(1)))
       assert.deepEqual(links,headings,'The contents rail follows the article')
       const groups = await contents.locator('section').evaluateAll(nodes=>nodes.map(n=>({
         title:n.querySelector('h2').textContent,
@@ -80,7 +111,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await article.locator('#core-design-principles:target').waitFor()
       if (width===1280) {
         await page.setViewportSize({width,height:480})
-        await contents.getByRole('link').nth(-2).focus()
+        await topics.nth(-2).focus()
         await page.keyboard.press('Tab')
         await visibleLink(page,'.contents a:focus[href$="#compilers--targets"]')
         await page.setViewportSize({width,height:800})
