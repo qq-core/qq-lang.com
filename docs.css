@@ -82,6 +82,10 @@
 .docs article details>:last-child{margin-bottom:0}
 .docs article details>summary+p{margin-top:3px}
 .docs article details :is(p,li){font-size:16px}
+.topics summary{font-size:16px;color:var(--soft)}
+.docs .topics ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:4px 22px;margin-top:0;padding:0;list-style:none}
+.docs .topics li{margin:0}
+.topics a{display:block;padding:5px 0}
 .docs article .folds details:first-child{border-top:var(--rule1)}
 .docs .folds{margin-top:12px}
 .docs .folds small{font-weight:400;font-size:13px;color:var(--soft)}
