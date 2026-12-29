@@ -1,5 +1,5 @@
 (() => {
-  if (typeof startPlayground !== 'function' || typeof programs === 'undefined' || typeof highlight !== 'function') return
+  if (typeof startPlayground !== 'function') return
   const group = document.querySelector('.sections')
   const tabs = [...group.querySelectorAll('a')]
   const workspace = document.querySelector('.aperture')
@@ -19,6 +19,7 @@
     projects.hidden = sample.hidden = view !== 'try'
     match.hidden = view !== 'speed'
   })
+  if (!visit) return
 
   const nav = document.querySelector('.nav')
   function headerHeight() {

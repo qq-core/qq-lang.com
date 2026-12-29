@@ -193,6 +193,31 @@ async function checkArgument(page, examples) {
   assert.equal(await output.textContent(),'hello from qq')
 }
 
+async function checkPreview(browser, origin) {
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror',e=>errors.push(e.message))
+  try {
+    for (const file of ['highlight','programs']) {
+      const url = '**/'+file+'.js*'
+      await page.route(url,route=>route.abort())
+      await page.goto(origin+'/play/?example=hello')
+      assert.equal(await page.locator('#source').isEditable(),false)
+      assert.equal(await page.locator('#programName').innerText(),'links.qq')
+      assert.equal(await page.evaluate(()=>history.state?.draftEntry),undefined)
+      await page.locator('#source').press('Control+Enter')
+      assert.equal(await page.locator('#out').innerText(),'Read the docs -> /docs')
+      assert.deepEqual(errors,[])
+      await page.unroute(url)
+    }
+    await page.route('**/site.js*',route=>route.abort())
+    await page.goto(origin+'/play/?example=hello')
+    assert(await page.locator('#source').isEditable())
+    assert(await page.locator('#copy-code').isHidden())
+    assert.deepEqual(errors,[])
+  } finally { await page.close() }
+}
+
 async function checkStartup(browser, origin) {
   const page = await browser.newPage()
   let start
@@ -220,6 +245,7 @@ async function checkStartup(browser, origin) {
 }
 
 module.exports = async (browser, origin) => {
+  await checkPreview(browser, origin)
   await checkStartup(browser, origin)
   const editions = [
     origin+'/examples/',

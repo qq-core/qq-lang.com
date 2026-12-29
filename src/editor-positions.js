@@ -7,6 +7,31 @@ function revealPlayControl({target}) {
   target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 
+// Read the painted text positions so tabs and fallback glyphs keep their widths.
+function revealSourceRange(start, end) {
+  const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  let offset = 0, found = false
+  for (let node = text.nextNode(); node; node = text.nextNode()) {
+    const next = offset + node.length
+    if (!found && start < next) {
+      range.setStart(node,start-offset)
+      found = true
+    }
+    if (found && end <= next) {
+      range.setEnd(node,end-offset)
+      const {left,right} = range.getBoundingClientRect()
+      const origin = syntax.getBoundingClientRect().left
+      const x = left - origin, width = source.clientWidth
+      if (x < source.scrollLeft || right-origin > source.scrollLeft+width) {
+        source.scrollLeft = x - Math.max(0,(width-(right-left))/2)
+      }
+      return
+    }
+    offset = next
+  }
+}
+
 // Convert the compiler's byte or character column to a UTF-16 textarea offset.
 function sourceOffset(text,row,col,byteColumns = true) {
   const lines = text.split('\n')
