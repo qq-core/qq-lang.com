@@ -46,12 +46,13 @@ async function lateIndex(browser, origin, distance) {
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
   for (const distance of [180,-815]) await lateIndex(browser,origin,distance)
   const offline = pathToFileURL(path.join(root,'out','docs.html'))
-  for (const [docs, reference, width] of [[origin+'/docs/',origin+'/reference/',1280],
-    [offline.href,new URL('reference.html',offline).href,320]]) {
+  for (const [local,width] of [[false,1280],[true,320]]) {
+    const url = slug => local ? new URL(slug+'.html',offline).href : origin+'/'+slug+'/'
+    const reference = url('reference')
     const page = await browser.newPage({viewport:{width,height:800}})
     try {
       const article = page.getByRole('article')
-      await page.goto(docs)
+      await page.goto(url('docs'))
       await article.getByRole('link',{name:'Supported targets',exact:true}).press('Enter')
       await page.waitForURL(reference+'#compilers--targets')
       await article.locator('#compilers--targets:target').waitFor()
@@ -121,6 +122,20 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         await page.goto(origin+'/benchmarks/')
         await visibleLink(page,'.chapters a[aria-current]')
         assert.equal(await page.evaluate(()=>scrollY),0,'Opening a chapter scrolled the page')
+      }
+      await page.goto(reference)
+      const subsections = await article.locator('h3[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
+      await article.getByRole('link',{name:'counter example',exact:true}).press('Enter')
+      await page.waitForURL(url('examples')+'#*')
+      assert.equal(page.url(),url('examples')+'#counter')
+      await article.locator('#counter:target[open] a[href$="/web_counter.qq"]').waitFor()
+      await page.goto(url('stability'))
+      for (const [name,topic,chapter] of [
+        ['progress example','function-pointers-and-closures','types'],
+        ['dependency permissions','native-inputs-and-dependency-permissions','ecosystem--package-manager']
+      ]) {
+        const link = article.getByRole('link',{name,exact:true})
+        assert.equal(await link.evaluate(a=>a.href),reference+'#'+(subsections.includes(topic) ? topic : chapter))
       }
     } finally { await page.close() }
   }

@@ -16,7 +16,8 @@ function examples(page,{repo,revision,gameRepo,html}) {
  const order=Object.keys(sections).filter(k=>!web.includes(k)&&k!=='counter'&&k!=='pick-a-smaller-problem')
  sections['where-did-the-time-go'].title='Measure request latency'
  if (sections.counter) {
-   sections[web[0]].body += '<p><a href="#counter">Call qq from JavaScript</a></p>'
+   sections.counter.title = 'Call qq from JavaScript'
+   sections[web[0]].body += `<p><a href="#counter">${sections.counter.title}</a></p>`
    sections.counter.body = sections.counter.body.replace('as above.', 'with <code>python3 -m http.server 8000 --bind 127.0.0.1 --directory target/counter</code>. Open <a href="http://127.0.0.1:8000/">localhost:8000</a>.')
  }
  function group(ids){

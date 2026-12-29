@@ -5,6 +5,13 @@ const { Marked, Renderer } = require("marked")
 const highlight = require("./highlight.js")
 
 const cheatsheet = "ai.txt"
+const flame = "draw-a-flame-graph-in-the-browser"
+// Earlier editions linked to a whole chapter before the topic had its own heading.
+const topics = new Map([
+  ["counter example", ["examples.html#" + flame, "examples.html#counter"]],
+  ["progress example", ["reference.html#types", "reference.html#function-pointers-and-closures"]],
+  ["dependency permissions", ["reference.html#ecosystem--package-manager", "reference.html#native-inputs-and-dependency-permissions"]],
+])
 const pages = new Map([
   ["SPEC.md", "reference"],
   ["STABILITY.md", "stability"],
@@ -67,7 +74,7 @@ function docs(repo, sources, origin, save, preview) {
     saveText(file, addPreviewNotice(fs.readFileSync(path.join(repo, file), "utf8"), previewNotice))
   }
   const anchors = new Set(), fragments = []
-  const result = Array.from(pages, ([file, slug]) => {
+  const render = Array.from(pages, ([file, slug]) => {
     let title
     const md = new Marked({
       renderer: {
@@ -116,7 +123,7 @@ function docs(repo, sources, origin, save, preview) {
           token.href = cheatsheet + hash
         } else if (pages.has(target)) {
           token.href = pages.get(target) + ".html" + hash
-          if (hash) fragments.push([file, token.href])
+          if (hash) fragments.push([file, token])
         } else {
           token.href = url(target,hash)
         }
@@ -137,9 +144,11 @@ function docs(repo, sources, origin, save, preview) {
     md.walkTokens(tokens, md.defaults.walkTokens)
     const sections = []
     for (const token of tokens) {
-      // The JavaScript example shares a heading with the flame graph in examples/README.md.
-      if (slug === 'examples' && token.type === 'paragraph' && token.tokens.some(t=>t.href===sources.blob+'/examples/web_counter.qq')) {
-        sections.push({id:'counter', title:'Call qq from JavaScript', head:'', tokens:[]})
+      // The counter used to share a heading with the flame graph.
+      if (slug === "examples" && sections.at(-1)?.id === flame && token.type === "paragraph" &&
+          token.tokens.some(t => t.href === sources.blob + "/examples/web_counter.qq")) {
+        anchors.add("examples.html#counter")
+        sections.push({id:"counter", title:"Counter", head:"", tokens:[]})
       }
       if (token.type === "heading") {
         const head = md.parser([token])
@@ -150,15 +159,21 @@ function docs(repo, sources, origin, save, preview) {
       sections.at(-1).tokens.push(token)
     }
     if (slug === "reference") orderReference(sections)
-    const body = sections.map(section => {
-      section.body = md.parser(section.tokens)
-      return section.head + section.body
-    }).join("")
-    return { file, slug, title, body, sections, notice }
+    return () => {
+      const body = sections.map(section => {
+        section.body = md.parser(section.tokens)
+        return section.head + section.body
+      }).join("")
+      return { file, slug, title, body, sections, notice }
+    }
   })
-  for (const [file, href] of fragments) {
-    if (!anchors.has(decodeURI(href))) throw new Error(`Broken link in ${file}: ${href}`)
+  // Resolve links after collecting every heading, including those on later pages.
+  for (const [file, link] of fragments) {
+    const topic = topics.get(link.text)
+    if (topic && link.href === topic[0] && anchors.has(topic[1])) link.href = topic[1]
+    if (!anchors.has(decodeURI(link.href))) throw new Error(`Broken link in ${file}: ${link.href}`)
   }
+  const result = render.map(page => page())
   result.push({slug:"guide",notice:previewNotice})
   return result
 }
