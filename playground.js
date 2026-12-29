@@ -229,6 +229,31 @@ function revealPlayControl({target}) {
   target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 
+// Read the painted text positions so tabs and fallback glyphs keep their widths.
+function revealSourceRange(start, end) {
+  const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  let offset = 0, found = false
+  for (let node = text.nextNode(); node; node = text.nextNode()) {
+    const next = offset + node.length
+    if (!found && start < next) {
+      range.setStart(node,start-offset)
+      found = true
+    }
+    if (found && end <= next) {
+      range.setEnd(node,end-offset)
+      const {left,right} = range.getBoundingClientRect()
+      const origin = syntax.getBoundingClientRect().left
+      const x = left - origin, width = source.clientWidth
+      if (x < source.scrollLeft || right-origin > source.scrollLeft+width) {
+        source.scrollLeft = x - Math.max(0,(width-(right-left))/2)
+      }
+      return
+    }
+    offset = next
+  }
+}
+
 // Convert the compiler's byte or character column to a UTF-16 textarea offset.
 function sourceOffset(text,row,col,byteColumns = true) {
   const lines = text.split('\n')
@@ -308,61 +333,42 @@ function readingWords(node) {
 
 const source = el('source'), input = el('input'), output = el('out'), reading = el('reading')
 const drafts = new Map()
-let name, current, running, style = 1, revision = 0
+let name, current, exampleDraft, running, style = 1, revision = 0
 source.closest('.play').addEventListener('focusin',revealPlayControl)
-el('copy-code').onclick = () => copy(source.value,'Code copied')
-// A direct link to an example starts a separate draft for that history entry.
-const documentStart = performance.timeOrigin
-const linkedExample = new URLSearchParams(location.search).get('example')
-const draftEntry = history.state?.draftEntry ?? (Object.hasOwn(programs,linkedExample)
-  ? '-'+documentStart+'-'+Math.random().toString(36).slice(2) : '')
-if (draftEntry && history.state?.draftEntry !== draftEntry) history.replaceState({...history.state,draftEntry},'')
-const exampleDraft = tabDraft('playground'+draftEntry,()=>{
-  const changes = {}
-  for (const [key,draft] of drafts) {
-    const p = programs[key]
-    if (draft.source !== p.source) changes[key] = {source:draft.source}
-    if (draft.input !== p.input) (changes[key] ??= {}).input = draft.input
-  }
-  return changes
-},restoreExamples)
-function restoreExamples(saved) {
-  for (const [key,p] of Object.entries(programs)) {
-    const code = draftText(saved?.[key]?.source,source.maxLength,p.source)
-    const arg = draftText(saved?.[key]?.input,input.maxLength,p.input)
-    const existing = drafts.get(key) || p
-    if (existing.source === code && existing.input === arg) continue
-    if (code === p.source && arg === p.input) drafts.delete(key)
-    else drafts.set(key,{source:code,input:arg,log:null})
-    if (key === name) choose(name)
-  }
-}
-restoreExamples(exampleDraft.saved)
+const copyCode = el('copy-code')
+if (typeof copy === 'function') copyCode.onclick = () => copy(source.value,'Code copied')
+else copyCode.hidden = true
 
-// Read the painted text positions so tabs and fallback glyphs keep their widths.
-function revealSourceRange(start, end) {
-  const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
-  const range = document.createRange()
-  let offset = 0, found = false
-  for (let node = text.nextNode(); node; node = text.nextNode()) {
-    const next = offset + node.length
-    if (!found && start < next) {
-      range.setStart(node,start-offset)
-      found = true
+// A link to a particular example starts a separate draft for that history entry.
+function playgroundDraft() {
+  function restore(saved) {
+    for (const [key,p] of Object.entries(programs)) {
+      const code = draftText(saved?.[key]?.source,source.maxLength,p.source)
+      const arg = draftText(saved?.[key]?.input,input.maxLength,p.input)
+      const existing = drafts.get(key) || p
+      if (existing.source === code && existing.input === arg) continue
+      if (code === p.source && arg === p.input) drafts.delete(key)
+      else drafts.set(key,{source:code,input:arg,log:null})
+      if (key === name) choose(name)
     }
-    if (found && end <= next) {
-      range.setEnd(node,end-offset)
-      const {left,right} = range.getBoundingClientRect()
-      const origin = syntax.getBoundingClientRect().left
-      const x = left - origin, width = source.clientWidth
-      if (x < source.scrollLeft || right-origin > source.scrollLeft+width) {
-        source.scrollLeft = x - Math.max(0,(width-(right-left))/2)
-      }
-      return
-    }
-    offset = next
   }
+  const example = new URLSearchParams(location.search).get('example')
+  const entry = history.state?.draftEntry ?? (Object.hasOwn(programs,example)
+    ? '-'+performance.timeOrigin+'-'+Math.random().toString(36).slice(2) : '')
+  if (entry && history.state?.draftEntry !== entry) history.replaceState({...history.state,draftEntry:entry},'')
+  const draft = tabDraft('playground'+entry,()=>{
+    const changes = {}
+    for (const [key,value] of drafts) {
+      const p = programs[key]
+      if (value.source !== p.source) changes[key] = {source:value.source}
+      if (value.input !== p.input) (changes[key] ??= {}).input = value.input
+    }
+    return changes
+  },restore)
+  restore(draft.saved)
+  return {entry,remember:draft.remember}
 }
+
 function status(message,timing) {
   const box=el('status')
   if (!timing) {
@@ -720,13 +726,13 @@ function address(view, on, push=false) {
   if (view === 'safe') url.searchParams.set('view','memory')
   if (view === 'game') url.searchParams.set('example','dead-shift')
   if (view === 'try' && (name !== 'links' || (sample && !on))) url.searchParams.set('example',name)
-  const expandedFrom = on && (push ? documentStart : history.state?.expandedFrom)
-  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom,draftEntry},'',url)
+  const expandedFrom = on && (push ? performance.timeOrigin : history.state?.expandedFrom)
+  history[push ? 'pushState' : 'replaceState']({expanded:on,expandedFrom,draftEntry:exampleDraft.entry},'',url)
 }
 function expand(on, navigate=true) {
   if (navigate) {
     // Only return to an entry created by this document.
-    if (!on && history.state?.expandedFrom === documentStart) {
+    if (!on && history.state?.expandedFrom === performance.timeOrigin) {
       if (!closingExpansion) {
         closingExpansion = true
         history.back()
@@ -752,6 +758,8 @@ el('reset').onclick = () => choose(name,true)
 for (const b of styles) b.onclick = () => { style=Number(b.dataset.style); preview(true) }
 
 function startPlayground(selectTab) {
+  if (typeof programs === 'undefined' || typeof highlight !== 'function') return
+  exampleDraft = playgroundDraft()
   function showView(view, example=name) {
     selectTab?.(view)
     if (example !== name) choose(example)
@@ -794,7 +802,7 @@ function startPlayground(selectTab) {
 if (!sample) startPlayground()
 
 document.addEventListener('keydown',e=>{
-  if(el('clipboard').open || e.defaultPrevented)return
+  if(source.readOnly || el('clipboard').open || e.defaultPrevented)return
   if(e.key==='Escape'){
     if(!game.hidden && game.collapseSource?.())return
     if(expanded())expand(false)
