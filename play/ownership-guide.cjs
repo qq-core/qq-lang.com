@@ -88,6 +88,15 @@ try {
   }
   put('sample.qq',sample)
   for (const [name,source] of Object.entries(samples)) expectOutput(name,'example.qq',source,outputs[name])
+  const missing = samples.move.replace('uses alloc io:', 'uses io:')
+  const preview = call(['check','--fix','--dry-run',put('example.qq',missing)])
+  assert.equal(preview.status,1,preview.stderr)
+  assert.match(preview.stderr,/error\[E105\]: function 'show' performs undeclared effect\(s\): alloc/)
+  assert.match(preview.stderr,/note: implicit cleanup calling 'str\.Buf\.close' requires alloc/)
+  assert.equal(fs.readFileSync(path.join(temp,'example.qq'),'utf8'),missing+'\n')
+  const fix = 'show(name str.Buf) uses io alloc:'
+  assert(preview.stdout.includes(fix),preview.stdout)
+  expectOutput('cleanup preview','example.qq',missing.replace(/^show\(.*$/m,fix),outputs.move)
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
   fs.mkdirSync(moduleDir)
   put('timing.qq',modules.timing,moduleDir)

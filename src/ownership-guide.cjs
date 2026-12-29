@@ -154,6 +154,12 @@ ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 ${listing(samples.move,'Hand the buffer to the printer')}
 <p>You see <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+<div class="folds"><details id="cleanup-effect"><summary>Which call needs <code>alloc</code>?</summary>
+<p>In <code>example.qq</code>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save the file and preview a fix.</p>
+<pre><code>qq check --fix --dry-run example.qq</code></pre>
+<p>Inside <code>show</code> you wrote just <code>puts(name)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
+<p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check example.qq</code>.</p>
+</details></div>
 ${tryChange('moved-buffer')}
 ${title(2)}
 <p>Suppose you want to update two cells in one call. Split the array at the same <code>uint</code> index for both arguments. The first slice ends just before that index. The second starts there.</p>
