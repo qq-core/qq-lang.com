@@ -81,7 +81,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 2. Read both fields of a sample</figcaption></figure>
 <p>Run <code>qq run -t interp types.qq</code>. You see <code>db</code> and <code>17</code> on separate lines. The name is a string (<code>str</code>) and the time is an unsigned integer (<code>uint</code>).</p>
-<div class="folds"><details id="size-without-type"><summary>Can you leave Sample out of the assignment?</summary>
+<div class="folds"><details id="size-without-type" class="exercise"><summary>Can you leave Sample out of the assignment?</summary>
 <p>Save this version as <code>types.qq</code> and run <code>qq check types.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
 
@@ -112,7 +112,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <figcaption>Listing 3. Choose a variant and match it</figcaption></figure>
 <p>Run <code>qq run -t interp pace.qq</code>. The <code>if</code> in <code>pace</code> gives us <code>.fast</code>, short for <code>Pace.fast</code>. The first arm of <code>match</code> prints <code>fast</code>.</p>
 <p>Change <code>pace(17)</code> to <code>pace(20)</code> and run it again. Now the second arm prints <code>slow</code>.</p>
-<div class="folds"><details id="missing-arm"><summary>Do we need the slow arm when we pass 17?</summary>
+<div class="folds"><details id="missing-arm" class="exercise"><summary>Do we need the slow arm when we pass 17?</summary>
 <p>Save this version as <code>pace.qq</code> and run <code>qq check pace.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">enum</span> Pace: fast slow
 <span class="fn">pace</span>(ms <span class="kw">uint</span>) Pace:
@@ -185,7 +185,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <div tabindex="0" class="scroll-table"><table><caption>Follow a line through parse</caption>
 <thead><tr><th scope="col">Input</th><th scope="col">What happens</th></tr></thead>
 <tbody><tr><th scope="row"><code>db=17</code></th><td><code>split_once</code> finds <code>=</code>. We unpack the pair into <code>key</code> and <code>raw</code>. The number fits, so we return a <code>Sample</code>.</td></tr><tr><th scope="row"><code>bad</code></th><td>There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.</td></tr><tr><th scope="row"><code>db=slow</code></th><td>The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller. You can also <a href="guide/#parse-a-number">catch the error</a> where you call <code>parse_u64</code>.</td></tr></tbody></table></div>
-<div class="folds"><details id="parse-a-number"><summary>Can we use else with parse_u64?</summary>
+<div class="folds"><details id="parse-a-number" class="exercise"><summary>Can we use else with parse_u64?</summary>
 <p>Save this version as <code>parse-time.qq</code> and run <code>qq check parse-time.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(raw <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
  ms=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw) <span class="kw">else</span>:
@@ -248,7 +248,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <figcaption>Listing 10. Read a name before you change it<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety/">ferry booking example</a> in your browser.</p>
 <p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check app.qq</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
-<div class="folds"><details id="live-view"><summary>What if you change the buffer first?</summary>
+<div class="folds"><details id="live-view" class="exercise"><summary>What if you change the buffer first?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
@@ -280,7 +280,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p>Move <code>puts(s.key)</code> just below <code>line.push("0")</code>. Run <code>qq check fields.qq</code>. You get <code>E130</code>. The key borrows the first two bytes of the line. Appending even one byte can move the whole buffer.</p>
 <p>Put <code>key=str.buf_from(s.key)</code> before the push and change <code>puts(s.key)</code> to <code>puts(key)</code>. Now <code>key</code> owns a copy of <code>db</code>. Run <code>qq run -t interp fields.qq</code> again. You see the same three lines.</p>
 </details></div>
-<div class="folds"><details id="returned-view"><summary>Can you return a view of a buffer you just made?</summary>
+<div class="folds"><details id="returned-view" class="exercise"><summary>Can you return a view of a buffer you just made?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">passenger</span>() <span class="kw">str</span> <span class="kw">uses</span> <span class="kw">alloc</span>:
  name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
@@ -315,7 +315,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p>Inside <code>show</code> you wrote just <code>puts(s)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
 <p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check app.qq</code>.</p>
 </details></div>
-<div class="folds"><details id="moved-buffer"><summary>Can you still print the name in main?</summary>
+<div class="folds"><details id="moved-buffer" class="exercise"><summary>Can you still print the name in main?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(s <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  <span class="fn">puts</span>(s)
@@ -369,7 +369,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p>With <code>i uint=1</code>, each slice has one cell. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. The program prints <code>13</code>.</p>
 <p>Try <code>i uint=0</code>. The slices still don’t overlap, so <code>qq check app.qq</code> accepts the call. Run it and you get a bounds error at <code>left[0]</code>. The left slice is empty. With <code>i uint=2</code>, it’s the right slice that’s empty.</p>
 <p>To call <code>paint</code>, you need a cell on each side. Put <code>if i&gt;0 &amp;&amp; i&lt;cells.len:</code> above the call and indent it one more space. Now you get <code>0</code> at either end and <code>13</code> in the middle.</p>
-<div class="folds"><details id="overlapping-slices"><summary>What if both arguments start at the first cell?</summary>
+<div class="folds"><details id="overlapping-slices" class="exercise"><summary>What if both arguments start at the first cell?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
  left[<span class="num">0</span>]=<span class="num">6</span>
@@ -403,7 +403,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p>You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
 <p>Remove <code>uses io</code> from the first line. Save the file and run <code>qq check app.qq</code>. You get <code>E105</code> because <code>log</code> is public.</p>
 <p>Now put <code>pkg</code> before <code>log</code> on that line. Run <code>qq run -t interp app.qq</code>. You see <code>42</code> again. qq infers effects for <a href="guide/#modules"><code>pkg</code> and file-private functions</a>.</p>
-<div class="folds"><details id="missing-effect"><summary>Can you leave uses io off main?</summary>
+<div class="folds"><details id="missing-effect" class="exercise"><summary>Can you leave uses io off main?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">log</span>(n <span class="kw">uint</span>):
  <span class="fn">print_u</span>(n)
@@ -434,7 +434,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <figcaption>Listing 14. Call a method through an interface<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>You see <code>42</code>. When you pass <code>&amp;seat</code>, qq checks that <code>Seat.show</code> matches the method in <code>Label</code>. You don’t need to name <code>Label</code> when you define <code>Seat</code>. Here, <code>x.show()</code> calls <code>Seat.show</code>.</p>
 <p>Try <code>log(seat)</code> and run <code>qq check app.qq</code>. You get <code>E116</code>. Pass a pointer to the seat with <code>&amp;seat</code>.</p>
-<div class="folds"><details id="interface-effect"><summary>Can you leave uses io off the interface?</summary>
+<div class="folds"><details id="interface-effect" class="exercise"><summary>Can you leave uses io off the interface?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">iface</span> Label: <span class="fn">show</span>()
 <span class="kw">struct</span> Seat: number <span class="kw">uint</span>
@@ -470,7 +470,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Follow the values in both directions. <a href="library/#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
 <p>Starting and joining the worker both need <code>sync</code>. If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
 <p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <code>5</code>, the number of bytes in <code>Cocoa</code>. Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
-<div class="folds"><details id="sent-view"><summary>Can you send a view and join immediately?</summary>
+<div class="folds"><details id="sent-view" class="exercise"><summary>Can you send a view and join immediately?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>) <span class="kw">uint</span>:
  name.len
@@ -491,7 +491,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  worker=par.<span class="fn">go</span>(length,name)?
  <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <code>qq run -t interp app.qq</code>.</p></details></div>
-<div class="folds"><details id="worker-result"><summary>Can a worker send a name back as a view?</summary>
+<div class="folds"><details id="worker-result" class="exercise"><summary>Can a worker send a name back as a view?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">name</span>(id <span class="kw">uint</span>) <span class="kw">str</span>:
  <span class="kw">if</span> id==<span class="num">7</span>: <span class="str">"Cocoa"</span> <span class="kw">else</span>: <span class="str">"Jo"</span>
@@ -564,7 +564,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <div class="clip"><pre tabindex="0"><code class="command">qq run <span>-t</span> native distance.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The program prints <code>17</code>. We use <code>-t native</code> because the interpreter can’t run this C call.</p>
 <p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
-<div class="folds"><details id="external-call"><summary>What happens if you call abs without trust?</summary>
+<div class="folds"><details id="external-call" class="exercise"><summary>What happens if you call abs without trust?</summary>
 <p>Save this version as <code>distance.qq</code> and run <code>qq check distance.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">abs</span>(n <span class="kw">i32</span>) <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
 
@@ -635,5 +635,5 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=297a30cae002" async></script>
+<script src="docs.js?v=515026886fec" async></script>
 </body></html>
