@@ -123,7 +123,7 @@ async function copy(text, success) {
 function afterLoad(adjust) {
   const controller = new AbortController()
   const stop = () => controller.abort()
-  // The narrow Browse docs disclosure and web fonts can move a deep link after the first scroll.
+  // A late font can move a deep link after the first scroll.
   // Leave the reader in control as soon as they interact or navigate away.
   for (const type of ['wheel','pointerdown','touchstart','keydown','input','hashchange','popstate','pagehide']) {
     addEventListener(type,stop,{capture:true,passive:true,signal:controller.signal})
@@ -158,7 +158,5 @@ if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'na
   const signal = afterLoad(() => {
     if (document.activeElement === document.body) sample()?.scrollIntoView()
   })
-  window.sampleHeading = sample
   addEventListener('scroll',sample,{signal})
-  signal.addEventListener('abort',() => { delete window.sampleHeading })
 }

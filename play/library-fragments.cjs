@@ -55,14 +55,14 @@ async function delayedRail(browser, url, intent) {
   const distance = intent === 'down' ? 180 : intent === 'up' ? -180 : 0
   const firstLink = page.locator('.chapters a').first()
   try {
-    // Make the late disclosure change repeatable without the browser's scroll anchoring.
+    // Check the reader's position without help from scroll anchoring.
     await page.route(/\/docs\.css\b/,async route => {
       const response = await route.fetch()
       await route.fulfill({response,body:(await response.text())+'\nhtml{overflow-anchor:none}'})
     })
     await page.route(docs,async route => { await pending; await route.continue() })
     await page.goto(url,{waitUntil:'domcontentloaded'})
-    assert(await page.locator('.chapters[open]').count(),'Browse docs has yet to close')
+    assert.equal(await page.locator('.chapters[open]').count(),0)
     if (!clearing && !usingRail) {
       assert(await entry(page).isVisible(),'The initial scroll opens the entry')
       assert(await page.evaluate(() => scrollY > 0),'The initial link scrolls the page')
@@ -84,15 +84,15 @@ async function delayedRail(browser, url, intent) {
         assert(!(await fieldInView(filter)),'The reader has scrolled past the search field')
       }
     } else if (usingRail) {
-      await firstLink.focus()
+      await page.locator('.chapters summary').press('Enter')
+      await page.keyboard.press('Tab')
     }
     release()
     await settled(page)
     assert.equal(await page.locator('.chapters[open]').count(),Number(usingRail))
     if (distance) {
       assert.equal(page.url(),url)
-      // The menu can move the text even when scrollY stays the same.
-      assert(Math.abs(await entryTop(page)-before) <= 1,'Closing Browse docs moved the reader')
+      assert(Math.abs(await entryTop(page)-before) <= 1,'Loading Browse docs moved the reader')
     } else if (intent === 'search') {
       const current = new URL(page.url())
       assert.equal(current.hash,'')
@@ -107,7 +107,7 @@ async function delayedRail(browser, url, intent) {
       assert(await firstLink.evaluate(link => document.activeElement === link),'Keep the focused Browse docs link available')
     } else {
       assert.equal(page.url(),url)
-      assert(await entryInView(page),'Keep the entry visible after Browse docs closes')
+      assert(await entryInView(page),'Keep the entry visible when Browse docs loads')
     }
   } finally {
     release()

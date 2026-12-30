@@ -118,6 +118,36 @@ async function backToIndex(browser, reference) {
   } finally { await page.close() }
 }
 
+function delayIndexes(page) {
+  // Firefox can retry an interrupted script. Serve an empty one until the test loads it.
+  return page.route(/\/docs\.js\b/,route=>route.fulfill({contentType:'application/javascript',body:''}),{times:1})
+}
+
+async function earlyMenu(browser,origin) {
+  const page = await browser.newPage({viewport:{width:375,height:720}})
+  try {
+    await delayIndexes(page)
+    await page.goto(origin+'/reference/')
+    const title = page.getByRole('heading',{level:1})
+    assert((await title.boundingBox()).y<720,'The menus pushed the article off screen')
+    await page.locator('.chapters summary').press('Enter')
+    await page.keyboard.press('Tab')
+    await visibleLink(page,'.chapters a:focus')
+    await page.addScriptTag({url:origin+'/docs.js'})
+    await visibleLink(page,'.chapters a:focus')
+    await page.keyboard.press('Escape')
+    assert(await page.locator('.chapters summary:focus').isVisible())
+    // The first click after widening must still land on the link.
+    await page.keyboard.press('Enter')
+    await page.setViewportSize({width:1280,height:720})
+    await page.locator('.contents[open]').waitFor()
+    const first = page.locator('.chapters a').first()
+    const href = await first.evaluate(link=>link.href)
+    await first.click()
+    assert.equal(page.url(),href)
+  } finally { await page.close() }
+}
+
 async function lateIndex(browser, origin, distance) {
   const page = await browser.newPage({viewport:{width:distance ? 790 : 320,height:720}})
   let release
@@ -125,7 +155,7 @@ async function lateIndex(browser, origin, distance) {
   try {
     // Run the script after the first scroll. Some browsers wait for the
     // request to finish before following the fragment.
-    await page.route(/\/docs\.js\b/,route => route.fulfill({contentType:'application/javascript',body:''}),{times:1})
+    await delayIndexes(page)
     if (!distance) await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
     await page.goto(origin+'/reference/#compilers--targets',{waitUntil:distance ? 'load' : 'domcontentloaded'})
     await page.addStyleTag({content:'html{overflow-anchor:none}'})
@@ -135,7 +165,7 @@ async function lateIndex(browser, origin, distance) {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       return node.getBoundingClientRect().top
     })
-    assert.equal(await page.locator('.rail[open]').count(),2)
+    assert.equal(await page.locator('.rail[open]').count(),0)
     if (distance) await settled()
     const before = await heading.evaluate((node,y) => {
       node.scrollIntoView()
@@ -150,7 +180,7 @@ async function lateIndex(browser, origin, distance) {
     release()
     await page.waitForLoadState()
     const after = await settled()
-    if (distance) assert(Math.abs(after-before)<=1,'Closing the indexes moved the reader')
+    if (distance) assert(Math.abs(after-before)<=1,'Loading the indexes moved the reader')
     else await visibleLink(page,'article h2:target')
   } finally {
     release()
@@ -159,6 +189,7 @@ async function lateIndex(browser, origin, distance) {
 }
 
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
+  await earlyMenu(browser,origin)
   await backToChapters(browser,origin)
   await backToIndex(browser,origin+'/reference/')
   for (const distance of [0,180,-815]) await lateIndex(browser,origin,distance)

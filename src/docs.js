@@ -22,15 +22,7 @@ function showLink(panel,link){
     panel.scrollTop+=(top+bottom-box.top-box.bottom)/2
   }
 }
-// A browser can follow a link into the article before the menus close.
-// Keep the same lines on screen if the reader has scrolled in either direction.
-const navigationType=performance.getEntriesByType('navigation')[0]?.type
-const linkedArticle=location.hash&&scrollY&&document.activeElement===document.body&&
-  navigationType==='navigate'&&
-  document.querySelector('article :target')?.closest('article')
-const articleTop=linkedArticle&&linkedArticle.getBoundingClientRect().top
-// A pending scroll event may arrive after both menus close.
-if(linkedArticle)window.sampleHeading?.()
+const returning=performance.getEntriesByType('navigation')[0]?.type==='back_forward'
 const narrow=matchMedia('(max-width: 790px)')
 // On a phone only the links below the summary scroll. On a wider screen the whole column scrolls.
 function chapterPanel(rail){
@@ -41,20 +33,23 @@ for (const rail of rails) {
   const chapters=rail.classList.contains('chapters')
   const small=chapters?narrow:matchMedia('(max-width: 1120px)')
   const resize=event=>{
-    const closing=rail.open&&small.matches
     const focused=document.activeElement
-    // The async script can arrive after the reader has started using the page.
-    if(closing&&rail.contains(focused)){
+    // Hiding the summary on blur would move a link between mouse down and mouse up.
+    const inUse=rail.contains(focused)
+    rail.classList.toggle('column',!small.matches&&!inUse)
+    if(inUse){
       if(event)revealFocus(focused)
       return
     }
-    const keepVisible=closing&&focused&&focused!==document.body&&inViewport(focused)
+    if(!event&&small.matches){
+      if(chapters&&returning&&history.state?.chapter)rail.open=true
+      return
+    }
+    const keepVisible=rail.open&&small.matches&&focused&&focused!==document.body&&inViewport(focused)
     rail.open=!small.matches
     if(keepVisible&&!inViewport(focused))focused.scrollIntoView({block:'nearest'})
   }
-  // A recreated document starts with both menus open. Keep the list the reader left.
-  const returning=navigationType==='back_forward'
-  if(!chapters||!returning||!history.state?.chapter)resize()
+  resize()
   if(chapters)addEventListener('pageshow',event=>{
     const saved=history.state?.chapter
     if(!saved||!rail.open||!returning&&!event.persisted)return
@@ -78,17 +73,13 @@ for (const rail of rails) {
     for(const other of rails)if(other!==rail&&other.querySelector('summary').offsetWidth)other.open=false
   })
   rail.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&small.matches&&rail.open){
+    if(e.key==='Escape'&&rail.open&&!rail.classList.contains('column')){
       rail.open=false
       const summary=rail.querySelector('summary')
       summary.focus()
       revealFocus(summary)
     }
   })
-}
-if(linkedArticle&&articleTop<innerHeight){
-  const shift=linkedArticle.getBoundingClientRect().top-articleTop
-  if(shift)scrollBy(0,shift)
 }
 function showIndexes(){
   for(const rail of rails)showCurrent(rail)

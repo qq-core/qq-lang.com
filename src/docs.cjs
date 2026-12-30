@@ -20,7 +20,7 @@ const short = {
 function rail(cls,title,body,scrollPanel = false) {
   // Firefox gives a scrollable panel its own Tab stop by default.
   const panelFocus = scrollPanel ? ' tabindex="-1"' : ''
-  return `<details class="rail ${cls}" open><summary>${title} ${chevron}</summary><div role="navigation" aria-label="${title}"${panelFocus}>${body}</div></details>`
+  return `<details class="rail ${cls}"><summary>${title} ${chevron}</summary><div role="navigation" aria-label="${title}"${panelFocus}>${body}</div></details>`
 }
 
 function pageIndex(slug,body) {
