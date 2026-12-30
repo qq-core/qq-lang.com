@@ -231,6 +231,29 @@ async function backFromSource(browser,origin,home) {
   } finally { await page.close() }
 }
 
+async function filteredFragment(page) {
+  const filter = page.locator('#filter')
+  await filter.fill('std/http.Header')
+  assert(!await entry(page).isVisible())
+  const writes = await filter.evaluate((input,value) => {
+    const observer = new MutationObserver(() => {})
+    observer.observe(document.querySelector('#http dl'),{subtree:true,attributeFilter:['hidden']})
+    input.value = value
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+    const count = observer.takeRecords().length
+    observer.disconnect()
+    return count
+  },query)
+  assert.equal(writes,0,'Hiding a module should leave its rows alone')
+  await page.locator('#bytes > summary').press('Enter')
+  await page.evaluate(name => { location.hash = name },id)
+  await entry(page).waitFor({state:'visible'})
+  await page.goBack()
+  await settled(page)
+  assert.equal(await filter.inputValue(),query)
+  assert(!await page.locator('#bytes').evaluate(section => section.open))
+}
+
 module.exports = async (browser, origin) => {
   for (const home of [false,true]) await backFromSource(browser,origin,home)
   const hosted = origin+'/library/#'+id
@@ -254,6 +277,7 @@ module.exports = async (browser, origin) => {
     await settled(page)
     assert.equal(page.url(),hosted)
     assert(Math.abs(await entryTop(page)-before) <= 1,'Back lost the reading position')
+    await filteredFragment(page)
   } finally { await page.close() }
   console.log('SITE_LIBRARY_FRAGMENT_OK visible deep links preserve deliberate scroll and search')
 }
