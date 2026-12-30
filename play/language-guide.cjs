@@ -28,6 +28,9 @@ async function inspectLookup(page,route) {
   assert.equal(await example.locator('pre code').textContent(),modules.lines)
   await example.getByRole('button',{name:'Copy code'}).press('Enter')
   await page.waitForFunction(text=>window.copied===text,modules.lines+'\n')
+  const calls = await page.locator('#read-lines ~ p code').filter({hasText:/^r\.read_line\(/}).allTextContents()
+  assert.deepEqual(calls,['r.read_line()','r.read_line(1)','r.read_line()'],
+    'After the one-byte trial, restore the call the Docs exercise replaces')
   await page.goBack()
   await ownedLink.waitFor()
   const id = borrowed ? borrowedId : ownedId

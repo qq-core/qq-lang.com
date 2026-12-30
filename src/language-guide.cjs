@@ -284,7 +284,7 @@ ${table('Choose a reader','Task','Function',[
 ${listing(modules.lines,'Count the bytes in each line')}
 <p>Run <code>qq run -t interp ${moduleFiles.lines}</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library.html#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
-<p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes.</p>
+<p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the ${parserAndTests} together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[

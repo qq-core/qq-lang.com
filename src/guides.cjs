@@ -3,7 +3,7 @@ const {spawnSync} = require('node:child_process')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {ownershipGuide} = require('./ownership-guide.cjs')
-const {listingCode,listings,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
+const {listingCode,listings,moduleFiles,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
 const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
@@ -166,6 +166,7 @@ function borrowedLineGuide(library) {
   if (!library.hasSymbol('bufio','Reader.read_line_view')) return ''
   return `
     <p>To try <a href="library.html#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a>, put <code>${lineView.setup}</code> before the loop and replace <code>r.read_line()</code> with <code>${lineView.read}</code>. Pass the buffer every time. The reader uses it for lines that span reads or lack a final newline, like <code>bc</code>.</p>
+    <p>Run <code>qq run -t interp ${moduleFiles.lines}</code> again. You’ll still see <code>1</code>, <code>0</code> and <code>2</code>.</p>
     <p>Finish using the <a href="guide.html#views-and-borrowing">borrowed <code>str</code></a> before you change the reader or <code>scratch</code>. To keep a line past the next read, use <code>Reader.read_line</code>.</p>`
 }
 
