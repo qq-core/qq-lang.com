@@ -3,7 +3,7 @@ const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const serve = require('./site_server.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
-const {examples,modules,challenges} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,challenges} = require('../src/language-guide.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const file = name=>pathToFileURL(path.join(root,'out',name+'.html')).href
@@ -21,6 +21,19 @@ async function inspectLookup(page,route) {
   assert.equal(await borrowedLink.count(),borrowed,'Docs should link to the borrowed line reader when the library lists it')
   const lines = lookup.getByRole('link',{name:'reading past a blank line',exact:true})
   assert.equal(await lines.count(),1,'Link the result type to the working loop')
+  async function visit(link,id) {
+    await link.press('Enter')
+    await page.waitForURL(library+'#'+id)
+    await page.locator(`[id="${id}"]:target dt code`).filter({hasText:'max_bytes'}).waitFor()
+  }
+  await visit(ownedLink,ownedId)
+  await page.goBack()
+  await lines.waitFor()
+  if (borrowed) {
+    const steps = await lookup.locator('p code').allTextContents()
+    const file = steps.indexOf(moduleFiles.lines)
+    assert(file>=0 && file<steps.indexOf('r.read_line()'),'Name the starting file before asking readers to edit it')
+  }
   await lines.press('Enter')
   await page.waitForURL(route('guide')+'#read-lines')
   await page.locator('#read-lines:target').waitFor()
@@ -33,10 +46,8 @@ async function inspectLookup(page,route) {
     'After the one-byte trial, restore the call the Docs exercise replaces')
   await page.goBack()
   await ownedLink.waitFor()
-  const id = borrowed ? borrowedId : ownedId
-  await Promise.all([page.waitForURL(library+'#'+id),(borrowed ? borrowedLink : ownedLink).press('Enter')])
-  await page.locator(`[id="${id}"]:target`).waitFor()
-  console.log(docs+' links to '+id+' in this edition')
+  if (borrowed) await visit(borrowedLink,borrowedId)
+  console.log(docs+' links to '+(borrowed ? borrowedId : ownedId)+' in this edition')
 }
 
 async function inspectTaskSearch(page,route) {
