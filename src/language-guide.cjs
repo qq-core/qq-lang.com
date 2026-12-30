@@ -60,11 +60,11 @@ main() uses io:
   fallback: `main() uses io:
  limit ?uint=none
  print_u(limit ?? 20)`,
-  first: `first<T>(xs []T) ?T:
+  first: `const times uint[2]=[17,20]
+first<T>(xs const []T) ?T:
  if xs.len>0: xs[0] else: none
 
 main() uses io:
- times uint[2]=[17,20]
  names str[2]=["db","api"]
  print_u(first(times) ?? 0)
  puts(first(names) ?? "n/a")`,
@@ -183,9 +183,17 @@ const challenges = {
   }
 }
 
+// Older compilers offer coverage only through the native driver.
+function coverageCommand(help) {
+  if (!help.includes('--coverage')) return
+  const interp = /^(?:--)?coverage\b.*\binterp\b/im.test(help)
+  const target = interp ? ['-t','interp'] : []
+  return {interp,args:['test',...target,'--coverage','--json']}
+}
+
 function syntaxGuide({listing,exercise},coverage) {
   const cExample = '<a href="#calling-c">C example</a>'
-  const clang = coverage
+  const clang = coverage && !coverage.interp
     ? `The ${cExample} and the <a href="#test-coverage">coverage exercise</a> use Clang on x86-64 Linux.`
     : `Only the ${cExample} needs Clang.`
   return `<h2 id="write-and-test-a-program">Write and test a program</h2>
@@ -222,10 +230,11 @@ ${listing(examples.times,'Visit each time once')}
 ${listing(examples.fallback,'Use a default only when the setting is absent')}
 <p>Run <code>qq run -t interp limit-setting.qq</code>. The <code>?</code> in <code>?uint</code> means the limit can be a number or <code>none</code>. With <code>none</code>, <code>??</code> supplies the default and you see <code>20</code>. Replace <code>none</code> with <code>0</code>. This time you see <code>0</code>.</p>
 <h3 id="generic-functions">Write a generic function</h3>
-<p>We can use one function to get the first time and the first name. A <a href="reference.html#arrays-views-and-pointers">slice</a> is a view of part or all of an array. It can be empty, so our function returns an optional. Save this as <code>first.qq</code>.</p>
+<p>Let’s use one function to read the first time and the first name. It takes a <a href="reference.html#arrays-views-and-pointers">slice</a>, a view of part or all of an array. A slice can be empty, so the function returns an optional. Save this as <code>first.qq</code>.</p>
 ${listing(examples.first,'Read the first item from a slice')}
-<p>Run <code>qq run -t interp first.qq</code>. You see <code>17</code> and <code>db</code>. The function checks the length before it reads <code>xs[0]</code>.</p>
-<p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference.html#generics-and-compile-time-reflection">type parameter</a>. Read <code>[]T</code> as “a slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
+<p>Run <code>qq run -t interp first.qq</code>. You see <code>17</code> and <code>db</code>. The call <code>first(times)</code> borrows both numbers in the array. The function checks the length before it reads <code>xs[0]</code>.</p>
+<p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference.html#generics-and-compile-time-reflection">type parameter</a>. Read <code>const []T</code> as “a read-only slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
+<p>Try changing <code>xs const []T</code> to <code>xs []T</code>. Run <code>qq check first.qq</code>. You get <code>E114</code> at <code>first(times)</code>. Now the function could change an element, but <code>times</code> is a constant. Put <code>const</code> back.</p>
 <p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <code>none</code>. The caller supplies <code>"n/a"</code> with <code>??</code>.</p>
 <h3 id="read-a-log">Read a line from a log</h3>
 <p>Why couldn’t we read the time? Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
@@ -255,11 +264,11 @@ const invalidTime = `test "invalid time":
   return
  assert(false)`
 
-function coverageExercise() {
+function coverageExercise({interp,args}) {
   return `
 <div class="folds"><details id="test-coverage"><summary>Which error did the tests miss?</summary>
-<p>On x86-64 Linux with Clang, run this command in the <a href="#projects-and-dependencies"><code>demo</code> project</a>.</p>
-<pre>qq test --coverage --json</pre>
+<p>${interp ? 'Run' : 'On x86-64 Linux with Clang, run'} this command in the <a href="#projects-and-dependencies"><code>demo</code> project</a>.</p>
+<pre>qq ${args.join(' ')}</pre>
 <p>In <code>coverage.uncovered</code>, find the entry with <code>"function":"parse"</code> and <code>"error":"badint"</code>. We tested a line without <code>=</code>. What if the separator is there but the time isn’t a number? Append this test to <code>src/main.qq</code>.</p>
 <pre><code>${highlight(invalidTime)}</code></pre>
 <p>Run the command again. All three tests pass. The remaining entries in <code>coverage.uncovered</code> are all in <code>main</code>. Our tests call <code>parse</code> directly, so they never run <code>main</code>.</p>
@@ -309,8 +318,8 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>Look for <code>"return_from":["line"]</code> in the ownership report. That’s the connection between the input line and the name in the returned sample.</p>
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
 <p>In your practice folder, run <code>qq init demo</code>. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
-<p>Replace the contents of <code>demo/src/main.qq</code> with the ${parserAndTests}. If you followed along, copy them from <code>sample.qq</code>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>${coverage ? coverageExercise() : ''}
+<p>Replace the contents of <code>demo/src/main.qq</code> with the ${parserAndTests}. If you followed along, copy them from <code>sample.qq</code>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>${coverage ? coverageExercise(coverage) : ''}
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}
+module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,packageExample,challenges,invalidTime,coverageCommand,syntaxGuide,toolsGuide}

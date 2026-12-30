@@ -6,7 +6,7 @@ const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed,lineView} = require('../src/guides.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,exampleFile,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,exampleFile,packageExample,challenges,invalidTime,coverageCommand} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
@@ -18,6 +18,7 @@ const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',wake:'0\nwake'}
 const repairOutputs = {
+  'read-only-slice':'17\ndb',
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17','external-call':'17',
   'inferred-owner':outputs.borrowing,'live-view':outputs.borrowing,'borrowed-field':'db\n17\ndb=170',
   'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
@@ -210,7 +211,11 @@ try {
   expectOutput('steps','times.qq',examples.times.replace(' print_u','  print_u'),'0\n1\n2')
   expectOutput('limit setting','limit-setting.qq',examples.fallback,'20')
   expectOutput('zero setting','limit-setting.qq',examples.fallback.replace('none','0'),'0')
-  expectOutput('first time and name','first.qq',examples.first,'17\ndb')
+  expectChallenge('read-only-slice',{
+    file:'first.qq',source:examples.first.replace('xs const []T','xs []T'),
+    error:"error[E114]: cannot coerce immutable 'const' array to mutable slice or 'bytes'",
+    repair:examples.first
+  })
   expectOutput('empty slice','first.qq',examples.first.replace('first(names)','first(names[..0])'),'17\nn/a')
   expectChallenge('parse-a-number',challenges['parse-a-number'])
   for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
@@ -310,10 +315,12 @@ try {
   assert.match(projectTests,/PASS\s+src[\\/]main\.qq :: "missing separator"/)
   assert.match(projectTests,/2 tests, 2 passed, 0 failed/)
   console.log('demo/src/main.qq passed both tests from the project directory')
-  if (native && success(['test','--help']).includes('--coverage')) {
+  const command = coverageCommand(success(['test','--help']))
+  if (command && (command.interp || native)) {
     const uncovered = count => {
-      const {passed,coverage} = JSON.parse(success(['test','--coverage','--json'],project))
+      const {passed,coverage} = JSON.parse(success(command.args,project))
       assert.equal(passed,count)
+      if (command.interp) assert.equal(coverage.target,'interp')
       return coverage.uncovered
     }
     const before = uncovered(2).filter(site=>site.function==='parse')

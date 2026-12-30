@@ -12,7 +12,7 @@ const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
 const {diagnosticsUseBytes,retainPlaygroundFiles} = require('./src/playground-assets.cjs')
 const {docs} = require('./src/markdown.cjs')
-const {packageExample} = require('./src/language-guide.cjs')
+const {coverageCommand,packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
 const {agentFiles,compressed,borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
@@ -173,7 +173,7 @@ if (!tagAvailable) {
   console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)
 }
 const profile = profileAvailable(hasReleaseFile,root,qq)
-const coverage = execFileSync(qq,['test','--help'],{cwd:root,encoding:'utf8',timeout:5000}).includes('--coverage')
+const coverage = coverageCommand(execFileSync(qq,['test','--help'],{cwd:root,encoding:'utf8',timeout:5000}))
 const guide = read('llms.txt',root)
 assert.equal(guide.split('\n',1)[0], '# qq '+version)
 for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
