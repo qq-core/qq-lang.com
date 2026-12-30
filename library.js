@@ -9,9 +9,12 @@ function sourceQuery(text) {
   const file = /^std\/(\w+)\.qq(?::(\d+)(?:\s+(.+))?)?$/.exec(text)
   if (!file) return
   const [,module,line,signature] = file
-  if (!line) return {q:module,matches:node=>node.id===module}
+  // A file can supply public declarations without having a module of its own.
+  if (!line && modules.some(m=>m.section.id===module)) return {q:module,matches:node=>node.id===module}
   if (!signature) {
-    const links = document.querySelectorAll('#modules dt a[href$="/std/'+module+'.qq#L'+line+'"], #modules a[data-find~="'+text+'"]')
+    const links = document.querySelectorAll(line
+      ? '#modules dt a[href$="/std/'+module+'.qq#L'+line+'"], #modules a[data-find~="'+text+'"]'
+      : '#modules dt a[href*="/'+text+'#L"]')
     const rows = new Set([...links].map(link=>link.closest('div')))
     return {q:text,matches:node=>rows.has(node)}
   }

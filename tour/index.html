@@ -76,7 +76,7 @@
 note: calling builtin 'arg' requires io</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Both <code>arg(1)</code> and <code>puts</code> use <code>io</code>. Restore it on the first line.</p>
 <div class="clip"><pre tabindex="0"><code id="restore-io">main() uses io alloc:</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Run it again to get your links back. If you want the original program and HTML, press <strong>Reset</strong>.</p>
+<p>Run it again. The link still has <code>href=""</code>, so you’ll get <code id="restored-output">Read the docs -&gt; (empty)</code>. Press <strong>Reset</strong> to restore the original program and HTML. The next run prints <code>Read the docs -&gt; /docs</code>.</p>
 <div class="actions"><a href="play/?example=links">Edit this program</a><a href="guide/#ownership-and-effects">Ownership and effects</a></div>
 </article>
 </main><footer class="end"><div class="wrap">
