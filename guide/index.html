@@ -327,7 +327,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">puts</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
 <p><code>error[E123]: use of moved owning value 'name'</code></p>
-<p>The call handed the buffer to <code>show</code>. Change the parameter to <code>str</code> to lend the bytes. Now <code>main</code> still owns the buffer and you see <code>Cocoa</code> twice.</p>
+<p>Change the parameter to <code>str</code> so <code>show</code> borrows the bytes. Now <code>main</code> prints the name a second time and frees the buffer. You can drop <code>alloc</code> from <code>show</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(s <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
  <span class="fn">puts</span>(s)
 
@@ -460,7 +460,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <h3 id="concurrency-and-send-sync">Concurrency and Send/Sync</h3>
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for both worker examples. The browser playground is single-threaded.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uint</span>:
- name.<span class="fn">as_str</span>().len
+ name.len
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">sync</span>:
  name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
@@ -471,6 +471,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Follow the values in both directions. <a href="library/#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
 <p>Starting and joining the worker both need <code>sync</code>. If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
 <p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <code>5</code>, the number of bytes in <code>Cocoa</code>. Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
+<p>Does <code>main</code> get the name back? Add <code>puts(name)</code> after <code>print_u(worker.join())</code> and run <code>qq check app.qq</code>. You get <code>E123</code>. The buffer moved at <code>par.go</code>. Only the byte count came back. Remove the extra line.</p>
 <div class="folds"><details id="sent-view" class="exercise"><summary>Can you send a view and join immediately?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>) <span class="kw">uint</span>:
@@ -483,9 +484,9 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
 <p><code>error[E134]: 'par.go' requires a Send type argument, got 'str'</code></p>
-<p>The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Give <code>length</code> a <code>str.Buf</code> parameter and pass the buffer to <code>par.go</code>. The worker then owns it.</p>
+<p>Even if you join right away, <code>view</code> borrows the bytes from <code>main</code>. Move the buffer to the worker. Change the parameter to <code>str.Buf</code>, remove <code>view str=name</code> and pass <code>name</code> to <code>par.go</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uint</span>:
- name.<span class="fn">as_str</span>().len
+ name.len
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">sync</span>:
  name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)

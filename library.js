@@ -5,8 +5,9 @@ const modules = [...document.querySelectorAll('#modules details')].map(section =
   section,
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
 }))
+const declarationPrefix = /^(?:@zero_valid )?(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/
 function declarationName(signature) {
-  const head = signature.replace(/^(?:@zero_valid )?(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/,'')
+  const head = signature.replace(declarationPrefix,'')
   // Fields live in their type's declaration. Methods have their own entries.
   const field = /^(\w+)\.\w+:?\s/.exec(head)
   return field ? field[1] : /^\w+(?:\.\w+)?/.exec(head)?.[0]
@@ -30,13 +31,17 @@ function sourceQuery(text) {
   return {q,matches:node=>node.id===q}
 }
 function libraryQuery(value) {
-  const builtin = /^builtin\/(\w+)(?:\s+\1\(.*\).*)?$/.exec(value.trim())
+  const line = value.trim()
+  const builtin = /^builtin\/(\w+)(?:\s+\1\(.*\).*)?$/.exec(line)
   if (builtin) return {q:value,builtin:builtin[1],matches:()=>false}
-  const text = value.split('(', 1)[0].replace(/<[^>]+>/g, '').trim()
-  // A signature from qq doc leaves out the module. Show each exact name.
-  if (text.startsWith('Signature: ')) {
-    const q = declarationName(text.slice('Signature: '.length))
-    if (q) return {q,builtin:q,matches:node=>{
+  const text = line.split('(', 1)[0].replace(/<[^>]+>/g, '').trimEnd()
+  // A qq std line ends in a source line number and an optional note.
+  // Like qq doc signatures, it has no module name. Show each exact match.
+  const doc = text.startsWith('Signature: ')
+  const std = /:\d+(?: +\/\/\/.*)?$/.test(line) && (declarationPrefix.test(text) || /^[\w.]+$/.test(text))
+  if (doc || std) {
+    const q = declarationName(doc ? text.slice('Signature: '.length) : text)
+    if (q) return {q,builtin:doc ? q : undefined,matches:node=>{
       const dot = node.id.indexOf('.')
       return dot>=0 && node.id.slice(dot+1)===q
     }}
