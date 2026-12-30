@@ -95,11 +95,7 @@ function showIndexes(){
 }
 addEventListener('load',showIndexes)
 addEventListener('resize',()=>requestAnimationFrame(showIndexes))
-// Reveal a linked exercise once. A reader may close it before the next event.
 const closedSection='article details:not([open])'
-addEventListener('hashchange',e=>{
-  if(e.newURL===location.href)revealSection(history.state?.openSections)
-})
 // Back can recreate the document after its live copy leaves the browser cache.
 const disclosures = [...document.querySelectorAll('article .folds details[id]')]
 const savedSections = history.state?.openSections
@@ -116,9 +112,12 @@ restoreSections(savedSections,true)
 revealSection(savedSections)
 if (disclosures.length || rails.length) {
   function rememberSections() {
+    const earlier = history.state?.openSections
+    // A fresh link opens its exercise at hashchange. A menu change before
+    // then must not save the exercise as one the reader chose to close.
+    if (!earlier && sectionTarget()?.closest(closedSection)) return
     const openSections = disclosures.filter(disclosure => disclosure.open).map(disclosure => disclosure.id)
     const menu = openMenu()
-    const earlier = history.state?.openSections
     // Save an empty list too. Back to a closed page differs from a new link.
     const closed = history.state?.chapter && !document.querySelector('.chapters[open]')
     if (!closed && history.state?.menu === menu && earlier?.length === openSections.length &&
@@ -132,12 +131,14 @@ if (disclosures.length || rails.length) {
   const changes = new MutationObserver(rememberSections)
   for (const disclosure of [...disclosures,...rails]) changes.observe(disclosure,{attributeFilter:['open']})
   // On Back or Forward restore that entry before recording any changes.
-  // A fresh heading link inherits the current list until hashchange.
   addEventListener('popstate',event=>{
-    if(restoreSections(event.state?.openSections))return
-    if(!sectionTarget()?.closest(closedSection))rememberSections()
+    if(!restoreSections(event.state?.openSections))rememberSections()
   })
-  addEventListener('hashchange',rememberSections)
+  addEventListener('hashchange',event=>{
+    if(event.newURL!==location.href)return
+    revealSection(history.state?.openSections)
+    rememberSections()
+  })
   rememberSections()
 }
 function fragmentId(hash){

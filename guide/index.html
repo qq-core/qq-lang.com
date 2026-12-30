@@ -146,7 +146,8 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p>Run <code>qq run -t interp times.qq</code>. The array has three elements. The loop skips the increment for 17 and adds one each for 20 and 25. You get <code>2</code>.</p>
 <p>Look at the indentation. One space puts the loop inside <code>main</code>. A second space puts the <code>if</code> inside the loop. Move <code>print_u(slow)</code> one space to the right and run it again to see the count after each request. You’ll get <code>0</code>, <code>1</code> and <code>2</code>.</p>
 <h2 id="optionals-and-errors">Optionals and typed errors</h2>
-<p>Suppose you can set your own limit. If you leave it unset, we’ll use 20. What if you set it to zero? Save this as <code>limit-setting.qq</code>.</p>
+<p>A missing setting can have a default. A missing time in a <a href="guide/#read-a-log">log line</a> is an error.</p>
+<p>Let’s use 20 as the default limit. What if you set the limit to zero? Save this as <code>limit-setting.qq</code>.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  limit ?<span class="kw">uint</span>=<span class="kw">none</span>
  <span class="fn">print_u</span>(limit ?? <span class="num">20</span>)</code>
@@ -169,7 +170,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference/#generics-and-compile-time-reflection">type parameter</a>. Read <code>[]T</code> as “a slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
 <p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <code>none</code>. The caller supplies <code>"n/a"</code> with <code>??</code>.</p>
 <h3 id="read-a-log">Read a line from a log</h3>
-<p>A missing setting is fine. A missing time in a log needs an explanation. Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
+<p>Why couldn’t we read the time? Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
 <span class="kw">type</span> Reason=badline|badint
 
@@ -183,7 +184,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p><code>Reason</code> names the two errors. Read <code>Sample!Reason</code> as “a sample, or one of those errors”.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Follow a line through parse</caption>
 <thead><tr><th scope="col">Input</th><th scope="col">What happens</th></tr></thead>
-<tbody><tr><th scope="row"><code>db=17</code></th><td><code>split_once</code> finds <code>=</code>. We unpack the pair into <code>key</code> and <code>raw</code>. The number fits, so we return a <code>Sample</code>.</td></tr><tr><th scope="row"><code>bad</code></th><td>There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.</td></tr><tr><th scope="row"><code>db=slow</code></th><td>The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller.</td></tr></tbody></table></div>
+<tbody><tr><th scope="row"><code>db=17</code></th><td><code>split_once</code> finds <code>=</code>. We unpack the pair into <code>key</code> and <code>raw</code>. The number fits, so we return a <code>Sample</code>.</td></tr><tr><th scope="row"><code>bad</code></th><td>There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.</td></tr><tr><th scope="row"><code>db=slow</code></th><td>The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller. You can also <a href="guide/#parse-a-number">catch the error</a> where you call <code>parse_u64</code>.</td></tr></tbody></table></div>
 <p>Add <code>main</code> at the end of <code>sample.qq</code>. Start it on a new line at the left margin.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  s=<span class="fn">parse</span>(<span class="str">"db=17"</span>) !_: <span class="kw">return</span>
@@ -206,7 +207,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. In the second test, <code>!badline</code> handles just that error. A <code>badint</code> fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
 <div class="folds"><details id="parse-a-number"><summary>Can we use else with parse_u64?</summary>
-<p>Save this version as <code>time.qq</code> and run <code>qq check time.qq</code>.</p>
+<p>Save this version as <code>parse-time.qq</code> and run <code>qq check parse-time.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(raw <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
  ms=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw) <span class="kw">else</span>:
   <span class="kw">return</span>
@@ -226,12 +227,12 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  <span class="fn">show</span>(<span class="str">"slow"</span>)
  <span class="fn">show</span>(<span class="str">"17"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Save the fix and run <code>qq run -t interp time.qq</code>.</p></details></div>
+<p>Save the fix and run <code>qq run -t interp parse-time.qq</code>.</p></details></div>
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>
 <section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
 <aside class="ownership" aria-label="Who owns the name?">
 <p>Suppose you want to print a passenger’s name. Borrow a view of the bytes. You don’t need to copy them or write lifetime annotations. You can return the view only if qq can tell the bytes will stay alive. If you made the buffer inside the function, <a href="guide/#returned-view">return the buffer</a> instead.</p>
-<p>qq frees the buffers you still own when you leave a scope. To <a href="guide/#sent-view">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. For <a href="library/#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
+<p>qq frees the buffers you still own when you leave a scope. To <a href="guide/#concurrency-and-send-sync">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. A <a href="guide/#sent-view">view of the name</a> isn’t. For <a href="library/#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
 </aside>
 <p>Save each example in turn as <code>app.qq</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#interfaces">Interfaces</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a><a href="guide/#wake-a-poller">Wake a poller</a></nav>
@@ -634,5 +635,5 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=ee4c34490c58" async></script>
+<script src="docs.js?v=297a30cae002" async></script>
 </body></html>
