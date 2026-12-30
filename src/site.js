@@ -87,7 +87,7 @@
     }
     function offerCopy(button, read, message) {
       if (!button) return
-      button.onclick = () => copy(read(),message)
+      button.onclick = () => copy(read(),button.dataset.copied || message)
       button.hidden = false
     }
     for (const block of document.querySelectorAll('.clip,.shell')) {
@@ -124,19 +124,21 @@
 
 let toast
 async function copy(text, success) {
+  const notice = document.getElementById('message')
   try {
     await navigator.clipboard.writeText(text)
-    const notice = document.getElementById('message')
-    notice.hidden = false
-    notice.textContent = success
-    clearTimeout(toast)
-    toast = setTimeout(() => notice.hidden = true, 2300)
   } catch {
+    notice.textContent = ''
     const dialog = document.getElementById('clipboard'), area = dialog.querySelector('textarea')
     area.value = text
     dialog.showModal()
     area.select()
+    return
   }
+  // Keep the live region in the accessibility tree between copies.
+  notice.textContent = success
+  clearTimeout(toast)
+  toast = setTimeout(() => notice.textContent = '', 2300)
 }
 
 function afterLoad(adjust) {

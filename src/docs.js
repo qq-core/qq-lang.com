@@ -175,23 +175,24 @@ addEventListener('click',e=>{
 })
 
 // A list of buttons omits the caption or question beside each example.
-function copyLabel(block,heading){
+function copyLabels(block,heading){
   const caption=block.closest('figure')?.querySelector('figcaption')?.firstChild?.textContent
-  if(caption)return 'Copy code from '+caption
+  if(caption)return ['code from '+caption,caption.split('. ')[0]]
   const section=block.closest('details')
   const topic=section?.querySelector('summary')?.textContent||heading
   if(section?.classList.contains('exercise')){
     const version=section.querySelector('.clip')===block?'error':'fix'
-    return 'Copy code with the '+version+'. '+topic
+    const example='code with the '+version
+    return [example+'. '+topic,example]
   }
   const task=block.closest('.workload')?.querySelector('summary')?.firstChild?.textContent
   if(task){
     const language=block.parentElement.querySelector(':scope > .code-name')?.textContent
-    if(language)return 'Copy '+language+' code for '+task
+    if(language)return [language+' code for '+task]
   }
   const command=block.querySelector('code.command')?.textContent
-  if(command&&!command.includes('\n'))return 'Copy '+command
-  return 'Copy code. '+topic
+  if(command&&!command.includes('\n'))return [command]
+  return ['code. '+topic,'code from “'+topic+'”']
 }
 if(document.querySelector('.clip')){
   const copies=new Map()
@@ -203,13 +204,15 @@ if(document.querySelector('.clip')){
     }
     const button=block.querySelector('button')
     if(!button)continue
-    const label=copyLabel(block,heading)
-    if(!copies.has(label))copies.set(label,[])
-    copies.get(label).push(button)
+    const [label,item=label]=copyLabels(block,heading)
+    if(!copies.has(label))copies.set(label,{buttons:[],item})
+    copies.get(label).buttons.push(button)
   }
-  for(const [label,buttons] of copies){
+  for(const [label,{buttons,item}] of copies){
     buttons.forEach((button,i)=>{
-      button.setAttribute('aria-label',buttons.length===1?label:label+' ('+(i+1)+' of '+buttons.length+')')
+      const number=buttons.length===1?'':' ('+(i+1)+' of '+buttons.length+')'
+      button.setAttribute('aria-label','Copy '+label+number)
+      button.dataset.copied='Copied '+item+number
     })
   }
 }

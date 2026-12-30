@@ -178,9 +178,14 @@ async function inspect(browser,origin) {
       'Pasting both listings into frame.qq should put the second test on a new line')
     await page.goto(route('docs'))
     await inspectExamples(article)
-    for (const command of ['qq find "read line"','qq doc std/bufio.Reader.read_line']) {
+    const status = page.getByRole('status')
+    assert.equal(await status.count(),1,'Copy needs a status before the first result')
+    assert.equal(await status.textContent(),'')
+    const find = 'qq find "read line"'
+    for (const command of [find,'qq doc std/bufio.Reader.read_line']) {
       await article.getByRole('button',{name:'Copy '+command,exact:true}).press('Enter')
       await page.waitForFunction(text=>window.copied===text,command)
+      assert.equal(await status.textContent(),'Copied '+command)
     }
     const profile = article.locator('#profile')
     if (await profile.count()) {
@@ -188,6 +193,11 @@ async function inspect(browser,origin) {
       assert.match(await page.evaluate(()=>window.copied),/\$\(mktemp -d\) &&\nqq profile /,
         'Only start profiling if the temporary directory was created')
     }
+    await page.evaluate(()=>{delete navigator.clipboard.writeText})
+    await article.getByRole('button',{name:'Copy '+find,exact:true}).press('Enter')
+    assert.equal(await page.getByRole('dialog').getByRole('textbox').inputValue(),find)
+    await page.keyboard.press('Escape')
+    assert.equal(await status.textContent(),'','Closing manual copy should clear the previous success')
     const first = article.locator('#write').getByRole('link',{name:/first program/})
     await first.press('Enter')
     await page.waitForURL(guide+'#write-and-test-a-program')
@@ -276,6 +286,7 @@ async function inspect(browser,origin) {
         const name = 'Copy code with the '+version+'. '+title
         await article.getByRole('button',{name,exact:true}).press('Enter')
         await page.waitForFunction(text=>window.copied===text,code)
+        assert.equal(await status.textContent(),'Copied code with the '+version)
       }
     }
     await inspectExamples(article)
