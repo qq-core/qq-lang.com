@@ -191,7 +191,9 @@ ${title(2)}
 <p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>
 ${listing(samples.disjoint,'Write to adjacent slices of one array')}
 ${splitFigure}
-<p>The two slices each have a first element. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. You get <code>6 + 7</code>, so the program prints <code>13</code>.</p>
+<p>With <code>i uint=1</code>, each slice has one cell. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. The program prints <code>13</code>.</p>
+<p>Try <code>i uint=0</code>. The slices still don’t overlap, so <code>qq check ${exampleFile}</code> accepts the call. Run it and you get a bounds error at <code>left[0]</code>. The left slice is empty. With <code>i uint=2</code>, it’s the right slice that’s empty.</p>
+<p>To call <code>paint</code>, you need a cell on each side. Put <code>if i&gt;0 &amp;&amp; i&lt;cells.len:</code> above the call and indent it one more space. Now you get <code>0</code> at either end and <code>13</code> in the middle.</p>
 ${tryChange('overlapping-slices')}
 ${title(3)}
 <p>An effect tells you what a function can do. In the next example, <code>log</code> declares <code>io</code> because it writes to the terminal.</p>

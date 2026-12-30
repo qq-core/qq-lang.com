@@ -203,6 +203,17 @@ try {
     error:"error[E123]: use of moved owning value 'buf'",
     repair:samples.borrowing.replace('view str=buf','view=buf.as_str()')
   })
+  for (const [i,sum] of ['0','13','0'].entries()) {
+    const split=samples.disjoint.replace('i uint=1','i uint='+i)
+    if (i!==1) {
+      success(['check',put(exampleFile,split)])
+      const empty=call(['run','-t','interp',exampleFile])
+      assert.equal(empty.status,1,empty.stdout)
+      assert.match(empty.stderr,/trap 5 \(bounds\)/)
+    }
+    const guarded=split.replace('\n paint(','\n if i>0 && i<cells.len:\n  paint(')
+    expectOutput('split at '+i,exampleFile,guarded,sum)
+  }
   expectOutput('worker byte count',exampleFile,samples.concurrency.replace('Cocoa','Zoë Green'),'10')
   const wait = ' print_u(p.wait(0)?)\n'
   const late = samples.wake.replace(wait,'').replace(' job=',wait+' job=')

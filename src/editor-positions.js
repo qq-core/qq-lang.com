@@ -47,6 +47,30 @@ function sourceOffset(text,row,col,byteColumns = true) {
   return offset
 }
 
+function diagnosticOutput(value,byteColumns) {
+  const text = document.createDocumentFragment()
+  let end = 0
+  for (const location of value.matchAll(/^(main\.qq:(\d+):(\d+)):/gm)) {
+    const [, label, row, col] = location
+    const link = document.createElement('button')
+    link.textContent = label
+    link.title = 'Go to this position in the qq source'
+    link.onclick = () => {
+      const start = sourceOffset(source.value,row,col,byteColumns)
+      const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
+      source.focus()
+      source.setSelectionRange(start, start + word.length)
+      source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
+      revealSourceRange(start,start+word.length)
+      scrollSource()
+    }
+    text.append(value.slice(end,location.index),link)
+    end = location.index + label.length
+  }
+  text.append(value.slice(end))
+  return text
+}
+
 // Ranges use the text node offsets after the syntax colours have been painted.
 function textPositions(node) {
   const walker = document.createTreeWalker(node,NodeFilter.SHOW_TEXT)

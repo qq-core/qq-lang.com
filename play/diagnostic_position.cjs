@@ -14,10 +14,15 @@ module.exports = async function diagnosticPosition(browser,origin) {
       const source = page.locator('#source'), jump = page.locator('#out button')
       const prelude = 'main() uses io:\n'+'\n'.repeat(14)
       const padding = ' puts("café 🍐 '+'x'.repeat(220)+'")'
-      async function run(line, right=false) {
-        await source.fill(prelude+line+'\n')
+      async function run(text) {
+        await source.fill(text)
+        assert.equal(await jump.count(),0)
         await page.locator('#run').click()
-        await jump.waitFor()
+        await page.locator('#run:not(.busy)').waitFor()
+        return page.textContent('#out')
+      }
+      async function position(line, right=false) {
+        await run(prelude+line+'\n')
         await source.evaluate((el,right)=>{
           el.setSelectionRange(0,0)
           el.scrollTop=0
@@ -39,14 +44,31 @@ module.exports = async function diagnosticPosition(browser,origin) {
           }
         })
       }
-      await run(padding+';\tmissing_name() // '+'x'.repeat(120))
+      await position(padding+';\tmissing_name() // '+'x'.repeat(120))
       const right=await follow()
       assert.equal(right.selected,'missing_name')
       assert(right.focused && right.visible && right.x>0,JSON.stringify(right))
       const alreadyVisible = await source.evaluate(el=>{el.scrollLeft-=24;return el.scrollLeft})
       assert.deepEqual(await follow(),{selected:'missing_name',focused:true,x:alreadyVisible,visible:true})
-      await run(' missing_name();'+padding,true)
+      await position(' missing_name();'+padding,true)
       assert.deepEqual(await follow(),{selected:'missing_name',focused:true,x:0,visible:true})
+
+      const pair = await run('main() uses io:\n puts("café 🍐"); miss_first()\n miss_second()\n')
+      const labels = pair.split('\n').map(line=>line.split(': ',1)[0])
+      assert.equal(labels.length,2,pair)
+      assert.deepEqual(await jump.allTextContents(),labels)
+      await page.locator('[data-example=packet]').press('Enter')
+      await page.locator('[data-example=links]').press('Enter')
+      assert.equal(await page.textContent('#out'),pair)
+      for (const [i,word] of ['miss_first','miss_second'].entries()) {
+        await jump.nth(i).press('Enter')
+        assert.equal(await source.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),word)
+      }
+
+      // Even standard error can contain ordinary program text that looks like a location.
+      const failed = await run('main()!bad uses io:\n eputs("main.qq:1:2: example")\n fail bad\n')
+      assert.match(failed,/^main\.qq:1:2: example\nUnhandled qq error /)
+      assert.equal(await jump.count(),0)
       assert.deepEqual(errors,[])
       console.log(`SITE_DIAGNOSTIC_POSITION_OK route=${new URL(url).pathname}`)
     } finally { await page.close() }

@@ -57,27 +57,12 @@ function status(message,timing) {
   box.replaceChildren('Compile ',time(timing.compile),' · Run ',time(timing.run))
 }
 
-function show(value, error = false, byteColumns = true) {
-  output.textContent = value || 'No output'
+function show(log) {
+  const {value, error = false, stage, byteColumns} = log ?? {value:'Run to see the result.'}
+  const text = value || 'No output'
+  output.replaceChildren(error && stage === 'compiler' ? diagnosticOutput(text,byteColumns) : text)
   output.classList.toggle('error',error)
   output.scrollTop = 0
-  if (!error) return
-  const location = /^(main\.qq:(\d+):(\d+)):/m.exec(value)
-  if (!location) return
-  const [, label, row, col] = location
-  const link = document.createElement('button')
-  link.textContent = label
-  link.title = 'Go to this position in the qq source'
-  link.onclick = () => {
-    const start = sourceOffset(source.value,row,col,byteColumns)
-    const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
-    source.focus()
-    source.setSelectionRange(start, start + word.length)
-    source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
-    revealSourceRange(start,start+word.length)
-    scrollSource()
-  }
-  output.replaceChildren(value.slice(0,location.index), link, value.slice(location.index+label.length))
 }
 function idle() {
   running?.abort()
@@ -86,7 +71,7 @@ function idle() {
   el('run').querySelector('span').textContent='Run'
 }
 async function run() {
-  if (running) {idle();status('Stopped');show('Program stopped.');return}
+  if (running) {idle();status('Stopped');show({value:'Program stopped.'});return}
   const task = running = new AbortController()
   const {signal}=task
   try {
@@ -95,12 +80,13 @@ async function run() {
     el('run').querySelector('span').textContent='Stop'
     const result=await runProgram(current.source,{arg:current.input??undefined,signal})
     if(signal.aborted)return
-    const log=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
-    show(log,!result.ok,result.byteColumns)
-    current.log={value:log,error:!result.ok,byteColumns:result.byteColumns,timing:result.timing}
-    status(result.ok?'Ran in this browser':'Check the output',result.ok && result.timing)
+    const {ok,stage,byteColumns,timing}=result
+    const value=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
+    current.log={value,error:!ok,stage,byteColumns,timing}
+    show(current.log)
+    status(ok?'Ran in this browser':'Check the output',ok && timing)
   } catch (e) {
-    if(!signal.aborted){show('Could not load the qq compiler. Press Run to retry.',true);status('Unavailable')}
+    if(!signal.aborted){show({value:'Could not load the qq compiler. Press Run to retry.',error:true});status('Unavailable')}
   } finally { if(running===task)idle() }
 }
 el('run').onclick=run
@@ -298,7 +284,7 @@ function edit(readInput=false) {
   exampleDraft.remember()
   current.log=null
   status('Edited locally')
-  show('Run to see the result.')
+  show(current.log)
 }
 source.oninput=()=>{edit();paint()}
 input.oninput=()=>edit(true)
@@ -325,8 +311,7 @@ function choose(n,reset=false) {
   el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
-  if(current.log)show(current.log.value,current.log.error,current.log.byteColumns)
-  else show('Run to see the result.')
+  show(current.log)
   status(current.log?.error?'Check the output':current.log?'Runs in your browser':'Edited locally',current.log?.timing)
   paint(true)
 }
