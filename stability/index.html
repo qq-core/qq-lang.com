@@ -216,7 +216,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="standard-library-module-status">Library modules</h2>
-<p>Each public module in <code>std/</code> has an API stability tier. These tiers describe API stability, not implementation-audit completion. Passing an implementation audit does not freeze an API. Files whose names start with <code>_</code> are internal.</p>
+<p>Each public module in <code>std/</code> has an API stability tier. The tier is independent of audit coverage. Files whose names start with <code>_</code> and files with no public declarations are internal.</p>
 <div tabindex="0" class="scroll-table"><table>
 <thead>
 <tr>
@@ -227,88 +227,93 @@
 </thead>
 <tbody><tr>
 <td data-label="Tier"><code>Stable v0.7+</code></td>
-<td data-label="Modules"><code>bytes</code>, <code>cell</code>, <code>errors</code>, <code>io</code>, <code>iter</code>, <code>map</code>, <code>mem</code>, <code>os</code>, <code>path</code>, <code>str</code>, <code>str_float</code>, <code>str_hex</code>, <code>str_int</code>, <code>str_scan</code>, <code>vec</code></td>
+<td data-label="Modules"><a href="library/#bytes"><code>bytes</code></a>, <a href="library/#cell"><code>cell</code></a>, <a href="library/#errors"><code>errors</code></a>, <a href="library/#io"><code>io</code></a>, <a href="library/#iter"><code>iter</code></a>, <a href="library/#map"><code>map</code></a>, <a href="library/#mem"><code>mem</code></a>, <a href="library/#os"><code>os</code></a>, <a href="library/#path"><code>path</code></a>, <a href="library/#str"><code>str</code></a>, <a href="library/#str_float"><code>str_float</code></a>, <a href="library/#vec"><code>vec</code></a></td>
 <td data-label="Verification baseline">Cross-backend strict-borrow tests and the core <code>std</code> checks</td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>async</code>, <code>box</code>, <code>channel</code>, <code>collections</code>, <code>context</code>, <code>map_hash</code>, <code>map_iter</code>, <code>opt</code>, <code>owned_map</code>, <code>owned_set</code>, <code>par</code>, <code>sort</code>, <code>sort_radix</code>, <code>sync</code>, <code>sync_pool</code></td>
+<td data-label="Modules"><a href="library/#async"><code>async</code></a>, <a href="library/#box"><code>box</code></a>, <a href="library/#channel"><code>channel</code></a>, <a href="library/#collections"><code>collections</code></a>, <a href="library/#context"><code>context</code></a>, <a href="library/#map_iter"><code>map_iter</code></a>, <a href="library/#opt"><code>opt</code></a>, <a href="library/#owned_map"><code>owned_map</code></a>, <a href="library/#owned_set"><code>owned_set</code></a>, <a href="library/#par"><code>par</code></a>, <a href="library/#sort"><code>sort</code></a>, <a href="library/#sync"><code>sync</code></a>, <a href="library/#sync_pool"><code>sync_pool</code></a></td>
 <td data-label="Verification baseline">Ownership checks, <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/opt_owner.qq">optional payload borrows</a>, <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/shared_chan.qq">shared-channel coverage</a> and <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/torture_tsan.py">threaded stress tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>bufio</code>, <code>cli</code>, <code>fs</code>, <code>fs_at</code>, <code>fs_ops</code>, <code>fs_walk</code>, <code>glob</code>, <code>kv</code>, <code>mock</code>, <code>net</code>, <code>signal</code>, <code>time</code></td>
+<td data-label="Modules"><a href="library/#bufio"><code>bufio</code></a>, <a href="library/#cli"><code>cli</code></a>, <a href="library/#fs"><code>fs</code></a>, <a href="library/#fs_walk"><code>fs_walk</code></a>, <a href="library/#glob"><code>glob</code></a>, <a href="library/#kv"><code>kv</code></a>, <a href="library/#mock"><code>mock</code></a>, <a href="library/#net"><code>net</code></a>, <a href="library/#signal"><code>signal</code></a>, <a href="library/#time"><code>time</code></a></td>
 <td data-label="Verification baseline">I/O limits, <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/test_signal.py">signal handling</a>, <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/test_fs_traversal.py">filesystem traversal</a> and <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/test_kv_recovery.py">recovery tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>net_udp</code></td>
+<td data-label="Modules"><a href="library/#net_udp"><code>net_udp</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/net_udp.qq">Packet boundaries, truncation, cancellation and multicast</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>aead</code>, <code>crypto</code>, <code>decimal</code>, <code>ed25519</code>, <code>pq</code>, <code>rand</code>, <code>sha3</code>, <code>sha512</code>, <code>uuid</code>, <code>x25519</code></td>
+<td data-label="Modules"><a href="library/#aead"><code>aead</code></a>, <a href="library/#crypto"><code>crypto</code></a>, <a href="library/#decimal"><code>decimal</code></a>, <a href="library/#ed25519"><code>ed25519</code></a>, <a href="library/#pq"><code>pq</code></a>, <a href="library/#rand"><code>rand</code></a>, <a href="library/#sha3"><code>sha3</code></a>, <a href="library/#sha512"><code>sha512</code></a>, <a href="library/#uuid"><code>uuid</code></a>, <a href="library/#x25519"><code>x25519</code></a></td>
 <td data-label="Verification baseline">Test vectors, input bounds and error handling</td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>csv</code>, <code>encoding</code>, <code>gzip</code>, <code>gzip_enc</code>, <code>gzip_tables</code>, <code>html</code>, <code>html_scan</code>, <code>json</code>, <code>json_builder</code>, <code>json_ext</code>, <code>json_view</code>, <code>png</code>, <code>regex</code>, <code>regex_ext</code>, <code>regex_glob</code>, <code>serde</code>, <code>serde_map</code>, <code>serde_view</code>, <code>tar</code>, <code>template</code>, <code>template_compile</code>, <code>template_html</code>, <code>toml</code>, <code>toml_idx</code>, <code>toml_scalar</code>, <code>unicode</code>, <code>xml</code>, <code>xml_decl</code>, <code>xml_name</code>, <code>yaml</code>, <code>yaml_idx</code>, <code>zip</code></td>
+<td data-label="Modules"><a href="library/#csv"><code>csv</code></a>, <a href="library/#encoding"><code>encoding</code></a>, <a href="library/#gzip"><code>gzip</code></a>, <a href="library/#gzip_enc"><code>gzip_enc</code></a>, <a href="library/#html"><code>html</code></a>, <a href="library/#json"><code>json</code></a>, <a href="library/#json_builder"><code>json_builder</code></a>, <a href="library/#json_ext"><code>json_ext</code></a>, <a href="library/#json_view"><code>json_view</code></a>, <a href="library/#png"><code>png</code></a>, <a href="library/#regex"><code>regex</code></a>, <a href="library/#regex_ext"><code>regex_ext</code></a>, <a href="library/#serde"><code>serde</code></a>, <a href="library/#serde_map"><code>serde_map</code></a>, <a href="library/#serde_view"><code>serde_view</code></a>, <a href="library/#tar"><code>tar</code></a>, <a href="library/#template"><code>template</code></a>, <a href="library/#toml"><code>toml</code></a>, <a href="library/#unicode"><code>unicode</code></a>, <a href="library/#xml"><code>xml</code></a>, <a href="library/#yaml"><code>yaml</code></a>, <a href="library/#zip"><code>zip</code></a></td>
 <td data-label="Verification baseline">Resource limits, malformed inputs, <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/apps/gzip/test_cli.py">streaming gzip checks</a> and <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/fuzz_tier3_parsers.py">bounded parser fuzzing</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>deflate</code></td>
+<td data-label="Modules"><a href="library/#deflate"><code>deflate</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/deflate.qq">Incremental zlib and raw DEFLATE checks</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>ws_session</code></td>
+<td data-label="Modules"><a href="library/#ws_session"><code>ws_session</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/ws_session.qq">WebSocket frame and close handling</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>tls_io</code></td>
+<td data-label="Modules"><a href="library/#tls_io"><code>tls_io</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/tls_io.qq">Nonblocking TLS records and shutdown checks</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>ws_io</code></td>
+<td data-label="Modules"><a href="library/#ws_io"><code>ws_io</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/ws_session_tcp.qq">TCP</a> and <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/ws_session_poll_tls.qq">TLS</a> WebSocket transport checks</td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>cookies</code>, <code>dns</code>, <code>dns_name</code>, <code>h2</code>, <code>h2_hdr</code>, <code>hpack</code>, <code>http</code>, <code>http_frame</code>, <code>http_host</code>, <code>http_tls</code>, <code>http_wire</code>, <code>multipart</code>, <code>tls</code>, <code>tls13</code>, <code>tls_hs</code>, <code>tls_net</code>, <code>url</code>, <code>ws</code>, <code>ws_wire</code></td>
+<td data-label="Modules"><a href="library/#cookies"><code>cookies</code></a>, <a href="library/#dns"><code>dns</code></a>, <a href="library/#dns_name"><code>dns_name</code></a>, <a href="library/#h2"><code>h2</code></a>, <a href="library/#hpack"><code>hpack</code></a>, <a href="library/#http"><code>http</code></a>, <a href="library/#http_frame"><code>http_frame</code></a>, <a href="library/#http_tls"><code>http_tls</code></a>, <a href="library/#http_wire"><code>http_wire</code></a>, <a href="library/#multipart"><code>multipart</code></a>, <a href="library/#tls"><code>tls</code></a>, <a href="library/#tls13"><code>tls13</code></a>, <a href="library/#tls_net"><code>tls_net</code></a>, <a href="library/#url"><code>url</code></a>, <a href="library/#ws"><code>ws</code></a>, <a href="library/#ws_wire"><code>ws_wire</code></a></td>
 <td data-label="Verification baseline">Framing, resource limits, <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/test_tls_webpki.py">TLS WebPKI validation</a> and <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/fuzz_wave2b_proto.py">protocol fuzzing</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>log</code>, <code>math</code>, <code>math3d</code>, <code>math_f32</code>, <code>stats</code>, <code>testing</code></td>
+<td data-label="Modules"><a href="library/#log"><code>log</code></a>, <a href="library/#math"><code>math</code></a>, <a href="library/#math3d"><code>math3d</code></a>, <a href="library/#math_f32"><code>math_f32</code></a>, <a href="library/#stats"><code>stats</code></a>, <a href="library/#testing"><code>testing</code></a></td>
 <td data-label="Verification baseline">Cross-backend tests and boundary values</td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>gfx</code>, <code>ui</code>, <code>web</code>, <code>webaudio</code>, <code>webaudio_abi</code>, <code>webgl</code>, <code>webgl_abi</code>, <code>webgl_const</code>, <code>window</code></td>
+<td data-label="Modules"><a href="library/#gfx"><code>gfx</code></a>, <a href="library/#ui"><code>ui</code></a>, <a href="library/#web"><code>web</code></a>, <a href="library/#webaudio"><code>webaudio</code></a>, <a href="library/#webaudio_abi"><code>webaudio_abi</code></a>, <a href="library/#webgl"><code>webgl</code></a>, <a href="library/#webgl_abi"><code>webgl_abi</code></a>, <a href="library/#webgl_const"><code>webgl_const</code></a>, <a href="library/#window"><code>window</code></a></td>
 <td data-label="Verification baseline">Headless rendering and <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/bench/web_features.py">browser tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>alloc</code></td>
+<td data-label="Modules"><a href="library/#alloc"><code>alloc</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/bounded_alloc.qq">Arena alignment, exhaustion and fixed-capacity vector tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>metal</code>, <code>window_macos</code></td>
+<td data-label="Modules"><a href="library/#metal"><code>metal</code></a></td>
 <td data-label="Verification baseline">Native resource lifetimes, window teardown and buffer growth limits</td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>html_cursor</code></td>
+<td data-label="Modules"><a href="library/#html_cursor"><code>html_cursor</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/html_cursor.qq">Cursor tests</a> cover resuming inside <code>title</code> and <code>textarea</code></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><code>zstd</code></td>
+<td data-label="Modules"><a href="library/#zstd"><code>zstd</code></a></td>
 <td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/tests/qq/zstd.qq">Frame, dictionary and decoded-byte limit checks</a></td>
+</tr>
+<tr>
+<td data-label="Tier"><code>Internal</code></td>
+<td data-label="Modules"><code>fs_at</code>, <code>fs_ops</code>, <code>gzip_tables</code>, <code>h2_hdr</code>, <code>html_scan</code>, <code>http_host</code>, <code>map_hash</code>, <code>regex_glob</code>, <code>sort_radix</code>, <code>str_hex</code>, <code>str_int</code>, <code>str_scan</code>, <code>template_compile</code>, <code>template_html</code>, <code>tls_hs</code>, <code>toml_idx</code>, <code>toml_scalar</code>, <code>window_macos</code>, <code>xml_decl</code>, <code>xml_name</code>, <code>yaml_idx</code></td>
+<td data-label="Verification baseline">Package helpers with no public declarations. Check a file with <code>qq sigs --pub --no-deps std/fs_at.qq</code>.</td>
 </tr>
 </tbody></table></div>
 <p><a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/std/context.qq"><code>std/context</code></a> shares cancellation state across <code>Context.clone()</code> and worker threads. <code>with_cancel</code> adds a cancellation scope. A child observes cancellation of its parent. Cancelling the child leaves its parent and siblings alone. <code>wait_cancelled()</code> only waits for cancellation. Use <code>done()</code> or <code>err()</code> to include deadline expiry.</p>
@@ -573,8 +578,9 @@
 <p>Use <code>qq test --json</code> to see every case. Check <code>skipped</code> before <code>ok</code>. A skipped case has <code>&quot;ok&quot;:false</code> in <code>--json</code> and <code>&quot;ok&quot;:true</code> in the legacy <code>qqc test --jsonl</code> stream. Both mark it with <code>&quot;skipped&quot;:true</code> and leave it out of <code>failed</code>.</p>
 <h2 id="reserved-vs-contextual-keywords-stable-v07">Keywords (<code>Stable v0.7+</code>)</h2>
 <ul>
-<li><strong>Reserved keywords (31 total, exact parity across <code>selfhost/src/lex.qq</code> and <code>src/lexer/token.rs</code>):</strong> <code>as</code>, <code>break</code>, <code>catch</code>, <code>const</code>, <code>continue</code>, <code>defer</code>, <code>elif</code>, <code>else</code>, <code>enum</code>, <code>extern</code>, <code>fail</code>, <code>false</code>, <code>fn</code>, <code>for</code>, <code>if</code>, <code>iface</code>, <code>import</code>, <code>in</code>, <code>match</code>, <code>mut</code>, <code>none</code>, <code>packed</code>, <code>pub</code>, <code>return</code>, <code>struct</code>, <code>test</code>, <code>true</code>, <code>trust</code>, <code>type</code>, <code>uses</code>, <code>while</code>. Reserved keywords cannot be used as identifiers.</li>
-<li><strong>Contextual keywords (usable as normal identifiers outside their syntactic positions):</strong><ul>
+<li><strong>Reserved keywords</strong> cannot be used as names. The 30 reserved words are <code>as</code>, <code>break</code>, <code>catch</code>, <code>const</code>, <code>continue</code>, <code>defer</code>, <code>elif</code>, <code>else</code>, <code>enum</code>, <code>extern</code>, <code>fail</code>, <code>false</code>, <code>fn</code>, <code>for</code>, <code>if</code>, <code>iface</code>, <code>import</code>, <code>in</code>, <code>match</code>, <code>mut</code>, <code>none</code>, <code>pub</code>, <code>return</code>, <code>struct</code>, <code>test</code>, <code>true</code>, <code>trust</code>, <code>type</code>, <code>uses</code> and <code>while</code>.</li>
+<li><strong>Contextual keywords</strong> can be used as names outside the constructs below.<ul>
+<li><code>packed</code> is a keyword just before <code>struct</code> on the same line. You can write <code>packed struct Header: tag byte, size u32</code> and still name a variable <code>packed</code>.</li>
 <li><code>req</code> and <code>ens</code> mark preconditions and postconditions on function or extern headers or at the start of the body. <code>inv</code> marks loop invariants on <code>while</code> and <code>for</code>. You can also use all three as variable, parameter, struct field, enum payload, function, and method names.</li>
 <li><code>use</code> introduces a scoped binding in <code>use x = expr</code> and exposes parameter fields in <code>f(use p Point)</code>. In a parameter list, <code>use S</code> still names a parameter <code>S</code> of default type <code>uint</code>. Write <code>use: Point</code> for a parameter named <code>use</code>.</li>
 <li><code>pkg</code> marks package visibility before a top-level declaration or a struct field. It remains an ordinary identifier elsewhere, including <code>pkg(...)</code>, <code>pkg.method(...)</code> and typed constants named <code>pkg</code>. Use <code>mmio</code> as an effect name in a <code>uses</code> list.</li>
