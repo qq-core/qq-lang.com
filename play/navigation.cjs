@@ -234,7 +234,21 @@ async function librarySearch(browser, origin) {
 
     await filter.fill('std/csv.qq')
     const results = page.locator('#modules details:not([hidden])')
-    assert.deepEqual(await results.evaluateAll(list=>list.map(el=>el.id)),['csv'])
+    const ids = locator => locator.evaluateAll(list=>list.map(el=>el.id))
+    const names = () => ids(results.locator('dl>div:not([hidden])'))
+    assert.deepEqual(await ids(results),['csv'])
+    const [file,entriesFromFile] = await page.locator('#modules dt a[href*="/std/_"]').evaluateAll(links=>{
+      const name = links[0].pathname.split('/').pop()
+      return ['std/'+name,links.filter(a=>a.pathname.endsWith('/'+name)).map(a=>a.closest('div').id)]
+    })
+    await filter.fill(file)
+    assert.deepEqual(await names(),entriesFromFile)
+    assert(await row(entriesFromFile[0]).isVisible())
+    await filter.fill('std/net_udp.qq')
+    assert.deepEqual(await ids(results),['net_udp'])
+    const shared = await row('net.UdpAddr').locator('dt a').getAttribute('href')
+    await filter.fill('std/net_udp.qq:'+shared.split('#L')[1])
+    assert.deepEqual(await names(),['net.UdpAddr','net_udp.UdpAddr'])
     const source = await row('csv.Reader').locator('dt a').getAttribute('href')
     const position = 'std/csv.qq:'+source.split('#L')[1]
     const fields = (await row('cli.Args').locator('dt a').getAttribute('data-find')).split(' ')
@@ -249,7 +263,7 @@ async function librarySearch(browser, origin) {
     ]) {
       await filter.fill(text)
       assert.equal(await query(),text)
-      assert.deepEqual(await results.locator('dl>div:not([hidden])').evaluateAll(list=>list.map(el=>el.id)),[id])
+      assert.deepEqual(await names(),[id])
       assert(await row(id).isVisible())
     }
 
