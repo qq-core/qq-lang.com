@@ -39,9 +39,25 @@ module.exports = async function install(page) {
     await fresh.addStyleTag({content:selector+'{font-size:48px}'})
     assert(await fresh.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),selector+' should fit at large text sizes')
   }
+  async function checkCommands(count) {
+    const panels = fresh.locator('.shell pre:visible')
+    assert.equal(await panels.count(),count)
+    await fresh.evaluate(()=>document.fonts.ready.then(()=>true))
+    const fits = () => panels.evaluateAll(blocks=>blocks.every(pre=>pre.clientWidth && pre.scrollWidth<=pre.clientWidth))
+    assert(await fits(),'Commands should fit at 320px')
+    const url = fresh.getByText('https://qq-lang.com/install.')
+    assert(await url.evaluate(el=>{
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getClientRects().length===1
+    }),'Keep the installer URL on one line at 320px')
+    await checkLargeText('.shell pre[id]')
+    assert(await fits(),'Long commands should wrap at large text sizes')
+  }
   try {
     await fresh.goto(saved.href)
     assert.equal(await fresh.textContent('#commands'),commands)
+    await checkCommands(1)
     await checkLargeText('#update-commands code')
     await fresh.goto(new URL('learn.html?mode=ci#first',file).href)
     const result = fresh.locator('#first .fine')
@@ -57,6 +73,8 @@ module.exports = async function install(page) {
     assert(await command.isVisible())
     assert.equal(await command.textContent(),'~/.qq/bin/qq')
     await checkLargeText('.course .fine')
+    await fresh.locator('[data-os=windows]').press('Enter')
+    await checkCommands(2)
     await fresh.uncheck('#ci')
     assert(await command.isHidden())
   } finally { await fresh.close() }
