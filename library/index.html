@@ -70,6 +70,11 @@
 </script>
 <div id="name-search">
 <label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="find-help" oninput="libraryVisit.editedAt=location.hash"></label>
+<script>
+  // Show a search from Docs before library.js loads. Leave any edits in place.
+  const docsQuery = new URLSearchParams(location.search).get('q')
+  if (docsQuery && !location.hash) document.getElementById('filter').defaultValue = docsQuery
+</script>
 <p id="find-help">You can also paste a file name like <code>std/bufio.qq</code> or a result from <code>qq find</code>.</p>
 <div id="matches" role="status"></div>
 <p id="task-search" hidden><a href="docs/#lookup">Search by task with <code>qq find</code></a></p>
@@ -737,6 +742,8 @@ Call before writing a frame. Close the encoder on error.
 Pass raw=true to use the bytes as history even when they start with the Zstandard dictionary magic.</dd></div><div id="zstd.Encoder.write"><dt><code>Encoder.write(s str, dst *str.Buf) uses alloc</code> <a aria-label="source for zstd.Encoder.write" href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/zstd.qq#L96">source</a></dt><dd>Stages at most one block and appends encoded bytes to a drainable output buffer.</dd></div><div id="zstd.Encoder.flush"><dt><code>Encoder.flush(dst *str.Buf) uses alloc</code> <a aria-label="source for zstd.Encoder.flush" href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/zstd.qq#L99">source</a></dt><dd>Makes all pending bytes decodable while keeping the frame and history open.</dd></div><div id="zstd.Encoder.finish"><dt><code>Encoder.finish(dst *str.Buf) uses alloc</code> <a aria-label="source for zstd.Encoder.finish" href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/zstd.qq#L102">source</a></dt><dd>Ends the frame and appends the checksum. Reuse this encoder with the same dictionary.</dd></div><div id="zstd.Encoder.close"><dt><code>Encoder.close() uses alloc</code> <a aria-label="source for zstd.Encoder.close" href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/zstd.qq#L105">source</a></dt><dd>Releases the dictionary, pending input and match table.</dd></div></dl></details></div>
 <script src="library.js?v=cc1a25955b4b" async onerror="
   const field = document.getElementById('filter')
+  // A fragment can point into the module list, which takes priority over the search.
+  if (docsQuery && location.hash && !document.querySelector('#modules :target')) field.defaultValue = docsQuery
   document.getElementById('name-search').classList.add('unavailable')
   if (field.value || field === document.activeElement) {
     field.readOnly = true
