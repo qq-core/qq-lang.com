@@ -10,6 +10,7 @@ const icons = require('./src/icons.cjs')
 const {build, buildReader, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
+const {diagnosticsUseBytes,retainPlaygroundFiles} = require('./src/playground-assets.cjs')
 const {docs} = require('./src/markdown.cjs')
 const {packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
@@ -245,15 +246,6 @@ async function deadShift() {
   save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/dead-shift/court.jpg')))
 }
 
-function diagnosticsUseBytes(compiler) {
-  const prefix = ' puts("é🍐"); '
-  const {ok,stderr} = run({compiler,source:'main() uses io:\n'+prefix+'missing_name()\n'})
-  const col = Number(/^main\.qq:2:(\d+): error\b/m.exec(stderr)?.[1])
-  const bytes = Buffer.byteLength(prefix)+1, characters = [...prefix].length+1
-  assert(!ok && (col === bytes || col === characters), 'Unexpected playground diagnostic column\n'+stderr)
-  return col === bytes
-}
-
 function checkReader(project) {
   const source = 'import std/str\nprobe(s str) bool: str.ends_with(s,".qq")\n'
   const word = 'ends_with'
@@ -476,6 +468,8 @@ async function main() {
   checkTree(out)
   const links = checkGitHubLinks(site,root,revision,version) + checkGitHubLinks(out,root,revision,version)
   assert(links > 0, 'No qq GitHub links checked')
+  // Validate new content above. Only unchanged published files can carry the older worker interface.
+  if (releaseBuild) retainPlaygroundFiles(site,path.join(__dirname,'public'))
   replaceOutputs(outputs)
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
   console.log('Open out/index.html or serve '+path.basename(site)+'/ over HTTP.')

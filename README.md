@@ -23,6 +23,10 @@ Open `out/index.html` for an offline preview. To try clean URLs, run `python3 -m
 
 To build the release site, check out a [published tag](https://github.com/qq-core/qq/releases) in `../qq-release`. Check that release's SDK archive against its `SHA256SUMS.txt` and unpack the SDK in `../qq-sdk`.
 
+A playground tab may wait until you press Run to download its compiler and worker. The release build keeps the old URLs working. It looks in `public/` and then in local Git history. If your clone only has `main`, run `git fetch origin gh-pages` once.
+
+For a source archive, copy `compiler.wasm`, `compiler-characters.wasm` and `worker.js` from [this published revision](https://github.com/qq-core/qq-lang.com/tree/b0ad2d801efa95f4068117a83346a02cbff1052b) into `public/` before building.
+
 ```sh
 npm run build:release -- ../qq-release ../qq-sdk/bin/qq
 ```
@@ -31,9 +35,7 @@ The release command requires a clean checkout of the tag reported by `qq --versi
 
 Learn and Install share the installer commands. Learn walks you through your first project. Install covers updates and downloads. The optional editor and profiling guides need the matching Git tag. Builds without the tag print a warning and leave those instructions out. The profiling guide checks `qq profile --help` and the debug adapter guide checks `qq help dap`. Before publishing, check that the release matching `qq --version` has the four SDK archives, the VS Code extension and `SHA256SUMS.txt`.
 
-The release build replaces `out/` and `public/`. Publish only the `public/` directory from a successful release build. Relative links work under a domain root or a GitHub Pages project path.
-
-An open playground tab may download the compiler and worker the first time you press Run. Before publishing, check `public/` for `worker.js`, `run-worker.js`, `compiler.wasm` and `compiler-characters.wasm`. Copy any missing files from the live site unchanged, at the same paths. Leave the files from the new build in place.
+The build checks the retained files against their published SHA-256 hashes before replacing `out/` and `public/`. Publish only the `public/` directory from a successful release build. Relative links work under a domain root or a GitHub Pages project path.
 
 To test the update locally, open `/play/` before replacing the files on your test server. Leave that tab open. After the update, open `/play/` in a new tab. Press Run in each tab and check the output.
 

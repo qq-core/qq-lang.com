@@ -2,8 +2,24 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 
-module.exports = async function diagnosticPosition(browser,origin) {
+module.exports = async function diagnosticPosition(browser,origin,hosted) {
   const routes = [origin+'/play/',origin+'/offline/play.html',pathToFileURL(path.join(__dirname,'../out/play.html')).href]
+  if (hosted === 'public') {
+    const page = await browser.newPage()
+    try {
+      await page.goto(routes[0])
+      // A tab opened before the switch to character columns still requests both old URLs.
+      const prefix = ' puts("café 🍐"); '
+      const result = await page.evaluate(line => {
+        browserFiles['compiler.wasm'] = 'compiler.wasm?v=48718769f813'
+        browserFiles['worker.js'] = 'worker.js?v=44e5ef781632'
+        return runProgram('main() uses io:\n'+line+'missing_name()\n')
+      },prefix)
+      assert(result.byteColumns)
+      assert(result.stderr.startsWith('main.qq:2:'+(Buffer.byteLength(prefix)+1)+': error[E108]'),result.stderr)
+      console.log('SITE_OPEN_TAB_OK the previous worker and compiler report byte columns')
+    } finally { await page.close() }
+  }
   for (const url of routes) {
     const page = await browser.newPage({viewport:{width:375,height:700}})
     const errors = []
