@@ -20,6 +20,11 @@ module.exports = async (browser,origin) => {
       await page.waitForSelector('#run:not(.busy)')
       assert.equal(await page.locator('#out').textContent(),text)
 
+      const literal = 'r##"{"shade":"#321"}\n// still text"##'
+      await page.locator('#source').fill('main() uses io: puts('+literal+') // done')
+      assert.deepEqual(await syntax.locator(':scope > .str').allTextContents(),literal.split('\n'))
+      assert.deepEqual(await syntax.locator(':scope > .com').allTextContents(),['// done'])
+
       await page.locator('#open-game').click()
       const game = page.locator('qq-game')
       await game.getByRole('tab',{name:'shaders.qq'}).click()

@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {lexer} = require('marked')
-const {shortMessage,compressed} = require('../src/guides.cjs')
+const {shortMessage,compressed,lineView} = require('../src/guides.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
 const {examples,modules,moduleFiles,exampleFile,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
 
@@ -69,7 +69,7 @@ function expectPacket() {
   assert(task>=0,'Expected First task in llms.txt')
   const reader = tokens.slice(task+1).find(t=>t.type==='heading' || (t.type==='code' && t.lang==='qq'))
   assert.equal(reader?.type,'code','Expected a qq listing in First task')
-  const frame = reader.text+'\n\n'
+  const frame = reader.text+'\n'
   expectTests('frame.qq',frame+shortMessage.replace('\\x03','\\x02'),2,['short message','assert failed'])
   expectTests('frame.qq',frame+shortMessage,2)
   const view = JSON.parse(success(['ownership','payload','--json','frame.qq']))
@@ -257,6 +257,12 @@ try {
   expectOutput('fast sibling module',moduleFiles.main,modules.main.replace('ms=25','ms=17'),'')
   assert.match(success(['doc','std/str.split_once']),/Signature: split_once\b/)
   expectOutput('blank line',moduleFiles.lines,modules.lines,'1\n0\n2')
+  if (success(['doc','--compact','--all','std/bufio']).includes('Reader.read_line_view(')) {
+    const borrowed = modules.lines.replace('while true:',lineView.setup+'\n while true:')
+      .replace('r.read_line()',lineView.read)
+    assert(borrowed.includes(lineView.read),'Apply the borrowed read to the blank line example')
+    expectOutput('borrowed lines',moduleFiles.lines,borrowed,'1\n0\n2')
+  }
   const capped = modules.lines.replace('read_line()','read_line(1)')
   const result = call(['run','-t','interp',put(moduleFiles.lines,capped)])
   assert.equal(result.status,1,result.stdout+result.stderr)

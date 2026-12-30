@@ -3,7 +3,7 @@ const {spawnSync} = require('node:child_process')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {ownershipGuide} = require('./ownership-guide.cjs')
-const {listings,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
+const {listingCode,listings,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
 const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
@@ -31,7 +31,7 @@ const shortMessage = String.raw`test "short message":
  assert(false)`
 
 function agents({sections,notice},{agent,prompt,version,html}) {
- const packet=program(sample(sections,'first-task','qq').text)
+ const packet=listingCode(sample(sections,'first-task','qq').text)
  return `${heading('using-qq-with-an-agent','Using qq with an agent',['qq-v0821',sections[0].id])}
 ${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt" id="agent-prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
@@ -43,7 +43,7 @@ ${agentFiles}
 <p>Save this as <code>frame.qq</code>. The first two bytes tell the reader how many bytes to take. If the packet ends early, it returns <code>short</code>.</p>
 ${packet}
 <p>The first packet asks for two bytes. The reader takes <code>ok</code> and leaves <code>!</code> unread. The second packet ends halfway through the length. Ask your agent to test a packet that promises three bytes but contains only two.</p>
-<div class="folds">${fold('short-message','Check your test',`<p>Add a separate test at the end of <code>frame.qq</code>. The first test returns as soon as it catches <code>short</code>.</p>
+<div class="folds">${fold('short-message','Check your test',`<p>Start a new test on its own line at the end of <code>frame.qq</code>. The first test returns as soon as it catches <code>short</code>.</p>
 ${program(shortMessage)}
 <p><code>u16_be</code> reads 3. Only <code>ok</code> remains, so <code>take_str</code> returns <code>short</code> and the test passes. With <code>\\x02</code> in place of <code>\\x03</code>, the read would succeed and the assertion would fail.</p>`)}</div>
 <p>Run these commands in the folder containing <code>frame.qq</code>. If you used the noninteractive installer, replace <code>qq</code> with the path to the installed binary.</p>
@@ -154,11 +154,13 @@ const compressed = `main() uses alloc io:
  puts(out)`
 
 const profileDocs = 'bench/qq_profile/README.md'
+const lineView = {setup:'scratch=str.buf_new()',read:'r.read_line_view(&scratch)'}
 
 function borrowedLineGuide(library) {
   if (!library.hasSymbol('bufio','Reader.read_line_view')) return ''
   return `
-    <p>If you finish with each line before the next read, <a href="library.html#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a> gives you a <a href="guide.html#views-and-borrowing">borrowed <code>str</code></a>. Pass a scratch buffer for lines split across reads or missing a final newline. Finish using the view before you change the reader or scratch buffer. Use <code>Reader.read_line</code> to keep a line past the next read.</p>`
+    <p>To try <a href="library.html#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a>, put <code>${lineView.setup}</code> before the loop and replace <code>r.read_line()</code> with <code>${lineView.read}</code>. Pass the buffer every time. The reader uses it for lines that span reads or lack a final newline, like <code>bc</code>.</p>
+    <p>Finish using the <a href="guide.html#views-and-borrowing">borrowed <code>str</code></a> before you change the reader or <code>scratch</code>. To keep a line past the next read, use <code>Reader.read_line</code>.</p>`
 }
 
 function profileAvailable(has,root,qq) {
@@ -227,4 +229,4 @@ function stability({sections}) {
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,agentFiles,shortMessage,editor,guide,compressed,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {agents,agentFiles,shortMessage,editor,guide,compressed,lineView,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

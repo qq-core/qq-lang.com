@@ -161,6 +161,18 @@ async function inspect(browser,origin) {
     await inspectOwnership(page,origin,guide)
     await inspectTaskSearch(page,route)
     await inspectLookup(page,route)
+    await page.goto(route('agents')+'#first-task')
+    const packet = article.locator('#first-task ~ .clip').first()
+    const extra = article.locator('#short-message')
+    await extra.locator('summary').press('Enter')
+    let frame = ''
+    for (const listing of [packet,extra]) {
+      await listing.getByRole('button',{name:'Copy code'}).press('Enter')
+      frame += await page.evaluate(()=>window.copied)
+    }
+    const source = await packet.locator('code').textContent()
+    assert.equal(frame,source+'\n'+await extra.locator('pre code').textContent(),
+      'Pasting both listings into frame.qq should put the second test on a new line')
     await page.goto(route('docs'))
     await inspectExamples(article)
     await article.locator('#lookup').getByRole('button',{name:'Copy code'}).last().press('Enter')
@@ -185,12 +197,22 @@ async function inspect(browser,origin) {
       await Promise.all([page.waitForURL(guide+'#'+fragment),link.press('Enter')])
       await article.getByRole('heading',{name:label,exact:true}).and(page.locator(':target')).waitFor()
       if (fragment==='optionals-and-errors') {
+        async function copyListing(listing) {
+          await listing.getByRole('button',{name:'Copy code'}).press('Enter')
+          return page.evaluate(()=>window.copied)
+        }
         await article.getByRole('link',{name:'log line',exact:true}).press('Enter')
         await page.waitForURL(guide+'#read-a-log')
+        let sample = await copyListing(article.locator('#read-a-log ~ figure.listing').first())
         await article.getByRole('link',{name:'catch the error',exact:true}).press('Enter')
         const handler = article.locator('#parse-a-number[open]:target')
         await handler.waitFor()
         assert.equal(await handler.locator('pre code').last().textContent(),challenges['parse-a-number'].repair)
+        const next = article.locator('.folds:has(#parse-a-number) ~ figure.listing')
+        sample += await copyListing(next.nth(0))
+        sample += await copyListing(next.nth(1))
+        assert.equal(sample,[examples.parser,examples.read,examples.tests].join('\n')+'\n',
+          'After the catch exercise the next two listings should finish sample.qq')
         await page.goBack()
         await page.waitForURL(guide+'#read-a-log')
         await page.goBack()
@@ -223,13 +245,6 @@ async function inspect(browser,origin) {
       assert(caption.startsWith('Listing '+(i+1)+'. '),caption)
     }
     assert.equal(await listing.locator('figcaption').count(),sources.length)
-    const parts = [examples.parser,examples.read,examples.tests]
-    let sample = ''
-    for (const code of parts) {
-      await listing.filter({hasText:code}).getByRole('button',{name:'Copy code'}).press('Enter')
-      sample += await page.evaluate(()=>window.copied)
-    }
-    assert.equal(sample,parts.join('\n')+'\n','Paste the three listings directly into sample.qq')
     const fields = section.locator('#borrowed-field')
     await fields.locator('summary').press('Enter')
     await fields.getByRole('button',{name:'Copy code'}).press('Enter')

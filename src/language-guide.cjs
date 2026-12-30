@@ -2,11 +2,13 @@ const highlight = require('./highlight.js')
 
 const exampleFile = 'app.qq'
 
+// Keep the final newline when readers paste successive listings into one file.
+const listingCode = source=>`<pre><code>${highlight(source)}</code>
+</pre>`
+
 function listings(html) {
   let number = 0
-  // Keep the final newline when readers paste successive listings into one file.
-  const listing = (source,caption)=>`<figure class="listing"><pre><code>${highlight(source)}</code>
-</pre>
+  const listing = (source,caption)=>`<figure class="listing">${listingCode(source)}
 <figcaption>Listing ${++number}. ${caption}</figcaption></figure>`
   function exercise(id,{question,source,error,why,repair,file=exampleFile,target='interp'}) {
     return `<div class="folds"><details id="${id}"><summary>${question}</summary>
@@ -221,7 +223,8 @@ ${table('Follow a line through parse','Input','What happens',[
   ['<code>bad</code>','There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.'],
   ['<code>db=slow</code>','The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller. You can also <a href="#parse-a-number">catch the error</a> where you call <code>parse_u64</code>.']
 ])}
-<p>Add <code>main</code> at the end of <code>sample.qq</code>. Start it on a new line at the left margin.</p>
+${exercise('parse-a-number',challenges['parse-a-number'])}
+<p>Now add <code>main</code> below <a href="#read-a-log"><code>parse</code></a> in <code>sample.qq</code>. Start it on a new line at the left margin.</p>
 ${listing(examples.read,'Print the time if the line parses')}
 <p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly. Put <code>"db=17"</code> back.</p>
 <h3 id="test-an-error">Test an error</h3>
@@ -229,7 +232,6 @@ ${listing(examples.read,'Print the time if the line parses')}
 ${listing(examples.tests,'Check both the fields and the reason for a failure')}
 <p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. In the second test, <code>!badline</code> handles just that error. A <code>badint</code> fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
-${exercise('parse-a-number',challenges['parse-a-number'])}
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>`
 }
 
@@ -298,4 +300,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listings,table,exampleFile,examples,modules,moduleFiles,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}
+module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,packageExample,challenges,invalidTime,syntaxGuide,toolsGuide}
