@@ -179,9 +179,9 @@ function syntaxGuide({listing,exercise},coverage) {
 ${listing(examples.limit,'Test the exact point where a request becomes slow')}
 <p>Read the first line from left to right. The function <code>slow</code> takes a time <code>ms</code> of type <code>uint</code>, an unsigned integer. It returns a <code>bool</code>, either <code>true</code> or <code>false</code>.</p>
 <p>Run these commands in the folder where you saved the file.</p>
-<pre><code>qq check limit.qq
+<pre>qq check limit.qq
 qq run -t interp limit.qq
-qq test -t interp limit.qq</code></pre>
+qq test -t interp limit.qq</pre>
 <p>The first command checks the file. The second starts at <code>main</code> and prints <code>slow</code> because 25 is above the limit. The last runs the test. It passes because 20 counts too.</p>
 <p>Change <code>&gt;=</code> to <code>&gt;</code> and run all three again. The file still checks and the program still prints <code>slow</code>. Only the test fails.</p>
 <p><code>assert failed at limit.qq:4</code></p>
@@ -243,7 +243,7 @@ function coverageExercise() {
   return `
 <div class="folds"><details id="test-coverage"><summary>Which error did the tests miss?</summary>
 <p>On x86-64 Linux with Clang, run this command in the <a href="#projects-and-dependencies"><code>demo</code> project</a>.</p>
-<pre><code>qq test --coverage --json</code></pre>
+<pre>qq test --coverage --json</pre>
 <p>In <code>coverage.uncovered</code>, find the entry with <code>"function":"parse"</code> and <code>"error":"badint"</code>. We tested a line without <code>=</code>. What if the separator is there but the time isn’t a number? Append this test to <code>src/main.qq</code>.</p>
 <pre><code>${highlight(invalidTime)}</code></pre>
 <p>Run the command again. All three tests pass. The remaining entries in <code>coverage.uncovered</code> are all in <code>main</code>. Our tests call <code>parse</code> directly, so they never run <code>main</code>.</p>
@@ -263,7 +263,7 @@ ${listing(modules.main,'Use the timing module from main.qq')}
 <p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>${moduleFiles.distance}</code> in your practice folder.</p>
 ${listing(modules.distance,'Call the C library’s abs function')}
 <p>Run this command in the same folder.</p>
-<pre><code>qq run -t native ${moduleFiles.distance}</code></pre>
+<pre>qq run -t native ${moduleFiles.distance}</pre>
 <p>The program prints <code>17</code>. We use <code>-t native</code> because the interpreter can’t run this C call.</p>
 <p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
 ${exercise('external-call',challenges['external-call'])}

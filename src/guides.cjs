@@ -12,7 +12,8 @@ function sample(sections,id,language) {
   assert(block, 'Missing ' + language + ' sample in ' + id)
   return {text:block.text,body:section.body}
 }
-const cmd=text=>`<pre><code>${text}</code></pre>`
+const cmd=text=>`<pre>${text}</pre>`
+const program=text=>`<pre><code>${highlight(text)}</code></pre>`
 const fold=(id,label,body)=>`<details id="${id}"><summary>${label}</summary>${body}</details>`
 const previewNotice=(notice,html)=>notice ? `<p>${html(notice)}</p>\n` : ''
 const heading=(id,label,aliases=[])=>`<h1 id="${id}">${[...new Set(aliases)]
@@ -30,7 +31,7 @@ const shortMessage = String.raw`test "short message":
  assert(false)`
 
 function agents({sections,notice},{agent,prompt,version,html}) {
- const packet=cmd(highlight(sample(sections,'first-task','qq').text))
+ const packet=program(sample(sections,'first-task','qq').text)
  return `${heading('using-qq-with-an-agent','Using qq with an agent',['qq-v0821',sections[0].id])}
 ${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt" id="agent-prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
@@ -43,7 +44,7 @@ ${agentFiles}
 ${packet}
 <p>The first packet asks for two bytes. The reader takes <code>ok</code> and leaves <code>!</code> unread. The second packet ends halfway through the length. Ask your agent to test a packet that promises three bytes but contains only two.</p>
 <div class="folds">${fold('short-message','Check your test',`<p>Add a separate test at the end of <code>frame.qq</code>. The first test returns as soon as it catches <code>short</code>.</p>
-${cmd(highlight(shortMessage))}
+${program(shortMessage)}
 <p><code>u16_be</code> reads 3. Only <code>ok</code> remains, so <code>take_str</code> returns <code>short</code> and the test passes. With <code>\\x02</code> in place of <code>\\x03</code>, the read would succeed and the assertion would fail.</p>`)}</div>
 <p>Run these commands in the folder containing <code>frame.qq</code>. If you used the noninteractive installer, replace <code>qq</code> with the path to the installed binary.</p>
 ${cmd('qq test -t interp frame.qq\nqq ownership payload --json frame.qq')}
@@ -106,7 +107,7 @@ ${editors.queries ? `<p>Editor queries also cover folding, local names and text 
 <p>Use <code>qq check</code> for compiler diagnostics.</p>
 <h2 id="debugging">Debug a program</h2>
 <p>On Linux with Clang and LLDB installed, save this as <code>debug-demo.qq</code>.</p>
-${cmd(highlight('show_total() uses io:\n n = 6 * 7\n print_u(n)\n\nmain() uses io:\n show_total()'))}
+${program('show_total() uses io:\n n = 6 * 7\n print_u(n)\n\nmain() uses io:\n show_total()')}
 <p>Build a native executable with debug information and open it in LLDB.</p>
 ${cmd('qq build -t native -g -O0 -o debug-demo debug-demo.qq\nlldb ./debug-demo')}
 <p>Set a breakpoint on line 3 inside <code>show_total</code> and run the program.</p>

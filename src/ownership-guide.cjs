@@ -198,7 +198,7 @@ ${program(samples.move,'Hand the buffer to the printer')}
 <p>It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
 <div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <code>alloc</code>?</span></summary>
 <p>In <a href="#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save <code>${exampleFile}</code> and preview a fix.</p>
-<pre><code>qq check --fix --dry-run ${exampleFile}</code></pre>
+<pre>qq check --fix --dry-run ${exampleFile}</pre>
 <p>Inside <code>show</code> you wrote just <code>puts(s)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>
 <p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check ${exampleFile}</code>.</p>
 </details></div>

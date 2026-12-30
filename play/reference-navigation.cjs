@@ -50,8 +50,7 @@ async function checkTopics(page,article,reference,docs) {
   await visibleLink(page,'article h3:target')
 }
 
-async function checkSource(article) {
-  const examples = article.locator('pre code')
+async function checkSource(examples) {
   await examples.first().waitFor()
   const problems = await examples.evaluateAll(async blocks=>{
     await document.fonts.ready
@@ -61,7 +60,7 @@ async function checkSource(article) {
       const nodes = document.createTreeWalker(code,NodeFilter.SHOW_TEXT)
       while (nodes.nextNode()) {
         const node = nodes.currentNode
-        for (const word of node.data.matchAll(/\w{2,}/g)) {
+        for (const word of node.data.matchAll(/--[\w-]*|\w{2,}/g)) {
           range.setStart(node,word.index)
           range.setEnd(node,word.index+word[0].length)
           if (range.getClientRects().length>1) return true
@@ -77,7 +76,7 @@ async function checkSource(article) {
       return !pre.clientWidth || pre.scrollWidth>pre.clientWidth || text!==code.textContent || splitName(code)
     }).map(code=>code.textContent)
   })
-  assert.deepEqual(problems,[],'Keep names on one line and preserve the selected source in Reference examples')
+  assert.deepEqual(problems,[],'Keep names and flags on one line and preserve the selected source')
 }
 
 async function backToChapters(browser, origin) {
@@ -314,7 +313,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         assert.equal(await page.evaluate(()=>scrollY),0,'Opening a chapter scrolled the page')
       }
       await page.goto(reference)
-      await checkSource(article)
+      await checkSource(article.locator('pre code'))
       const subsections = await article.locator('h3[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
       await checkTopics(page,article,reference,url('docs'))
       await article.getByRole('link',{name:'counter example',exact:true}).press('Enter')
@@ -322,6 +321,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       assert.equal(page.url(),url('examples')+'#counter')
       await article.locator('#counter:target[open] a[href$="/web_counter.qq"]').waitFor()
       await page.goto(url('stability'))
+      await checkSource(article.locator('pre code.language-sh'))
       for (const [name,topic,chapter] of [
         ['progress example','function-pointers-and-closures','types'],
         ['dependency permissions','native-inputs-and-dependency-permissions','ecosystem--package-manager']
@@ -329,6 +329,10 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         const link = article.getByRole('link',{name,exact:true})
         assert.equal(await link.evaluate(a=>a.href),reference+'#'+(subsections.includes(topic) ? topic : chapter))
       }
+      await page.goto(url('benchmarks')+'#method')
+      await checkSource(article.locator('#method pre code'))
+      await page.goto(url('editor')+'#extension-test')
+      await checkSource(article.locator('#extension-test pre code'))
     } finally { await page.close() }
   }
   console.log('Reference headings and contents links follow reading order online and offline.')

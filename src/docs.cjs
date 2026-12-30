@@ -59,6 +59,17 @@ function navigation(slug,body) {
 </script>`
 }
 
+// Use plain <pre> for commands and <pre><code> for source in the templates.
+// In shell commands, allow a break after the equals sign in --name=value.
+function formatListing(code) {
+  const shell = code.match(/^<code class="language-sh">([^<]*)<\/code>$/)
+  const text = shell ? shell[1] : code
+  if (text.includes('<')) return code
+  const flags = text.replace(/(?<!\S)(-[\w-]+)(?:=(\S+))?/g, (_,flag,value) =>
+    `<span>${flag}</span>` + (value ? `=<wbr><span>${value}</span>` : ''))
+  return `<code class="${shell ? 'language-sh' : 'command'}">${flags}</code>`
+}
+
 function render(pages, options) {
   const {headerWithCurrent,footer,version,revision,repo,html,save,clipboard} = options
   const assets = ['docs.css','docs.js','directory.css']
@@ -74,7 +85,7 @@ function render(pages, options) {
         .replaceAll('</table>', '</table></div>').replaceAll('\n</code></pre>', '</code></pre>')
     }
     body = body.replace(/<pre(?: tabindex="0")?>([\s\S]*?)<\/pre>/g, (_,code) =>
-      `<div class="clip"><pre tabindex="0">${code}</pre><button aria-label="Copy code" title="Copy code" hidden>${copy}</button></div>`)
+      `<div class="clip"><pre tabindex="0">${formatListing(code)}</pre><button aria-label="Copy code" title="Copy code" hidden>${copy}</button></div>`)
     // The checkout can be ahead of the downloadable SDK.
     if (revision !== version && (file || slug === 'library')) {
       const source = ref => file ? `${repo}/blob/${ref}/${file}` : `${repo}/tree/${ref}/std`
