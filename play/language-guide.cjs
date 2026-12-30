@@ -27,7 +27,7 @@ async function inspectLookup(page,route) {
   const example = page.locator('figure.listing').filter({hasText:modules.lines})
   assert.equal(await example.locator('pre code').textContent(),modules.lines)
   await example.getByRole('button',{name:'Copy code'}).press('Enter')
-  await page.waitForFunction(text=>window.copied===text,modules.lines)
+  await page.waitForFunction(text=>window.copied===text,modules.lines+'\n')
   await page.goBack()
   await ownedLink.waitFor()
   const id = borrowed ? borrowedId : ownedId
@@ -197,6 +197,13 @@ async function inspect(browser,origin) {
       assert(caption.startsWith('Listing '+(i+1)+'. '),caption)
     }
     assert.equal(await listing.locator('figcaption').count(),sources.length)
+    const parts = [examples.parser,examples.read,examples.tests]
+    let sample = ''
+    for (const code of parts) {
+      await listing.filter({hasText:code}).getByRole('button',{name:'Copy code'}).press('Enter')
+      sample += await page.evaluate(()=>window.copied)
+    }
+    assert.equal(sample,parts.join('\n')+'\n','Paste the three listings directly into sample.qq')
     const topics = section.getByRole('navigation').getByRole('link')
     assert.equal(await topics.count(),Object.keys(samples).length)
     for (const topic of await topics.all()) {

@@ -54,6 +54,10 @@ test('the library index preserves module notes and links to the defining source'
   const script = [
     '#!/usr/bin/env node',
     'const rows = ' + JSON.stringify(rows),
+    'if (process.argv[2] === "find") {',
+    '  console.log(JSON.stringify([{hits:[{mod:"unicode",name:"next",line:9},{mod:"unicode",name:"Scalar.cp",line:9}]}]))',
+    '  process.exit()',
+    '}',
     'console.log("# dir: std")',
     'for (const file of process.argv.slice(6)) console.log([file.slice(4), ...rows[file]].join("\\n"))'
   ].join('\n') + '\n'
@@ -69,7 +73,8 @@ test('the library index preserves module notes and links to the defining source'
   assert.equal(body.match(/id="unicode\.next"/g)?.length, 1)
   assert.match(entry('next'), /<code>next\(cp uint\) uint<\/code>/)
   assert.match(entry('next'), /\/std\/_codec\.qq#L2">source<\/a><\/dt><dd>Read the next scalar\.<\/dd>/)
-  assert.match(entry('Scalar'), /\/std\/_codec\.qq#L4/)
+  assert.match(entry('next'), /data-find="std\/unicode\.qq:9"/)
+  assert.match(entry('Scalar'), /data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
   assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L14/)
   assert.doesNotMatch(body, /id="_(?:codec|bridge|relay)"|id="unicode\.other"/)

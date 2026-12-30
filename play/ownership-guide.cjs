@@ -10,8 +10,8 @@ const {examples,modules,moduleFiles,exampleFile,packageExample,challenges,invali
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
-const reader = examples.parser+'\n\n'+examples.read
-const sample = reader+'\n\n'+examples.tests
+const reader = examples.parser+'\n'+examples.read
+const sample = reader+'\n'+examples.tests
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const qq = path.resolve(compiler)
 const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}

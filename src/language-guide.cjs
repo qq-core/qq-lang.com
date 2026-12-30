@@ -4,7 +4,9 @@ const exampleFile = 'app.qq'
 
 function listings(html) {
   let number = 0
-  const listing = (source,caption)=>`<figure class="listing"><pre><code>${highlight(source)}</code></pre>
+  // Keep the final newline when readers paste successive listings into one file.
+  const listing = (source,caption)=>`<figure class="listing"><pre><code>${highlight(source)}</code>
+</pre>
 <figcaption>Listing ${++number}. ${caption}</figcaption></figure>`
   function exercise(id,{question,source,error,why,repair,file=exampleFile,target='interp'}) {
     return `<div class="folds"><details id="${id}"><summary>${question}</summary>
@@ -199,11 +201,11 @@ ${table('Follow a line through parse','Input','What happens',[
   ['<code>bad</code>','There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.'],
   ['<code>db=slow</code>','The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller.']
 ])}
-<p>Append <code>main</code> to <code>sample.qq</code>.</p>
+<p>Add <code>main</code> at the end of <code>sample.qq</code>. Start it on a new line at the left margin.</p>
 ${listing(examples.read,'Print the time if the line parses')}
 <p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly. Put <code>"db=17"</code> back.</p>
 <h3 id="test-an-error">Test an error</h3>
-<p>How can you tell which error you got? Append these tests to <code>sample.qq</code>.</p>
+<p>How can you tell which error you got? Add these tests below <code>main</code> in <code>sample.qq</code>. Line up each <code>test</code> with <code>main</code>.</p>
 ${listing(examples.tests,'Check both the fields and the reason for a failure')}
 <p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. In the second test, <code>!badline</code> handles just that error. A <code>badint</code> fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>

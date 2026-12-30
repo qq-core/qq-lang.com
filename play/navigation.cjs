@@ -237,8 +237,11 @@ async function librarySearch(browser, origin) {
     assert.deepEqual(await results.evaluateAll(list=>list.map(el=>el.id)),['csv'])
     const source = await row('csv.Reader').locator('dt a').getAttribute('href')
     const position = 'std/csv.qq:'+source.split('#L')[1]
+    const fields = (await row('cli.Args').locator('dt a').getAttribute('data-find')).split(' ')
+    assert(fields.length > 1)
     for (const [text,id] of [
       [position,'csv.Reader'],
+      [fields.at(-1),'cli.Args'],
       [position+' struct Reader {}','csv.Reader'],
       ['std/csv.qq:1 reader(src str) Reader','csv.reader'],
       ['std/bufio.qq:1 Reader.read_line(max_bytes = 1048576) ?str.Buf!read|toolong','bufio.Reader.read_line'],

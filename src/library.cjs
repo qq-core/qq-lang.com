@@ -28,13 +28,41 @@ function builtins(root, qq, html) {
   }).join('')
 }
 
+// qq find reports field and public import lines. Keep the source link on the declaration.
+function findPositions(root, qq, modules) {
+  const rows = new Map(modules.flatMap(m => m.symbols.map(s => [m.name+'.'+s.name,s])))
+  const queries = modules.map(m => m.name+'.')
+  const results = JSON.parse(execFileSync(qq, ['find','--all','--json',...queries], {
+    cwd:root, env:{...process.env,QQ_STD:path.join(root,'std')}, encoding:'utf8', maxBuffer:8*1024*1024
+  }))
+  const positions = new Map()
+  for (const {mod,name,line} of results.flatMap(batch => batch.hits ?? batch)) {
+    if (!line) continue
+    const key = mod+'.'+name
+    const id = rows.has(key) ? key : mod+'.'+name.split('.')[0]
+    const row = rows.get(id)
+    assert(row && Number.isInteger(line),key)
+    const file = 'std/'+mod+'.qq'
+    if (row.file === file && row.line === line) continue
+    if (!positions.has(id)) positions.set(id,new Set())
+    positions.get(id).add(file+':'+line)
+  }
+  return positions
+}
+
 function library(root, qq, source, html) {
   const files = reference(root, qq)
   const moduleSizes = new Map(files.map(m => [m.name, m.symbols.length]))
   const modules = files.filter(m => m.symbols.length)
+  const positions = findPositions(root,qq,modules)
   const note = str => html(str).replace(/`([^`\n]+)`/g, '<code>$1</code>')
   const sections = modules.map(({name, doc, symbols}) => {
-    const rows = symbols.map(s => `<div id="${name}.${s.name}"><dt><code>${html(s.sig)}</code> <a href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`)
+    const rows = symbols.map(s => {
+      const id = name+'.'+s.name
+      const extra = positions.get(id)
+      const find = extra ? ' data-find="'+[...extra].join(' ')+'"' : ''
+      return `<div id="${id}"><dt><code>${html(s.sig)}</code> <a${find} href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`
+    })
     return `<details id="${name}"><summary><code>${name}</code> <small>${symbols.length}</small></summary>${doc?moduleNote(doc,note):''}<dl>${rows.join('')}</dl></details>`
   })
   const body = `<h1>Standard library</h1><p>This page follows the compiler source. Run <code>qq std</code> to list modules in your installed version. Use <code>qq std bytes</code> for signatures and notes or <code>qq doc --compact std/bytes</code> for a quick overview.</p>
