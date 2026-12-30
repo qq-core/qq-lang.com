@@ -384,8 +384,8 @@ body.expanded{overflow:hidden}
 .trail .start-row{margin-top:18px}
 .trail h1{text-wrap:initial;font-weight:650;line-height:1.04;letter-spacing:-.043em}
 
-.trail #agent{box-shadow:none;background:var(--page);border-color:var(--heading);color:var(--heading);font-weight:550}
-.trail #agent:hover{color:var(--accent);border-color:currentColor;background:var(--tint)}
+.trail :is(#agent,#agent-link){box-shadow:none;background:var(--page);border-color:var(--heading);color:var(--heading);font-weight:550}
+.trail :is(#agent,#agent-link):hover{color:var(--accent);border-color:currentColor;background:var(--tint)}
 @media(max-width:760px){
   .trail h1{font-size:5.1vw}
 }
@@ -397,13 +397,13 @@ body.expanded{overflow:hidden}
   .trail h1{font-size:clamp(31px,5.9vw,38px)}
   .trail .start-row{gap:10px}
   .trail .start-row .button{font-size:14px;padding:10px 12px}
-  .trail #agent{gap:6px}
+  .trail :is(#agent,#agent-link){gap:6px}
 }
 @media(max-width:520px){
   .trail h1{font-size:7.45vw}
   .trail .start-row{margin-top:15px;gap:9px}
   .trail .start-row .button{min-height:42px}
-  .trail #agent{padding-inline:11px}
+  .trail :is(#agent,#agent-link){padding-inline:11px}
 }
 @media(max-width:375px){.trail .start-row .button{padding-inline:9px;gap:4px}}
 @media(max-width:370px){.trail .start-row :is(.button,#agent){padding:8px;font-size:13px}}
