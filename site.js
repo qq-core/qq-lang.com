@@ -56,13 +56,16 @@
     for (const picker of document.querySelectorAll('[data-picker]')) {
       const owned = attr => [...picker.querySelectorAll('['+attr+']')].filter(el=>el.closest('[data-picker]')===picker)
       const buttons=owned('data-show'), panels=owned('data-panel')
-      for (const button of buttons) button.onclick=()=>{
+      function select(button) {
         for (const other of buttons) other.setAttribute('aria-pressed',other===button)
         for (const panel of panels) panel.hidden=panel.dataset.panel!==button.dataset.show
       }
+      for (const button of buttons) button.onclick=()=>select(button)
+      // Keep a listing the reader has already reached with the keyboard.
+      const focus=panels.find(panel=>panel.contains(document.activeElement))
+      const initial=focus?.dataset.panel || query.get(picker.dataset.picker)
+      select(buttons.find(b=>b.dataset.show===initial) || buttons[0])
       picker.classList.add('picker-ready')
-      const initial=query.get(picker.dataset.picker)
-      if (initial) buttons.find(b=>b.dataset.show===initial)?.click()
     }
     function offerCopy(button, read, message) {
       if (!button) return
@@ -96,6 +99,8 @@
     menu.hidden=false
     theme.hidden=false
   })
+  // Reserve space for the selectors once their setup is registered.
+  root.classList.add('pickers')
 })()
 
 let toast
