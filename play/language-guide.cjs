@@ -206,6 +206,8 @@ async function inspect(browser,origin) {
       sample += await page.evaluate(()=>window.copied)
     }
     assert.equal(sample,parts.join('\n')+'\n','Paste the three listings directly into sample.qq')
+    const runnable = section.locator('figure.listing').filter({has:page.getByText('qq run -t interp app.qq',{exact:true})})
+    assert.equal(await runnable.count(),Object.keys(samples).length,'A direct link to a topic skips the chapter introduction')
     const topics = section.getByRole('navigation').getByRole('link')
     assert.equal(await topics.count(),Object.keys(samples).length)
     for (const topic of await topics.all()) {

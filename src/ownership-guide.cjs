@@ -157,6 +157,7 @@ const splitFigure = `<figure class="slice-split">
 </figure>`
 
 function ownershipGuide({listing,exercise}) {
+  const program = (source,caption) => listing(source,`${caption}<br><code>qq run -t interp ${exampleFile}</code>`)
   const tryChange = id => exercise(id,changes[id])
   const links = topics.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')
   const title = i => `<h3 id="${topics[i][0]}">${topics[i][1]}</h3>`
@@ -165,11 +166,11 @@ function ownershipGuide({listing,exercise}) {
 <p>Suppose you want to print a passenger’s name. Borrow a view of the bytes. You don’t need to copy them or write lifetime annotations. You can return the view only if qq can tell the bytes will stay alive. If you made the buffer inside the function, <a href="#returned-view">return the buffer</a> instead.</p>
 <p>qq frees the buffers you still own when you leave a scope. To <a href="#sent-view">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. For <a href="library.html#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
 </aside>
-<p>Save each example in turn as <code>${exampleFile}</code> and run <code>qq run -t interp ${exampleFile}</code>.</p>
+<p>Save each example in turn as <code>${exampleFile}</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics">${links}</nav>
 ${title(0)}
 <p><code>buf</code> owns the bytes in <code>Cocoa</code>. In <code>view str=buf</code>, the type <code>str</code> tells qq to borrow those bytes without copying them.</p>
-${listing(samples.borrowing,'Read a name before you change it')}
+${program(samples.borrowing,'Read a name before you change it')}
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety.html">ferry booking example</a> in your browser.</p>
 <p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check ${exampleFile}</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 ${tryChange('live-view')}
@@ -177,8 +178,8 @@ ${tryChange('live-view')}
 ${tryChange('returned-view')}
 ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
-${listing(samples.move,'Hand the buffer to the printer')}
-<p>Save this as <code>${exampleFile}</code> and run <code>qq run -t interp ${exampleFile}</code>. It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+${program(samples.move,'Hand the buffer to the printer')}
+<p>It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
 <div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <code>alloc</code>?</span></summary>
 <p>In <a href="#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save <code>${exampleFile}</code> and preview a fix.</p>
 <pre><code>qq check --fix --dry-run ${exampleFile}</code></pre>
@@ -189,7 +190,7 @@ ${tryChange('moved-buffer')}
 <p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p>
 ${title(2)}
 <p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>
-${listing(samples.disjoint,'Write to adjacent slices of one array')}
+${program(samples.disjoint,'Write to adjacent slices of one array')}
 ${splitFigure}
 <p>With <code>i uint=1</code>, each slice has one cell. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. The program prints <code>13</code>.</p>
 <p>Try <code>i uint=0</code>. The slices still don’t overlap, so <code>qq check ${exampleFile}</code> accepts the call. Run it and you get a bounds error at <code>left[0]</code>. The left slice is empty. With <code>i uint=2</code>, it’s the right slice that’s empty.</p>
@@ -197,15 +198,15 @@ ${splitFigure}
 ${tryChange('overlapping-slices')}
 ${title(3)}
 <p>An effect tells you what a function can do. In the next example, <code>log</code> declares <code>io</code> because it writes to the terminal.</p>
-${listing(samples.effects,'Follow an effect through a call')}
-<p>Save this as <code>${exampleFile}</code> and run <code>qq run -t interp ${exampleFile}</code>. You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
+${program(samples.effects,'Follow an effect through a call')}
+<p>You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
 <p>Remove <code>uses io</code> from the first line. Save the file and run <code>qq check ${exampleFile}</code>. You get <code>E105</code> because <code>log</code> is public.</p>
 <p>Now put <code>pkg</code> before <code>log</code> on that line. Run <code>qq run -t interp ${exampleFile}</code>. You see <code>42</code> again. qq infers effects for <a href="#modules"><code>pkg</code> and file-private functions</a>.</p>
 ${tryChange('missing-effect')}
 <p>Each <a href="#disjoint-writes">slice</a> carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="#calling-c">call C</a>. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 ${title(4)}
-<p>Let’s give the name to a worker and get its length back. Run this example with the installed compiler. The browser playground is single-threaded.</p>
-${listing(samples.concurrency,'Move a name to a worker and wait for its length')}
+<p>Let’s give the name to a worker and get its length back. Use the installed compiler for both worker examples. The browser playground is single-threaded.</p>
+${program(samples.concurrency,'Move a name to a worker and wait for its length')}
 <p>Follow the values in both directions. <a href="library.html#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
 <p>Starting and joining the worker both need <code>sync</code>. If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
 <p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <code>5</code>, the number of bytes in <code>Cocoa</code>. Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
@@ -221,7 +222,7 @@ ${table('Rules for sharing work','What you want to do','What the worker needs',[
 ${title(5)}
 <p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
 <p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker.</p>
-${listing(samples.wake,'Send a wake request before the wait')}
+${program(samples.wake,'Send a wake request before the wait')}
 <p>You see <code>0</code>, then <code>wake</code>. <code>join()</code> waits for the worker to finish. Then <a href="library.html#net.Poller.wait"><code>wait(0)</code></a> checks once without blocking. You registered no sockets, so the count is zero. The poller remembers the worker’s <a href="library.html#net.PollWaker.wake">wake request</a>.</p>
 <p>Move <code>print_u(p.wait(0)?)</code> above the line that starts the worker. Now you see only <code>0</code>. The request came after the wait. Even after <code>join()</code>, <a href="library.html#net.Poller.woken"><code>woken()</code></a> still describes that first wait.</p>
 <p>Keep that line and add a copy just before <code>if</code>. You see <code>0</code>, <code>0</code>, then <code>wake</code>. The second wait picked up the request.</p>
