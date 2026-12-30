@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=ee8e1efb0700","worker.js":"run-worker.js?v=941d9489f51f","reader.wasm":"reader.wasm?v=e89a1ac32e5f","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=6bb645faff07"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=ee8e1efb0700","worker.js":"run-worker.js?v=941d9489f51f","reader.wasm":"reader.wasm?v=e89a1ac32e5f","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=0c20a6570ec1"}
 const columnSection="qq.character-columns"
 function decodeBytes(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s)

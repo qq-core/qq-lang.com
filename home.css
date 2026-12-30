@@ -102,6 +102,10 @@ qq-game[aria-busy=true]{min-height:370px;border:var(--rule1);background:var(--pa
 
 .below{justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);padding-top:10px}
 .below p{display:flex;flex-wrap:wrap;gap:3px 12px}
+.tabs-home:not(.expanded) #local-run,.pad[hidden]~#local-run{display:none}
+#local-run{flex:none;margin-top:10px;font-size:15px}
+#local-run p{margin-top:6px}
+#local-command{max-height:12lh}
 .editor.following::after,#reading>span.peer{background:color-mix(in srgb,var(--fill) 14%,transparent);box-shadow:inset 3px 0 var(--fill)}
 /* Removing the line marker during an edit clears undo history in Firefox. */
 .editor::after{content:"";position:absolute;z-index:-1;pointer-events:none}
