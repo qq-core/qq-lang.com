@@ -25,7 +25,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.23</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.24</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -48,7 +48,7 @@
     }
   }
 </script>
-<article id="main" tabindex="-1"><h1 id="using-qq-with-an-agent"><span id="qq-v0821"></span><span id="qq-v0823"></span>Using qq with an agent</h1>
+<article id="main" tabindex="-1"><h1 id="using-qq-with-an-agent"><span id="qq-v0821"></span><span id="qq-v0824"></span>Using qq with an agent</h1>
 <p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt" id="agent-prompt"><p>Read https://qq-lang.com/llms.txt. Use the linked ai.txt as needed. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?</p><button class="button primary" id="agent" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg> Copy agent prompt</button></div>
 <h2 id="more">Files for your agent</h2>
@@ -59,7 +59,7 @@
   <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
 </div>
 <h2 id="install">Install for agents and CI</h2>
-<p>Use the <a href="install/?mode=ci">noninteractive installer</a>. It pins qq to v0.8.23, prints JSON and leaves <code>PATH</code> alone. Check for exit code <code>0</code> and <code>"ok":true</code>, then use the installed binary directly.</p>
+<p>Use the <a href="install/?mode=ci">noninteractive installer</a>. It pins qq to v0.8.24, prints JSON and leaves <code>PATH</code> alone. Check for exit code <code>0</code> and <code>"ok":true</code>, then use the installed binary directly.</p>
 <h2 id="first-task">Try a packet reader</h2>
 <p>Save this as <code>frame.qq</code>. The first two bytes tell the reader how many bytes to take. If the packet ends early, it returns <code>short</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">payload</span>(packet <span class="kw">str</span>) <span class="kw">str</span>!short:
@@ -70,9 +70,10 @@
 <span class="kw">test</span> <span class="str">"read the announced number of bytes"</span>:
  <span class="fn">assert</span>(<span class="fn">payload</span>(<span class="str">"\x00\x02ok!"</span>)?==<span class="str">"ok"</span>)
  _=<span class="fn">payload</span>(<span class="str">"\x00"</span>) <span class="kw">catch</span> short: <span class="kw">return</span>
- <span class="fn">assert</span>(<span class="kw">false</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+ <span class="fn">assert</span>(<span class="kw">false</span>)</code>
+</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The first packet asks for two bytes. The reader takes <code>ok</code> and leaves <code>!</code> unread. The second packet ends halfway through the length. Ask your agent to test a packet that promises three bytes but contains only two.</p>
-<div class="folds"><details id="short-message"><summary>Check your test</summary><p>Add a separate test at the end of <code>frame.qq</code>. The first test returns as soon as it catches <code>short</code>.</p>
+<div class="folds"><details id="short-message"><summary>Check your test</summary><p>Start a new test on its own line at the end of <code>frame.qq</code>. The first test returns as soon as it catches <code>short</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"short message"</span>:
  _=<span class="fn">payload</span>(<span class="str">"\x00\x03ok"</span>) <span class="kw">catch</span> short: <span class="kw">return</span>
  <span class="fn">assert</span>(<span class="kw">false</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
@@ -86,7 +87,7 @@ qq ownership payload <span>--json</span> frame.qq</code></pre><button aria-label
 <div class="clip"><pre tabindex="0"><code class="command">qq check <span>--warn-leaks</span> <span>--dead</span> frame.qq
 qq test <span>-t</span> interp <span>--strict-borrows</span> frame.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>For a project, run <code>qq sync --locked --json</code> in the directory with <code>qq.toml</code> and <code>qq.lock</code>. It checks the lockfile offline, looking in <code>vendor/</code> before the shared cache. See <a href="packages/#sync">reproducible builds</a> and the <a href="benchmarks/#agents">agent trials</a>.</p>
-<script src="prompt.js?v=0bfc67f44173"></script><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/llms.txt">qq 61c9728</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.23/llms.txt">v0.8.23 release</a></p></article>
+<script src="prompt.js?v=0bfc67f44173"></script><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/llms.txt">qq 29579ea</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.24/llms.txt">v0.8.24 release</a></p></article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="

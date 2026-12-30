@@ -25,7 +25,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.23</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.24</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -185,27 +185,6 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <div tabindex="0" class="scroll-table"><table><caption>Follow a line through parse</caption>
 <thead><tr><th scope="col">Input</th><th scope="col">What happens</th></tr></thead>
 <tbody><tr><th scope="row"><code>db=17</code></th><td><code>split_once</code> finds <code>=</code>. We unpack the pair into <code>key</code> and <code>raw</code>. The number fits, so we return a <code>Sample</code>.</td></tr><tr><th scope="row"><code>bad</code></th><td>There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.</td></tr><tr><th scope="row"><code>db=slow</code></th><td>The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller. You can also <a href="guide/#parse-a-number">catch the error</a> where you call <code>parse_u64</code>.</td></tr></tbody></table></div>
-<p>Add <code>main</code> at the end of <code>sample.qq</code>. Start it on a new line at the left margin.</p>
-<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
- s=<span class="fn">parse</span>(<span class="str">"db=17"</span>) !_: <span class="kw">return</span>
- <span class="fn">print_u</span>(s.ms)</code>
-</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 8. Print the time if the line parses</figcaption></figure>
-<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly. Put <code>"db=17"</code> back.</p>
-<h3 id="test-an-error">Test an error</h3>
-<p>How can you tell which error you got? Add these tests below <code>main</code> in <code>sample.qq</code>. Line up each <code>test</code> with <code>main</code>.</p>
-<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"parse a sample"</span>:
- s=<span class="fn">parse</span>(<span class="str">"db=17"</span>)?
- <span class="fn">assert</span>(s.key==<span class="str">"db"</span>&amp;&amp;s.ms==<span class="num">17</span>)
-
-<span class="kw">test</span> <span class="str">"missing separator"</span>:
- _=<span class="fn">parse</span>(<span class="str">"bad"</span>) !badline:
-  <span class="kw">return</span>
- <span class="fn">assert</span>(<span class="kw">false</span>)</code>
-</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 9. Check both the fields and the reason for a failure</figcaption></figure>
-<p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. In the second test, <code>!badline</code> handles just that error. A <code>badint</code> fails the test. A successful parse reaches <code>assert(false)</code>.</p>
-<p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
 <div class="folds"><details id="parse-a-number"><summary>Can we use else with parse_u64?</summary>
 <p>Save this version as <code>parse-time.qq</code> and run <code>qq check parse-time.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(raw <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
@@ -228,6 +207,27 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
  <span class="fn">show</span>(<span class="str">"slow"</span>)
  <span class="fn">show</span>(<span class="str">"17"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <code>qq run -t interp parse-time.qq</code>.</p></details></div>
+<p>Now add <code>main</code> below <a href="guide/#read-a-log"><code>parse</code></a> in <code>sample.qq</code>. Start it on a new line at the left margin.</p>
+<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ s=<span class="fn">parse</span>(<span class="str">"db=17"</span>) !_: <span class="kw">return</span>
+ <span class="fn">print_u</span>(s.ms)</code>
+</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<figcaption>Listing 8. Print the time if the line parses</figcaption></figure>
+<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly. Put <code>"db=17"</code> back.</p>
+<h3 id="test-an-error">Test an error</h3>
+<p>How can you tell which error you got? Add these tests below <code>main</code> in <code>sample.qq</code>. Line up each <code>test</code> with <code>main</code>.</p>
+<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"parse a sample"</span>:
+ s=<span class="fn">parse</span>(<span class="str">"db=17"</span>)?
+ <span class="fn">assert</span>(s.key==<span class="str">"db"</span>&amp;&amp;s.ms==<span class="num">17</span>)
+
+<span class="kw">test</span> <span class="str">"missing separator"</span>:
+ _=<span class="fn">parse</span>(<span class="str">"bad"</span>) !badline:
+  <span class="kw">return</span>
+ <span class="fn">assert</span>(<span class="kw">false</span>)</code>
+</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<figcaption>Listing 9. Check both the fields and the reason for a failure</figcaption></figure>
+<p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. In the second test, <code>!badline</code> handles just that error. A <code>badint</code> fails the test. A successful parse reaches <code>assert(false)</code>.</p>
+<p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>
 <section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
 <aside class="ownership" aria-label="Who owns the name?">

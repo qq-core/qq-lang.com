@@ -217,7 +217,7 @@ activate() {
     for file in $docs; do cp "$root/$file" "$stage/$file"; done
     cp "$root/bin/qq" "$stage/libexec/"
     if [ -x "$root/bin/qq-a64" ]; then cp "$root/bin/qq-a64" "$stage/libexec/"; fi
-    (cd "$root/std" && find . -type f -name '*.qq' -print > "$lock/modules" &&
+    (cd "$root/std" && find . -type f \( -name '*.qq' -o -path './UNICODE-LICENSE.txt' \) -print > "$lock/modules" &&
       tar -cf "$lock/stdlib.tar" -T "$lock/modules")
     tar -xf "$lock/stdlib.tar" -C "$stage/std"
   fi

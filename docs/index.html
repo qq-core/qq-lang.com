@@ -25,7 +25,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.23</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.24</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -95,7 +95,8 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
     <div class="clip"><pre tabindex="0"><code class="command">qq doc <span>std/bufio.Reader.read_line</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <code>alloc</code>.</p>
     <p>Try <a href="guide/#read-lines">reading past a blank line</a> or open <a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a>.</p>
-    <p>If you finish with each line before the next read, <a href="library/#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a> gives you a <a href="guide/#views-and-borrowing">borrowed <code>str</code></a>. Pass a scratch buffer for lines split across reads or missing a final newline. Finish using the view before you change the reader or scratch buffer. Use <code>Reader.read_line</code> to keep a line past the next read.</p>
+    <p>To try <a href="library/#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a>, put <code>scratch=str.buf_new()</code> before the loop and replace <code>r.read_line()</code> with <code>r.read_line_view(&scratch)</code>. Pass the buffer every time. The reader uses it for lines that span reads or lack a final newline, like <code>bc</code>.</p>
+    <p>Finish using the <a href="guide/#views-and-borrowing">borrowed <code>str</code></a> before you change the reader or <code>scratch</code>. To keep a line past the next read, use <code>Reader.read_line</code>.</p>
     <div tabindex="0" class="scroll-table"><table><caption>Look beyond one result</caption>
       <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
       <tbody>
@@ -141,7 +142,7 @@ cat "$out/cpu.folded"</code></pre><button aria-label="Copy code" title="Copy cod
 <p>Paste the printed lines into the <a href="flame/">flame graph</a>. Each line shows a stack of calls and a sample count. Read the summary with <code>cat "$out/report"</code>. The capture in <code>run.json</code> lets you compare runs.</p>
 <p>If your program finishes before the first sample, there’s no capture. Try a larger input.</p>
 <p>The graph accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
-<p>Use ordinary release builds to measure speed. The <a href="https://github.com/qq-core/qq/blob/v0.8.23/bench/qq_profile/README.md">profiling guide</a> shows how to compare runs and count allocation requests.</p></details>
+<p>Use ordinary release builds to measure speed. The <a href="https://github.com/qq-core/qq/blob/v0.8.24/bench/qq_profile/README.md">profiling guide</a> shows how to compare runs and count allocation requests.</p></details>
   <details id="choose">
     <summary>Try qq on a project</summary>
     <p>Pick one small part of your project with a good test. Ask <a href="agents/">your agent</a> to port it to qq. Run the same test on both versions.</p>
@@ -160,7 +161,7 @@ cat "$out/cpu.folded"</code></pre><button aria-label="Copy code" title="Copy cod
   <a href="skills/qq/SKILL.md"><span>Editing and testing</span><code>SKILL.md</code></a>
   <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
 </div>
-<p>The <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>
+<p>The <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>
 </article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
