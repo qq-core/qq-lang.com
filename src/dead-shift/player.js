@@ -55,22 +55,21 @@ function cancelBuild(){
 }
 function showError(message,byteColumns){
   cancelBuild()
-  const m=/^(\w+\.qq):(\d+):(\d+)/m.exec(message)
-  $('locate').hidden=!m||!files.includes(m[1])
-  if(!$('locate').hidden) {
-    const [,name,line,col]=m
-    $('locate').textContent='Go to '+name+' · line '+line
-    $('locate').onclick=()=>{
-      show(name,line-1,true)
-      const offset=sourceOffset(active.input.value,line,col,byteColumns)
-      active.input.setSelectionRange(offset,offset)
-      $('files').scrollIntoView({block:'nearest'})
-      active.input.focus({preventScroll:true})
-    }
-    if(matches(current))show(name,line-1,true)
+  const output=$('diagnostic')
+  if(byteColumns===undefined)output.textContent=message
+  else{
+    const mark=(name,line)=>show(name,line-1,true)
+    output.replaceChildren(diagnosticLinks(message,files,(name,line,col)=>{
+      mark(name,line)
+      const {input,pre}=active
+      input.focus({preventScroll:true})
+      selectDiagnostic(input,pre,line,col,byteColumns,pre.children[line-1])
+      position(active)
+      input.scrollIntoView({block:'center'})
+    },mark))
   }
-  $('diagnostic').textContent=message
   $('error').hidden=false
+  output.scrollTop=0
   finish()
 }
 

@@ -58,7 +58,7 @@
 .wide .game{position:absolute;width:1px;height:1px;overflow:hidden;visibility:hidden}
 .wide #stretch{color:var(--inverse);background:var(--fill)}
 #error{border-left:3px solid var(--danger);background:var(--paper);color:var(--danger);padding:12px 16px}
-#locate{font-weight:600;text-decoration:underline}
+#diagnostic button{text-decoration:underline;text-underline-offset:2px}
 #diagnostic{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
 .mods{gap:16px;padding:10px 14px;min-width:0}
 #change{font-weight:550;font-size:15px;white-space:nowrap}

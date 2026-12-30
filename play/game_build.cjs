@@ -59,8 +59,12 @@ module.exports = async function staleGameBuild(page, game, frame) {
   console.log('SITE_DEAD_SHIFT_STARTUP_OK old startup failures stay with their source')
 
   await game.getByRole('tab',{name:'sound.qq'}).click()
-  const brokenSound = originalSound+'\nextra() int uses io:\n puts("é🍐"); return missing_value\n'
+  const brokenSound = originalSound+'\nextra() int uses io:\n puts("é🍐'+' word'.repeat(36)+'"); return missing_value\n'
   await sound.fill(brokenSound)
+  await game.getByRole('tab',{name:'game.qq'}).click()
+  await source.focus()
+  await source.evaluate(el=>el.setSelectionRange(el.value.length,el.value.length))
+  await page.keyboard.insertText('\nstep_count() int: missing_steps\n')
   await rebuild.click()
   await game.locator('#error:visible').waitFor()
   const diagnostic = await game.locator('#diagnostic').textContent()
@@ -72,7 +76,13 @@ module.exports = async function staleGameBuild(page, game, frame) {
   assert.equal(await game.locator('#diagnostic').textContent(),diagnostic)
   assert.equal(await game.locator('#status').textContent(),'Build failed')
   assert(await game.locator('#boot').isVisible(),'Show the rebuild instructions after the previous game stops')
-  await game.locator('#locate').click()
-  assert.equal(await sound.evaluate(el=>el.selectionStart),brokenSound.lastIndexOf('missing_value'))
-  console.log('SITE_DEAD_SHIFT_POSITION_OK Unicode before a diagnostic')
+  const links = game.locator('#diagnostic button')
+  assert.deepEqual(await links.allTextContents(),diagnostic.match(/^\w+\.qq:\d+:\d+/gm))
+  await links.filter({hasText:'sound.qq:'}).press('Enter')
+  const selected = input => input.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd))
+  assert.equal(await selected(sound),'missing_value')
+  assert(await sound.evaluate(el=>el.scrollLeft>0),'Reveal the name on a long line')
+  await links.filter({hasText:'game.qq:'}).click()
+  assert.equal(await selected(source),'missing_steps')
+  console.log('SITE_DEAD_SHIFT_POSITION_OK both files and Unicode before a diagnostic')
 }

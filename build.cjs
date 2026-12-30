@@ -227,7 +227,7 @@ const examples = {
   fib: ['Fibonacci', '', null, '6765'],
   hello: ['Hello, world', '', null, 'hello from qq']
 }
-
+const editorScript = (...files) => ['draft','diagnostics',...files].map(file => read('src/'+file+'.js')).join('\n')
 async function deadShift() {
   const names = [...gameFiles, 'renderer.qq', 'shaders.qq', 'player.html', 'renderer.mjs', 'build.mjs', 'test.mjs', 'README.md']
   const project = Object.fromEntries(names.map(name => [name,read('dead-shift/'+name)]))
@@ -239,7 +239,7 @@ async function deadShift() {
   })
   const markup = '<link rel="stylesheet" href="'+assetURL('site.css')+'"><style>'+read('src/dead-shift/panel.css')+'</style>'+pane
   // Load the source, editor and player together on the first visit to Dead Shift.
-  const script = ['draft','dead-shift/editor','dead-shift/download','dead-shift/player'].map(file => read('src/'+file+'.js')).join('\n')
+  const script = editorScript('dead-shift/editor','dead-shift/download','dead-shift/player')
   const args = [markup, project, gameFiles, bindings].map(arg=>JSON.stringify(arg)).join(',')
   save('dead-shift.js', `(function(host,markup,project,files,bindings,gpu){\n${playerHTML}\n${script}\n})(el('shift'),${args},decodeBytes('${wasm.toString('base64')}'))\n`)
   save('court.jpg',fs.readFileSync(path.join(__dirname,'brand/dead-shift/court.jpg')))
@@ -302,7 +302,7 @@ function runtime(compiler, reader, byteColumns) {
   const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+
     ['bytes','runner','runtime'].map(name=>read('src/'+name+'.js')).join('\n')
   save('runtime.js',runtime)
-  save('playground.js',runtime+'\n'+read('src/draft.js')+'\n'+read('src/editor-positions.js')+'\n'+read('src/playground.js'))
+  save('playground.js',runtime+'\n'+editorScript('editor-positions','playground'))
 }
 
 // Build in isolation so a failed check leaves the last preview usable.
