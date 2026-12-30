@@ -436,20 +436,21 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>To run several workers together, use <a href="library/#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
 <p>For tasks that wait on I/O, <a href="library/#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
 <h3 id="wake-a-poller">Wake a poller</h3>
-<p>Your server is waiting for a connection. How can a worker get its attention before the next client arrives?</p>
-<p><a href="library/#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker. Try it with an empty poller.</p>
+<p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
+<p><a href="library/#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">wake</span>(w <span class="kw">net</span>.PollWaker) <span class="kw">bool</span>:
  w.<span class="fn">wake</span>()
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">net</span> <span class="kw">sync</span>:
  p,w=<span class="kw">net</span>.<span class="fn">poller_with_waker</span>()?
  job=par.<span class="fn">go</span>(wake,w)?
- <span class="fn">print_u</span>(p.<span class="fn">wait</span>(<span class="num">5000</span>)?)
  ok=job.<span class="fn">join</span>()
+ <span class="fn">print_u</span>(p.<span class="fn">wait</span>(<span class="num">0</span>)?)
  <span class="kw">if</span> ok&amp;&amp;p.<span class="fn">woken</span>(): <span class="fn">puts</span>(<span class="str">"wake"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 14. Wake a waiting thread</figcaption></figure>
-<p>Why does it print <code>0</code> before <code>wake</code>? <a href="library/#net.Poller.wait"><code>wait(5000)</code></a> waits up to five seconds and counts ready slots. You registered no sockets. A <a href="library/#net.PollWaker.wake">wake request</a> ends the wait without adding to that count.</p>
-<p>Move <code>ok=job.join()</code> up one line and change <code>5000</code> to <code>0</code>. You still see <code>wake</code>. The poller remembers a request that arrived before you called <code>wait</code>.</p>
-<p><strong>Rule.</strong> Check <a href="library/#net.Poller.woken"><code>woken()</code></a> after each wait, even if a socket is ready. Use <code>join()</code> to wait for the worker to finish and get its result.</p></section>
+<figcaption>Listing 14. Send a wake request before the wait</figcaption></figure>
+<p>You see <code>0</code>, then <code>wake</code>. <code>join()</code> waits for the worker to finish. Then <a href="library/#net.Poller.wait"><code>wait(0)</code></a> checks once without blocking. You registered no sockets, so the count is zero. The poller remembers the worker’s <a href="library/#net.PollWaker.wake">wake request</a>.</p>
+<p>Move <code>print_u(p.wait(0)?)</code> above the line that starts the worker. Now you see only <code>0</code>. The request came after the wait. Even after <code>join()</code>, <a href="library/#net.Poller.woken"><code>woken()</code></a> still describes that first wait.</p>
+<p>Keep that line and add a copy just before <code>if</code>. You see <code>0</code>, <code>0</code>, then <code>wake</code>. The second wait picked up the request.</p>
+<p><strong>Rule.</strong> A wake request can end <code>wait(5000)</code> early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>
 <h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
 <p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <code>modules/timing.qq</code>.</p>
