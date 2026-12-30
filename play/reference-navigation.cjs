@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 
@@ -320,6 +321,19 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await page.waitForURL(url('examples')+'#*')
       assert.equal(page.url(),url('examples')+'#counter')
       await article.locator('#counter:target[open] a[href$="/web_counter.qq"]').waitFor()
+      const setup = article.locator('#local + p')
+      const preview = fs.existsSync(path.join(root,'out','.preview'))
+      if (preview) {
+        assert.equal(await setup.locator('a[href$="#build-and-test"]').count(),1)
+      } else {
+        const version = await page.locator('.release > code').textContent()
+        assert.equal(await setup.locator('a').first().evaluate(a=>a.href),url('install'))
+        assert.equal(await setup.locator('a').last().getAttribute('href'),'https://github.com/qq-core/qq/releases/tag/'+version)
+        for (const app of ['data','rg']) {
+          const check = article.locator('pre').filter({hasText:'bench/apps/'+app+'/run.py check'})
+          assert.match(await check.textContent(),/ --qq "\$\(command -v qq\)"$/)
+        }
+      }
       await page.goto(url('stability'))
       await checkSource(article.locator('pre code.language-sh'))
       for (const [name,topic,chapter] of [

@@ -213,6 +213,10 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
     md.walkTokens(tokens, md.defaults.walkTokens)
     const sections = []
     for (const token of tokens) {
+      // A source archive has no bin/qq. Run the Linux checks with the installed compiler.
+      if (slug === "examples" && !preview && token.type === "code" && token.lang === "sh") {
+        token.text = token.text.replace(/^python3 -B bench\/apps\/(?:data|rg)\/run\.py check$/gm, '$& --qq "$(command -v qq)"')
+      }
       // The counter used to share a heading with the flame graph.
       if (slug === "examples" && sections.at(-1)?.id === flame && token.type === "paragraph" &&
           token.tokens.some(t => t.href === sources.blob + "/examples/web_counter.qq")) {
@@ -233,7 +237,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
         section.body = md.parser(section.tokens)
         return section.head + section.body
       }).join("")
-      return { file, slug, title, body, sections, notice }
+      return { file, slug, title, body, sections, notice, preview }
     }
   })
   // Resolve links after collecting every heading, including those on later pages.

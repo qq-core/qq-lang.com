@@ -2,9 +2,12 @@ const {arrow,external}=require('./icons.cjs')
 const {tiles}=require('../showcase/render.cjs')
 const demos=require('../showcase/catalog.cjs')
 
-function examples(page,{repo,revision,gameRepo,html}) {
+function examples(page,{repo,revision,version,gameRepo,html}) {
  const sections = Object.fromEntries(page.sections.slice(1).map(s=>[s.id,{title:html(s.title),body:s.body}]))
  const git = repo+'/blob/'+revision+'/'
+ const setup=page.preview
+  ? `Run these commands from the root of the <a href="${repo}/tree/${revision}">qq repository</a> with the <a href="contributing.html#build-and-test">self-hosted compiler</a>.`
+  : `<a href="install.html">Install qq</a>, then download <strong>Source code (zip)</strong> from the <a href="${repo}/releases/tag/${version}">${version} release</a>. Unzip it and open a terminal in the folder that contains <code>examples/</code> and <code>bench/</code>.`
  const samples=[
   ['Flame graph','flame.html','flamegraph/main.qq'],
   ['Orbit lab','orbit.html','particle_field.qq'],
@@ -36,11 +39,13 @@ ${tiles(Object.keys(demos))}
 <a href="play.html?example=dead-shift"><img src="court.jpg" width="810" height="405" loading="lazy" alt=""><span>Dead Shift ${arrow}</span><small>Rebuild the game with your own rules.</small></a>
 </div>
 <h2 id="local">Run locally</h2>
-<p>Run these commands from the root of the <a href="${repo}/tree/${revision}">qq repository</a> with the <a href="contributing.html#build-and-test">self-hosted compiler</a>.</p>
-<p>Try <code>qq doc --compact std/json std/bytes</code> to browse two modules or <code>qq std json bytes</code> for signatures and notes.</p>
+<p>${setup}</p>
+<p>Pass five request times in milliseconds to the <a href="${git}examples/multi/main.qq">percentile example</a>. Put <code>-t interp</code> after <code>qq run</code> or <code>qq test</code> to run it without Clang.</p>
+<pre>qq run -t interp examples/multi/main.qq -- 9 14 9 30 12</pre>
+<p>Change <code>30</code> to <code>300</code> and run it again. Why does <code>p50</code> stay at <code>12</code>? Sort the five times. Only the last one changed, so the median is still 12 ms.</p>
 ${group(order)}
 <h2 id="web">Build the web demos</h2>
-<p>Each demo includes the source and build instructions. For the game, see <a href="${gameRepo}">Dead Shift’s build instructions</a>.</p>
+<p>Use Python 3 to serve the demos locally. For the game, see <a href="${gameRepo}">Dead Shift’s build instructions</a>.</p>
 ${group(sections.counter?[...web,'counter']:web)}
 <h2 id="pick-a-smaller-problem">More examples</h2>${small}`
 }
