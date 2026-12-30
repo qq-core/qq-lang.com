@@ -171,6 +171,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       // Older tags put the return type first and use the keyword fn as a function name.
       text = text.replace("`void T.close()`", "`T.close() void`")
         .replace("Prefix `!fn()`", "Prefix `!read_count()`")
+        .replace("`fn<T>(...)`", "`id<T>(...)`")
     }
     if (slug === "stability") {
       // Older tags list a second, compiler-specific test next to the public test runner.
