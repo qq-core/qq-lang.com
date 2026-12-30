@@ -48,7 +48,7 @@ main() uses alloc io net sync:
  p,w=net.poller_with_waker()?
  job=par.go(wake,w)?
  ok=job.join()
- print_u(p.wait(0)?)
+ print_u(p.wait(1000)?)
  if ok&&p.woken(): puts("wake")`
 }
 
@@ -254,10 +254,11 @@ ${title(6)}
 <p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
 <p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker.</p>
 ${program(samples.wake,'Send a wake request before the wait')}
-<p>You see <code>0</code>, then <code>wake</code>. <code>join()</code> waits for the worker to finish. Then <a href="library.html#net.Poller.wait"><code>wait(0)</code></a> checks once without blocking. You registered no sockets, so the count is zero. The poller remembers the worker’s <a href="library.html#net.PollWaker.wake">wake request</a>.</p>
-<p>Move <code>print_u(p.wait(0)?)</code> above the line that starts the worker. Now you see only <code>0</code>. The request came after the wait. Even after <code>join()</code>, <a href="library.html#net.Poller.woken"><code>woken()</code></a> still describes that first wait.</p>
-<p>Keep that line and add a copy just before <code>if</code>. You see <code>0</code>, <code>0</code>, then <code>wake</code>. The second wait picked up the request.</p>
-<p><strong>Rule.</strong> A wake request can end <code>wait(5000)</code> early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>`
+<p><code>join()</code> waits for the worker to finish. Then <a href="library.html#net.Poller.wait"><code>wait(1000)</code></a> gives the poller up to a second to pick up the <a href="library.html#net.PollWaker.wake">wake request</a>.</p>
+<p>You registered no sockets, so the ready count is <code>0</code>. If the poller picked up the request, you also see <code>wake</code>. A single <code>wait(0)</code> can miss the request if it arrives late or the check is interrupted.</p>
+<p>Try adding <code>print_u(p.wait(0)?)</code> just before <code>job=par.go(wake,w)?</code>. This check returns immediately, before the worker starts. You get an extra <code>0</code>.</p>
+<p>Now remove <code>print_u(p.wait(1000)?)</code>. You see only <code>0</code>. Even after <code>join()</code>, <a href="library.html#net.Poller.woken"><code>woken()</code></a> still describes the check you made before the worker started.</p>
+<p><strong>Rule.</strong> A wake request can end a wait early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>`
 }
 
 module.exports = {ownershipGuide,samples,changes,borrowedField}

@@ -245,11 +245,10 @@ try {
     expectOutput('split at '+i,exampleFile,guarded,sum)
   }
   expectOutput('worker byte count',exampleFile,samples.concurrency.replace('Cocoa','Zoë Green'),'10')
-  const wait = ' print_u(p.wait(0)?)\n'
-  const late = samples.wake.replace(wait,'').replace(' job=',wait+' job=')
-  expectOutput('wake after wait',exampleFile,late,'0')
-  const again = late.replace(' if ok',wait+' if ok')
-  expectOutput('wake on the next wait',exampleFile,again,'0\n0\nwake')
+  const both = samples.wake.replace(' job=',' print_u(p.wait(0)?)\n job=')
+  expectOutput('wake on the next wait',exampleFile,both,'0\n0\nwake')
+  const early = both.replace(' print_u(p.wait(1000)?)\n','')
+  expectOutput('wake after wait',exampleFile,early,'0')
   const missing = samples.move.replace('uses alloc io:', 'uses io:')
   const preview = call(['check','--fix','--dry-run',put(exampleFile,missing)])
   assert.equal(preview.status,1,preview.stderr)
