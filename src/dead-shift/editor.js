@@ -5,7 +5,8 @@ const sheets = new Map()
 const source = name => sheets.get(name).input.value
 const snapshot = () => files.map(source)
 const matches = build => build && files.every((name,i)=>build[i]===source(name))
-let active, lastBuild, building=false, issue=null, statusText=''
+const boot = $('boot'), loadingText = boot.textContent
+let active, lastBuild, building=false, statusText=''
 const sourceLimit = 65536
 const gameDraft = tabDraft('dead-shift',()=>Object.fromEntries(
   files.map(name=>[name,source(name)]).filter(([name,text])=>text!==project[name])
@@ -22,7 +23,6 @@ function restoreDraft(saved = gameDraft.saved) {
     changed = true
   }
   if (!changed) return
-  issue = null
   $('error').hidden = true
   paint(active)
   refresh()
@@ -98,14 +98,16 @@ function refresh() {
     $(id).setAttribute('aria-pressed',value===next)
     $(id).title=value===original?'Change '+key+' to '+next:value===next?'Restore '+key:'Show your edit to '+key
   }
+  const failed=!$('error').hidden
+  boot.hidden=!!player
+  if (!player) boot.textContent=building?loadingText:failed?'Check the error below and rebuild.':'Rebuild to play your edits.'
   if (building) return
-  if (issue) markStatus('error',issue)
+  if (failed) markStatus('error',player?'Build failed · Previous game kept':'Build failed')
   else if (matches(lastBuild)) markStatus('ready',statusText)
   else markStatus('edit','Edits pending · Rebuild to play')
 }
 function changed(sheet) {
   gameDraft.remember()
-  issue=null
   $('error').hidden=true
   sheet.marker=undefined
   paint(sheet)
