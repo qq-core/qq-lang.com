@@ -73,8 +73,16 @@ async function inspectTaskSearch(page,route) {
   await help.waitFor()
   assert.equal(await filter.inputValue(),query)
   await inspectBuiltins(page,filter,help)
-  await filter.fill('std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}')
-  assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),['vec.Vec'])
+  // A qq doc signature has no module. Match the whole name, even when two modules define it.
+  for (const [text,expected] of [
+    ['std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}',['vec.Vec']],
+    ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',['bufio.Reader.read_line']],
+    ['Signature: Vec<T>.push(val T) uses alloc [trust]',['vec.Vec.push']],
+    ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']]
+  ]) {
+    await filter.fill(text)
+    assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),expected)
+  }
   await filter.fill('read_line')
   await page.locator('[id="bufio.Reader.read_line"]').waitFor()
   assert(!(await help.isVisible()),'Hide task search help when the name matches')
@@ -91,7 +99,7 @@ async function inspectBuiltins(page,filter,help) {
   const builtin = page.locator('#modules [data-builtin]:visible')
   for (const signature of ['assert(cond bool)','sizeof(T or value) uint','drop_val(ptr *T)']) {
     const name = signature.split('(',1)[0]
-    for (const query of [name,signature,'builtin/'+name+' '+signature]) {
+    for (const query of [name,signature,'builtin/'+name+' '+signature,'Signature: '+signature]) {
       await filter.fill(query)
       assert.deepEqual(await builtin.locator('dt').allTextContents(),[signature])
       assert.match(await builtin.locator('dd').textContent(),/No import is needed\./)
@@ -375,8 +383,19 @@ async function inspectFallbacks(browser,origin) {
         await page.goto(origin+'/docs/')
         assert(await page.getByRole('search',{name:'Standard library'}).isHidden())
       }
+      const filter = page.locator('#filter')
+      if (enabled) {
+        await page.goto(origin+'/library/')
+        assert(await filter.isHidden(),'Hide the empty field when search fails')
+      }
       await page.goto(origin+'/library/?q=read_line')
-      assert(await page.locator('#filter').isHidden())
+      if (enabled) {
+        assert(await filter.isVisible())
+        assert.equal(await filter.inputValue(),'read_line')
+        assert(await filter.evaluate(input=>input.readOnly),'Keep the Docs query available to copy')
+        assert.equal(await page.locator('#matches[role=status]').innerText(),'Search didn’t load.')
+        assert.equal(await filter.getAttribute('aria-describedby'),'matches browse-library')
+      } else assert(await filter.isHidden())
       const help = page.locator('#browse-library')
       assert(await help.getByText('qq find "read line"',{exact:true}).isVisible())
       await page.locator('#bufio > summary').press('Enter')
