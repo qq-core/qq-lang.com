@@ -110,12 +110,16 @@
 .lookup{display:block;font-weight:550;font-size:16px}
 .lookup input{display:block;width:100%;margin-top:8px}
 @media (scripting:none){
- .docs-page form[role=search],#name-search{display:none}
+ .docs-page form[role=search],#name-search .lookup,#find-help,#matches{display:none}
 }
 @media (scripting:enabled){
- #name-search:not([hidden])+#browse-library{display:none}
+ /* Reserve room for either hint so a late switch keeps the modules in place. */
+ #name-search{display:grid}
+ #find-help,#browse-library{grid-area:2/1;margin-bottom:0}
+ #name-search:not(.unavailable) #browse-library,#name-search.unavailable #find-help{visibility:hidden}
+ #task-search{margin-top:0}
 }
-#matches{font-size:15px;color:var(--soft);margin:14px 0}
+#matches{min-height:1lh;font-size:15px;color:var(--soft);margin:14px 0}
 #modules{border-top:var(--rule1)}
 #modules summary code,#modules dt code{background:none;padding:0}
 #modules summary code{font-size:16px}
