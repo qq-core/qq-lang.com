@@ -29,7 +29,9 @@ function builtins(root, qq, html) {
 }
 
 function library(root, qq, source, html) {
-  const modules = reference(root, qq).filter(m => m.symbols.length)
+  const files = reference(root, qq)
+  const moduleSizes = new Map(files.map(m => [m.name, m.symbols.length]))
+  const modules = files.filter(m => m.symbols.length)
   const note = str => html(str).replace(/`([^`\n]+)`/g, '<code>$1</code>')
   const sections = modules.map(({name, doc, symbols}) => {
     const rows = symbols.map(s => `<div id="${name}.${s.name}"><dt><code>${html(s.sig)}</code> <a href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`)
@@ -45,6 +47,6 @@ function library(root, qq, source, html) {
 <p id="browse-library">Open a module below or <a href="docs.html#lookup">search from your terminal</a>. Try <code>qq find "read line"</code>.</p>
 <div id="modules">${builtins(root,qq,html)}${sections.join('')}</div><script src="library.js" onerror="document.getElementById('name-search').hidden=true"></script>`
   const hasSymbol = (module, name) => modules.some(m => m.name === module && m.symbols.some(s => s.name === name))
-  return {slug:'library', title:'Standard library', body, toc:[], hasSymbol}
+  return {slug:'library', title:'Standard library', body, toc:[], hasSymbol, moduleSizes}
 }
 module.exports = {library}

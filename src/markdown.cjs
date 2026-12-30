@@ -47,7 +47,42 @@ function addPreviewNotice(text, notice) {
   return text.replace(heading, (prefix, line) => prefix + line + notice + line)
 }
 
-function docs(repo, sources, origin, save, preview) {
+// Some releases gave package helpers the tier of the module that uses them.
+// Use the same signatures as the library page, including re-exports.
+function moduleTiers(table, moduleSizes, origin) {
+  const unlisted = new Set(moduleSizes.keys())
+  const helpers = []
+  const [header, rule, ...rows] = table.split(/\r?\n/)
+  const result = [header, rule]
+  const classified = rows.some(row => row.startsWith('| `Internal` |'))
+  for (const row of rows) {
+    const cells = row.split('|')
+    const internal = cells[1].trim() === '`Internal`'
+    const names = []
+    for (const label of cells[2].trim().split(', ')) {
+      const name = /^`(\w+)`$/.exec(label)?.[1]
+      if (!unlisted.delete(name)) throw new Error('Unknown or repeated module in STABILITY.md: ' + label)
+      if (moduleSizes.get(name)) {
+        if (internal) throw new Error('Public module marked internal in STABILITY.md: ' + name)
+        names.push('[' + label + '](' + origin + 'library/#' + name + ')')
+      } else if (internal) names.push(label)
+      else if (classified) throw new Error('Internal helper in a public tier in STABILITY.md: ' + name)
+      else helpers.push(name)
+    }
+    if (!names.length) continue
+    cells[2] = ' ' + names.join(', ') + ' '
+    result.push(cells.join('|'))
+  }
+  if (unlisted.size) throw new Error('Missing modules in STABILITY.md: ' + [...unlisted].join(', '))
+  if (helpers.length) {
+    const labels = helpers.sort().map(name => '`' + name + '`')
+    result.push('| `Internal` | ' + labels.join(', ') +
+      ' | Package helpers with no public declarations. Check a file with `qq sigs --pub --no-deps std/' + helpers[0] + '.qq`. |')
+  }
+  return result.join('\n')
+}
+
+function docs(repo, sources, origin, save, preview, moduleSizes) {
   const previewNotice = preview
     ? "This preview documents the source used for this build. The published SDK may have different commands."
     : ""
@@ -132,9 +167,24 @@ function docs(repo, sources, origin, save, preview) {
       },
     })
     let text = fs.readFileSync(path.join(repo, file), "utf8")
-    // Older tags list a second, compiler-specific test next to the public test runner.
-    if (slug === "stability") text = text.replace(
-      /^(\| Implicit cleanup effect checking \| `Evolving` \| )`bench\/test_\w+_drop_effects\.py`, (`bench\/safety_matrix\.py` \|)$/m, "$1$2")
+    if (slug === "stability") {
+      // Older tags list a second, compiler-specific test next to the public test runner.
+      text = text.replace(
+        /^(\| Implicit cleanup effect checking \| `Evolving` \| )`bench\/test_\w+_drop_effects\.py`, (`bench\/safety_matrix\.py` \|)$/m, "$1$2")
+      // The released lexer already accepts packed as a name.
+      text = text.replace(
+        /^- \*\*Reserved keywords \(31 total, .+\):\*\* (.+), `packed`, (.+), `while`\. Reserved keywords cannot be used as identifiers\.\r?\n- \*\*Contextual keywords \(usable as normal identifiers outside their syntactic positions\):\*\*$/m,
+        '- **Reserved keywords** cannot be used as names. The 30 reserved words are $1, $2 and `while`.\n' +
+        '- **Contextual keywords** can be used as names outside the constructs below.\n' +
+        '  - `packed` is a keyword just before `struct` on the same line. You can write `packed struct Header: tag byte, size u32` and still name a variable `packed`.')
+      if (moduleSizes) {
+        text = text.replace('These tiers describe API stability, not implementation-audit completion. Passing an implementation audit does not freeze an API. Files whose names start with `_` are internal.',
+          'The tier is independent of audit coverage. Files whose names start with `_` and files with no public declarations are internal.')
+        const table = /^\| Tier \| Modules \| Verification baseline \|(?:\r?\n\|.*\|)+/m
+        if (!table.test(text)) throw new Error('Missing module table in STABILITY.md')
+        text = text.replace(table, rows => moduleTiers(rows, moduleSizes, origin))
+      }
+    }
     // The released guide lists features that were already in the preceding tag.
     if (slug === "agents") text = text.replace(/^Version 0\.8\.23 added (?=`qq dap` Linux debugging )/m, "Version 0.8.23 includes ")
     const plain = file.endsWith(".txt")

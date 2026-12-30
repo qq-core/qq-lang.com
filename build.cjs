@@ -349,7 +349,9 @@ async function main() {
   }
   // Pair the offline tests with this build when both HTTP directories exist.
   if (!releaseBuild) fs.writeFileSync(path.join(out,'.preview'),'')
-  const pages = docs(root, sourceLinks, origin, save, !releaseBuild)
+  // Source line numbers belong to the checkout that supplied the signatures.
+  const libraryPage = require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html)
+  const pages = docs(root, sourceLinks, origin, save, !releaseBuild, libraryPage.moduleSizes)
   for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','ticket.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
@@ -451,8 +453,6 @@ async function main() {
   }
   const editorPackages = packageLinks(editors)
   const editorDebug = '<p>'+debugLink(editors,version)+'</p>'
-  // Source line numbers belong to the checkout that supplied the signatures.
-  const libraryPage = require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html)
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{

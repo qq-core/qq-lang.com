@@ -11,6 +11,8 @@ test('the library index preserves module notes and links to the defining source'
   const std = path.join(root, 'std')
   fs.mkdirSync(std)
   const files = {
+    'tables.qq': {source:['pkg value() uint: 1'], rows:[]},
+    'runes.qq': {source:['pub import std/_codec: next'], rows:['pub import "std/_codec": next:1']},
     'str.qq': {
       source: ['/// Validate the encoded bytes.', '@ intrinsic(utf8_valid)',
         'is_utf8(s str) bool: s.len==0', '', '/// A check result.',
@@ -58,7 +60,7 @@ test('the library index preserves module notes and links to the defining source'
   fs.writeFileSync(qq, script, {mode:0o755})
 
   const html = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-  const {body} = library(root, qq, 'https://example.test/source', html)
+  const {body,moduleSizes} = library(root, qq, 'https://example.test/source', html)
   const entry = name => (body.split('<div id="unicode.' + name + '">')[1] || '').split('</div>', 1)[0]
   assert.match(body, /<p>Unicode scalar operations\.<\/p><p>Read and check a value\.<\/p><ul>/)
   assert.match(body, /<li><code>next<\/code> reads a scalar\.\s+It advances by one value\.<\/li>/)
@@ -74,6 +76,43 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(body, /id="str\.is_utf8".*?\/std\/str\.qq#L2">source<\/a><\/dt><dd>Validate the encoded bytes\.<\/dd>/)
   assert.match(body, /id="str\.Result".*?\/std\/str\.qq#L6">source<\/a><\/dt><dd>A check result\.<\/dd>/)
   assert.match(body, /id="str\.Response".*?\/std\/str\.qq#L10">source<\/a><\/dt><dd>A response\.<\/dd>/)
+
+  const {docs} = require('../src/markdown.cjs')
+  for (const file of ['SPEC.md','CONTRIBUTING.md','examples/README.md','editors/vscode/README.md',
+    'llms.txt','ai.txt','skills/qq/SKILL.md']) {
+    fs.mkdirSync(path.dirname(path.join(root,file)), {recursive:true})
+    fs.writeFileSync(path.join(root,file), '# Guide\n')
+  }
+  const render = sizes => docs(root,{},'https://example.test/',()=>{},false,sizes).find(p=>p.slug==='stability').body
+  const tiers = (rows, keywords=[]) => {
+    const note = 'These tiers describe API stability, not implementation-audit completion. Passing an implementation audit does not freeze an API. Files whose names start with `_` are internal.'
+    const table = [note, '', '| Tier | Modules | Verification baseline |', '| --- | --- | --- |', ...rows]
+    fs.writeFileSync(path.join(root,'STABILITY.md'), [...table, '', ...keywords].join('\r\n'))
+    return render(moduleSizes)
+  }
+  const publicRow = '| `Evolving` | `str`, `runes`, `unicode` | Tests |'
+  const helperRow = '| `Internal` | `tables` | Package helpers with no public declarations. Check a file with `qq sigs --pub --no-deps std/tables.qq`. |'
+  const oldRow = '| `Evolving` | `str`, `tables`, `runes`, `unicode` | Tests |'
+  const old = tiers([oldRow])
+  // Standalone Markdown rendering has no compiler inventory.
+  const plain = render()
+  assert.match(plain, /<code>str<\/code>, <code>tables<\/code>, <code>runes<\/code>/)
+  assert.doesNotMatch(plain, /library\.html#|<code>Internal<\/code>|files with no public declarations/)
+  assert.match(old, /files with no public declarations/)
+  assert.match(old, /<a href="library.html#runes"><code>runes<\/code><\/a>/)
+  assert.match(old, /<code>Internal<\/code>[\s\S]*<td data-label="Modules"><code>tables<\/code><\/td>/)
+  assert.equal(tiers([publicRow,helperRow]), old)
+  assert.throws(() => tiers([oldRow,helperRow]), /Internal helper.*tables/)
+  assert.throws(() => tiers([publicRow]), /Missing modules.*tables/)
+  assert.throws(() => tiers([publicRow,publicRow]), /repeated module.*str/)
+  const words = tiers([oldRow], [
+    '- **Reserved keywords (31 total, exact parity across `selfhost/src/lex.qq` and `src/lexer/token.rs`):** `as`, `break`, `catch`, `const`, `continue`, `defer`, `elif`, `else`, `enum`, `extern`, `fail`, `false`, `fn`, `for`, `if`, `iface`, `import`, `in`, `match`, `mut`, `none`, `packed`, `pub`, `return`, `struct`, `test`, `true`, `trust`, `type`, `uses`, `while`. Reserved keywords cannot be used as identifiers.',
+    '- **Contextual keywords (usable as normal identifiers outside their syntactic positions):**'
+  ])
+  const [reserved,contextual] = words.slice(old.length).split('Contextual keywords')
+  assert.equal(reserved.match(/<code>/g).length, 30)
+  assert.doesNotMatch(reserved, /packed/)
+  assert.match(contextual, /<code>packed<\/code> is a keyword just before <code>struct<\/code>/)
 
   const target = path.join(std, 'str.qq')
   const changed = [...files['str.qq'].source]
