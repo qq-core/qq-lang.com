@@ -149,6 +149,29 @@ async function inspectExerciseHistory(page,route,topic) {
   assert.deepEqual(await open(),['vendor-drift'],'Forward restores the package question')
 }
 
+async function inspectScrolling(page,article) {
+  const question = article.locator('details.exercise').first()
+  const summary = question.locator('summary')
+  const example = question.locator('pre').first()
+  const copy = question.locator('.clip button').first()
+  const focused = locator=>locator.evaluate(node=>node===document.activeElement)
+  await summary.focus()
+  await page.keyboard.press('Tab')
+  assert(await focused(copy),'Tab skips examples that fit and reaches Copy')
+  const spacing = await page.addStyleTag({content:'.exercise pre{letter-spacing:2em}'})
+  await summary.focus()
+  await page.keyboard.press('Tab')
+  assert(await focused(example),'Tab reaches a line that needs scrolling after a change in text spacing')
+  await page.keyboard.press('ArrowRight')
+  await page.waitForFunction(()=>document.activeElement.scrollLeft>0)
+  await spacing.evaluate(style=>style.remove())
+  assert(await focused(example),'Keep focus when the example fits again')
+  await page.keyboard.press('Tab')
+  assert(await focused(copy),'Tab continues from the resized example')
+  await page.keyboard.press('Shift+Tab')
+  assert(await focused(summary),'Shift+Tab skips the example once it fits again')
+}
+
 async function inspectExamples(article) {
   for (const question of await article.locator('.folds details').all()) {
     if (!await question.evaluate(d=>d.open)) await question.locator('summary').press('Enter')
@@ -301,6 +324,7 @@ async function inspect(browser,origin) {
       }
     }
     await inspectExamples(article)
+    await inspectScrolling(page,article)
     const cells = article.getByRole('table').getByRole('rowheader')
     assert(await cells.count()>0)
     const fits = await article.evaluate(body=>document.documentElement.scrollWidth<=innerWidth &&
