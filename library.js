@@ -19,7 +19,7 @@ function sourceQuery(text) {
     return {q:text,matches:node=>rows.has(node)}
   }
   // qq find reports the public name. Re-exports and other editions can have different source lines.
-  const head = signature.replace(/^(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/,'')
+  const head = signature.replace(/^(?:@zero_valid )?(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/,'')
   // Fields live in their type's declaration. Methods have their own entries.
   const field = /^(\w+)\.\w+:?\s/.exec(head)
   const name = field ? field[1] : /^\w+(?:\.\w+)?/.exec(head)?.[0]
