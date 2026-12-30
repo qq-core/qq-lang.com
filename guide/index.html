@@ -218,7 +218,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>Suppose you want to print a passenger’s name. Borrow a view of the bytes. You don’t need to copy them or write lifetime annotations. You can return the view only if qq can tell the bytes will stay alive. If you made the buffer inside the function, <a href="guide/#returned-view">return the buffer</a> instead.</p>
 <p>qq frees the buffers you still own when you leave a scope. To <a href="guide/#sent-view">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. For <a href="library/#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
 </aside>
-<p>Save each example in turn as <code>app.qq</code> and run <code>qq run -t interp app.qq</code>.</p>
+<p>Save each example in turn as <code>app.qq</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a><a href="guide/#wake-a-poller">Wake a poller</a></nav>
 <h3 id="views-and-borrowing">Views and borrowing</h3>
 <p><code>buf</code> owns the bytes in <code>Cocoa</code>. In <code>view str=buf</code>, the type <code>str</code> tells qq to borrow those bytes without copying them.</p>
@@ -231,7 +231,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  buf.<span class="fn">push</span>(<span class="str">"!"</span>)
  <span class="fn">puts</span>(buf)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 9. Read a name before you change it</figcaption></figure>
+<figcaption>Listing 9. Read a name before you change it<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety/">ferry booking example</a> in your browser.</p>
 <p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check app.qq</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 <div class="folds"><details id="live-view"><summary>What if you change the buffer first?</summary>
@@ -288,8 +288,8 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
  <span class="fn">show</span>(name)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 10. Hand the buffer to the printer</figcaption></figure>
-<p>Save this as <code>app.qq</code> and run <code>qq run -t interp app.qq</code>. It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
+<figcaption>Listing 10. Hand the buffer to the printer<br><code>qq run -t interp app.qq</code></figcaption></figure>
+<p>It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
 <div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <code>alloc</code>?</span></summary>
 <p>In <a href="guide/#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save <code>app.qq</code> and preview a fix.</p>
 <div class="clip"><pre tabindex="0"><code>qq check --fix --dry-run app.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
@@ -328,7 +328,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">paint</span>(cells[..i],cells[i..])
  <span class="fn">print_u</span>(cells[<span class="num">0</span>]+cells[<span class="num">1</span>])</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 11. Write to adjacent slices of one array</figcaption></figure>
+<figcaption>Listing 11. Write to adjacent slices of one array<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <figure class="slice-split">
 <svg viewBox="0 0 264 100" role="img" aria-labelledby="slice-title slice-desc">
   <title id="slice-title">Split an array of two cells</title>
@@ -380,8 +380,8 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  <span class="fn">log</span>(<span class="num">42</span>)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 12. Follow an effect through a call</figcaption></figure>
-<p>Save this as <code>app.qq</code> and run <code>qq run -t interp app.qq</code>. You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
+<figcaption>Listing 12. Follow an effect through a call<br><code>qq run -t interp app.qq</code></figcaption></figure>
+<p>You see <code>42</code>. Calling <code>log</code> brings its <code>io</code> effect into <code>main</code>.</p>
 <p>Remove <code>uses io</code> from the first line. Save the file and run <code>qq check app.qq</code>. You get <code>E105</code> because <code>log</code> is public.</p>
 <p>Now put <code>pkg</code> before <code>log</code> on that line. Run <code>qq run -t interp app.qq</code>. You see <code>42</code> again. qq infers effects for <a href="guide/#modules"><code>pkg</code> and file-private functions</a>.</p>
 <div class="folds"><details id="missing-effect"><summary>Can you leave uses io off main?</summary>
@@ -402,7 +402,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>Save the fix and run <code>qq run -t interp app.qq</code>.</p></details></div>
 <p>Each <a href="guide/#disjoint-writes">slice</a> carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="guide/#calling-c">call C</a>. See the <a href="reference/#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 <h3 id="concurrency-and-send-sync">Concurrency and Send/Sync</h3>
-<p>Let’s give the name to a worker and get its length back. Run this example with the installed compiler. The browser playground is single-threaded.</p>
+<p>Let’s give the name to a worker and get its length back. Use the installed compiler for both worker examples. The browser playground is single-threaded.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uint</span>:
  name.<span class="fn">as_str</span>().len
 
@@ -411,7 +411,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  worker=par.<span class="fn">go</span>(length,name)?
  <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 13. Move a name to a worker and wait for its length</figcaption></figure>
+<figcaption>Listing 13. Move a name to a worker and wait for its length<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>Follow the values in both directions. <a href="library/#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
 <p>Starting and joining the worker both need <code>sync</code>. If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
 <p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <code>5</code>, the number of bytes in <code>Cocoa</code>. Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
@@ -473,7 +473,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
  <span class="fn">print_u</span>(p.<span class="fn">wait</span>(<span class="num">0</span>)?)
  <span class="kw">if</span> ok&amp;&amp;p.<span class="fn">woken</span>(): <span class="fn">puts</span>(<span class="str">"wake"</span>)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 14. Send a wake request before the wait</figcaption></figure>
+<figcaption>Listing 14. Send a wake request before the wait<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>You see <code>0</code>, then <code>wake</code>. <code>join()</code> waits for the worker to finish. Then <a href="library/#net.Poller.wait"><code>wait(0)</code></a> checks once without blocking. You registered no sockets, so the count is zero. The poller remembers the worker’s <a href="library/#net.PollWaker.wake">wake request</a>.</p>
 <p>Move <code>print_u(p.wait(0)?)</code> above the line that starts the worker. Now you see only <code>0</code>. The request came after the wait. Even after <code>join()</code>, <a href="library/#net.Poller.woken"><code>woken()</code></a> still describes that first wait.</p>
 <p>Keep that line and add a copy just before <code>if</code>. You see <code>0</code>, <code>0</code>, then <code>wake</code>. The second wait picked up the request.</p>
