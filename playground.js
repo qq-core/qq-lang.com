@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62958a988fe5","worker.js":"run-worker.js?v=941d9489f51f","reader.wasm":"reader.wasm?v=de628bae1a79","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=248c80760d76"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62958a988fe5","worker.js":"run-worker.js?v=941d9489f51f","reader.wasm":"reader.wasm?v=de628bae1a79","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=9532d95c69a9"}
 const columnSection="qq.character-columns"
 function decodeBytes(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s)
@@ -227,20 +227,32 @@ function draftText(value, limit, fallback) {
   return typeof value === 'string' && value.length <= limit ? value.replace(/\r\n?/g,'\n') : fallback
 }
 
-// Keyboard focus can leave a control under the sticky header or clip its outline.
-function revealPlayControl({target}) {
-  if (!target.matches(':is(.samples,.pad) :focus-visible') || target.matches(':active')) return
-  const nav = document.querySelector('.nav')
-  const top = !expanded() && getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height : 0
-  target.style.scrollMarginTop = Math.ceil(top)+7+'px'
-  target.scrollIntoView({block:'nearest',inline:'nearest'})
+// Convert the compiler's byte or character column to a UTF-16 textarea offset.
+function sourceOffset(text,row,col,byteColumns = true) {
+  const lines = text.split('\n')
+  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
+  let remaining = col-1
+  for (const ch of lines[row-1] || '') {
+    const cp = ch.codePointAt(0)
+    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
+    if (remaining < width) break
+    remaining -= width
+    offset += ch.length
+  }
+  return offset
 }
 
 // Read the painted text positions so tabs and fallback glyphs keep their widths.
-function revealSourceRange(start, end) {
-  const text = document.createTreeWalker(syntax, NodeFilter.SHOW_TEXT)
+function selectDiagnostic(source,syntax,row,col,byteColumns,line) {
+  const start = sourceOffset(source.value,row,col,byteColumns)
+  const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
+  const end = start + word.length
+  source.setSelectionRange(start,end)
+  // Project files paint a span per line without the newlines between them.
+  const text = document.createTreeWalker(line || syntax, NodeFilter.SHOW_TEXT)
   const range = document.createRange()
-  let offset = 0, found = false
+  let offset = line ? source.value.lastIndexOf('\n',start-1)+1 : 0
+  let found = false
   for (let node = text.nextNode(); node; node = text.nextNode()) {
     const next = offset + node.length
     if (!found && start < next) {
@@ -261,43 +273,41 @@ function revealSourceRange(start, end) {
   }
 }
 
-// Convert the compiler's byte or character column to a UTF-16 textarea offset.
-function sourceOffset(text,row,col,byteColumns = true) {
-  const lines = text.split('\n')
-  let offset = lines.slice(0,row-1).reduce((n,line) => n + line.length + 1, 0)
-  let remaining = col-1
-  for (const ch of lines[row-1] || '') {
-    const cp = ch.codePointAt(0)
-    const width = !byteColumns || cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4
-    if (remaining < width) break
-    remaining -= width
-    offset += ch.length
-  }
-  return offset
-}
-
-function diagnosticOutput(value,byteColumns) {
+// Only locations in editable files can open an editor.
+function diagnosticLinks(value,files,visit,preview) {
   const text = document.createDocumentFragment()
   let end = 0
-  for (const location of value.matchAll(/^(main\.qq:(\d+):(\d+)):/gm)) {
-    const [, label, row, col] = location
+  for (const location of value.matchAll(/^((\w+\.qq):(\d+):(\d+)):/gm)) {
+    const [, label, name, row, col] = location
+    if (!files.includes(name)) continue
+    if (!end) preview?.(name,row)
     const link = document.createElement('button')
     link.textContent = label
     link.title = 'Go to this position in the qq source'
-    link.onclick = () => {
-      const start = sourceOffset(source.value,row,col,byteColumns)
-      const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
-      source.focus()
-      source.setSelectionRange(start, start + word.length)
-      source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
-      revealSourceRange(start,start+word.length)
-      scrollSource()
-    }
+    link.onclick = () => visit(name,row,col)
     text.append(value.slice(end,location.index),link)
     end = location.index + label.length
   }
   text.append(value.slice(end))
   return text
+}
+
+// Keyboard focus can leave a control under the sticky header or clip its outline.
+function revealPlayControl({target}) {
+  if (!target.matches(':is(.samples,.pad) :focus-visible') || target.matches(':active')) return
+  const nav = document.querySelector('.nav')
+  const top = !expanded() && getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height : 0
+  target.style.scrollMarginTop = Math.ceil(top)+7+'px'
+  target.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+
+function diagnosticOutput(value,byteColumns) {
+  return diagnosticLinks(value,['main.qq'],(_,row,col) => {
+    source.focus()
+    selectDiagnostic(source,syntax,row,col,byteColumns)
+    source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
+    scrollSource()
+  })
 }
 
 // Ranges use the text node offsets after the syntax colours have been painted.
