@@ -19,7 +19,7 @@ const native = process.platform==='linux' && process.arch==='x64' && spawnSync('
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5',wake:'0\nwake'}
 const repairOutputs = {
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17','external-call':'17',
-  'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
+  'inferred-owner':outputs.borrowing,'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency,
   'worker-result':'Cocoa'
 }
@@ -198,6 +198,11 @@ try {
   }
   put('sample.qq',sample)
   for (const [name,source] of Object.entries(samples)) expectOutput(name,exampleFile,source,outputs[name])
+  expectChallenge('inferred-owner',{
+    source:samples.borrowing.replace('view str=buf','view=buf'),
+    error:"error[E123]: use of moved owning value 'buf'",
+    repair:samples.borrowing.replace('view str=buf','view=buf.as_str()')
+  })
   expectOutput('worker byte count',exampleFile,samples.concurrency.replace('Cocoa','Zoë Green'),'10')
   const wait = ' print_u(p.wait(0)?)\n'
   const late = samples.wake.replace(wait,'').replace(' job=',wait+' job=')

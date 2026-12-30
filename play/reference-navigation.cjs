@@ -86,6 +86,10 @@ async function backToChapters(browser, origin) {
     const guide = origin+'/guide/'
     const link = '.chapters a[href$="reference/"]'
     await page.goto(guide)
+    const first = '.contents a[href$="#write-and-test-a-program"]'
+    await page.locator('.contents summary').press('Enter')
+    await page.locator(first).press('Enter')
+    await page.waitForURL(guide+'#write-and-test-a-program')
     await page.locator('.chapters summary').press('Enter')
     await page.locator(link).focus()
     await visibleLink(page,link)
@@ -94,7 +98,22 @@ async function backToChapters(browser, origin) {
     // Browse docs has its own scroll position. The same offset can hide the link in landscape.
     await page.setViewportSize({width:560,height:375})
     await page.goBack()
+    await page.waitForURL(guide+'#write-and-test-a-program')
+    await visibleLink(page,link)
+    // Return to the menu that was open on each entry, even after a new document loads.
+    await page.goBack()
     await page.waitForURL(guide)
+    await visibleLink(page,first)
+    await page.goForward()
+    await visibleLink(page,link)
+    // A tablet can show both indexes. On a phone, return to the one the reader followed.
+    await page.setViewportSize({width:820,height:480})
+    await page.goto(guide)
+    await page.locator('.contents summary').press('Enter')
+    await page.locator(link).press('Enter')
+    await page.waitForURL(origin+'/reference/')
+    await page.setViewportSize({width:560,height:480})
+    await page.goBack()
     await visibleLink(page,link)
   } finally { await page.close() }
 }
@@ -115,6 +134,16 @@ async function backToIndex(browser, reference) {
     await visibleLink(page,last)
     await page.goForward()
     await visibleLink(page,'#compilers--targets:target')
+    await page.locator('article a[href$="#counter"]').press('Enter')
+    await page.locator('#counter:target').waitFor()
+    await delayIndexes(page)
+    await page.goBack()
+    await page.waitForURL(reference+'#compilers--targets')
+    assert(await index.evaluate(node=>node.open),'Back lost the open contents list before the script arrived')
+    await page.addScriptTag({url:new URL('/docs.js',reference).href})
+    await page.goBack()
+    await page.waitForURL(reference)
+    await visibleLink(page,last)
   } finally { await page.close() }
 }
 
@@ -130,7 +159,9 @@ async function earlyMenu(browser,origin) {
     await page.goto(origin+'/reference/')
     const title = page.getByRole('heading',{level:1})
     assert((await title.boundingBox()).y<720,'The menus pushed the article off screen')
+    await page.locator('.contents summary').press('Enter')
     await page.locator('.chapters summary').press('Enter')
+    assert.equal(await page.locator('.rail[open]').count(),1,'Switching menus left both open')
     await page.keyboard.press('Tab')
     await visibleLink(page,'.chapters a:focus')
     await page.addScriptTag({url:origin+'/docs.js'})

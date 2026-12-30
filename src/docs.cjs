@@ -45,7 +45,18 @@ function navigation(slug,body) {
   })
   const browse = rail('chapters','Browse docs',groups.join(''),true)
   const contents = wide.has(slug) ? '' : rail('contents','On this page',pageIndex(slug,body))
-  return `<div class="rails">${browse}${contents}</div>`
+  // Restore the menu before the browser lays out the article or restores the scroll position.
+  return `<div class="rails">${browse}${contents}</div>
+<script>
+  {
+    const state = history.state
+    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
+    for (const rail of document.querySelectorAll('.rail')) {
+      rail.name = 'docs'
+      if (rail.classList.contains(menu)) rail.open = true
+    }
+  }
+</script>`
 }
 
 function render(pages, options) {

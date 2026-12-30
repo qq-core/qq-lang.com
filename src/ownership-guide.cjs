@@ -168,9 +168,10 @@ function ownershipGuide({listing,exercise}) {
 <p>Save each example in turn as <code>${exampleFile}</code> and run <code>qq run -t interp ${exampleFile}</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics">${links}</nav>
 ${title(0)}
-<p>The buffer owns the bytes in <code>Cocoa</code>. The line <code>view str=buf</code> lets you read those bytes without copying them.</p>
+<p><code>buf</code> owns the bytes in <code>Cocoa</code>. In <code>view str=buf</code>, the type <code>str</code> tells qq to borrow those bytes without copying them.</p>
 ${listing(samples.borrowing,'Read a name before you change it')}
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety.html">ferry booking example</a> in your browser.</p>
+<p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check ${exampleFile}</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 ${tryChange('live-view')}
 <p>The <a href="#read-a-log">log parser</a> returns a key borrowed from its input. qq can trace the key back to bytes the caller still owns. If your function builds its own buffer, return that buffer so the caller can keep it alive.</p>
 ${tryChange('returned-view')}
