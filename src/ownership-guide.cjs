@@ -36,7 +36,7 @@ main() uses io:
  seat=Seat{42}
  log(&seat)`,
   concurrency: `pkg length(name str.Buf) uint:
- name.as_str().len
+ name.len
 
 main() uses alloc io sync:
  name=str.buf_from("Cocoa")
@@ -102,7 +102,7 @@ const changes = {
     question:'Can you still print the name in main?',
     source:movedBuffer,
     error:"error[E123]: use of moved owning value 'name'",
-    why:'The call handed the buffer to <code>show</code>. Change the parameter to <code>str</code> to lend the bytes. Now <code>main</code> still owns the buffer and you see <code>Cocoa</code> twice.',
+    why:'Change the parameter to <code>str</code> so <code>show</code> borrows the bytes. Now <code>main</code> prints the name a second time and frees the buffer. You can drop <code>alloc</code> from <code>show</code>.',
     repair:movedBuffer.replace('show(s str.Buf) uses alloc io:', 'show(s str) uses io:')
   },
   'overlapping-slices': {
@@ -128,10 +128,10 @@ const changes = {
   },
   'sent-view': {
     question:'Can you send a view and join immediately?',
-    source:samples.concurrency.replace('length(name str.Buf) uint:\n name.as_str().len','length(name str) uint:\n name.len')
+    source:samples.concurrency.replace('name str.Buf','name str')
       .replace(' worker=par.go(length,name)', ' view str=name\n worker=par.go(length,view)'),
     error:"error[E134]: 'par.go' requires a Send type argument, got 'str'",
-    why:'The view still refers to the buffer in <code>main</code>, even if you join the worker straight away. Give <code>length</code> a <code>str.Buf</code> parameter and pass the buffer to <code>par.go</code>. The worker then owns it.',
+    why:'Even if you join right away, <code>view</code> borrows the bytes from <code>main</code>. Move the buffer to the worker. Change the parameter to <code>str.Buf</code>, remove <code>view str=name</code> and pass <code>name</code> to <code>par.go</code>.',
     repair:samples.concurrency
   },
   'worker-result': {
@@ -241,6 +241,7 @@ ${program(samples.concurrency,'Move a name to a worker and wait for its length')
 <p>Follow the values in both directions. <a href="library.html#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
 <p>Starting and joining the worker both need <code>sync</code>. If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
 <p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <code>5</code>, the number of bytes in <code>Cocoa</code>. Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
+<p>Does <code>main</code> get the name back? Add <code>puts(name)</code> after <code>print_u(worker.join())</code> and run <code>qq check ${exampleFile}</code>. You get <code>E123</code>. The buffer moved at <code>par.go</code>. Only the byte count came back. Remove the extra line.</p>
 ${tryChange('sent-view')}
 ${tryChange('worker-result')}
 ${table('Rules for sharing work','What you want to do','What the worker needs',[

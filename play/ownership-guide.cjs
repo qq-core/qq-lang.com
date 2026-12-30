@@ -78,11 +78,14 @@ function expectPacket() {
   success(['check','--warn-leaks','--dead','frame.qq'])
   success(['test','-t','interp','--strict-borrows','frame.qq'])
 }
-function expectChallenge(name,{file=exampleFile,source,error,repair,target}) {
+function expectError(name,file,source,error) {
   const check = call(['check',put(file,source)])
   assert.equal(check.status,1,check.stderr)
   assert(check.stderr.split(/\r?\n/).some(line=>line.endsWith(': '+error)),check.stderr)
   console.log(name+' rejected with '+error)
+}
+function expectChallenge(name,{file=exampleFile,source,error,repair,target}) {
+  expectError(name,file,source,error)
   expectOutput(name+'-repair',file,repair,repairOutputs[name],target)
 }
 function expectVendorRefresh(root,app,locked) {
@@ -249,7 +252,9 @@ try {
     const guarded=split.replace('\n paint(','\n if i>0 && i<cells.len:\n  paint(')
     expectOutput('split at '+i,exampleFile,guarded,sum)
   }
-  expectOutput('worker byte count',exampleFile,samples.concurrency.replace('Cocoa','Zoë Green'),'10')
+  const worker = samples.concurrency.replace('Cocoa','Zoë Green')
+  expectOutput('worker byte count',exampleFile,worker,'10')
+  expectError('name after join',exampleFile,worker+'\n puts(name)',changes['moved-buffer'].error)
   const both = samples.wake.replace(' job=',' print_u(p.wait(0)?)\n job=')
   expectOutput('wake on the next wait',exampleFile,both,'0\n0\nwake')
   const early = both.replace(' print_u(p.wait(1000)?)\n','')

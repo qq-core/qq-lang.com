@@ -73,9 +73,12 @@ async function inspectTaskSearch(page,route) {
   await help.waitFor()
   assert.equal(await filter.inputValue(),query)
   await inspectBuiltins(page,filter,help)
-  // A qq doc signature has no module. Match the whole name, even when two modules define it.
+  // qq std and qq doc omit the module. Two modules can define the same name.
   for (const [text,expected] of [
     ['std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}',['vec.Vec']],
+    ['Reader.take(n) const []byte!short:163',['bytes.Reader.take']],
+    ['struct Vec<T> {len, cap}:12  /// Generic dynamic array with bounds-checked access and deterministic element drops.',['vec.Vec']],
+    ['open file:12',[]],
     ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',['bufio.Reader.read_line']],
     ['Signature: Vec<T>.push(val T) uses alloc [trust]',['vec.Vec.push']],
     ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']]
