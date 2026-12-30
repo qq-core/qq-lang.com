@@ -43,14 +43,27 @@ async function check(page,url) {
   })
   page.on('worker',()=>progress.push('worker started'))
   page.on('frameattached',()=>progress.push('frame attached'))
+  // A restored draft deliberately hides errors from the original game.
+  await page.addInitScript(() => {
+    if (self!==top) return
+    window.previewSteps = []
+    addEventListener('message',event=>{
+      if (!event.data?.game || !event.source) return
+      const frame = document.querySelector('qq-game')?.shadowRoot?.querySelector('iframe')
+      if (event.source!==frame?.contentWindow) return
+      const {game,error} = event.data
+      previewSteps.push(Math.round(performance.now())+' ms '+game+(error?' '+error:''))
+    })
+  })
   await page.reload()
   await checkDraft('Reload')
   try {
     await game.locator('#workbench[aria-busy=false]').waitFor()
     assert(await game.locator('iframe:not(.pending)').isVisible(),'Expected a visible game frame')
   } catch (cause) {
+    const steps = await page.evaluate(()=>window.previewSteps || []).catch(()=>[])
     const notes = await game.locator('#status:visible, #boot:visible, #diagnostic:visible').allInnerTexts().catch(()=>[])
-    throw new Error([url,'No game preview after reload',...progress,...notes,...errors].join(' · '),{cause})
+    throw new Error([url,'No game preview after reload',...progress,...steps,...notes,...errors].join(' · '),{cause})
   }
   assert.equal(await game.locator('#status').getAttribute('data-state'),'edit')
   assert(await game.locator('#error').isHidden(),'A recovered draft was compiled without Rebuild')
