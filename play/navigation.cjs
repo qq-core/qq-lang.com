@@ -356,9 +356,9 @@ module.exports = async (browser, origin) => {
       await editor.goto(url)
       await editor.evaluate(()=>{window.editorNavigationProbe=true})
       const picker = editor.locator('[data-picker="style"]')
-      async function samePage(fragment) {
-        assert.equal(editor.url(),url+fragment)
-        assert.equal(await picker.locator('[aria-pressed="true"]').getAttribute('data-show'),'Go')
+      async function samePage(fragment,style='Go') {
+        assert.equal(editor.url(),base+'?style='+style+fragment)
+        assert.equal(await picker.locator('[aria-pressed="true"]').getAttribute('data-show'),style)
         assert.equal(await editor.evaluate(()=>window.editorNavigationProbe),true)
       }
       const reading = '#read-beside-the-source', grammar = '#tree-sitter'
@@ -377,6 +377,14 @@ module.exports = async (browser, origin) => {
       await samePage(reading)
       await editor.goForward()
       await samePage(grammar)
+      await picker.locator('[data-show=Python]').click()
+      await samePage(grammar,'Python')
+      await editor.goBack()
+      await samePage(reading)
+      assert.equal(await inline.evaluate(a=>a.search),'?style=Go')
+      await editor.goForward()
+      await samePage(grammar,'Python')
+      assert.equal(await contents.evaluate(a=>a.search),'?style=Python')
     } finally { await editor.close() }
   }
   console.log('SITE_EDITOR_SECTION_OK contents and inline links preserve the reading style and document')

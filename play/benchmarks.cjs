@@ -28,6 +28,13 @@ module.exports = async function benchmarks(page, origin, output) {
   }
   await page.locator('.sample-text a:visible').click()
   await page.waitForSelector('#reports .program-source [data-panel=Python]')
+  await page.goBack()
+  assert(await page.locator('#benchmarks [data-panel=Python] [role=table]').isVisible())
+  await page.goForward()
+  await page.waitForSelector('#reports .program-source [data-panel=Python]')
+  await page.click('#reports [data-show=Go]')
+  assert.equal(new URL(page.url()).searchParams.get('versus'),'Python')
+  assert.deepEqual(await page.locator('.program-source [aria-pressed=true]').allTextContents(),['Go','Python','Python'])
   assert.equal(await page.locator('#method a[href*="/tree/"]').getAttribute('href'),
     'https://github.com/qq-core/qq/tree/'+snapshot.compiler_revision)
   const command = (await page.locator('#method pre code').textContent()).split('\n').at(-1)

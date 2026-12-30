@@ -53,18 +53,36 @@
       if (e.key === 'Escape' && links.classList.contains('open')) { toggle(false); menu.focus() }
     })
     const query=new URLSearchParams(location.search)
-    for (const picker of document.querySelectorAll('[data-picker]')) {
+    const pickers=[...document.querySelectorAll('[data-picker]')]
+    const fragments=[]
+    function updateLinks() {
+      for (const link of fragments) link.search=location.search
+    }
+    for (const picker of pickers) {
+      const key=picker.dataset.picker
+      // The benchmark listings share an initial language but switch independently.
+      const unique=pickers.filter(p=>p.dataset.picker===key).length===1
       const owned = attr => [...picker.querySelectorAll('['+attr+']')].filter(el=>el.closest('[data-picker]')===picker)
       const buttons=owned('data-show'), panels=owned('data-panel')
-      function select(button) {
+      function select(value,save=false) {
+        const button=buttons.find(b=>b.dataset.show===value) || buttons[0]
         for (const other of buttons) other.setAttribute('aria-pressed',other===button)
         for (const panel of panels) panel.hidden=panel.dataset.panel!==button.dataset.show
+        if (!save || !unique) return
+        const url=new URL(location.href)
+        if (url.searchParams.get(key)===value) return
+        url.searchParams.set(key,value)
+        try { history.replaceState(history.state,'',url) } catch { return }
+        updateLinks()
       }
-      for (const button of buttons) button.onclick=()=>select(button)
+      for (const button of buttons) button.onclick=()=>select(button.dataset.show,true)
       // Keep a listing the reader has already reached with the keyboard.
       const focus=panels.find(panel=>panel.contains(document.activeElement))
-      const initial=focus?.dataset.panel || query.get(picker.dataset.picker)
-      select(buttons.find(b=>b.dataset.show===initial) || buttons[0])
+      select(focus?.dataset.panel || query.get(key),!!focus)
+      if (unique) addEventListener('popstate',()=>{
+        select(new URLSearchParams(location.search).get(key))
+        updateLinks()
+      })
       picker.classList.add('picker-ready')
     }
     function offerCopy(button, read, message) {
@@ -80,14 +98,15 @@
     offerCopy(document.getElementById('copy-ferry'), () => document.getElementById('printer').textContent, 'Code copied')
     const indexPage = document.querySelector('base[href]') && location.pathname.endsWith('/index.html')
     const pagePath = indexPage ? location.pathname.slice(0,-'index.html'.length) : location.pathname
-    if (location.search || indexPage) {
+    if (location.search || indexPage || pickers.length) {
       // Keep fragment links resolved through <base> on the current document.
       for (const link of document.querySelectorAll('a[href*="#"]')) {
         if (link.origin!==location.origin || link.search) continue
         if (link.pathname!==location.pathname && link.pathname!==pagePath) continue
         if (indexPage) link.pathname=location.pathname
-        if (location.search) link.search=location.search
+        fragments.push(link)
       }
+      if (location.search) updateLinks()
     }
     if (query.has('versus')) {
       const target=document.getElementById(location.hash.slice(1))
