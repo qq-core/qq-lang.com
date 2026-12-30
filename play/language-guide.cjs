@@ -243,7 +243,23 @@ async function inspect(browser,origin) {
   } finally { await page.close() }
 }
 
-async function inspectLibraryFallback(browser,origin) {
+async function inspectComparisons(page,origin) {
+  async function check(selector,names) {
+    const group = page.locator(selector)
+    assert.equal(await group.locator('[data-show]:visible').count(),0)
+    assert.deepEqual(await group.locator('.panel-name:visible').allTextContents(),names)
+    assert.equal(await group.locator('[data-panel] :is(table,pre):visible').count(),names.length)
+  }
+  await page.goto(origin+'/benchmarks/')
+  await check('#size',['Run time','Source tokens','Peak memory'])
+  await page.locator('#reports > summary').press('Enter')
+  await page.locator('#reports .program-source > summary').press('Enter')
+  await check('#reports .side-by-side',['Rust','Go','Python'])
+  await page.goto(origin+'/editor/')
+  await check('.paired',['Python','JavaScript','Go'])
+}
+
+async function inspectFallbacks(browser,origin) {
   for (const enabled of [false,true]) {
     const page = await browser.newPage({javaScriptEnabled:enabled})
     try {
@@ -258,6 +274,8 @@ async function inspectLibraryFallback(browser,origin) {
       assert(await help.getByText('qq find "read line"',{exact:true}).isVisible())
       await page.locator('#bufio > summary').press('Enter')
       assert(await page.locator('[id="bufio.Reader.read_line"]').isVisible())
+      if (enabled) await page.route(/\/site\.js\b/,route=>route.abort())
+      await inspectComparisons(page,origin)
     } finally { await page.close() }
   }
 }
@@ -300,7 +318,7 @@ async function main() {
     const origin = 'http://127.0.0.1:'+server.address().port
     await inspect(browser,origin)
     await inspect(browser,null)
-    await inspectLibraryFallback(browser,origin)
+    await inspectFallbacks(browser,origin)
     await inspectTitleLinks(browser,origin)
   } finally {
     await browser.close()

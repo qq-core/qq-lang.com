@@ -106,13 +106,13 @@ const metrics = [
 
 function overview() {
   const links = comparisons.map(key=>`<a href="#${key}">${names[key]}</a>`)
-  return metrics.map(([label,unit,value,format,note=''],i)=>{
+  return metrics.map(([label,unit,value,format,note=''])=>{
     const maximum = comparisons.map(key=>Math.max(...readings[key].map(value)))
     const rows = languages.map(lang=>row(lang,comparisons.map((key,j)=>{
       const n = value(tasks[key].programs[lang])
       return `<span style="--w:${(100*n/maximum[j]).toFixed(2)}%">${format(n)}</span>`
     })))
-    return `<div data-panel="${label}"${i?' hidden':''}>
+    return `<div data-panel="${label}"><div class="panel-name">${label}</div>
       ${table([unit,...links],rows,label+' by program. Lower is better.')}
       <p>${note}Lower is better</p></div>`
   }).join('')
@@ -186,8 +186,8 @@ function source(key,update,html,repo) {
     return `<p class="file-size">${count(p.lines)} lines · ${count(p.o200k)} tokens as shown${formatted}</p><pre tabindex="0"><code>${code}</code></pre>`
   }
   const others = languages.slice(1)
-  const blocks = others.map((lang,i)=>
-    `<div data-panel="${lang}"${i?' hidden':''}>${file(lang)}</div>`).join('')
+  const blocks = others.map(lang=>
+    `<div data-panel="${lang}"><div class="panel-name code-name">${lang}</div>${file(lang)}</div>`).join('')
   const current = update ? `<p><a href="${repo}/blob/${html(update.revision)}/${update.file}">See the current qq version</a></p>` : ''
   return `<details class="program-source"><summary>Compare source code</summary>
     ${current}

@@ -93,6 +93,11 @@
 .docs article .folds details:first-child{border-top:var(--rule1)}
 .docs .folds{margin-top:12px}
 .docs .folds small{font-weight:400;font-size:13px;color:var(--soft)}
+/* Without the script each table and listing has its own label. */
+:root:not(.pickers) .docs [data-picker] .styles,.pickers .docs .panel-name{display:none}
+:root:not(.pickers) .docs [data-panel]{grid-area:auto}
+.pickers .docs [data-picker]:not(.picker-ready) :is(.styles,[data-panel]~[data-panel]){visibility:hidden}
+.docs .scores .panel-name{margin-block:16px 6px;font-size:16px;font-weight:600}
 .docs input[type=search]{
  min-width:0;min-height:44px;background:var(--paper);font:16px/1.4 var(--sans);
  border:1px solid color-mix(in srgb,var(--rule) 65%,var(--soft));border-radius:var(--round);padding:9px 13px

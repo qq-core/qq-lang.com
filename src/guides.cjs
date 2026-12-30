@@ -58,7 +58,8 @@ function panes(fib){
  const names=['Python','JavaScript','Go']
  const code=s=>`<pre class="reading"><code>${highlight(s.split('\n\n')[0])}</code></pre>`
  const options=names.map((name,i)=>`<button data-show="${name}" aria-pressed="${!i}">${name}</button>`).join('')
- const views=fib.views.map(({text},i)=>`<div data-panel="${names[i]}"${i?' hidden':''}>${code(text)}</div>`)
+ const views=fib.views.map(({text},i)=>
+   `<div class="panel-name pane-head">${names[i]}</div><div data-panel="${names[i]}">${code(text)}</div>`)
  return `<div class="paired" data-picker="style"><div><div class="pane-head"><code>fib.qq</code></div>${code(fib.source)}</div>
 <div><div class="pane-head styles" role="group" aria-label="Read fib.qq as">${options}</div>${views.join('')}</div></div>`
 }
