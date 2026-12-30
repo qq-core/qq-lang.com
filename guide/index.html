@@ -38,6 +38,16 @@
 
 <main class="wrap docs guide-page">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/" aria-current="page">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents"><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="guide/#write-and-test-a-program">Write and test</a><a href="guide/#names-and-types">Structs and enums</a><a href="guide/#expressions-and-control-flow">Control flow</a><a href="guide/#optionals-and-errors">Optionals and typed errors</a><a href="guide/#ownership-and-effects">Ownership and effects</a><a href="guide/#modules-and-c">Modules and C calls</a><a href="guide/#standard-library">Standard library</a><a href="guide/#find-code-and-check-changes">Inspect changes</a><a href="guide/#projects-and-dependencies">Projects and dependencies</a></div></details></div>
+<script>
+  {
+    const state = history.state
+    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
+    for (const rail of document.querySelectorAll('.rail')) {
+      rail.name = 'docs'
+      if (rail.classList.contains(menu)) rail.open = true
+    }
+  }
+</script>
 <article id="main" tabindex="-1"><div class="doc-top"><h1 id="language-guide"><span id="qq-v089-cheatsheet"></span><span id="qq-v0810-cheatsheet"></span><span id="qq-v0811-cheatsheet"></span><span id="qq-v0812-cheatsheet"></span><span id="qq-v0813-cheatsheet"></span><span id="qq-v0814-cheatsheet"></span><span id="qq-v0815-cheatsheet"></span><span id="qq-v0816-cheatsheet"></span><span id="qq-v0817-cheatsheet"></span><span id="qq-v0818-cheatsheet"></span><span id="qq-v0819-cheatsheet"></span><span id="qq-v0820-cheatsheet"></span><span id="qq-v0821-cheatsheet"></span>Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
 <p>To follow along, <a href="install/">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. The <a href="guide/#calling-c">C example</a> and the <a href="guide/#test-coverage">coverage exercise</a> use Clang on x86-64 Linux.</p>
 <h2 id="write-and-test-a-program">Write and test a program</h2>
@@ -211,7 +221,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 <p>Save each example in turn as <code>app.qq</code> and run <code>qq run -t interp app.qq</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a><a href="guide/#wake-a-poller">Wake a poller</a></nav>
 <h3 id="views-and-borrowing">Views and borrowing</h3>
-<p>The buffer owns the bytes in <code>Cocoa</code>. The line <code>view str=buf</code> lets you read those bytes without copying them.</p>
+<p><code>buf</code> owns the bytes in <code>Cocoa</code>. In <code>view str=buf</code>, the type <code>str</code> tells qq to borrow those bytes without copying them.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
@@ -223,6 +233,7 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 9. Read a name before you change it</figcaption></figure>
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety/">ferry booking example</a> in your browser.</p>
+<p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check app.qq</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 <div class="folds"><details id="live-view"><summary>What if you change the buffer first?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/<span class="kw">str</span>
@@ -567,5 +578,5 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=39145e1ceb5e" async></script>
+<script src="docs.js?v=ee4c34490c58" async></script>
 </body></html>

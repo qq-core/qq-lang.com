@@ -28,49 +28,58 @@ const narrow=matchMedia('(max-width: 790px)')
 function chapterPanel(rail){
   return narrow.matches?rail.querySelector('[role="navigation"]'):rail
 }
-const rails=document.querySelectorAll('.rail')
+const rails=[...document.querySelectorAll('.rail')]
+function menuName(rail){
+  return rail.classList.contains('chapters')?'chapters':'contents'
+}
+// On small screens either menu adds to the article’s scroll offset.
+function openMenu(){
+  const rail=rails.find(r=>r.open&&!r.classList.contains('column'))
+  return rail?menuName(rail):null
+}
 for (const rail of rails) {
-  const chapters=rail.classList.contains('chapters')
+  const name=menuName(rail)
+  const chapters=name==='chapters'
   const small=chapters?narrow:matchMedia('(max-width: 1120px)')
   const resize=event=>{
     const focused=document.activeElement
     // Hiding the summary on blur would move a link between mouse down and mouse up.
     const inUse=rail.contains(focused)
-    rail.classList.toggle('column',!small.matches&&!inUse)
+    // The two menus share a name so opening one closes the other. Columns stay open.
+    const column=rail.classList.toggle('column',!small.matches&&!inUse)
+    rail.name=column?'':'docs'
     if(inUse){
       if(event)revealFocus(focused)
       return
     }
-    if(!event&&small.matches){
-      if(chapters&&returning&&history.state?.chapter)rail.open=true
-      return
-    }
+    if(!event&&small.matches)return
     const keepVisible=rail.open&&small.matches&&focused&&focused!==document.body&&inViewport(focused)
     rail.open=!small.matches
     if(keepVisible&&!inViewport(focused))focused.scrollIntoView({block:'nearest'})
   }
   resize()
-  if(chapters)addEventListener('pageshow',event=>{
+  function showChapter(persisted=false){
     const saved=history.state?.chapter
-    if(!saved||!rail.open||!returning&&!event.persisted)return
+    if(!saved||!rail.open)return
     const panel=chapterPanel(rail)
     const link=[...panel.querySelectorAll('a')].find(a=>a.href===saved.href)
     if(document.activeElement!==document.body&&document.activeElement!==link)return
-    if(!event.persisted&&!panel.scrollTop)panel.scrollTop=saved.top
+    if(!persisted&&!panel.scrollTop)panel.scrollTop=saved.top
     // The same offset can hide the link after a resize.
     showLink(panel,link)
+  }
+  if(chapters)addEventListener('pageshow',event=>{
+    if(returning||event.persisted)showChapter(event.persisted)
+  })
+  addEventListener('popstate',event=>{
+    if(!small.matches||event.state?.menu===undefined)return
+    const menu=narrow.matches&&event.state.chapter?'chapters':event.state.menu
+    rail.open=menu===name
+    if(chapters)showChapter()
   })
   small.addEventListener('change',resize)
   rail.addEventListener('focusin',e=>{
     if(!small.matches&&e.target.matches('a:focus-visible'))showCurrent(rail)
-  })
-  rail.addEventListener('toggle',()=>{
-    if(chapters&&!rail.open&&history.state?.chapter){
-      const {chapter,...state}=history.state
-      history.replaceState(state,'')
-    }
-    if(!small.matches||!rail.open)return
-    for(const other of rails)if(other!==rail&&other.querySelector('summary').offsetWidth)other.open=false
   })
   rail.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&rail.open&&!rail.classList.contains('column')){
@@ -105,18 +114,23 @@ function restoreSections(saved, keepOpen = false) {
 // The script can arrive after someone opens a guide. Keep that guide open.
 restoreSections(savedSections,true)
 revealSection(savedSections)
-if (disclosures.length) {
+if (disclosures.length || rails.length) {
   function rememberSections() {
     const openSections = disclosures.filter(disclosure => disclosure.open).map(disclosure => disclosure.id)
+    const menu = openMenu()
     const earlier = history.state?.openSections
     // Save an empty list too. Back to a closed page differs from a new link.
-    if (earlier?.length === openSections.length && openSections.every((id,i) => earlier[i] === id)) return
-    history.replaceState({...history.state, openSections}, '')
+    const closed = history.state?.chapter && !document.querySelector('.chapters[open]')
+    if (!closed && history.state?.menu === menu && earlier?.length === openSections.length &&
+        openSections.every((id,i) => earlier[i] === id)) return
+    const state = {...history.state, openSections, menu}
+    if (closed) delete state.chapter
+    history.replaceState(state, '')
   }
   // By pagehide WebKit can already expose the destination's history entry.
   // Save each change before the next navigation, even before toggle fires.
   const changes = new MutationObserver(rememberSections)
-  for (const disclosure of disclosures) changes.observe(disclosure,{attributeFilter:['open']})
+  for (const disclosure of [...disclosures,...rails]) changes.observe(disclosure,{attributeFilter:['open']})
   // On Back or Forward restore that entry before recording any changes.
   // A fresh heading link inherits the current list until hashchange.
   addEventListener('popstate',event=>{

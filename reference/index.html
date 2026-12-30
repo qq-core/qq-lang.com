@@ -39,6 +39,16 @@
 <main class="wrap docs reference-page">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/" aria-current="page">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents"><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><section><h2>Language</h2><a href="reference/#core-design-principles">Design principles</a><a href="reference/#types">Types</a><a href="reference/#declarations">Declarations</a><a href="reference/#statements--expressions">Statements and expressions</a></section>
 <section><h2>Runtime and tools</h2><a href="reference/#builtins--runtime">Built-ins and runtime</a><a href="reference/#ecosystem--package-manager">Projects and packages</a><a href="reference/#trusted-base--threat-model">Trust boundaries</a><a href="reference/#compilers--targets">Compilers and targets</a></section></div></details></div>
+<script>
+  {
+    const state = history.state
+    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
+    for (const rail of document.querySelectorAll('.rail')) {
+      rail.name = 'docs'
+      if (rail.classList.contains(menu)) rail.open = true
+    }
+  }
+</script>
 <article id="main" tabindex="-1"><h1 id="language-reference"><span id="qq-language-specification-v0821"></span><span id="qq-language-specification-v0823"></span>Language reference</h1><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/SPEC.md">qq 61c9728</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.23/SPEC.md">v0.8.23 release</a></p>
 <p>Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide/">language guide</a>.</p>
 <p>Use <a href="reference/#types">Types</a> to check what a value can hold. If you see <code>!badint</code> or <code>uses io</code> in a function signature, look up <a href="reference/#typed-errors-and-effects">typed errors and effects</a>.</p>
@@ -656,5 +666,5 @@ main()!thread uses alloc sync io panic:
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=39145e1ceb5e" async></script>
+<script src="docs.js?v=ee4c34490c58" async></script>
 </body></html>

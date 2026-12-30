@@ -38,6 +38,16 @@
 
 <main class="wrap docs packages-page">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/" aria-current="page">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents"><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="packages/#library">Make a library</a><a href="packages/#import">Import the library</a><a href="packages/#permissions">Review dependency permissions</a><a href="packages/#git">Share it with Git</a><a href="packages/#sync">Reproduce a build</a><a href="packages/#workspace">Use a workspace</a><a href="packages/#native-links">Link native code</a><a href="packages/#document-a-library">Document a library</a></div></details></div>
+<script>
+  {
+    const state = history.state
+    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
+    for (const rail of document.querySelectorAll('.rail')) {
+      rail.name = 'docs'
+      if (rail.classList.contains(menu)) rail.open = true
+    }
+  }
+</script>
 <article id="main" tabindex="-1"><h1>Use a library in another project</h1>
 <p>Start with <a href="packages/#library">a local library</a> and <a href="packages/#import">use it from a small app</a>. You only need <a href="install/">qq</a> for those steps. You can then <a href="packages/#git">share the library through Git</a> and use the lockfile to <a href="packages/#sync">reproduce the build</a> on another machine.</p>
 <h2 id="library">Make a library</h2>
@@ -147,5 +157,5 @@ include_dirs = ["include"]</code></pre><button aria-label="Copy code" title="Cop
   <img src="wave.svg?v=4c0516e94f68" width="51" height="44" alt="">
 </div></footer><dialog id="clipboard" aria-labelledby="copy-title"><form method="dialog"><button class="icon" aria-label="Close"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><h2 id="copy-title">Copy the text</h2><textarea readonly aria-label="Text to copy"></textarea></dialog>
 <div class="toast" role="status" id="message" hidden></div>
-<script src="docs.js?v=39145e1ceb5e" async></script>
+<script src="docs.js?v=ee4c34490c58" async></script>
 </body></html>
