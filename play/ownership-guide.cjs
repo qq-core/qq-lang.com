@@ -16,12 +16,12 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const qq = path.resolve(compiler)
 const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
-const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',concurrency:'5',wake:'0\nwake'}
+const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',wake:'0\nwake'}
 const repairOutputs = {
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17','external-call':'17',
   'inferred-owner':outputs.borrowing,'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
-  'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'sent-view':outputs.concurrency,
-  'worker-result':'Cocoa'
+  'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'interface-effect':outputs.label,
+  'sent-view':outputs.concurrency,'worker-result':'Cocoa'
 }
 
 function call(args,cwd=temp) {
@@ -233,6 +233,9 @@ try {
   const effect = call(['check',put(exampleFile,printer)])
   assert.equal(effect.status,1,effect.stderr)
   assert.match(effect.stderr,/error\[E105\]: function 'log' performs undeclared effect\(s\): io/)
+  const seat = call(['check',put(exampleFile,samples.label.replace('&seat','seat'))])
+  assert.equal(seat.status,1,seat.stderr)
+  assert.match(seat.stderr,/error\[E116\]: cannot coerce 'Seat' to interface 'Label'/)
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
   // The introduction links to the C example before the reader creates modules.
   expectOutput('C call',moduleFiles.distance,modules.distance,'17','native')

@@ -28,6 +28,14 @@ main() uses io:
 
 main() uses io:
  log(42)`,
+  label: `iface Label: show() uses io
+struct Seat: number uint
+Seat.show() uses io:
+ print_u(number)
+log(x Label) uses io: x.show()
+main() uses io:
+ seat=Seat{42}
+ log(&seat)`,
   concurrency: `pkg length(name str.Buf) uint:
  name.as_str().len
 
@@ -50,6 +58,7 @@ const topics = [
   ['move-and-cleanup','Move and cleanup'],
   ['disjoint-writes','Disjoint writes'],
   ['effects-and-trust','Effects and trust'],
+  ['interfaces','Interfaces'],
   ['concurrency-and-send-sync','Concurrency and Send/Sync'],
   ['wake-a-poller','Wake a poller'],
 ]
@@ -107,6 +116,13 @@ const changes = {
     error:"error[E105]: function 'main' performs undeclared effect(s): io",
     why:'The call to <code>print_u</code> still needs <code>io</code>. qq infers this effect for <code>log</code>. As a public function, <code>main</code> must declare it. Put <code>uses io</code> back on <code>main</code>.',
     repair:packagePrinter
+  },
+  'interface-effect': {
+    question:'Can you leave uses io off the interface?',
+    source:samples.label.replace('show() uses io','show()'),
+    error:"error[E116]: method 'Seat.show' performs effect(s) 'io' not declared on 'Label'",
+    why:'The call to <code>print_u</code> needs <code>io</code>. Without <code>uses io</code> on the first line, <code>Label</code> promises that <code>show</code> won’t do I/O. qq checks that promise when you pass <code>&amp;seat</code>. Put <code>uses io</code> back on the interface method.',
+    repair:samples.label
   },
   'sent-view': {
     question:'Can you send a view and join immediately?',
@@ -205,6 +221,12 @@ ${program(samples.effects,'Follow an effect through a call')}
 ${tryChange('missing-effect')}
 <p>Each <a href="#disjoint-writes">slice</a> carries its length, so qq can check the index. Indexing a raw pointer needs <code>mem</code> or a <code>trust</code> block. Inside that block, you take responsibility for the memory access. Other effects still count. We’ll use a small <code>trust</code> block when we <a href="#calling-c">call C</a>. See the <a href="reference.html#trusted-base--threat-model">trust boundaries</a> in the reference.</p>
 ${title(4)}
+<p>What if <code>log</code> could print a seat number or a passenger’s name? Give each type a <code>show</code> method. An <a href="reference.html#interfaces-and-contracts">interface</a> lists the methods a function needs. Use <code>iface</code> to define one.</p>
+${program(samples.label,'Call a method through an interface')}
+<p>You see <code>42</code>. When you pass <code>&amp;seat</code>, qq checks that <code>Seat.show</code> matches the method in <code>Label</code>. You don’t need to name <code>Label</code> when you define <code>Seat</code>. Here, <code>x.show()</code> calls <code>Seat.show</code>.</p>
+<p>Try <code>log(seat)</code> and run <code>qq check ${exampleFile}</code>. You get <code>E116</code>. Pass a pointer to the seat with <code>&amp;seat</code>.</p>
+${tryChange('interface-effect')}
+${title(5)}
 <p>Let’s give the name to a worker and get its length back. Use the installed compiler for both worker examples. The browser playground is single-threaded.</p>
 ${program(samples.concurrency,'Move a name to a worker and wait for its length')}
 <p>Follow the values in both directions. <a href="library.html#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
@@ -219,7 +241,7 @@ ${table('Rules for sharing work','What you want to do','What the worker needs',[
 ])}
 <p>To run several workers together, use <a href="library.html#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
 <p>For tasks that wait on I/O, <a href="library.html#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
-${title(5)}
+${title(6)}
 <p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
 <p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker.</p>
 ${program(samples.wake,'Send a wake request before the wait')}
