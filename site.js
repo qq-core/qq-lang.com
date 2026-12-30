@@ -64,11 +64,17 @@
       const initial=query.get(picker.dataset.picker)
       if (initial) buttons.find(b=>b.dataset.show===initial)?.click()
     }
-    const report = document.getElementById('copy-report')
-    if (report) {
-      report.onclick = () => copy(document.getElementById('report-code').content.textContent,'Copied reports.qq')
-      report.hidden = false
+    function offerCopy(button, read, message) {
+      if (!button) return
+      button.onclick = () => copy(read(),message)
+      button.hidden = false
     }
+    for (const block of document.querySelectorAll('.clip,.shell')) {
+      const message = block.classList.contains('shell') ? 'Commands copied' : 'Copied'
+      offerCopy(block.querySelector('button'), () => block.querySelector('pre').textContent, message)
+    }
+    offerCopy(document.getElementById('copy-report'), () => document.getElementById('report-code').content.textContent, 'Copied reports.qq')
+    offerCopy(document.getElementById('copy-ferry'), () => document.getElementById('printer').textContent, 'Code copied')
     const indexPage = document.querySelector('base[href]') && location.pathname.endsWith('/index.html')
     const pagePath = indexPage ? location.pathname.slice(0,-'index.html'.length) : location.pathname
     if (location.search || indexPage) {

@@ -110,11 +110,6 @@ try {
     os = button.dataset.os
     show(true)
   }
-  for (const block of document.querySelectorAll('.shell')) {
-    const button = block.querySelector('button')
-    button.onclick = () => copy(block.querySelector('pre').textContent, 'Commands copied')
-    button.hidden = false
-  }
   show()
   setup.hidden = false
 })()

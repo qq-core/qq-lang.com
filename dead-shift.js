@@ -209,7 +209,8 @@ $('outline').onchange=e=>{
   if(e.target.value==='')return
   show(active.name,Number(e.target.value))
 }
-$('copy').onclick=()=>copy(active.input.value,active.name+' copied')
+if (typeof copy === 'function') $('copy').onclick=()=>copy(active.input.value,active.name+' copied')
+else $('copy').hidden=true
 $('stretch').onclick=()=>{
   const wide=$('workbench').classList.toggle('wide')
   const button=$('stretch')

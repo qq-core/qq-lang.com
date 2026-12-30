@@ -54,6 +54,5 @@
  }
  action.onclick=()=>show(state.next||'keep')
  early.onclick=()=>show(state.alternate||'early')
- el('copy-ferry').onclick=()=>copy(printer.textContent,'Code copied')
- el('copy-ferry').hidden=action.hidden=early.hidden=false
+ action.hidden=early.hidden=false
 })()
