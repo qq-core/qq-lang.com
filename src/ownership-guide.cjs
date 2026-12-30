@@ -182,7 +182,7 @@ function ownershipGuide({listing,exercise}) {
   return `<section aria-labelledby="ownership-and-effects"><h2 id="ownership-and-effects">Ownership and effects</h2>
 <aside class="ownership" aria-label="Who owns the name?">
 <p>Suppose you want to print a passenger’s name. Borrow a view of the bytes. You don’t need to copy them or write lifetime annotations. You can return the view only if qq can tell the bytes will stay alive. If you made the buffer inside the function, <a href="#returned-view">return the buffer</a> instead.</p>
-<p>qq frees the buffers you still own when you leave a scope. To <a href="#sent-view">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. For <a href="library.html#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
+<p>qq frees the buffers you still own when you leave a scope. To <a href="#concurrency-and-send-sync">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <code>Send</code>. A <a href="#sent-view">view of the name</a> isn’t. For <a href="library.html#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
 </aside>
 <p>Save each example in turn as <code>${exampleFile}</code>.</p>
 <nav class="actions" aria-label="Ownership and effects topics">${links}</nav>

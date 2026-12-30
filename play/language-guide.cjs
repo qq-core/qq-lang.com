@@ -104,6 +104,9 @@ async function inspectOwnership(page,origin,guide) {
   await page.locator('#returned-view[open]:target').getByText(changes['returned-view'].error,{exact:true}).waitFor()
   const intro = page.getByRole('complementary',{name:'Who owns the name?'})
   await intro.getByRole('link',{name:'hand the name to a worker'}).press('Enter')
+  await page.waitForURL(guide+'#concurrency-and-send-sync')
+  assert.equal(await page.locator('h3:target ~ figure.listing pre code').first().textContent(),samples.concurrency)
+  await intro.getByRole('link',{name:'view of the name'}).press('Enter')
   await page.waitForURL(guide+'#sent-view')
   await page.locator('#sent-view[open]:target').getByText(changes['sent-view'].error,{exact:true}).waitFor()
 }
@@ -181,6 +184,18 @@ async function inspect(browser,origin) {
       const link = article.getByRole('link',{name:label,exact:true})
       await Promise.all([page.waitForURL(guide+'#'+fragment),link.press('Enter')])
       await article.getByRole('heading',{name:label,exact:true}).and(page.locator(':target')).waitFor()
+      if (fragment==='optionals-and-errors') {
+        await article.getByRole('link',{name:'log line',exact:true}).press('Enter')
+        await page.waitForURL(guide+'#read-a-log')
+        await article.getByRole('link',{name:'catch the error',exact:true}).press('Enter')
+        const handler = article.locator('#parse-a-number[open]:target')
+        await handler.waitFor()
+        assert.equal(await handler.locator('pre code').last().textContent(),challenges['parse-a-number'].repair)
+        await page.goBack()
+        await page.waitForURL(guide+'#read-a-log')
+        await page.goBack()
+        await page.waitForURL(guide+'#'+fragment)
+      }
       await page.goBack()
     }
     const guideLink = article.getByRole('link',{name:'Language guide',exact:true})

@@ -151,7 +151,7 @@ const challenges = {
     repair:examples.pace
   },
   'parse-a-number': {
-    file:'time.qq',
+    file:'parse-time.qq',
     question:'Can we use else with parse_u64?',
     source:showTime.replace('catch:\n  badint: return','else:\n  return'),
     error:"error[E116]: cannot use 'else' on a fallible expression (use '!_: ...' or 'catch { _: ... }' for errors, 'else' is for '?T' optionals)",
@@ -202,7 +202,8 @@ ${listing(examples.times,'Visit each time once')}
 <p>Run <code>qq run -t interp times.qq</code>. The array has three elements. The loop skips the increment for 17 and adds one each for 20 and 25. You get <code>2</code>.</p>
 <p>Look at the indentation. One space puts the loop inside <code>main</code>. A second space puts the <code>if</code> inside the loop. Move <code>print_u(slow)</code> one space to the right and run it again to see the count after each request. You’ll get <code>0</code>, <code>1</code> and <code>2</code>.</p>
 <h2 id="optionals-and-errors">Optionals and typed errors</h2>
-<p>Suppose you can set your own limit. If you leave it unset, we’ll use 20. What if you set it to zero? Save this as <code>limit-setting.qq</code>.</p>
+<p>A missing setting can have a default. A missing time in a <a href="#read-a-log">log line</a> is an error.</p>
+<p>Let’s use 20 as the default limit. What if you set the limit to zero? Save this as <code>limit-setting.qq</code>.</p>
 ${listing(examples.fallback,'Use a default only when the setting is absent')}
 <p>Run <code>qq run -t interp limit-setting.qq</code>. The <code>?</code> in <code>?uint</code> means the limit can be a number or <code>none</code>. With <code>none</code>, <code>??</code> supplies the default and you see <code>20</code>. Replace <code>none</code> with <code>0</code>. This time you see <code>0</code>.</p>
 <h3 id="generic-functions">Write a generic function</h3>
@@ -212,13 +213,13 @@ ${listing(examples.first,'Read the first item from a slice')}
 <p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference.html#generics-and-compile-time-reflection">type parameter</a>. Read <code>[]T</code> as “a slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
 <p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <code>none</code>. The caller supplies <code>"n/a"</code> with <code>??</code>.</p>
 <h3 id="read-a-log">Read a line from a log</h3>
-<p>A missing setting is fine. A missing time in a log needs an explanation. Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
+<p>Why couldn’t we read the time? Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
 ${listing(examples.parser,'Turn a line such as db=17 into a Sample')}
 <p><code>Reason</code> names the two errors. Read <code>Sample!Reason</code> as “a sample, or one of those errors”.</p>
 ${table('Follow a line through parse','Input','What happens',[
   ['<code>db=17</code>','<code>split_once</code> finds <code>=</code>. We unpack the pair into <code>key</code> and <code>raw</code>. The number fits, so we return a <code>Sample</code>.'],
   ['<code>bad</code>','There’s no <code>=</code>. The split returns <code>none</code> and <code>else badline</code> turns it into an error.'],
-  ['<code>db=slow</code>','The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller.']
+  ['<code>db=slow</code>','The split succeeds. <code>parse_u64</code> can’t read <code>slow</code> as a number, so <code>?</code> returns <code>badint</code> to the caller. You can also <a href="#parse-a-number">catch the error</a> where you call <code>parse_u64</code>.']
 ])}
 <p>Add <code>main</code> at the end of <code>sample.qq</code>. Start it on a new line at the left margin.</p>
 ${listing(examples.read,'Print the time if the line parses')}

@@ -7,12 +7,21 @@ module.exports = async function docsHistory(browser, origin) {
   for (const url of [origin+'/docs/',offline]) {
     const page = await browser.newPage({viewport:{width:375,height:820}})
     let release = () => {}
-    async function backTo(address) {
-      await page.evaluate(() => new Promise(resolve => {
-        addEventListener('hashchange',()=>resolve(),{once:true})
-        history.back()
-      }))
+    async function follow(address,action) {
+      await page.evaluate(address => {
+        window.arrived = false
+        addEventListener('hashchange',function changed(event) {
+          if (event.newURL !== address) return
+          removeEventListener('hashchange',changed)
+          window.arrived = true
+        })
+      },address)
+      await action()
+      await page.waitForFunction(() => window.arrived)
       assert.equal(page.url(),address)
+    }
+    function traverse(delta,address) {
+      return follow(address,() => page.evaluate(delta => history.go(delta),delta))
     }
     try {
       await page.goto(url)
@@ -24,7 +33,8 @@ module.exports = async function docsHistory(browser, origin) {
       await link.press('Enter')
       await page.locator('[id="bytes.Reader.take_str"]').waitFor()
       await page.goBack()
-      assert.equal(page.url(),url)
+      // The library can still be saving its fragment when Back starts.
+      await page.waitForURL(url)
       assert.equal(await link.isVisible(),true)
       // A reload tests the saved state even when Back used the page cache.
       await page.reload()
@@ -50,7 +60,7 @@ module.exports = async function docsHistory(browser, origin) {
       await page.goto(url+'#write')
       await page.locator('#write[open]').waitFor()
       await toggle() // Open the packet guide only on this history entry.
-      await backTo(url+'#changes')
+      await traverse(-1,url+'#changes')
       assert.equal(await link.isVisible(),false,'Back reopened the linked guide')
       assert.equal(await page.locator('#write').getAttribute('open'),null)
 
@@ -73,8 +83,33 @@ module.exports = async function docsHistory(browser, origin) {
       await page.goto(guide)
       await page.locator('article a[href$="#returned-view"]').first().press('Enter')
       await page.locator('#returned-view[open]').waitFor()
-      await backTo(guide)
-      assert.equal(await page.locator('#returned-view').getAttribute('open'),null,'Back lost the initially closed state')
+      await traverse(-1,guide)
+      const exercise = page.locator('#returned-view')
+      assert.equal(await exercise.getAttribute('open'),null,'Back lost the initially closed state')
+
+      // Follow both links and close the menu before the first hashchange arrives.
+      await page.locator('.contents summary').press('Enter')
+      await follow(guide+'#returned-view',() => page.evaluate(() => {
+        document.querySelector('.contents a[href$="#ownership-and-effects"]').click()
+        document.querySelector('article a[href$="#returned-view"]').click()
+        document.querySelector('.contents summary').click()
+      }))
+      assert.equal(await exercise.evaluate(node => node.open),true,'A fresh exercise stayed closed')
+      const summary = exercise.locator('summary')
+      assert(await summary.evaluate(node => {
+        const {top,bottom} = node.getBoundingClientRect()
+        return top >= 0 && bottom <= innerHeight
+      }),'The exercise scrolled out of view when the menu closed')
+      await traverse(-1,guide+'#ownership-and-effects')
+      assert.equal(await exercise.getAttribute('open'),null,'Back kept the new exercise open')
+      await traverse(1,guide+'#returned-view')
+      assert.equal(await exercise.evaluate(node => node.open),true,'Forward lost the open exercise')
+      await summary.press('Enter')
+      await traverse(-1,guide+'#ownership-and-effects')
+      await traverse(1,guide+'#returned-view')
+      assert.equal(await exercise.getAttribute('open'),null,'Forward reopened the closed exercise')
+      await page.reload()
+      assert.equal(await exercise.getAttribute('open'),null,'Reload reopened the closed exercise')
     } finally { release(); await page.close() }
   }
   console.log('SITE_DOCS_HISTORY_OK opened guides survive Back and reload online and offline')
