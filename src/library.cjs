@@ -61,7 +61,7 @@ function library(root, qq, source, html) {
       const id = name+'.'+s.name
       const extra = positions.get(id)
       const find = extra ? ' data-find="'+[...extra].join(' ')+'"' : ''
-      return `<div id="${id}"><dt><code>${html(s.sig)}</code> <a${find} href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`
+      return `<div id="${id}"><dt><code>${html(s.sig)}</code> <a aria-label="source for ${html(id)}"${find} href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`
     })
     return `<details id="${name}"><summary><code>${name}</code> <small>${symbols.length}</small></summary>${doc?moduleNote(doc,note):''}<dl>${rows.join('')}</dl></details>`
   })

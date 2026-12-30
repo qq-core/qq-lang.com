@@ -18,6 +18,10 @@ function entry(page) {
   return page.locator('[id="'+id+'"]')
 }
 
+function sourceLink(page) {
+  return entry(page).getByRole('link',{name:'source for '+id,exact:true})
+}
+
 async function entryInView(page) {
   return entry(page).evaluate(row => {
     const {top} = row.getBoundingClientRect()
@@ -174,6 +178,7 @@ async function delayedSearch(browser, url, intent) {
     }
     const summary = page.locator('#http > summary')
     if (!await entry(page).isVisible()) await summary.press('Enter')
+    assert(await sourceLink(page).isVisible(),'Identify the source link before search loads')
     if (intent === 'close') {
       await summary.press('Enter')
       release()
@@ -204,7 +209,7 @@ async function backFromSource(browser,origin,home) {
     await page.goto(url)
     await page.locator('#http > summary').press('Enter')
     await settled(page)
-    const link = entry(page).locator('dt a')
+    const link = sourceLink(page)
     await link.evaluate(node => node.scrollIntoView({block:'center'}))
     const before = await entryTop(page)
     const source = await link.getAttribute('href')
