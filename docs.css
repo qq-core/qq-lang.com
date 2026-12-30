@@ -15,7 +15,11 @@
  overflow:auto;scrollbar-width:thin;padding-block:4px;
  color:var(--soft);font-size:15px;line-height:1.35
 }
-.rail summary{display:none}
+.rail summary{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:44px;font-weight:550;list-style:none;border-bottom:var(--rule1)}
+/* In WebKit, hitting the SVG can trap Tab on the summary. */
+.rail summary svg{pointer-events:none}
+.rail[open] summary svg{transform:rotate(180deg)}
+.rail.column summary{display:none}
 .rail h2{color:var(--heading);font-size:15px;font-weight:625;line-height:1.4;letter-spacing:0;margin:0 0 6px;padding-left:12px}
 .rail section+section{margin-top:20px}
 .rail a{
@@ -128,11 +132,6 @@
  .docs:not(.wide){grid-template-areas:"chapters contents" "chapters body";grid-template-columns:182px minmax(0,1fr);grid-template-rows:auto 1fr}
  .contents{position:static;max-height:none;overflow:visible;padding:0 0 20px}
  .contents>div>h2{display:none}
- .rail summary{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:44px;font-weight:550;list-style:none;border-bottom:var(--rule1)}
- .chapters summary{display:none}
- /* In WebKit, hitting the SVG can trap Tab on the summary. */
- .rail summary svg{pointer-events:none}
- .rail[open] summary svg{transform:rotate(180deg)}
  .contents>div{margin-top:12px}
  .contents a{min-height:38px;font-size:15px}
 }
