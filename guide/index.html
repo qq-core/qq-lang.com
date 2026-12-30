@@ -601,7 +601,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <figcaption>Listing 20. Count the bytes in each line</figcaption></figure>
 <p>Run <code>qq run -t interp lines.qq</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library/#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
-<p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes.</p>
+<p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the <a href="guide/#read-a-log">log reader, including <code>main</code></a>, and <a href="guide/#test-an-error">both tests</a> together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Check a change to the parser</caption>
