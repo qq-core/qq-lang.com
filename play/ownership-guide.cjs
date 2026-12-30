@@ -105,6 +105,25 @@ function expectVendorRefresh(root,app,locked) {
   assert.equal(copy(app),saved)
   console.log('Saving the old copy before running qq vendor fixed vendor_drift:units.')
 }
+function expectNativePackage() {
+  if (!native) return
+  success(['init','bridge'],temp)
+  const app = path.join(temp,'bridge')
+  fs.mkdirSync(path.join(app,'include'))
+  const {header,bridge,caller,link} = packageExample
+  put('include/config.h',header,app)
+  put('src/bridge.c',bridge,app)
+  put('src/main.qq',caller,app)
+  fs.appendFileSync(path.join(app,'qq.toml'),'\n'+link+'\n')
+  const run = () => success(['run','-t','native'],app).trimEnd()
+  assert.equal(run(),'8080')
+  put('include/config.h',header.replace('8080','8081'),app)
+  assert.equal(run(),'8081')
+  const [inputs] = JSON.parse(success(['safety','--json','src/main.qq'],app)).native_link
+  assert.deepEqual(inputs.c_sources,['src/bridge.c'])
+  assert.deepEqual(inputs.include_dirs,['include'])
+  console.log('The bundled C function returned the new port after a header edit.')
+}
 function expectLocalEdits() {
   const root = path.join(temp,'packages')
   const units = path.join(root,'units'), app = path.join(root,'demo')
@@ -305,6 +324,7 @@ try {
     console.log('The invalid time test covered badint in parse. Only main remains uncovered.')
   }
   expectLocalEdits()
+  expectNativePackage()
 } finally {
   fs.rmSync(temp,{recursive:true,force:true})
 }

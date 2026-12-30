@@ -450,6 +450,7 @@ async function main() {
     const body = template(slug+'.html',{
       ...icons,sample:highlight(p.source), version,number,repo,setup,commandHint,downloads,checksums,vsix,
       library:highlight(packageExample.library),app:highlight(packageExample.app),workspace:html(packageExample.workspace),
+      configHeader:html(packageExample.header),bridge:html(packageExample.bridge),caller:highlight(packageExample.caller),linkTable:html(packageExample.link),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',
       agentFiles,compressed:highlight(compressed),borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
     })

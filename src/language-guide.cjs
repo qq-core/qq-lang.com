@@ -98,7 +98,20 @@ test "two kibibytes":
 
 main() uses io: print_u(lib.kib(2))`,
   workspace: `[workspace]
-members = ["demo", "units"]`
+members = ["demo", "units"]`,
+  header: '#define PORT 8080',
+  bridge: `#include "config.h"
+int port(void) {
+    return PORT;
+}`,
+  caller: `extern port() i32 uses mem
+
+main() uses io:
+ n=trust { port() }
+ print_i(n)`,
+  link: `[link]
+c_sources = ["src/bridge.c"]
+include_dirs = ["include"]`
 }
 
 const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'distance.qq',lines:'lines.qq'}
