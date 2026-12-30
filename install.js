@@ -11,7 +11,7 @@
   const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
   const guideCommand = document.getElementById('guide-command')
   const firstProgram = document.getElementById('first-program')
-  if (firstProgram) links.push(firstProgram)
+  const onGuide = location.pathname === guide.pathname || location.pathname === guide.pathname+'index.html'
   const platform = (navigator.userAgentData?.platform || navigator.platform).toLowerCase()
   const mobile = /Android|iPad|iPhone|iPod/.test(navigator.userAgent) || (platform.startsWith('mac') && navigator.maxTouchPoints > 1)
   const labels = {macos:'macOS · Apple Silicon',linux:'Linux · x86-64 or ARM64',windows:'Windows x64 · PowerShell'}
@@ -34,15 +34,20 @@
     const choice = new URLSearchParams()
     if (os && os !== system) choice.set('os', os)
     if (ci.checked) choice.set('mode', 'ci')
-    for (const link of links) link.search = choice
     if (save) {
       const url = new URL(location.href)
       for (const key of ['os','mode']) {
         if (choice.has(key)) url.searchParams.set(key,choice.get(key))
         else url.searchParams.delete(key)
       }
-      history.replaceState(null,'',url)
+      history.replaceState(history.state,'',url)
     }
+    // Section links stay in this document. Other pages need only the install choices.
+    for (const link of links) {
+      if (onGuide && link.hash) link.href = new URL(link.hash,location.href)
+      else link.search = choice
+    }
+    if (firstProgram) firstProgram.search = choice
     if (agentLink) {
       choice.set('mode','ci')
       agentLink.search = choice
