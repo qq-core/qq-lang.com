@@ -194,7 +194,8 @@ const footer = `<footer class="end"><div class="wrap">
   <img src="wave.svg" width="51" height="44" alt="">
 </div></footer>`
 const clipboard = template('clipboard.html',icons)
-const agent = `<button class="button" id="agent">${icons.copy} Copy agent prompt</button>`
+const copyPrompt = `<button class="button" id="agent" hidden>${icons.copy} Copy agent prompt</button>`
+const agent = `<a class="button" id="agent-link" href="agents.html#agent-prompt">View agent prompt ${icons.arrow}</a>${copyPrompt}`
 const prompt = 'Read https://qq-lang.com/llms.txt. Use the linked ai.txt as needed. Try one small, representative task from this project in qq. Use a separate directory and the same acceptance tests. Report elapsed time, retries, blockers and token counts if measured. Would you use qq here? Why?'
 
 function page(slug, title, cls, body, scripts, style='home') {
@@ -275,7 +276,7 @@ function runtime(compiler, reader, byteColumns) {
     compiler = Buffer.concat([compiler,Buffer.of(0,name.length+1,name.length),name])
   }
   const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
-  save('prompt.js', `document.getElementById('agent').onclick = () => copy(${JSON.stringify(prompt)},'Agent prompt copied')\n`)
+  save('prompt.js', `const agentPrompt = ${JSON.stringify(prompt)}\n`+read('src/prompt.js'))
   // Older pages can still ask for the byte-column compiler at its original URL.
   const compilerFile = byteColumns ? 'compiler.wasm' : 'compiler-characters.wasm'
   save(compilerFile, compiler)
@@ -465,7 +466,7 @@ async function main() {
   }
   pages.push(libraryPage)
   require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
-    agent,prompt,programs,editors,profile,coverage})
+    agent:copyPrompt,prompt,programs,editors,profile,coverage})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

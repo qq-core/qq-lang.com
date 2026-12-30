@@ -32,7 +32,7 @@ function agents({sections,notice},{agent,prompt,version,html}) {
  const packet=cmd(highlight(sample(sections,'first-task','qq')))
  return `${heading('using-qq-with-an-agent','Using qq with an agent',['qq-v0821',sections[0].id])}
 ${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
-<div class="prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
+<div class="prompt" id="agent-prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
 <h2 id="more">Files for your agent</h2>
 ${agentFiles}
 <h2 id="install">Install for agents and CI</h2>

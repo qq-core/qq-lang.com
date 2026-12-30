@@ -11,6 +11,36 @@ async function skip(page) {
   assert.equal(page.url(),url)
 }
 
+async function agentPrompt(browser, origin) {
+  const page = await browser.newPage()
+  let resume
+  const ready = new Promise(done=>resume=done)
+  await page.route('**/prompt.js*',async route=>{await ready; await route.continue()})
+  try {
+    await page.goto(origin+'/',{waitUntil:'commit'})
+    const link = page.getByRole('link',{name:'View agent prompt'})
+    await link.focus()
+    resume()
+    await page.waitForLoadState('load')
+    assert(await link.evaluate(el=>el===document.activeElement))
+    await page.keyboard.press('Enter')
+    await page.waitForURL(origin+'/agents/#agent-prompt')
+    const text = await page.locator('#agent-prompt p').textContent()
+    const button = page.getByRole('button',{name:'Copy agent prompt'})
+    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}))
+    await button.click()
+    assert.equal(await page.locator('#clipboard textarea').inputValue(),text)
+
+    await page.route('**/site.js*',route=>route.abort())
+    await page.goto(origin+'/learn/')
+    assert(await button.isHidden())
+    await link.click()
+    await page.waitForURL(origin+'/agents/#agent-prompt')
+    assert(await button.isHidden())
+    assert.equal(await page.locator('#agent-prompt p').textContent(),text)
+  } finally { resume(); await page.close() }
+}
+
 async function mobileMenu(browser, origin) {
   const offline = pathToFileURL(path.join(__dirname,'..','out','editor.html')).href
   const editor = origin+'/editor/'
@@ -377,6 +407,7 @@ module.exports = async (browser, origin) => {
   await plain.keyboard.press('Enter')
   await plain.waitForURL(origin+'/play/#main')
   await plain.close()
+  await agentPrompt(browser,origin)
   await mobileMenu(browser,origin)
 
   const offline = await browser.newPage({viewport:{width:768,height:900}})
