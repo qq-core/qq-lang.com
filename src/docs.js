@@ -174,6 +174,46 @@ addEventListener('click',e=>{
   if(location.hash&&link.href===location.href)revealSection()
 })
 
+// A list of buttons omits the caption or question beside each example.
+function copyLabel(block,heading){
+  const caption=block.closest('figure')?.querySelector('figcaption')?.firstChild?.textContent
+  if(caption)return 'Copy code from '+caption
+  const section=block.closest('details')
+  const topic=section?.querySelector('summary')?.textContent||heading
+  if(section?.classList.contains('exercise')){
+    const version=section.querySelector('.clip')===block?'error':'fix'
+    return 'Copy code with the '+version+'. '+topic
+  }
+  const task=block.closest('.workload')?.querySelector('summary')?.firstChild?.textContent
+  if(task){
+    const language=block.parentElement.querySelector(':scope > .code-name')?.textContent
+    if(language)return 'Copy '+language+' code for '+task
+  }
+  const command=block.querySelector('code.command')?.textContent
+  if(command&&!command.includes('\n'))return 'Copy '+command
+  return 'Copy code. '+topic
+}
+if(document.querySelector('.clip')){
+  const copies=new Map()
+  let heading=document.title
+  for(const block of document.querySelectorAll('article :is(h1,h2,h3,h4,.clip)')){
+    if(!block.matches('.clip')){
+      heading=block.textContent
+      continue
+    }
+    const button=block.querySelector('button')
+    if(!button)continue
+    const label=copyLabel(block,heading)
+    if(!copies.has(label))copies.set(label,[])
+    copies.get(label).push(button)
+  }
+  for(const [label,buttons] of copies){
+    buttons.forEach((button,i)=>{
+      button.setAttribute('aria-label',buttons.length===1?label:label+' ('+(i+1)+' of '+buttons.length+')')
+    })
+  }
+}
+
 // The terrain map is only used inside its benchmark panel.
 const terrain=document.getElementById('terrain')
 if(terrain?.dataset.src && window.DecompressionStream){

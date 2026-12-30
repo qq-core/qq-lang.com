@@ -178,8 +178,10 @@ async function inspect(browser,origin) {
       'Pasting both listings into frame.qq should put the second test on a new line')
     await page.goto(route('docs'))
     await inspectExamples(article)
-    await article.locator('#lookup').getByRole('button',{name:'Copy code'}).last().press('Enter')
-    await page.waitForFunction(()=>window.copied==='qq doc std/bufio.Reader.read_line')
+    for (const command of ['qq find "read line"','qq doc std/bufio.Reader.read_line']) {
+      await article.getByRole('button',{name:'Copy '+command,exact:true}).press('Enter')
+      await page.waitForFunction(text=>window.copied===text,command)
+    }
     const profile = article.locator('#profile')
     if (await profile.count()) {
       await profile.getByRole('button',{name:'Copy code'}).press('Enter')
@@ -264,15 +266,15 @@ async function inspect(browser,origin) {
     const split = section.getByRole('img',{name:'Split an array of two cells'})
     await split.waitFor()
     assert.match(await split.getAttribute('aria-labelledby'),/\bslice-desc\b/)
-    for (const [id,{source,error,repair}] of Object.entries({...challenges,...changes})) {
+    for (const [id,{source,error,repair,question:title}] of Object.entries({...challenges,...changes})) {
       const question = article.locator('details#'+id)
       assert.equal(await question.count(),1,'Missing or duplicate exercise '+id)
       await question.locator('summary').press('Enter')
       await question.getByText(error,{exact:true}).waitFor()
-      const versions = [source,repair]
-      assert.deepEqual(await question.locator('pre code').allTextContents(),versions,id)
-      for (const [i,code] of versions.entries()) {
-        await question.getByRole('button',{name:'Copy code'}).nth(i).press('Enter')
+      assert.deepEqual(await question.locator('pre code').allTextContents(),[source,repair],id)
+      for (const [version,code] of [['error',source],['fix',repair]]) {
+        const name = 'Copy code with the '+version+'. '+title
+        await article.getByRole('button',{name,exact:true}).press('Enter')
         await page.waitForFunction(text=>window.copied===text,code)
       }
     }

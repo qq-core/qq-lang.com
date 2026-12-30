@@ -11,7 +11,7 @@ function listings(html) {
   const listing = (source,caption)=>`<figure class="listing">${listingCode(source)}
 <figcaption>Listing ${++number}. ${caption}</figcaption></figure>`
   function exercise(id,{question,source,error,why,repair,file=exampleFile,target='interp'}) {
-    return `<div class="folds"><details id="${id}"><summary>${question}</summary>
+    return `<div class="folds"><details id="${id}" class="exercise"><summary>${question}</summary>
 <p>Save this version as <code>${file}</code> and run <code>qq check ${file}</code>.</p>
 <pre><code>${highlight(source)}</code></pre>
 <p>The compiler reports this error.</p>
