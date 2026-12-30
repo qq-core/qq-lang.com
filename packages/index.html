@@ -91,7 +91,9 @@ qq add ../units</pre><button aria-label="Copy code" title="Copy code" hidden><sv
 <p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>qq.toml</code> in <code>demo</code> and repeat the preview.</p>
 <div class="clip"><pre tabindex="0"><code>[allow-unsafe]
 units = ["trust"]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Each name needs its own grant, including aliases and transitive dependencies. A library can’t grant itself permission. <code>--allow-effects</code> can restrict the result further. See the <a href="reference/#ecosystem--package-manager">package rules</a>.</p>
+<p>What if <code>units</code> calls <a href="guide/#calling-c">C’s <code>abs</code> function</a>? The declaration needs <code>extern</code>, the call needs <code>mem</code> and the block around it needs <code>trust</code>.</p>
+<p>After adding a library, run <code>qq pkg-audit</code> in <code>demo</code>. Look for <code>missing grant</code> even if the command succeeds. The report covers code the app can reach. Review the whole library too. <code>qq add</code> checks files the app never imports.</p>
+<p>Each name needs its own grant, including aliases and transitive dependencies. A library can’t grant itself permission. <code>--allow-effects</code> can restrict the result further. See the <a href="reference/#native-inputs-and-dependency-permissions">permission rules</a>.</p>
 <h2 id="git">Share it with Git</h2>
 <p>Put <code>qq.toml</code> and <code>src/</code> at the root of the library repository. Push the tested revision and a tag such as <code>v0.1.0</code>. There’s no separate publishing step.</p>
 <p>In the app, replace <code>OWNER</code> with the account that owns the repository. Preview the tag first.</p>
