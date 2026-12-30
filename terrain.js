@@ -1,3 +1,10 @@
+function decodeBytes(s) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s)
+  const raw = atob(s), bytes = new Uint8Array(raw.length)
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+  return bytes
+}
+
 async function drawMap() {
   const canvas=document.getElementById('terrain-map')
   if (!canvas || !window.DecompressionStream) return
