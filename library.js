@@ -46,16 +46,19 @@ function search(open) {
   let shown = 0
   for (const {section,entries} of modules) {
     const all = matches(section,section.id)
+    // A hidden module hides every row. Refresh its rows when it matches again.
+    const hidden = !all && !entries.some(([row,name])=>matches(row,name))
+    if (section.hidden !== hidden) section.hidden = hidden
+    section.open = !hidden && (open ? open.has(section.id) : !!q && (!all || q===section.id))
+    if (hidden) continue
+    shown++
     let count = 0
     for (const [row,name] of entries) {
       const hide = !all && !matches(row,name)
       if (row.hidden !== hide) row.hidden = hide
       if (!hide) count++
     }
-    section.hidden = !count && !all
     section.querySelector('small').textContent = count
-    section.open = !section.hidden && (open ? open.has(section.id) : !!q && (!all || q===section.id))
-    if (!section.hidden) shown++
   }
   // Ignore the changes made by the filter itself.
   choices.takeRecords()
