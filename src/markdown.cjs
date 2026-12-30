@@ -167,6 +167,8 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       },
     })
     let text = fs.readFileSync(path.join(repo, file), "utf8")
+    // The return type follows the parameter list, including on older tags.
+    if (slug === "reference") text = text.replace("`void T.close()`", "`T.close() void`")
     if (slug === "stability") {
       // Older tags list a second, compiler-specific test next to the public test runner.
       text = text.replace(
