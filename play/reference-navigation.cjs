@@ -179,40 +179,50 @@ async function earlyMenu(browser,origin) {
   } finally { await page.close() }
 }
 
-async function lateIndex(browser, origin, distance) {
-  const page = await browser.newPage({viewport:{width:distance ? 790 : 320,height:720}})
+async function lateIndex(browser, origin, distance, topics=false) {
+  const lateFont = topics || !distance
+  const page = await browser.newPage({viewport:{width:lateFont ? 320 : 790,height:720}})
   let release
   const pending = new Promise(resolve => { release = resolve })
   try {
     // Run the script after the first scroll. Some browsers wait for the
     // request to finish before following the fragment.
     await delayIndexes(page)
-    if (!distance) await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
-    await page.goto(origin+'/reference/#compilers--targets',{waitUntil:distance ? 'load' : 'domcontentloaded'})
+    if (lateFont) await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
+    const fragment = (topics ? 'topics-' : '')+'compilers--targets'
+    await page.goto(origin+'/reference/#'+fragment,{waitUntil:lateFont ? 'domcontentloaded' : 'load'})
     await page.addStyleTag({content:'html{overflow-anchor:none}'})
-    const heading = page.locator('#compilers--targets')
-    const settled = () => heading.evaluate(async node => {
-      await document.fonts.ready
+    const target = page.locator('article :target')
+    const position = (fonts=false) => target.evaluate(async (node,wait) => {
+      if (wait) await document.fonts.ready
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      return node.getBoundingClientRect().top
-    })
+      return {top:node.getBoundingClientRect().top,y:scrollY}
+    },fonts)
     assert.equal(await page.locator('.rail[open]').count(),0)
-    if (distance) await settled()
-    const before = await heading.evaluate((node,y) => {
+    if (!lateFont) await position(true)
+    await target.evaluate((node,y) => {
       node.scrollIntoView()
       // Stop the browser from following the fragment through another layout.
       scrollBy(0,8)
       scrollBy(0,y-8)
-      return node.getBoundingClientRect().top
-    },distance)
+    },topics ? 0 : distance)
+    let before = await position()
     await page.addScriptTag({url:origin+'/docs.js'})
     assert.equal(await page.locator('.rail[open]').count(),0)
-    if (!distance) assert.equal(await page.evaluate(() => document.fonts.status),'loading')
+    if (topics && distance) {
+      // Opening the list needn't scroll. The reader's next scroll still counts.
+      const opened = await position()
+      await page.evaluate(y => scrollBy(0,y),distance)
+      before = await position()
+      assert(Math.abs(before.y-opened.y-distance)<=1)
+    }
+    if (lateFont) assert.equal(await page.evaluate(() => document.fonts.status),'loading')
     release()
     await page.waitForLoadState()
-    const after = await settled()
-    if (distance) assert(Math.abs(after-before)<=1,'Loading the indexes moved the reader')
-    else await visibleLink(page,'article h2:target')
+    const after = await position(true)
+    if (!distance) await visibleLink(page,'article h2:target, article details:target[open] > summary')
+    else if (topics) assert.equal(after.y,before.y,'Loading the font moved the reader')
+    else assert(Math.abs(after.top-before.top)<=1,'Loading the indexes moved the reader')
   } finally {
     release()
     await page.close()
@@ -224,6 +234,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
   await backToChapters(browser,origin)
   await backToIndex(browser,origin+'/reference/')
   for (const distance of [0,180,-815]) await lateIndex(browser,origin,distance)
+  for (const distance of [0,-333]) await lateIndex(browser,origin,distance,true)
   const offline = pathToFileURL(path.join(root,'out','docs.html'))
   for (const [local,width] of [[false,1280],[true,320]]) {
     const url = slug => local ? new URL(slug+'.html',offline).href : origin+'/'+slug+'/'
