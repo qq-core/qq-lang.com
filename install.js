@@ -89,10 +89,11 @@ try {
     sh "$file" --version ${version} ${ci.checked ? '--json' : '--modify-path'}
 )`
     code.replaceChildren(...commands.split(/(\s+)/).map(word => {
-      if (!word.startsWith('-')) return word
-      const flag = document.createElement('span')
-      flag.textContent = word
-      return flag
+      // Keep flags, PowerShell commands and the installer URL together when they fit.
+      if (!word.includes('-')) return word
+      const span = document.createElement('span')
+      span.textContent = word
+      return span
     }))
     const run = document.createElement('code')
     run.textContent = compiler + ' --version'

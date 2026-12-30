@@ -90,8 +90,8 @@ thead th{background:var(--tint);font-weight:600}
 .setup-bar button{color:var(--accent)}
 .setup-bar button:hover{text-decoration:underline}
 .setup-bar svg{width:15px;height:15px}
-.shell pre[id]{border:0;background:var(--paper);margin:0;padding:13px;white-space:pre;overflow:auto;font-size:14px;line-height:1.65}
-.shell pre[id] span{display:inline-block;max-width:100%}
+.shell pre[id]{border:0;background:var(--paper);margin:0;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;text-indent:2ch hanging each-line;overflow:auto;font-size:14px;line-height:1.65}
+.shell pre[id] span{display:inline-block;max-width:calc(100% - 2ch);text-indent:0}
 .setup .setup-note{margin:0;font-size:14px;color:var(--soft)}
 .setup-note code{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 
