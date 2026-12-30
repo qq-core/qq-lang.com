@@ -55,8 +55,19 @@ module.exports = async function benchmarks(page, origin, output) {
   }
   await page.waitForLoadState('load')
   assert.equal(terrainRequests,0)
+  // Stop loading just after the map script arrives. The embedded grid should still work.
+  await page.evaluate(()=>{
+    const src = new URL(document.getElementById('terrain').dataset.src,document.baseURI).href
+    document.addEventListener('load',function stop(event) {
+      if (event.target.src!==src) return
+      document.removeEventListener('load',stop,true)
+      window.stop()
+      window.stoppedTerrain = true
+    },true)
+  })
   await page.locator('#programs a[href$="#terrain"]:visible').click()
   await page.waitForSelector('#terrain-map')
+  assert(await page.evaluate(()=>window.stoppedTerrain))
   assert.equal(terrainRequests,1)
   page.off('request',countTerrain)
   await page.locator('#terrain-map').press('ArrowUp')

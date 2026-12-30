@@ -2,7 +2,8 @@ async function drawMap() {
   const canvas=document.getElementById('terrain-map')
   if (!canvas || !window.DecompressionStream) return
   const bytes=decodeBytes('@@GRID@@')
-  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  // A Blob read can stop with the page load even though the bytes are already here.
+  const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
   const grid=new Uint8Array(await new Response(stream).arrayBuffer())
   const {width,height}=canvas
   const ctx=canvas.getContext('2d',{alpha:false})
