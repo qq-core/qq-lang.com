@@ -322,7 +322,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   save('results.json',JSON.stringify(report,null,2)+'\n')
   save('apps.zip',archive)
   const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
-  save('terrain.js',read('src/terrain.js').replace('@@GRID@@',bytes))
+  save('terrain.js',read('src/bytes.js')+'\n'+read('src/terrain.js').replace('@@GRID@@',bytes))
   save('benchmarks.css',read('src/benchmarks.css'))
   const applicationStudy = applications(repo,read)
   save('benchmarks.txt',forAgents(origin,agents,applicationStudy))

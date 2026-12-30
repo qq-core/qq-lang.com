@@ -1,12 +1,16 @@
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 
 module.exports = async function inputLimits(browser, origin) {
-  const downloaded = pathToFileURL(path.join(__dirname,'..','out','play.html')).href
+  const out = path.join(__dirname,'..','out')
+  const downloaded = pathToFileURL(path.join(out,'play.html')).href
   for (const route of [origin+'/play/',origin+'/offline/play.html',downloaded]) {
     const file = route === downloaded
     const page = await browser.newPage()
+    let temp
     let compilerRequests = 0, unavailable = true
     const loads = async () => file ? page.locator('script[src$="local-compiler.js"]').count() : compilerRequests
     try {
@@ -14,7 +18,13 @@ module.exports = async function inputLimits(browser, origin) {
         compilerRequests++
         return unavailable ? route.fulfill({status:503}) : route.continue()
       })
-      await page.goto(route)
+      if (file) {
+        // File requests can skip route interception. Leave the navigation script out of this copy.
+        temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-offline-'))
+        fs.cpSync(out,temp,{recursive:true,filter:name=>path.basename(name)!=='site.js'})
+        await page.goto(pathToFileURL(path.join(temp,'play.html')).href)
+        assert.equal(await page.evaluate(()=>typeof copy),'undefined')
+      } else await page.goto(route)
       const edit = page.locator('#source'), run = page.locator('#run')
       const start = 'main() uses io:\n puts("accepted")\n//'
       const left = 16384 - Buffer.byteLength(start)
@@ -56,6 +66,9 @@ module.exports = async function inputLimits(browser, origin) {
         return [exact.ok,over.stderr]
       }),[true,'The four qq files are limited to 64 KiB in total.'])
       console.log('SITE_INPUT_LIMIT_OK '+route+' rejects input before compiler downloads and accepts the exact source limit')
-    } finally { await page.close() }
+    } finally {
+      await page.close()
+      if (temp) fs.rmSync(temp,{recursive:true,force:true})
+    }
   }
 }

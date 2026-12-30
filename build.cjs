@@ -298,7 +298,8 @@ function runtime(compiler, reader, byteColumns) {
     'compiler.wasm':assetURL(compilerFile), 'worker.js':assetURL('run-worker.js'),
     ...Object.fromEntries(lazy.map(file=>[file,assetURL(file)]))
   }
-  const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+read('src/runner.js')+'\n'+read('src/runtime.js')
+  const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+
+    ['bytes','runner','runtime'].map(name=>read('src/'+name+'.js')).join('\n')
   save('runtime.js',runtime)
   save('playground.js',runtime+'\n'+read('src/draft.js')+'\n'+read('src/editor-positions.js')+'\n'+read('src/playground.js'))
 }
