@@ -58,6 +58,14 @@ main() uses io:
   fallback: `main() uses io:
  limit ?uint=none
  print_u(limit ?? 20)`,
+  first: `first<T>(xs []T) ?T:
+ if xs.len>0: xs[0] else: none
+
+main() uses io:
+ times uint[2]=[17,20]
+ names str[2]=["db","api"]
+ print_u(first(times) ?? 0)
+ puts(first(names) ?? "n/a")`,
   parser: `struct Sample: key str,ms uint
 type Reason=badline|badint
 
@@ -197,6 +205,12 @@ ${listing(examples.times,'Visit each time once')}
 <p>Suppose you can set your own limit. If you leave it unset, we’ll use 20. What if you set it to zero? Save this as <code>limit-setting.qq</code>.</p>
 ${listing(examples.fallback,'Use a default only when the setting is absent')}
 <p>Run <code>qq run -t interp limit-setting.qq</code>. The <code>?</code> in <code>?uint</code> means the limit can be a number or <code>none</code>. With <code>none</code>, <code>??</code> supplies the default and you see <code>20</code>. Replace <code>none</code> with <code>0</code>. This time you see <code>0</code>.</p>
+<h3 id="generic-functions">Write a generic function</h3>
+<p>We can use one function to get the first time and the first name. A <a href="reference.html#arrays-views-and-pointers">slice</a> is a view of part or all of an array. It can be empty, so our function returns an optional. Save this as <code>first.qq</code>.</p>
+${listing(examples.first,'Read the first item from a slice')}
+<p>Run <code>qq run -t interp first.qq</code>. You see <code>17</code> and <code>db</code>. The function checks the length before it reads <code>xs[0]</code>.</p>
+<p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference.html#generics-and-compile-time-reflection">type parameter</a>. Read <code>[]T</code> as “a slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
+<p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <code>none</code>. The caller supplies <code>"n/a"</code> with <code>??</code>.</p>
 <h3 id="read-a-log">Read a line from a log</h3>
 <p>A missing setting is fine. A missing time in a log needs an explanation. Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
 ${listing(examples.parser,'Turn a line such as db=17 into a Sample')}

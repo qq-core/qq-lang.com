@@ -190,6 +190,8 @@ try {
   expectOutput('steps','times.qq',examples.times.replace(' print_u','  print_u'),'0\n1\n2')
   expectOutput('limit setting','limit-setting.qq',examples.fallback,'20')
   expectOutput('zero setting','limit-setting.qq',examples.fallback.replace('none','0'),'0')
+  expectOutput('first time and name','first.qq',examples.first,'17\ndb')
+  expectOutput('empty slice','first.qq',examples.first.replace('first(names)','first(names[..0])'),'17\nn/a')
   expectChallenge('parse-a-number',challenges['parse-a-number'])
   for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
     expectOutput('read '+input,'sample.qq',reader.replace('db=17',input),input==='db=17'?'17':'')
