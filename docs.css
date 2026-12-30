@@ -67,9 +67,8 @@
 .clip pre{margin:0;overflow:auto;tab-size:4;padding:14px 0 14px 16px;flex:1;font:15px/1.55 var(--mono)}
 .clip pre code{font:inherit}
 /* Indent continuations without adding spaces or line breaks to the source. */
-.reference-page .clip pre{white-space:pre-wrap;text-indent:2ch hanging each-line}
-.clip .command{white-space:pre-wrap}
-.clip .command span{white-space:pre}
+.reference-page .clip pre,.clip pre:has(>.command,>.language-sh){white-space:pre-wrap;text-indent:2ch hanging each-line}
+.clip :is(.command,.language-sh) span{white-space:pre}
 .clip button{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:3px;color:var(--soft);border-radius:var(--round)}
 .clip button:hover{background:var(--tint);color:var(--accent)}
 .clip :focus-visible{outline-offset:-2px}
