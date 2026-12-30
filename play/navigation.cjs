@@ -41,6 +41,40 @@ async function agentPrompt(browser, origin) {
   } finally { resume(); await page.close() }
 }
 
+async function copyControls(browser, origin) {
+  const page = await browser.newPage()
+  try {
+    await page.route('**/site.js*',route=>route.abort())
+    for (const [path,selector] of [['guide','.clip'],['learn','.shell'],['safety','.ticket-code']]) {
+      await page.goto(origin+'/'+path+'/')
+      assert(await page.locator(selector+' pre:visible').first().isVisible())
+      assert.equal(await page.locator(selector+' button[aria-label^="Copy"]:visible').count(),0)
+    }
+    await page.unroute('**/site.js*')
+    await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}))
+    await page.goto(origin+'/guide/')
+    const clip = page.locator('.clip:visible').first()
+    await clip.locator('button').click()
+    assert.equal(await page.evaluate(()=>window.copied),await clip.locator('pre').textContent())
+    await page.goto(origin+'/safety/')
+    const printer = page.locator('#printer')
+    const initial = await printer.textContent()
+    await page.locator('#ticket-action').click()
+    await page.locator('#finding').filter({hasText:'Line 5'}).waitFor()
+    await page.locator('#copy-ferry').click()
+    assert.notEqual(await printer.textContent(),initial)
+    assert.equal(await page.evaluate(()=>window.copied),await printer.textContent())
+    await page.goto(origin+'/learn/')
+    for (const [os,script] of [['linux','install.sh'],['windows','install.ps1']]) {
+      await page.locator('[data-os='+os+']').click()
+      await page.getByRole('button',{name:'Copy install commands'}).click()
+      const copied = await page.evaluate(()=>window.copied)
+      assert(copied.includes(script))
+      assert.equal(copied,await page.locator('#commands').textContent())
+    }
+  } finally { await page.close() }
+}
+
 async function mobileMenu(browser, origin) {
   const offline = pathToFileURL(path.join(__dirname,'..','out','editor.html')).href
   const editor = origin+'/editor/'
@@ -407,6 +441,7 @@ module.exports = async (browser, origin) => {
   await plain.keyboard.press('Enter')
   await plain.waitForURL(origin+'/play/#main')
   await plain.close()
+  await copyControls(browser,origin)
   await agentPrompt(browser,origin)
   await mobileMenu(browser,origin)
 

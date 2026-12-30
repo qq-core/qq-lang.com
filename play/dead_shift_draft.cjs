@@ -70,6 +70,27 @@ async function check(page,url) {
   assert.deepEqual(errors,[])
 }
 
+async function copyFile(browser,url) {
+  const page = await browser.newPage()
+  try {
+    const game = page.locator('qq-game')
+    const copy = game.locator('#copy')
+    await page.route('**/site.js*',route=>route.abort())
+    await page.goto(url)
+    await game.getByRole('textbox',{name:'game.qq source'}).waitFor()
+    assert(await copy.isHidden())
+    await page.unroute('**/site.js*')
+    await page.reload()
+    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}))
+    await game.getByRole('tab',{name:'arena.qq'}).click()
+    const arena = game.getByRole('textbox',{name:'arena.qq source'})
+    const text = await arena.inputValue()+'\n// Local edit\n'
+    await arena.fill(text)
+    await copy.press('Enter')
+    assert.equal(await page.evaluate(()=>window.copied),text)
+  } finally { await page.close() }
+}
+
 async function deniedStorage(browser,url) {
   const page = await browser.newPage()
   const errors = []
@@ -103,6 +124,7 @@ module.exports = async function deadShiftDraft(browser,origin) {
     try { await check(await context.newPage(),route+'?example=dead-shift') }
     finally { await context.close() }
   }
+  await copyFile(browser,origin+'/?example=dead-shift')
   await deniedStorage(browser,origin+'/?example=dead-shift')
   console.log('SITE_DEAD_SHIFT_DRAFT_OK navigation, reload, tab isolation, reset and unavailable storage')
 }

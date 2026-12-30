@@ -95,10 +95,6 @@ function showIndexes(){
 }
 addEventListener('load',showIndexes)
 addEventListener('resize',()=>requestAnimationFrame(showIndexes))
-for (const button of document.querySelectorAll('.clip button')){
-  button.hidden=false
-  button.onclick=()=>copy(button.previousElementSibling.textContent,'Copied')
-}
 // Reveal a linked exercise once. A reader may close it before the next event.
 const closedSection='article details:not([open])'
 addEventListener('hashchange',e=>{
