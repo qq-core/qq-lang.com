@@ -174,6 +174,20 @@ addEventListener('click',e=>{
   if(location.hash&&link.href===location.href)revealSection()
 })
 
+// Keep the HTML keyboard accessible without JavaScript. Check before Tab
+// because text spacing can widen a line without resizing its block.
+const scrollBlocks=document.querySelectorAll('.clip pre,.scroll-table,.table-scroll')
+if(scrollBlocks.length)addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return
+  for(const block of scrollBlocks){
+    const width=block.clientWidth
+    if(!width)continue
+    const scrolls=block.scrollWidth>width||block.scrollHeight>block.clientHeight
+    const index=scrolls?0:-1
+    if(block.tabIndex!==index)block.tabIndex=index
+  }
+})
+
 // A list of buttons omits the caption or question beside each example.
 function copyLabels(block,heading){
   const caption=block.closest('figure')?.querySelector('figcaption')?.firstChild?.textContent
