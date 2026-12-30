@@ -40,8 +40,8 @@ main() uses alloc io sync:
 main() uses alloc io net sync:
  p,w=net.poller_with_waker()?
  job=par.go(wake,w)?
- print_u(p.wait(5000)?)
  ok=job.join()
+ print_u(p.wait(0)?)
  if ok&&p.woken(): puts("wake")`
 }
 
@@ -216,12 +216,13 @@ ${table('Rules for sharing work','What you want to do','What the worker needs',[
 <p>To run several workers together, use <a href="library.html#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
 <p>For tasks that wait on I/O, <a href="library.html#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
 ${title(5)}
-<p>Your server is waiting for a connection. How can a worker get its attention before the next client arrives?</p>
-<p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker. Try it with an empty poller.</p>
-${listing(samples.wake,'Wake a waiting thread')}
-<p>Why does it print <code>0</code> before <code>wake</code>? <a href="library.html#net.Poller.wait"><code>wait(5000)</code></a> waits up to five seconds and counts ready slots. You registered no sockets. A <a href="library.html#net.PollWaker.wake">wake request</a> ends the wait without adding to that count.</p>
-<p>Move <code>ok=job.join()</code> up one line and change <code>5000</code> to <code>0</code>. You still see <code>wake</code>. The poller remembers a request that arrived before you called <code>wait</code>.</p>
-<p><strong>Rule.</strong> Check <a href="library.html#net.Poller.woken"><code>woken()</code></a> after each wait, even if a socket is ready. Use <code>join()</code> to wait for the worker to finish and get its result.</p></section>`
+<p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
+<p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker.</p>
+${listing(samples.wake,'Send a wake request before the wait')}
+<p>You see <code>0</code>, then <code>wake</code>. <code>join()</code> waits for the worker to finish. Then <a href="library.html#net.Poller.wait"><code>wait(0)</code></a> checks once without blocking. You registered no sockets, so the count is zero. The poller remembers the worker’s <a href="library.html#net.PollWaker.wake">wake request</a>.</p>
+<p>Move <code>print_u(p.wait(0)?)</code> above the line that starts the worker. Now you see only <code>0</code>. The request came after the wait. Even after <code>join()</code>, <a href="library.html#net.Poller.woken"><code>woken()</code></a> still describes that first wait.</p>
+<p>Keep that line and add a copy just before <code>if</code>. You see <code>0</code>, <code>0</code>, then <code>wake</code>. The second wait picked up the request.</p>
+<p><strong>Rule.</strong> A wake request can end <code>wait(5000)</code> early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>`
 }
 
 module.exports = {ownershipGuide,samples,changes}
