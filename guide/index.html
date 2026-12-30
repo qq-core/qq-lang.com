@@ -50,7 +50,7 @@
 </script>
 <article id="main" tabindex="-1"><div class="doc-top"><h1 id="language-guide"><span id="qq-v089-cheatsheet"></span><span id="qq-v0810-cheatsheet"></span><span id="qq-v0811-cheatsheet"></span><span id="qq-v0812-cheatsheet"></span><span id="qq-v0813-cheatsheet"></span><span id="qq-v0814-cheatsheet"></span><span id="qq-v0815-cheatsheet"></span><span id="qq-v0816-cheatsheet"></span><span id="qq-v0817-cheatsheet"></span><span id="qq-v0818-cheatsheet"></span><span id="qq-v0819-cheatsheet"></span><span id="qq-v0820-cheatsheet"></span><span id="qq-v0821-cheatsheet"></span>Language guide</h1><a href="ai.txt">ai.txt for agents</a></div>
 <h2 id="write-and-test-a-program">Write and test a program</h2>
-<p>To follow along, <a href="install/">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. The <a href="guide/#calling-c">C example</a> and the <a href="guide/#test-coverage">coverage exercise</a> use Clang on x86-64 Linux.</p>
+<p>To follow along, <a href="install/">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. Only the <a href="guide/#calling-c">C example</a> needs Clang.</p>
 <p>When is a request slow? Let’s count anything that takes 20 milliseconds or more. Save this as <code>limit.qq</code>.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">slow</span>(ms <span class="kw">uint</span>) <span class="kw">bool</span>: ms&gt;=<span class="num">20</span>
 
@@ -155,19 +155,20 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
 <figcaption>Listing 5. Use a default only when the setting is absent</figcaption></figure>
 <p>Run <code>qq run -t interp limit-setting.qq</code>. The <code>?</code> in <code>?uint</code> means the limit can be a number or <code>none</code>. With <code>none</code>, <code>??</code> supplies the default and you see <code>20</code>. Replace <code>none</code> with <code>0</code>. This time you see <code>0</code>.</p>
 <h3 id="generic-functions">Write a generic function</h3>
-<p>We can use one function to get the first time and the first name. A <a href="reference/#arrays-views-and-pointers">slice</a> is a view of part or all of an array. It can be empty, so our function returns an optional. Save this as <code>first.qq</code>.</p>
-<figure class="listing"><div class="clip"><pre tabindex="0"><code>first&lt;T&gt;(xs []T) ?T:
+<p>Let’s use one function to read the first time and the first name. It takes a <a href="reference/#arrays-views-and-pointers">slice</a>, a view of part or all of an array. A slice can be empty, so the function returns an optional. Save this as <code>first.qq</code>.</p>
+<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">const</span> times <span class="kw">uint</span>[<span class="num">2</span>]=[<span class="num">17</span>,<span class="num">20</span>]
+first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="kw">if</span> xs.len&gt;<span class="num">0</span>: xs[<span class="num">0</span>] <span class="kw">else</span>: <span class="kw">none</span>
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
- times <span class="kw">uint</span>[<span class="num">2</span>]=[<span class="num">17</span>,<span class="num">20</span>]
  names <span class="kw">str</span>[<span class="num">2</span>]=[<span class="str">"db"</span>,<span class="str">"api"</span>]
  <span class="fn">print_u</span>(<span class="fn">first</span>(times) ?? <span class="num">0</span>)
  <span class="fn">puts</span>(<span class="fn">first</span>(names) ?? <span class="str">"n/a"</span>)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 6. Read the first item from a slice</figcaption></figure>
-<p>Run <code>qq run -t interp first.qq</code>. You see <code>17</code> and <code>db</code>. The function checks the length before it reads <code>xs[0]</code>.</p>
-<p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference/#generics-and-compile-time-reflection">type parameter</a>. Read <code>[]T</code> as “a slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
+<p>Run <code>qq run -t interp first.qq</code>. You see <code>17</code> and <code>db</code>. The call <code>first(times)</code> borrows both numbers in the array. The function checks the length before it reads <code>xs[0]</code>.</p>
+<p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference/#generics-and-compile-time-reflection">type parameter</a>. Read <code>const []T</code> as “a read-only slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
+<p>Try changing <code>xs const []T</code> to <code>xs []T</code>. Run <code>qq check first.qq</code>. You get <code>E114</code> at <code>first(times)</code>. Now the function could change an element, but <code>times</code> is a constant. Put <code>const</code> back.</p>
 <p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <code>none</code>. The caller supplies <code>"n/a"</code> with <code>??</code>.</p>
 <h3 id="read-a-log">Read a line from a log</h3>
 <p>Why couldn’t we read the time? Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
@@ -613,8 +614,8 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>In your practice folder, run <code>qq init demo</code>. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
 <p>Replace the contents of <code>demo/src/main.qq</code> with the <a href="guide/#read-a-log">log reader, including <code>main</code></a>, and <a href="guide/#test-an-error">both tests</a>. If you followed along, copy them from <code>sample.qq</code>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>
 <div class="folds"><details id="test-coverage"><summary>Which error did the tests miss?</summary>
-<p>On x86-64 Linux with Clang, run this command in the <a href="guide/#projects-and-dependencies"><code>demo</code> project</a>.</p>
-<div class="clip"><pre tabindex="0"><code class="command">qq test <span>--coverage</span> <span>--json</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Run this command in the <a href="guide/#projects-and-dependencies"><code>demo</code> project</a>.</p>
+<div class="clip"><pre tabindex="0"><code class="command">qq test <span>-t</span> interp <span>--coverage</span> <span>--json</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>In <code>coverage.uncovered</code>, find the entry with <code>"function":"parse"</code> and <code>"error":"badint"</code>. We tested a line without <code>=</code>. What if the separator is there but the time isn’t a number? Append this test to <code>src/main.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"invalid time"</span>:
  _=<span class="fn">parse</span>(<span class="str">"db=slow"</span>) !badint:
