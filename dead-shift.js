@@ -58,7 +58,8 @@ const sheets = new Map()
 const source = name => sheets.get(name).input.value
 const snapshot = () => files.map(source)
 const matches = build => build && files.every((name,i)=>build[i]===source(name))
-let active, lastBuild, building=false, issue=null, statusText=''
+const boot = $('boot'), loadingText = boot.textContent
+let active, lastBuild, building=false, statusText=''
 const sourceLimit = 65536
 const gameDraft = tabDraft('dead-shift',()=>Object.fromEntries(
   files.map(name=>[name,source(name)]).filter(([name,text])=>text!==project[name])
@@ -75,7 +76,6 @@ function restoreDraft(saved = gameDraft.saved) {
     changed = true
   }
   if (!changed) return
-  issue = null
   $('error').hidden = true
   paint(active)
   refresh()
@@ -151,14 +151,16 @@ function refresh() {
     $(id).setAttribute('aria-pressed',value===next)
     $(id).title=value===original?'Change '+key+' to '+next:value===next?'Restore '+key:'Show your edit to '+key
   }
+  const failed=!$('error').hidden
+  boot.hidden=!!player
+  if (!player) boot.textContent=building?loadingText:failed?'Check the error below and rebuild.':'Rebuild to play your edits.'
   if (building) return
-  if (issue) markStatus('error',issue)
+  if (failed) markStatus('error',player?'Build failed · Previous game kept':'Build failed')
   else if (matches(lastBuild)) markStatus('ready',statusText)
   else markStatus('edit','Edits pending · Rebuild to play')
 }
 function changed(sheet) {
   gameDraft.remember()
-  issue=null
   $('error').hidden=true
   sheet.marker=undefined
   paint(sheet)
@@ -382,15 +384,12 @@ function showError(message,byteColumns){
   }
   $('diagnostic').textContent=message
   $('error').hidden=false
-  issue=player?'Build failed · Previous game kept':'Build failed'
-  if(!player){$('boot').hidden=false;$('boot').textContent='Check the error below and rebuild.'}
   finish()
 }
 
 function failBuild(message,byteColumns){
   if(matches(current))return showError(message,byteColumns)
   cancelBuild()
-  if(!player){$('boot').hidden=false;$('boot').textContent='Rebuild to play your edits.'}
   finish()
 }
 
@@ -398,8 +397,11 @@ function failBuild(message,byteColumns){
 window.addEventListener('message',e=>{
   if(!e.source||!e.data)return
   if(e.source===player?.contentWindow&&e.data.game==='error'){
+    // The previous game can stop after a newer build has failed.
+    const report=!building&&$('error').hidden&&matches(lastBuild)
     player.remove();player=null;lastBuild=null
-    if(!building)showError(e.data.error)
+    if(report)showError(e.data.error)
+    else refresh()
     return
   }
   if(e.source!==pending?.contentWindow)return
@@ -424,7 +426,6 @@ window.addEventListener('message',e=>{
   player.className=''
   player.tabIndex=0
   pending=null
-  $('boot').hidden=true
   lastBuild=current
   statusText=buildInfo
   visibility()
@@ -439,7 +440,6 @@ async function build(){
   $('error').hidden=true
   $('workbench').setAttribute('aria-busy',true)
   $('rebuild').disabled=true
-  issue=null
   if(active.bad){active.bad=false;active.marker=undefined;paint(active)}
   building=true
   current=snapshot()
