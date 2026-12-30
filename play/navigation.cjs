@@ -318,6 +318,37 @@ async function reopenDisclosure(browser, ...urls) {
   console.log('SITE_DISCLOSURE_OK same-fragment keyboard links reopen online and offline sections')
 }
 
+async function learnHeading(browser, origin, id) {
+  const page = await browser.newPage({viewport:{width:390,height:640}})
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  try {
+    await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
+    await page.goto(origin+'/learn/?os=windows&mode=ci#'+id,{waitUntil:'domcontentloaded'})
+    await page.addStyleTag({content:'html{overflow-anchor:none}'})
+    const heading = page.locator('.step:target > h2')
+    await heading.evaluate(async title => {
+      // Recreate the first scroll before the mobile menu collapses.
+      const menu = document.getElementById('menu'), theme = document.getElementById('theme')
+      menu.hidden = theme.hidden = true
+      title.scrollIntoView()
+      scrollBy(0,8)
+      scrollBy(0,-8)
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      menu.hidden = theme.hidden = false
+    })
+    assert.equal(await page.evaluate(() => document.fonts.status),'loading')
+    release()
+    await page.waitForLoadState()
+    assert(await heading.evaluate(async title => {
+      await document.fonts.ready
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const {top,bottom} = title.getBoundingClientRect()
+      return Math.round(top)>=0 && bottom<=innerHeight
+    }),'The mobile menu moved #'+id+' out of view')
+  } finally { release(); await page.close() }
+}
+
 async function currentGuide(browser, origin) {
   const page = await browser.newPage({javaScriptEnabled:false})
   try {
@@ -451,6 +482,7 @@ module.exports = async (browser, origin) => {
   await require('./dead_shift_draft.cjs')(browser,origin)
   await librarySearch(browser,origin)
   await require('./library-fragments.cjs')(browser,origin)
+  for (const id of ['start','first']) await learnHeading(browser,origin,id)
   await currentGuide(browser,origin)
   await require('./reference-navigation.cjs')(browser,origin)
   await require('./docs_history.cjs')(browser,origin)

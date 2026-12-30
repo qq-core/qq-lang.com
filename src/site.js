@@ -159,18 +159,19 @@ function afterLoad(adjust) {
   return controller.signal
 }
 
-// A late font can move a linked section out of view. Track the first
-// scroll even when the browser follows the link before docs.js loads.
+// Follow the first scroll even when the browser reaches a heading
+// before the menu collapses or the article opens a section.
 if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
   let last, moved = false
   const sample = () => {
-    const target = document.querySelector('.docs article :is(h1,h2,h3,h4,.folds details):target')
+    const target = document.querySelector('.docs article :is(h1,h2,h3,h4,.folds details):target,.course :is(.step,h2):target')
     if (!target || !scrollY || moved) return
-    // An answer can be several screens tall. Keep its title in view.
+    // A section can be several screens tall. Keep its title in view.
     const {open = true} = target
-    const title = target.querySelector('summary') || target
+    const title = target.querySelector(':scope > :is(summary,h2)') || target
     const {top,bottom} = title.getBoundingClientRect()
-    const offset = Math.round(top + scrollY)
+    // Rounding can hide a small shift when the font changes.
+    const offset = top + scrollY
     // Opening a linked section can scroll it again. Keep deliberate scrolls.
     if (last) moved = last.open === open && last.offset === offset && last.y !== scrollY
     else moved = bottom <= 0 || top >= innerHeight
@@ -184,5 +185,6 @@ if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'na
   addEventListener('toggle',event => {
     if (event.target.matches?.(':target')) sample()
   },{capture:true,signal})
+  document.addEventListener('DOMContentLoaded',sample,{capture:true,signal})
   addEventListener('scroll',sample,{signal})
 }
