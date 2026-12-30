@@ -96,7 +96,8 @@ thead th{background:var(--tint);font-weight:600}
 .setup-note code{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 
 summary{width:fit-content;color:var(--accent);font-size:16px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:25px;padding:9px 20px;color:var(--paper);background:var(--ink);font-weight:600;border-radius:var(--round);z-index:22;width:max-content;max-width:94%;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:25px;color:var(--paper);background:var(--ink);font-weight:600;border-radius:var(--round);z-index:22;width:max-content;max-width:94%;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.toast:not(:empty){padding:9px 20px}
 dialog{width:min(94%,520px);border:var(--rule1);padding:25px;background:var(--paper);border-radius:var(--round)}
 dialog textarea{height:165px;width:100%;margin-top:14px;padding:12px;font-size:16px}
 dialog button{float:right}
