@@ -133,8 +133,8 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   fs.writeFileSync(path.join(source,'editors/sublime/README.md'),'## Edit and debug\n')
   const qq = path.join(source,'qq')
   fs.writeFileSync(qq,'#!/bin/sh\ntest "$*" = "help dap"\n',{mode:0o755})
-  const known = {tagAvailable:true,packages:['zed','neovim','sublime-text'],debugPackages:['zed'],guide:true,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:true,vscodeDebug:true}
-  const absent = {tagAvailable:false,packages:[],debugPackages:[],guide:false,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:false,vscodeDebug:false}
+  const known = {tagAvailable:true,packages:['zed','neovim','sublime-text'],debugPackages:['zed'],guide:true,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:true,vscodeMinimum:'1.91.0',vscodeDebug:true}
+  const absent = {tagAvailable:false,packages:[],debugPackages:[],guide:false,iconTheme:false,queries:false,formatters:false,sdkFormatters:false,dap:false,vscodeMinimum:undefined,vscodeDebug:false}
   const get = () => {
     const {tagAvailable,has} = releaseFiles(source,release)
     return {tagAvailable,...releaseEditors(has,source,release,qq)}
@@ -149,7 +149,7 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   git('update-ref','refs/heads/'+release,revision)
   assert.deepEqual(get(),absent)
   git('update-ref','refs/tags/'+release,revision)
-  const withoutCommands = {...known,vscodeDebug:false}
+  const withoutCommands = {...known,vscodeMinimum:undefined,vscodeDebug:false}
   assert.deepEqual(get(),withoutCommands)
   assert.match(debugLink(get(),release),/href="editor\.html#debug-adapter"/)
   const manifest = path.join(source,'editors/vscode/package.json')
@@ -158,10 +158,11 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   git('add','editors/vscode')
   git('update-ref','refs/tags/'+release,snapshot())
   assert.deepEqual(get(),withoutCommands)
-  fs.writeFileSync(manifest,JSON.stringify({contributes:{debuggers:[{type:'qq'}],commands}}))
+  fs.writeFileSync(manifest,JSON.stringify({engines:{vscode:'^1.91.0'},contributes:{debuggers:[{type:'qq'}],commands}}))
   assert.deepEqual(get(),withoutCommands)
   git('add','editors/vscode')
   git('update-ref','refs/tags/'+release,snapshot())
+  fs.writeFileSync(manifest,JSON.stringify({engines:{vscode:'^1.99.0'}}))
   assert.deepEqual(get(),known)
   assert.match(debugLink(get(),release),/href="editor\.html#vscode-debug"/)
   const links = state => debugPackageLinks(state,repo.slice(0,-1),release)
@@ -172,6 +173,18 @@ test('optional editor instructions require a Git tag and DAP needs a working com
   const noAdapter = {...known,debugPackages:[],dap:false,vscodeDebug:false}
   fs.writeFileSync(qq,'#!/bin/sh\nexit 2\n')
   assert.deepEqual(get(),noAdapter)
+  // The source build has its own prerequisites even when the SDK has no debugger.
+  const {editor} = require('../src/guides.cjs')
+  const build = '<p>Install Python 3.9 or later.</p><pre><code>npm run package</code></pre>'
+  const shell = text => [{type:'code',lang:'sh',text}]
+  const sections = [
+    {id:'build-from-source',body:build,tokens:shell('npm run package')},
+    {id:'extension-test',tokens:shell('npm run compile')}
+  ]
+  const page = editor({sections},{editors:get(),version:release,repo,html:String,vsix:'',checksums:'',
+    programs:{fib:{source:'',views:[]}}})
+  assert(page.includes(build),'Keep the source prerequisites with the build commands')
+  assert.match(page,/VS Code 1\.91\.0/)
   assert.equal(links(get()),'')
   const terminal = debugLink(get(),release,'')
   assert.match(terminal,/href="#debugging"/)

@@ -7,9 +7,10 @@ const {listings,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
 const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
-  const block = sections.find(s => s.id === id)?.tokens.find(t => t.type === 'code' && t.lang === language)
+  const section = sections.find(s => s.id === id)
+  const block = section?.tokens.find(t => t.type === 'code' && t.lang === language)
   assert(block, 'Missing ' + language + ' sample in ' + id)
-  return block.text
+  return {text:block.text,body:section.body}
 }
 const cmd=text=>`<pre><code>${text}</code></pre>`
 const fold=(id,label,body)=>`<details id="${id}"><summary>${label}</summary>${body}</details>`
@@ -29,7 +30,7 @@ const shortMessage = String.raw`test "short message":
  assert(false)`
 
 function agents({sections,notice},{agent,prompt,version,html}) {
- const packet=cmd(highlight(sample(sections,'first-task','qq')))
+ const packet=cmd(highlight(sample(sections,'first-task','qq').text))
  return `${heading('using-qq-with-an-agent','Using qq with an agent',['qq-v0821',sections[0].id])}
 ${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt" id="agent-prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
@@ -65,8 +66,8 @@ function panes(fib){
 }
 
 function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) {
- const build=cmd(html(sample(sections,'build-from-source','sh')))
- const testing=cmd(html(sample(sections,'extension-test','sh')))
+ const build=sample(sections,'build-from-source','sh').body
+ const testing=cmd(html(sample(sections,'extension-test','sh').text))
  const debugSetups=debugPackageLinks(editors,repo,version)
  const extension=vsix.replace('<a ', '<a class="button primary" ').replace('>Download ', '>'+download+' Download ')
  const dapSetup = `<p>On Linux, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>
@@ -74,7 +75,7 @@ function editor({sections},{vsix,checksums,programs,repo,version,html,editors}) 
  return `<h1 id="qq-for-vs-code">qq in your editor</h1>
 <p>Install the VSIX for VS Code, <a href="#cursor-and-windsurf">Cursor or Windsurf</a>. ${editors.packages.length ? 'See the <a href="#other-editors">source packages</a> for more editors. ' : ''}Use the <a href="#tree-sitter">Tree-sitter grammar</a> for syntax highlighting.</p>
 <h2 id="install">VS Code</h2>
-<p>Open a <code>.qq</code> file for syntax highlighting and indentation. In a trusted workspace, qq checks your edits as you type, even across files.</p>
+<p>${editors.vscodeMinimum ? `Use VS Code ${editors.vscodeMinimum} or later. ` : ''}Open a <code>.qq</code> file for syntax highlighting and indentation. In a trusted workspace, qq checks your edits as you type, even across files.</p>
 <div class="actions">${extension}${checksums}</div>
 <ol><li><a href="install.html">Install qq</a> and restart VS Code. The compiler includes the language server.</li>
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
@@ -137,8 +138,7 @@ ${fold('server','The language server won’t start',`<p>Check <strong>Output →
 ${fold('reader','The reading pane stopped updating',`<p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p><p>To compare a saved file with <code>HEAD</code> in a terminal, run <code>qq view --style go --diff examples/frames.qq</code>. Use <code>python</code> or <code>js</code> for the other views.</p>`)}
 </div>
 <h2 id="development">Extension development</h2><div class="folds">
-${fold('build-from-source','Build from source',`<p>With a released SDK, use the Git tag matching <code>qq --version</code>. If you built qq from source, build the extension from that checkout and set <code>qq.executablePath</code> in VS Code to the absolute path of that compiler.</p>
-<p>Put that compiler, Node.js, Python 3 and the VS Code CLI on your path. Run these commands from <code>editors/vscode</code>.</p>${build}`)}
+${fold('build-from-source','Build from source',build)}
 ${fold('extension-test','Test the extension',`<p>From <code>editors/vscode</code>, run <code>npm ci</code> first. The test checks a compiler fix, diagnostics, hover, formatting and navigation back to the qq source.</p>${testing}`)}
 </div>`
 }
@@ -181,16 +181,11 @@ cat "$out/cpu.folded"`)}
 
 function guide({notice},{html,coverage}) {
  const render = listings(html)
- const cExample = '<a href="#calling-c">C example</a>'
- const clang = coverage
-   ? `The ${cExample} and the <a href="#test-coverage">coverage exercise</a> use Clang on x86-64 Linux.`
-   : `Only the ${cExample} needs Clang.`
  // Keep title links from the old cheatsheet builds through v0.8.21.
  const aliases = []
  for (let patch=9; patch<=21; patch++) aliases.push(`qq-v08${patch}-cheatsheet`)
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
-${previewNotice(notice,html)}<p>To follow along, <a href="install.html">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. ${clang}</p>
-${syntaxGuide(render)}
+${previewNotice(notice,html)}${syntaxGuide(render,coverage)}
 ${ownershipGuide(render)}
 ${toolsGuide(render,coverage)}`
 }

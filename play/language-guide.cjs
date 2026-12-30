@@ -168,6 +168,15 @@ async function inspect(browser,origin) {
       assert.match(await page.evaluate(()=>window.copied),/\$\(mktemp -d\) &&\nqq profile /,
         'Only start profiling if the temporary directory was created')
     }
+    const first = article.locator('#write').getByRole('link',{name:/first program/})
+    await first.press('Enter')
+    await page.waitForURL(guide+'#write-and-test-a-program')
+    const setup = article.getByRole('link',{name:'install qq',exact:true})
+    assert(await setup.evaluate(link=>{
+      const {top,bottom} = link.getClientRects()[0]
+      return top >= 0 && bottom <= innerHeight
+    }),'The first program link skipped the setup instructions')
+    await page.goBack()
     for (const [label,fragment] of [['Optionals and typed errors','optionals-and-errors'],['Modules and C calls','modules-and-c']]) {
       const link = article.getByRole('link',{name:label,exact:true})
       await Promise.all([page.waitForURL(guide+'#'+fragment),link.press('Enter')])

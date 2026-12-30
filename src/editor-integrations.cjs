@@ -37,10 +37,7 @@ function sdkHasFormatters(root, version, qq) {
   })
 }
 
-function vsixHasDebugger(has, root, version) {
-  const manifest = 'editors/vscode/package.json'
-  if (!has(manifest) || !has('editors/vscode/debug.js')) return false
-  const {contributes} = JSON.parse(taggedFile(root,version,manifest))
+function vsixHasDebugger(contributes) {
   const commands = new Set(contributes?.commands?.map(entry => entry.command))
   return contributes?.debuggers?.some(entry => entry.type === 'qq') === true &&
     commands.has('qq.debugFile') && commands.has('qq.debugTest')
@@ -49,6 +46,8 @@ function vsixHasDebugger(has, root, version) {
 function releaseEditors(has, root, version, qq) {
   const dap = has('selfhost/src/cli_dap.qq') && has('docs/debugging.md') &&
     spawnSync(qq,['help','dap'],{cwd:root,stdio:'ignore',timeout:5000}).status === 0
+  const manifest = 'editors/vscode/package.json'
+  const {engines,contributes} = has(manifest) ? JSON.parse(taggedFile(root,version,manifest)) : {}
   const formatters = printers.every(file => has('editors/vscode/'+file))
   const ids = Object.keys(packages).filter(id => ['README.md',...packages[id].files].every(file => has(editorFile(id,file))))
   return {
@@ -64,7 +63,8 @@ function releaseEditors(has, root, version, qq) {
     formatters,
     sdkFormatters: formatters && sdkHasFormatters(root,version,qq),
     dap,
-    vscodeDebug: dap && vsixHasDebugger(has,root,version)
+    vscodeMinimum: /^\^(\d+\.\d+\.\d+)$/.exec(engines?.vscode)?.[1],
+    vscodeDebug: dap && has('editors/vscode/debug.js') && vsixHasDebugger(contributes)
   }
 }
 

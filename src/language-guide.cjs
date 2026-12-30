@@ -160,8 +160,13 @@ const challenges = {
   }
 }
 
-function syntaxGuide({listing,exercise}) {
+function syntaxGuide({listing,exercise},coverage) {
+  const cExample = '<a href="#calling-c">C example</a>'
+  const clang = coverage
+    ? `The ${cExample} and the <a href="#test-coverage">coverage exercise</a> use Clang on x86-64 Linux.`
+    : `Only the ${cExample} needs Clang.`
   return `<h2 id="write-and-test-a-program">Write and test a program</h2>
+<p>To follow along, <a href="install.html">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. ${clang}</p>
 <p>When is a request slow? Let’s count anything that takes 20 milliseconds or more. Save this as <code>limit.qq</code>.</p>
 ${listing(examples.limit,'Test the exact point where a request becomes slow')}
 <p>Read the first line from left to right. The function <code>slow</code> takes a time <code>ms</code> of type <code>uint</code>, an unsigned integer. It returns a <code>bool</code>, either <code>true</code> or <code>false</code>.</p>
