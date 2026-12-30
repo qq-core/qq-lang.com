@@ -123,12 +123,14 @@ async function delayedSearch(browser, url, intent) {
   const page = await browser.newPage({viewport:{...viewport,width:320}})
   const script = /\/library\.js\b/
   const filter = page.locator('#filter')
+  const submitted = intent === 'query' || intent === 'query-offline'
+  const failed = ['type','query-offline','offline'].includes(intent)
   let release
   const pending = new Promise(resolve => { release = resolve })
   try {
     await page.route(script,async route => {
       await pending
-      if (intent === 'type' || intent === 'offline') await route.abort()
+      if (failed) await route.abort()
       else await route.continue()
     })
     // Type and leave before the browser can follow the original symbol link.
@@ -141,8 +143,9 @@ async function delayedSearch(browser, url, intent) {
         document.querySelector('.skip').focus()
       },{once:true})
     },query)
-    const searching = ['type','tab','query'].includes(intent)
-    const suffix = intent === 'query' ? '?q='+encodeURIComponent(query) : '#'+id
+    const searching = submitted || intent === 'type' || intent === 'tab'
+    const search = submitted || intent === 'offline' ? '?q='+encodeURIComponent(query) : ''
+    const suffix = submitted ? search : search+'#'+id
     const waitUntil = searching ? 'commit' : 'domcontentloaded'
     await Promise.all([page.waitForRequest(script),page.goto(url+suffix,{waitUntil})])
     if (intent === 'skip') {
@@ -154,10 +157,11 @@ async function delayedSearch(browser, url, intent) {
       return
     }
     if (searching) {
-      if (intent !== 'query') await filter.fill(query)
+      if (submitted) assert.equal(await filter.inputValue(),query,'Show the search from Docs while loading')
+      else await filter.fill(query)
       const height = () => page.locator('#name-search').evaluate(box => box.offsetHeight)
       let before
-      if (intent === 'type') {
+      if (failed) {
         await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())))
         before = await height()
       } else {
@@ -167,8 +171,9 @@ async function delayedSearch(browser, url, intent) {
       release()
       await settled(page)
       assert.equal(await filter.inputValue(),query)
-      assert(await filter.evaluate(input => document.activeElement === input),'Keep the search field focused')
-      if (intent === 'type') {
+      if (intent !== 'query-offline') assert(await filter.evaluate(input => document.activeElement === input),'Keep the search field focused')
+      if (failed) {
+        assert(await filter.isVisible(),'Keep the query visible when search fails')
         assert(await filter.evaluate(input => input.readOnly),'Keep search text available to copy')
         assert(await page.locator('#browse-library a[href$="#lookup"]').isVisible())
         assert(await page.locator('#matches').textContent())
@@ -259,7 +264,7 @@ module.exports = async (browser, origin) => {
   const hosted = origin+'/library/#'+id
   for (const intent of ['follow','down','up','search']) await delayedRail(browser,hosted,intent)
   for (const route of ['/library/','/offline/library.html']) {
-    for (const intent of ['type','tab','query','skip','close','read','offline']) await delayedSearch(browser,origin+route,intent)
+    for (const intent of ['type','tab','query','query-offline','skip','close','read','offline']) await delayedSearch(browser,origin+route,intent)
     for (const intent of ['clear','clear-and-scroll','use-rail']) await delayedRail(browser,origin+route,intent)
   }
   const offline = pathToFileURL(path.join(__dirname,'..','out','library.html')).href+'#'+id

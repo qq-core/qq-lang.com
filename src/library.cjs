@@ -87,6 +87,11 @@ function library(root, qq, source, html) {
 </script>
 <div id="name-search">
 <label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="find-help" oninput="libraryVisit.editedAt=location.hash"></label>
+<script>
+  // Show a search from Docs before library.js loads. Leave any edits in place.
+  const docsQuery = new URLSearchParams(location.search).get('q')
+  if (docsQuery && !location.hash) document.getElementById('filter').defaultValue = docsQuery
+</script>
 <p id="find-help">You can also paste a file name like <code>std/bufio.qq</code> or a result from <code>qq find</code>.</p>
 <div id="matches" role="status"></div>
 <p id="task-search" hidden><a href="docs.html#lookup">Search by task with <code>qq find</code></a></p>
@@ -95,6 +100,8 @@ function library(root, qq, source, html) {
 <div id="modules">${builtins(root,qq,html)}${sections.join('')}</div>
 <script src="library.js" async onerror="
   const field = document.getElementById('filter')
+  // A fragment can point into the module list, which takes priority over the search.
+  if (docsQuery && location.hash && !document.querySelector('#modules :target')) field.defaultValue = docsQuery
   document.getElementById('name-search').classList.add('unavailable')
   if (field.value || field === document.activeElement) {
     field.readOnly = true
