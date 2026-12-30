@@ -135,13 +135,36 @@ qq test <span>--workspace</span> <span>-t</span> interp</code></pre><button aria
 <p><code>qq sync</code> writes <code>qq.lock</code> in the workspace root. To see which lockfile changes, rename <code>kib</code> to <code>kib_to_bytes</code> in <code>units/src/lib.qq</code> and <code>demo/src/main.qq</code>, including the test. If you <a href="packages/#local-edits">already made that change</a>, rename it back in both files.</p>
 <p>Run <code>qq add ../units</code> from <code>demo</code>. Only the workspace lockfile changes. The old <code>demo/qq.lock</code> stays the same.</p>
 <h2 id="native-links">Link native code</h2>
-<p>Use <code>[link]</code> for system libraries and <code>pkg-config</code> modules. For the SQLite example, download <strong>Source code</strong> from the <a href="https://github.com/qq-core/qq/releases/tag/v0.8.24">SDK release page</a> and open <code>examples/sqlite/README.md</code>. The example declares <code>pkg_config = ["sqlite3"]</code>. qq reads these linker inputs without running a package build script.</p>
-<p>To bundle C code with a package, list its source files in <code>c_sources</code> and its header directories in <code>include_dirs</code>. Both paths are relative to the package that declares them.</p>
+<p>A package can bundle C files or use an installed library. List the inputs under <code>[link]</code> in <code>qq.toml</code>. qq reads them without running a package build script.</p>
+<h3 id="bundle-c">Bundle a C function</h3>
+<p>Let’s read a port number from a C header. On x86-64 Linux with Clang installed, start in a new empty directory outside the workspace.</p>
+<div class="clip"><pre tabindex="0"><code class="command">qq init bridge
+cd bridge
+mkdir include</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Create <code>include/config.h</code> with the port number.</p>
+<div class="clip"><pre tabindex="0"><code>#define PORT 8080</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Create <code>src/bridge.c</code> with a function that returns it.</p>
+<div class="clip"><pre tabindex="0"><code>#include &quot;config.h&quot;
+int port(void) {
+    return PORT;
+}</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Replace <code>src/main.qq</code> with the caller. As in the <a href="guide/#calling-c">C example in the guide</a>, <code>i32</code> matches C’s <code>int</code> on this target.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">port</span>() <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ n=<span class="kw">trust</span> { <span class="fn">port</span>() }
+ <span class="fn">print_i</span>(n)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Append this section to <code>qq.toml</code>. Both paths start in the directory that contains the manifest.</p>
 <div class="clip"><pre tabindex="0"><code>[link]
-c_sources = ["src/bridge.c"]
-include_dirs = ["include"]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>With Clang on your path, run <code>qq build -t native</code>. To use installed headers, install the development files and <code>pkg-config</code> or <code>pkgconf</code>. List the module in <code>pkg_config_headers</code>. Use <code>pkg_config</code> separately if you also need to link the library. The lockfile covers the dependency’s bundled files. Installed headers and libraries come from the build machine.</p>
-<p>A dependency that declares native code needs the app’s <code>extern</code> grant. Run <code>qq safety --json src/main.qq</code> to inspect link declarations. For test-only dependencies, use <code>qq safety --tests --json src/db_test.qq</code>.</p>
+c_sources = [&quot;src/bridge.c&quot;]
+include_dirs = [&quot;include&quot;]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>In <code>bridge</code>, run <code>qq run -t native</code>. It prints <code>8080</code>. Change the number in the header to <code>8081</code> and run the same command again. It prints <code>8081</code>. To keep the executable, use <code>qq build -t native</code>.</p>
+<p>Run <code>qq safety --json src/main.qq</code>. Look for the C file and the header directory under <code>native_link</code>. For a test file such as <code>src/db_test.qq</code>, use <code>qq safety --tests --json src/db_test.qq</code>.</p>
+<p>A dependency that declares native code needs the app’s <a href="packages/#permissions"><code>extern</code> grant</a>.</p>
+<h3 id="installed-libraries">Use an installed library</h3>
+<p>For the SQLite example, download <strong>Source code</strong> from the <a href="https://github.com/qq-core/qq/releases/tag/v0.8.24">SDK release page</a> and open <code>examples/sqlite/README.md</code>. The example declares <code>pkg_config = ["sqlite3"]</code>.</p>
+<p>If a file in <code>c_sources</code> needs installed headers, install the development files and <code>pkg-config</code> or <code>pkgconf</code>. List the module in <code>pkg_config_headers</code>. To link the library too, list it in <code>pkg_config</code>.</p>
+<p>The lockfile covers a dependency’s bundled files. Installed headers and libraries come from the build machine.</p>
 <h2 id="document-a-library">Document a library</h2>
 <p>Give coding agents an index in <code>llms.txt</code> and runnable examples in <code>ai.txt</code>. The <a href="https://github.com/qq-core/qq/blob/1c928108af214f0b3fb219461d4b9ffb588d89ef/docs/ai-txt-spec.md">guide to documenting a qq library</a> shows how to check the examples from a separate app.</p>
 <p><a href="stability/#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide/#projects-and-dependencies">Projects and dependencies</a> · <a href="agents/">Agent guide</a></p>
