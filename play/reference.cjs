@@ -17,8 +17,12 @@ test('the library index preserves module notes and links to the defining source'
       source: ['/// Validate the encoded bytes.', '@ intrinsic(utf8_valid)',
         'is_utf8(s str) bool: s.len==0', '', '/// A check result.',
         '@non_exhaustive // More results may be added.', '', 'enum Result: Ready',
-        '/// A response.', '@non_exhaustive pub enum Response: Accepted'],
-      rows: ['is_utf8(s str) bool:2', '@non_exhaustive enum Result:6', '@non_exhaustive enum Response:10']
+        '/// A response.', '@non_exhaustive pub enum Response: Accepted',
+        '/// A small record.', '@zero_valid pub packed struct Header: value uint',
+        '/// One possible state.', '@non_exhaustive // More states may follow.',
+        '@zero_valid', 'pub enum State: Ready'],
+      rows: ['is_utf8(s str) bool:2', '@non_exhaustive enum Result:6', '@non_exhaustive enum Response:10',
+        '@zero_valid packed struct Header {value}:12', '@zero_valid @non_exhaustive enum State: Ready:14']
     },
     'unicode.qq': {
       source: ['/// Unicode scalar operations.', '///', '/// Read and check a value.',
@@ -81,6 +85,8 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(body, /id="str\.is_utf8".*?\/std\/str\.qq#L2">source<\/a><\/dt><dd>Validate the encoded bytes\.<\/dd>/)
   assert.match(body, /id="str\.Result".*?\/std\/str\.qq#L6">source<\/a><\/dt><dd>A check result\.<\/dd>/)
   assert.match(body, /id="str\.Response".*?\/std\/str\.qq#L10">source<\/a><\/dt><dd>A response\.<\/dd>/)
+  assert.match(body, /id="str\.Header"><dt><code>@zero_valid packed struct Header .*?\/std\/str\.qq#L12">source<\/a><\/dt><dd>A small record\.<\/dd>/)
+  assert.match(body, /id="str\.State"><dt><code>@zero_valid @non_exhaustive enum State: Ready.*?\/std\/str\.qq#L14">source<\/a><\/dt><dd>One possible state\.<\/dd>/)
 
   const {docs} = require('../src/markdown.cjs')
   for (const file of ['SPEC.md','CONTRIBUTING.md','examples/README.md','editors/vscode/README.md',

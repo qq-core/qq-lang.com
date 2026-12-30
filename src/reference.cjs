@@ -4,7 +4,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const docLine = /^\s*\/\/\/(?!\/)/
-const annotation = /^\s*@\s*(non_exhaustive\b|intrinsic\s*\(\s*\w+\s*\))\s*/
+const annotation = /^\s*@\s*(zero_valid\b|non_exhaustive\b|intrinsic\s*\(\s*\w+\s*\))\s*/
+const typePrefix = /^(?:@zero_valid )?(?:(?:packed )?(?=struct )|(?:@non_exhaustive )?(?=enum ))/
 const blankOrComment = /^\s*(?:\/\/.*)?$/
 function doc(lines, end) {
   let start = end
@@ -44,26 +45,27 @@ function signatures(root, qq, files) {
       }
       continue
     }
-    const head = sig.replace(/^(?:@non_exhaustive (?=enum )|packed (?=struct ))/, '').split('(', 1)[0].replace(/<[^>]+>/g, '')
+    const head = sig.replace(typePrefix, '').split('(', 1)[0].replace(/<[^>]+>/g, '')
     const decl = /^(const|type|struct|enum|iface|mut|extern) (?:".*?" )?(\w+)/.exec(head)
     const name = decl ? decl[2] : head
     const kind = decl ? decl[1] : name.includes('.') ? 'method' : 'fn'
     assert.match(name, /^[A-Za-z]\w*(?:\.[A-Za-z]\w*)?$/, row)
     let declaration = lines[line - 1]
     assert(!names.has(name) && declaration, row)
-    const attr = annotation.exec(declaration)
+    let attr = annotation.exec(declaration)
     if (attr) {
-      // Keep the span start for the source link and the preceding notes.
-      declaration = declaration.slice(attr[0].length)
-      if (blankOrComment.test(declaration)) {
-        let next = line
-        while (next < lines.length && blankOrComment.test(lines[next])) next++
-        declaration = lines[next] ?? ''
+      // Attributes can share a line or span several. Keep the first line for notes and links.
+      let next = line
+      while (attr) {
+        if (attr[1] === 'zero_valid') assert(kind === 'struct' || kind === 'enum', row)
+        else assert.equal(kind, attr[1] === 'non_exhaustive' ? 'enum' : 'fn', row)
+        declaration = declaration.slice(attr[0].length)
+        while (next < lines.length && blankOrComment.test(declaration)) declaration = lines[next++]
+        attr = annotation.exec(declaration)
       }
-      const isEnum = attr[1] === 'non_exhaustive'
-      assert.equal(kind, isEnum ? 'enum' : 'fn', row)
-      const head = isEnum ? 'enum\\s+' + name + '\\b' : name + '\\s*\\('
-      assert.match(declaration, new RegExp('^\\s*(?:pub\\s+)?' + head), row)
+      const type = kind === 'struct' ? '(?:packed\\s+)?struct' : 'enum'
+      const start = kind === 'fn' ? name + '\\s*\\(' : type + '\\s+' + name + '\\b'
+      assert.match(declaration, new RegExp('^\\s*(?:pub\\s+)?' + start), row)
     } else {
       assert.match(declaration, new RegExp('\\b' + name.split('.').at(-1) + '\\b'), row)
     }

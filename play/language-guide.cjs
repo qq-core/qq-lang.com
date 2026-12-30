@@ -73,6 +73,8 @@ async function inspectTaskSearch(page,route) {
   await help.waitFor()
   assert.equal(await filter.inputValue(),query)
   await inspectBuiltins(page,filter,help)
+  await filter.fill('std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}')
+  assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),['vec.Vec'])
   await filter.fill('read_line')
   await page.locator('[id="bufio.Reader.read_line"]').waitFor()
   assert(!(await help.isVisible()),'Hide task search help when the name matches')
