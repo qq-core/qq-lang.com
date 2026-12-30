@@ -159,23 +159,30 @@ function afterLoad(adjust) {
   return controller.signal
 }
 
-// A late font can move a linked heading out of view. Track the first
+// A late font can move a linked section out of view. Track the first
 // scroll even when the browser follows the link before docs.js loads.
 if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
   let last, moved = false
   const sample = () => {
-    const heading = document.querySelector('.docs article :is(h1,h2,h3,h4):target')
-    if (!heading || !scrollY || moved) return
-    const {top,bottom} = heading.getBoundingClientRect()
+    const target = document.querySelector('.docs article :is(h1,h2,h3,h4,.folds details):target')
+    if (!target || !scrollY || moved) return
+    // An answer can be several screens tall. Keep its title in view.
+    const {open = true} = target
+    const title = target.querySelector('summary') || target
+    const {top,bottom} = title.getBoundingClientRect()
     const offset = Math.round(top + scrollY)
-    // If only the viewport moved, keep the reader's new position.
-    if (last) moved = last.offset === offset && last.y !== scrollY
+    // Opening a linked section can scroll it again. Keep deliberate scrolls.
+    if (last) moved = last.open === open && last.offset === offset && last.y !== scrollY
     else moved = bottom <= 0 || top >= innerHeight
-    last = {offset,y:scrollY}
-    if (!moved && (top < 0 || bottom > innerHeight)) return heading
+    last = {offset,y:scrollY,open}
+    if (!moved && open && (top < 0 || bottom > innerHeight)) return target
   }
   const signal = afterLoad(() => {
     if (document.activeElement === document.body) sample()?.scrollIntoView()
   })
+  // A section can open without scrolling. Remember its position before the reader moves.
+  addEventListener('toggle',event => {
+    if (event.target.matches?.(':target')) sample()
+  },{capture:true,signal})
   addEventListener('scroll',sample,{signal})
 }
