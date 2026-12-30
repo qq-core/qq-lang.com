@@ -51,7 +51,7 @@
 <article id="main" tabindex="-1"><h1 id="qq-for-vs-code">qq in your editor</h1>
 <p>Install the VSIX for VS Code, <a href="editor/#cursor-and-windsurf">Cursor or Windsurf</a>. See the <a href="editor/#other-editors">source packages</a> for more editors. Use the <a href="editor/#tree-sitter">Tree-sitter grammar</a> for syntax highlighting.</p>
 <h2 id="install">VS Code</h2>
-<p>Open a <code>.qq</code> file for syntax highlighting and indentation. In a trusted workspace, qq checks your edits as you type, even across files.</p>
+<p>Use VS Code 1.91.0 or later. Open a <code>.qq</code> file for syntax highlighting and indentation. In a trusted workspace, qq checks your edits as you type, even across files.</p>
 <div class="actions"><a class="button primary" href="https://github.com/qq-core/qq/releases/download/v0.8.23/qq-v0.8.23.vsix"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Download qq-v0.8.23.vsix</a><a href="https://github.com/qq-core/qq/releases/download/v0.8.23/SHA256SUMS.txt">Checksums</a></div>
 <ol><li><a href="install/">Install qq</a> and restart VS Code. The compiler includes the language server.</li>
 <li>Open <strong>Extensions</strong>, choose <strong>… → Install from VSIX…</strong> and select the file you downloaded.</li>
@@ -180,10 +180,14 @@ run</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg cla
 <details id="reader"><summary>The reading pane stopped updating</summary><p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p><p>To compare a saved file with <code>HEAD</code> in a terminal, run <code>qq view --style go --diff examples/frames.qq</code>. Use <code>python</code> or <code>js</code> for the other views.</p></details>
 </div>
 <h2 id="development">Extension development</h2><div class="folds">
-<details id="build-from-source"><summary>Build from source</summary><p>With a released SDK, use the Git tag matching <code>qq --version</code>. If you built qq from source, build the extension from that checkout and set <code>qq.executablePath</code> in VS Code to the absolute path of that compiler.</p>
-<p>Put that compiler, Node.js, Python 3 and the VS Code CLI on your path. Run these commands from <code>editors/vscode</code>.</p><div class="clip"><pre tabindex="0"><code>npm ci
+<details id="build-from-source"><summary>Build from source</summary><p>For a released compiler, check out the <a href="https://github.com/qq-core/qq/tree/61c9728c79b1058e58c8a3ab9d1def9aa847b571/./">qq source</a> at the tag matching <code>qq --version</code>.</p>
+<p>For a development build, package the extension from the same checkout as the compiler. Set <code>qq.executablePath</code> to that binary. Check <code>qq help dap</code> before using F5.</p>
+<p>Install Node.js 20.x or 22 and later, Python 3.9 or later and the VS Code CLI.</p>
+<p>Put that <code>qq</code> on PATH to build the reading pane’s parser. From <code>editors/vscode</code>, run</p>
+<div class="clip"><pre tabindex="0"><code class="language-sh">npm ci
 npm run package
-code --install-extension qq.vsix</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details>
+code --install-extension qq.vsix</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+</details>
 <details id="extension-test"><summary>Test the extension</summary><p>From <code>editors/vscode</code>, run <code>npm ci</code> first. The test checks a compiler fix, diagnostics, hover, formatting and navigation back to the qq source.</p><div class="clip"><pre tabindex="0"><code>npm run compile
 code --user-data-dir &quot;$(mktemp -d)&quot; --disable-extensions --extensionDevelopmentPath=&quot;$PWD&quot; --extensionTestsPath=&quot;$PWD/test.js&quot;</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details>
 </div><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/61c9728c79b1058e58c8a3ab9d1def9aa847b571/editors/vscode/README.md">qq 61c9728</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.23/editors/vscode/README.md">v0.8.23 release</a></p></article>
