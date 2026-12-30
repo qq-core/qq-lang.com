@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62958a988fe5","worker.js":"run-worker.js?v=1d6e4cfd5f27","reader.wasm":"reader.wasm?v=de628bae1a79","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=248c80760d76"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62958a988fe5","worker.js":"run-worker.js?v=941d9489f51f","reader.wasm":"reader.wasm?v=de628bae1a79","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=248c80760d76"}
 const columnSection="qq.character-columns"
 function decodeBytes(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s)
@@ -276,6 +276,30 @@ function sourceOffset(text,row,col,byteColumns = true) {
   return offset
 }
 
+function diagnosticOutput(value,byteColumns) {
+  const text = document.createDocumentFragment()
+  let end = 0
+  for (const location of value.matchAll(/^(main\.qq:(\d+):(\d+)):/gm)) {
+    const [, label, row, col] = location
+    const link = document.createElement('button')
+    link.textContent = label
+    link.title = 'Go to this position in the qq source'
+    link.onclick = () => {
+      const start = sourceOffset(source.value,row,col,byteColumns)
+      const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
+      source.focus()
+      source.setSelectionRange(start, start + word.length)
+      source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
+      revealSourceRange(start,start+word.length)
+      scrollSource()
+    }
+    text.append(value.slice(end,location.index),link)
+    end = location.index + label.length
+  }
+  text.append(value.slice(end))
+  return text
+}
+
 // Ranges use the text node offsets after the syntax colours have been painted.
 function textPositions(node) {
   const walker = document.createTreeWalker(node,NodeFilter.SHOW_TEXT)
@@ -397,27 +421,12 @@ function status(message,timing) {
   box.replaceChildren('Compile ',time(timing.compile),' · Run ',time(timing.run))
 }
 
-function show(value, error = false, byteColumns = true) {
-  output.textContent = value || 'No output'
+function show(log) {
+  const {value, error = false, stage, byteColumns} = log ?? {value:'Run to see the result.'}
+  const text = value || 'No output'
+  output.replaceChildren(error && stage === 'compiler' ? diagnosticOutput(text,byteColumns) : text)
   output.classList.toggle('error',error)
   output.scrollTop = 0
-  if (!error) return
-  const location = /^(main\.qq:(\d+):(\d+)):/m.exec(value)
-  if (!location) return
-  const [, label, row, col] = location
-  const link = document.createElement('button')
-  link.textContent = label
-  link.title = 'Go to this position in the qq source'
-  link.onclick = () => {
-    const start = sourceOffset(source.value,row,col,byteColumns)
-    const word = source.value.slice(start).match(/^\w+|^./u)?.[0] || ''
-    source.focus()
-    source.setSelectionRange(start, start + word.length)
-    source.scrollTop = (row-2) * parseFloat(getComputedStyle(source).lineHeight)
-    revealSourceRange(start,start+word.length)
-    scrollSource()
-  }
-  output.replaceChildren(value.slice(0,location.index), link, value.slice(location.index+label.length))
 }
 function idle() {
   running?.abort()
@@ -426,7 +435,7 @@ function idle() {
   el('run').querySelector('span').textContent='Run'
 }
 async function run() {
-  if (running) {idle();status('Stopped');show('Program stopped.');return}
+  if (running) {idle();status('Stopped');show({value:'Program stopped.'});return}
   const task = running = new AbortController()
   const {signal}=task
   try {
@@ -435,12 +444,13 @@ async function run() {
     el('run').querySelector('span').textContent='Stop'
     const result=await runProgram(current.source,{arg:current.input??undefined,signal})
     if(signal.aborted)return
-    const log=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
-    show(log,!result.ok,result.byteColumns)
-    current.log={value:log,error:!result.ok,byteColumns:result.byteColumns,timing:result.timing}
-    status(result.ok?'Ran in this browser':'Check the output',result.ok && result.timing)
+    const {ok,stage,byteColumns,timing}=result
+    const value=[result.output.trimEnd(),result.result].filter(Boolean).join('\n')
+    current.log={value,error:!ok,stage,byteColumns,timing}
+    show(current.log)
+    status(ok?'Ran in this browser':'Check the output',ok && timing)
   } catch (e) {
-    if(!signal.aborted){show('Could not load the qq compiler. Press Run to retry.',true);status('Unavailable')}
+    if(!signal.aborted){show({value:'Could not load the qq compiler. Press Run to retry.',error:true});status('Unavailable')}
   } finally { if(running===task)idle() }
 }
 el('run').onclick=run
@@ -638,7 +648,7 @@ function edit(readInput=false) {
   exampleDraft.remember()
   current.log=null
   status('Edited locally')
-  show('Run to see the result.')
+  show(current.log)
 }
 source.oninput=()=>{edit();paint()}
 input.oninput=()=>edit(true)
@@ -665,8 +675,7 @@ function choose(n,reset=false) {
   el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
-  if(current.log)show(current.log.value,current.log.error,current.log.byteColumns)
-  else show('Run to see the result.')
+  show(current.log)
   status(current.log?.error?'Check the output':current.log?'Runs in your browser':'Edited locally',current.log?.timing)
   paint(true)
 }

@@ -67,7 +67,7 @@ function run({compiler, source, arg}) {
     const note = text => message ? text + (text && !text.endsWith('\n') ? '\n' : '') + message : text
     const text = decoder.decode(output.subarray(0, size))
     return {
-      ok, result, output: note(text),
+      ok, stage, result, output: note(text),
       stdout: err.length ? read(out) : text, stderr: note(out.length ? read(err) : text),
     }
   }

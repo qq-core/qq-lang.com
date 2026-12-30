@@ -347,7 +347,9 @@ qq test -t interp limit.qq</code></pre><button aria-label="Copy code" title="Cop
 </svg>
 <figcaption>The left slice stops before cell 1. The right slice starts at cell 1.</figcaption>
 </figure>
-<p>The two slices each have a first element. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. You get <code>6 + 7</code>, so the program prints <code>13</code>.</p>
+<p>With <code>i uint=1</code>, each slice has one cell. <code>left[0]</code> is the first cell and <code>right[0]</code> is the second. The program prints <code>13</code>.</p>
+<p>Try <code>i uint=0</code>. The slices still don’t overlap, so <code>qq check app.qq</code> accepts the call. Run it and you get a bounds error at <code>left[0]</code>. The left slice is empty. With <code>i uint=2</code>, it’s the right slice that’s empty.</p>
+<p>To call <code>paint</code>, you need a cell on each side. Put <code>if i&gt;0 &amp;&amp; i&lt;cells.len:</code> above the call and indent it one more space. Now you get <code>0</code> at either end and <code>13</code> in the middle.</p>
 <div class="folds"><details id="overlapping-slices"><summary>What if both arguments start at the first cell?</summary>
 <p>Save this version as <code>app.qq</code> and run <code>qq check app.qq</code>.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
