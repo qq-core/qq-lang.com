@@ -82,12 +82,13 @@ try {
 } finally {
   Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue
 }`
-      : `(
+      : `sh -c '
   file=$(mktemp) || exit 1
-  trap 'rm -f "$file"' EXIT
+  cleanup() { rm -f "$file"; }
+  trap cleanup EXIT
   curl -qfsS https://qq-lang.com/install.sh -o "$file" &&
     sh "$file" --version ${version} ${ci.checked ? '--json' : '--modify-path'}
-)`
+'`
     code.replaceChildren(...commands.split(/(\s+)/).map(word => {
       // Keep flags, PowerShell commands and the installer URL together when they fit.
       if (!word.includes('-')) return word

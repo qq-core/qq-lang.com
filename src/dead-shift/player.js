@@ -1,6 +1,6 @@
 let timer, task, pending, player, current, buildInfo
 let seen=true
-const startupPhases=['graphics','loading','drawing']
+const startupPhases=['graphics','loading','resizing','drawing','submitted','painting']
 
 $('focus').onclick=()=>expand(!expanded())
 host.focusMode=on=>{

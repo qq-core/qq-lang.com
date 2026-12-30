@@ -272,6 +272,20 @@ function paint(immediate = false) {
   syntax.innerHTML = highlight(current.source)+'\n'
   preview(immediate)
 }
+const localRun = el('local-run')
+function updateCommand() {
+  if (!localRun?.open || !current) return
+  const file = name+'.qq', arg = current.input
+  el('local-file').textContent = file
+  const zero = !!arg?.includes('\0')
+  el('local-zero').hidden = !zero
+  localRun.querySelector('.shell').hidden = zero
+  // Bash reads $'…' escapes, so a multiline input still fits on one command line.
+  const text = arg?.replace(/['\\\x01-\x1f\x7f]/g,c=>
+    c==='\n' ? '\\n' : c==="'" || c==='\\' ? '\\'+c : '\\'+c.charCodeAt(0).toString(8).padStart(3,'0'))
+  const tail = arg===null ? '' : ' -- '+(arg===text ? '' : '$')+"'"+text+"'"
+  el('local-command').textContent = zero ? '' : 'qq run -t interp '+file+tail
+}
 function updateInput() {
   input.disabled=current.input===null && current.source===programs[name].source
   input.placeholder=input.disabled?'No input needed':''
@@ -279,7 +293,7 @@ function updateInput() {
 function edit(readInput=false) {
   idle()
   current.source=source.value
-  if(readInput)current.input=input.value
+  if(readInput){current.input=input.value;updateCommand()}
   updateInput()
   exampleDraft.remember()
   current.log=null
@@ -308,6 +322,7 @@ function choose(n,reset=false) {
   el('programName').textContent=n+'.qq'
   input.value=current.input??''
   updateInput()
+  updateCommand()
   el('inputLabel').textContent=p.label?' · '+p.label:''
   source.value=current.source
   source.scrollTop=source.scrollLeft=reading.scrollTop=reading.scrollLeft=0
@@ -447,6 +462,7 @@ function startPlayground(selectTab) {
   window.addEventListener('hashchange',restore)
   restore()
   source.readOnly = input.readOnly = false
+  if (localRun) {localRun.ontoggle=updateCommand;localRun.hidden=false}
   const hint = el('source-hint')
   if (hint) hint.textContent = 'Editable'
   return visit

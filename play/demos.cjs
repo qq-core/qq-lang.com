@@ -221,6 +221,9 @@ async function lessons(lesson, origin) {
   }
   let page = await openEditor('links')
   const [input,source] = await lesson.locator('article pre code').allTextContents()
+  const command = await lesson.textContent('#links-command')
+  assert.equal(command.match(/^qq run -t interp links\.qq -- '([^']+)'$/)?.[1],input)
+  assert.equal(await page.inputValue('#input'),input)
   const original = await page.inputValue('#source')
   assert.equal(original.trim(),source.trim())
   // Multiline results and examples without arguments share one console.

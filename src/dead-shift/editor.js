@@ -100,7 +100,7 @@ function refresh() {
   }
   const failed=!$('error').hidden
   boot.hidden=!!player
-  if (!player) boot.textContent=building?loadingText:failed?'Check the error below and rebuild.':'Rebuild to play your edits.'
+  if (!player) boot.textContent=building?loadingText:failed?'Check the error below and rebuild.':'Preview unavailable. Rebuild to play.'
   if (building) return
   if (failed) markStatus('error',player?'Build failed · Previous game kept':'Build failed')
   else if (matches(lastBuild)) markStatus('ready',statusText)

@@ -6,7 +6,14 @@ async function installPlayerScript(page,script) {
     if (self!==top) return
     // Give the harness time to inspect deliberately stalled frames.
     const schedule = window.setTimeout
-    window.setTimeout = (run,delay,...args) => schedule(run,delay===10_000 ? 30_000 : delay,...args)
+    let phase
+    window.deadlines=[]
+    addEventListener('message',event=>{ phase=event.data?.game },true)
+    window.setTimeout = (run,delay,...args) => {
+      if (delay!==10_000) return schedule(run,delay,...args)
+      if (phase) window.deadlines.push(phase)
+      return schedule(run,30_000,...args)
+    }
     const proto = HTMLIFrameElement.prototype
     const srcdoc = Object.getOwnPropertyDescriptor(proto,'srcdoc')
     Object.defineProperty(proto,'srcdoc',{
@@ -116,6 +123,8 @@ async function checkFirstFrame(browser,origin) {
     await content.evaluate(() => dispatchEvent(new Event('resize')))
     await release(content)
     await page.waitForFunction(() => Boolean(window.finishSwap),undefined,{polling:50})
+    assert.deepEqual(await page.evaluate(()=>window.deadlines.slice(-3)),['resizing','drawing','submitted'],
+      'The first fence needs its own deadline after the resize and game tick')
     assert(await pending(frame),'The swap must still be pending')
     assert.deepEqual((await content.evaluate(size)).slice(1),originalSize,'Keep the completed backing buffer until the parent swaps the frame')
     await content.evaluate(() => { window.frameGate.controlPause=true })
@@ -262,6 +271,8 @@ async function checkWorkerRestore(browser,origin) {
     assert(await frame.evaluate(iframe => iframe.classList.contains('pending')))
     await content.evaluate(() => window.restoreGate.release())
     await game.locator('#status[data-state=ready]').waitFor()
+    assert.deepEqual(await page.evaluate(()=>window.deadlines.slice(-4)),['resizing','drawing','submitted','painting'],
+      'Restoring the worker canvas must not renew an earlier deadline')
     assert(await frame.evaluate(iframe => iframe.isConnected && !iframe.classList.contains('pending')))
     assert.deepEqual(errors,[])
     console.log('SITE_DEAD_SHIFT_RESTORED_FRAME_OK the rebuilt scene waits for graphics')

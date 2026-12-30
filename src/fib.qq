@@ -8,4 +8,4 @@ fib(n uint) uint:
   b=next
  a
 
-main() uint: fib(20)
+main() uses io: print_u(fib(20))

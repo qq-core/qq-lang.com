@@ -153,7 +153,15 @@ async function checkArgument(page, examples) {
     ' elif arg(1).len==0: puts("empty input")',
     ' else: puts(arg(1))'
   ].join('\n')
-  const argument = 'Café 🍐'
+  const argument = "Today's fruit\nCafé 🍐"
+  const command = page.locator('#local-command')
+  const prefix = 'qq run -t interp hello.qq'
+  const edited = prefix+" -- $'Today\\'s fruit\\nCafé 🍐'"
+  async function openCommand(expected) {
+    const summary = page.locator('#local-run summary')
+    if (!await summary.evaluate(s=>s.parentElement.open)) await summary.press('Enter')
+    await page.waitForFunction(value=>document.querySelector('#local-command').textContent===value,expected)
+  }
   const assertArgumentDraft = async () => {
     assert.equal(await source.inputValue(),program)
     assert.equal(await input.isEditable(),true)
@@ -161,6 +169,7 @@ async function checkArgument(page, examples) {
   }
 
   await pick('hello')
+  await openCommand(prefix)
   const stock = await source.inputValue()
   assert.equal(await input.isDisabled(),true)
   assert.equal(await input.getAttribute('placeholder'),'No input needed')
@@ -170,11 +179,14 @@ async function checkArgument(page, examples) {
   await run('no input')
   await input.fill(argument)
   await run(argument)
+  assert.equal(await command.textContent(),edited)
   await input.fill('')
   await run('empty input')
+  assert.equal(await command.textContent(),prefix+" -- ''")
   await input.fill(argument)
 
   await pick('packet')
+  assert.equal(await command.textContent(),"qq run -t interp packet.qq -- '"+await input.inputValue()+"'")
   await pick('hello')
   await assertArgumentDraft()
   await page.locator('#navbar a[href*="docs"]').click()
@@ -183,8 +195,10 @@ async function checkArgument(page, examples) {
   await page.reload()
   await assertArgumentDraft()
   await run(argument)
+  await openCommand(edited)
 
   await page.locator('#reset').press('Enter')
+  assert.equal(await command.textContent(),prefix)
   await page.reload()
   assert.equal(await source.inputValue(),stock)
   assert.equal(await input.isDisabled(),true)

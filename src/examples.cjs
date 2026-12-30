@@ -18,6 +18,10 @@ function examples(page,{repo,revision,version,gameRepo,html}) {
  const {body:small}=sections['pick-a-smaller-problem']
  const order=Object.keys(sections).filter(k=>!web.includes(k)&&k!=='counter'&&k!=='pick-a-smaller-problem')
  sections['where-did-the-time-go'].title='Measure request latency'
+ const http=sections['serve-json-over-loopback']
+ if (!page.preview && http) {
+   http.body += '<p>The source archive has no <code>bin/qq</code>. For the smoke run on Linux x86-64, use <code>--qq "$(command -v qq)"</code> in the <code>build.py</code> command.</p>'
+ }
  if (sections.counter) {
    sections.counter.title = 'Call qq from JavaScript'
    sections[web[0]].body += `<p><a href="#counter">${sections.counter.title}</a></p>`

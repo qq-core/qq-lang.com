@@ -33,6 +33,8 @@ module.exports = async function install(page) {
   assert.equal(page.url(),saved.href)
   assert.equal(await page.locator('#first-program').evaluate(a=>a.search),'?os='+system+'&mode=ci')
   const commands = await page.textContent('#commands')
+  // A user pasting into fish needs the whole script to reach sh as one argument.
+  assert.match(commands,/^sh -c '[^']+'$/)
   assert.match(commands,/--json/)
   const fresh = await page.context().browser().newPage({userAgent:'Mozilla/5.0 (Android 13; Mobile)',viewport:{width:320,height:740}})
   async function checkLargeText(selector) {

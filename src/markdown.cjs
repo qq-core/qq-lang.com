@@ -178,6 +178,10 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       },
     })
     let text = fs.readFileSync(path.join(repo, file), "utf8")
+    if (slug === "examples") {
+      // The released examples still describe the old encoder for large strings.
+      text = text.replace("Larger inputs use fixed Huffman or stored blocks.", "Larger inputs use dynamic Huffman or stored blocks.")
+    }
     if (slug === "reference") {
       // Older tags put the return type first and use the keyword fn as a function name.
       text = text.replace("`void T.close()`", "`T.close() void`")

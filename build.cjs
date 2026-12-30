@@ -370,14 +370,15 @@ async function main() {
     const source = read('src/'+name+'.qq').trimEnd()
     const result = run({compiler:mod,source,arg:input ?? undefined})
     assert(result.ok,name+': '+result.stderr)
-    const output = [result.stdout.trimEnd(),result.result].filter(Boolean).join('\n')
-    assert.equal(output,expected,name)
+    // A terminal uses the return value of main as the exit status.
+    assert.equal(result.result,null,name+' should print its result')
+    assert.equal(result.stdout,expected+'\n',name)
     const views = [1,2,3].map(style => {
       const {text,lines,mixed,paused,sites} = project(source,style)
       assert(!paused && !mixed, name+' '+style)
       return {text:text.trimEnd(),lines,words:readSpans(sites)}
     })
-    programs[name] = {source,label,input,output,views}
+    programs[name] = {source,label,input,output:expected,views}
     buttons.push(`<button data-example="${name}" aria-pressed="${name==='links'}">${title}</button>`)
   }
   save('programs.js','const programs='+JSON.stringify(programs)+'\n')
@@ -414,6 +415,7 @@ async function main() {
     ...icons,examples:buttons.join(''),first:html(p.source),input:html(p.input),output:html(p.output),
     reading:html(p.views[0].text),
     heading:home?'<h2>Try qq</h2>':'<h1>Try qq</h1>',
+    command:shell('local-command','Bash command','Bash'),
     panel:home?'hidden role="tabpanel" aria-labelledby="tab-try"':'aria-label="qq playground"',
     comparison:home?'id="comparison"':'',
     compare:home?'<button id="compare" aria-expanded="false" aria-controls="comparison">Read as Python, JS or Go</button>':''
@@ -448,7 +450,8 @@ async function main() {
   pages.push({slug:'benchmarks',body,title:'Benchmarks'})
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
-      ...icons,sample:highlight(p.source), version,number,repo,setup,commandHint,downloads,checksums,vsix,
+      ...icons,sample:highlight(p.source),sampleInput:html(p.input),sampleOutput:html(p.output),
+      version,number,repo,setup,commandHint,downloads,checksums,vsix,
       library:highlight(packageExample.library),app:highlight(packageExample.app),workspace:html(packageExample.workspace),
       configHeader:html(packageExample.header),bridge:html(packageExample.bridge),caller:highlight(packageExample.caller),linkTable:html(packageExample.link),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',

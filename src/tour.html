@@ -1,10 +1,17 @@
 <h1>Extract links from HTML</h1>
 <p><a href="play.html?example=links" target="_blank" rel="noopener">Open the link extractor in a new tab</a>. Replace the HTML with this line and press <strong>Run</strong>.</p>
-<pre><code>&lt;a href="/docs"&gt;Read &lt;b&gt;the docs&lt;/b&gt;&lt;/a&gt;</code></pre>
-<p>You’ll get <code>Read the docs -&gt; /docs</code>. Remove <code>href="/docs"</code> and run it again. The program skips the link.</p>
+<pre><code><!--sampleInput--></code></pre>
+<p>You’ll get <code><!--sampleOutput--></code>. Remove <code>href="/docs"</code> and run it again. The program skips the link.</p>
 <h2 id="scan">Scan the HTML</h2>
 <pre><code><!--sample--></code></pre>
-<p><code>arg(1)</code> holds the HTML. <a href="library.html#html.parse"><code>html.parse</code></a> reads it in place. Each call to <a href="library.html#html.Page.next"><code>page.next(&amp;pos)</code></a> moves the cursor to the next tag. The loop stops when there are no more tags.</p>
+<p>The playground passes the HTML as the first argument. <code>arg(1)</code> reads it and <a href="library.html#html.parse"><code>html.parse</code></a> lets you scan it without making a copy.</p>
+<div class="folds"><details id="terminal">
+  <summary>Run the same program in a terminal</summary>
+  <p><a href="install.html">Install qq</a> and save the program as <code>links.qq</code>. In Bash, put the HTML after <code>--</code>. The single quotes keep it together as one argument.</p>
+  <pre><code id="links-command">qq run -t interp links.qq -- '<!--sampleInput-->'</code></pre>
+  <p>You’ll see <code><!--sampleOutput--></code>. Try leaving off <code>--</code> and the HTML. Now <code>arg(1)</code> returns an empty string, so the program prints nothing.</p>
+</details></div>
+<p>Each call to <a href="library.html#html.Page.next"><code>page.next(&amp;pos)</code></a> moves the cursor to the next tag. The loop stops when there are no more tags.</p>
 <p><a href="library.html#html.Page.text"><code>page.text</code></a> reads through nested tags, so the bold words are part of the link text. It reuses the buffer for the next link.</p>
 <h2 id="skip">Handle an empty link</h2>
 <p>If <code>href</code> is missing, <a href="library.html#html.Tag.attr"><code>tag.attr</code></a> returns <code>none</code> and <code>else continue</code> skips the link. An empty <code>href=""</code> still counts as present.</p>
@@ -17,5 +24,5 @@
 note: calling builtin 'arg' requires io</code></pre>
 <p>Both <code>arg(1)</code> and <code>puts</code> use <code>io</code>. Restore it on the first line.</p>
 <pre><code id="restore-io">main() uses io alloc:</code></pre>
-<p>Run it again. The link still has <code>href=""</code>, so you’ll get <code id="restored-output">Read the docs -&gt; (empty)</code>. Press <strong>Reset</strong> to restore the original program and HTML. The next run prints <code>Read the docs -&gt; /docs</code>.</p>
+<p>Run it again. The link still has <code>href=""</code>, so you’ll get <code id="restored-output">Read the docs -&gt; (empty)</code>. Press <strong>Reset</strong> to restore the original program and HTML. The next run prints <code><!--sampleOutput--></code>.</p>
 <div class="actions"><a href="play.html?example=links">Edit this program</a><a href="guide.html#ownership-and-effects">Ownership and effects</a></div>

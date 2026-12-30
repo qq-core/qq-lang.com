@@ -652,8 +652,12 @@ let lost=false,rebuildPending=false,firstFrame=true,pendingSize
 const embeddedPlayer=location.href==='about:srcdoc'
 let promoted=!embeddedPlayer,promotionFrame=null
 const input=new Float32Array(14)
+function startup(game){
+ if(!ready&&parent!==window)parent.postMessage({game},'*')
+}
 function waitForGraphics(data){
  if(data)worker.postMessage(data)
+ else startup('submitted')
  waiting=setTimeout(()=>fail(Error('Graphics stopped responding.')),10000)
 }
 function send(data,transfer){
@@ -661,7 +665,7 @@ function send(data,transfer){
  waiting=setTimeout(()=>fail(Error('The game stopped responding. Check for a loop.')),3000)
 }
 function attach(glyphs){
- if(!ready&&parent!==window)parent.postMessage({game:'drawing'},'*')
+ startup('resizing')
  font=Array.from(glyphs,Number)
  logo()
  for(const c of document.querySelectorAll('[data-type]'))label(c,c.textContent,undefined,c.id?2:3)
@@ -698,6 +702,7 @@ function signalReady(){
 // Reattach after the worker's first paint. WebKit can otherwise keep the old
 // blank layer until a resize. A hidden embed can suspend animation frames.
 function syncCanvas(){
+ startup('painting')
  const timeout=setTimeout(signalReady,180)
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   clearTimeout(timeout)
@@ -771,7 +776,7 @@ async function launch({code,gpu}){
    }
   }
   if(!worker){
-   if(parent!==window)parent.postMessage({game:'graphics'},'*')
+   startup('graphics')
    renderer=openRenderer(screen,module,receive)
    worker=new Worker(url)
   }
@@ -780,7 +785,7 @@ async function launch({code,gpu}){
   worker.onmessage=e=>receive(e.data)
   screen.oncontextmenu=touch.oncontextmenu=e=>e.preventDefault()
   addEventListener('resize',size)
-  if(parent!==window)parent.postMessage({game:'loading'},'*')
+  startup('loading')
   send({code},[code.buffer])
  }catch(e){URL.revokeObjectURL(url);throw e}
 }
@@ -821,8 +826,10 @@ function resumeDrawing(){
  if(redraw){
   redraw=false
   // An offscreen iframe can suspend animation frames before the first draw.
-  if(firstFrame&&state==='title')send(input)
-  else if(state!=='playing'&&state!=='title'){
+  if(firstFrame&&state==='title'){
+   startup('drawing')
+   send(input)
+  }else if(state!=='playing'&&state!=='title'){
    input.fill(0,0,8)
    input.fill(0,9)
    input[1]=reset?0:2
