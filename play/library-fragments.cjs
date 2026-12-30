@@ -115,6 +115,87 @@ async function delayedRail(browser, url, intent) {
   }
 }
 
+async function delayedSearch(browser, url, intent) {
+  const page = await browser.newPage({viewport:{...viewport,width:320}})
+  const script = /\/library\.js\b/
+  const filter = page.locator('#filter')
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  try {
+    await page.route(script,async route => {
+      await pending
+      if (intent === 'type' || intent === 'offline') await route.abort()
+      else await route.continue()
+    })
+    // Type and leave before the browser can follow the original symbol link.
+    if (intent === 'skip') await page.addInitScript(value => {
+      document.addEventListener('readystatechange',() => {
+        const input = document.getElementById('filter')
+        input.focus()
+        input.value = value
+        input.dispatchEvent(new Event('input',{bubbles:true}))
+        document.querySelector('.skip').focus()
+      },{once:true})
+    },query)
+    const searching = ['type','tab','query'].includes(intent)
+    const suffix = intent === 'query' ? '?q='+encodeURIComponent(query) : '#'+id
+    const waitUntil = searching ? 'commit' : 'domcontentloaded'
+    await Promise.all([page.waitForRequest(script),page.goto(url+suffix,{waitUntil})])
+    if (intent === 'skip') {
+      assert(await page.locator('.skip:focus').count(),'The original symbol link moved focus')
+      release()
+      await settled(page)
+      assert(await page.locator('.skip:focus').count(),'Loading search moved focus')
+      assert.equal(await filter.inputValue(),query)
+      return
+    }
+    if (searching) {
+      if (intent !== 'query') await filter.fill(query)
+      const height = () => page.locator('#name-search').evaluate(box => box.offsetHeight)
+      let before
+      if (intent === 'type') {
+        await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())))
+        before = await height()
+      } else {
+        await filter.press('Tab')
+        assert(await page.locator('#modules summary:focus').count())
+      }
+      release()
+      await settled(page)
+      assert.equal(await filter.inputValue(),query)
+      assert(await filter.evaluate(input => document.activeElement === input),'Keep the search field focused')
+      if (intent === 'type') {
+        assert(await filter.evaluate(input => input.readOnly),'Keep search text available to copy')
+        assert(await page.locator('#browse-library a[href$="#lookup"]').isVisible())
+        assert(await page.locator('#matches').textContent())
+        assert.equal(await height(),before,'Switching to terminal help moved the modules')
+      } else assert(await page.locator('[id="bytes.Reader.take"]').isVisible())
+      return
+    }
+    const summary = page.locator('#http > summary')
+    if (!await entry(page).isVisible()) await summary.press('Enter')
+    if (intent === 'close') {
+      await summary.press('Enter')
+      release()
+      await settled(page)
+      assert.equal(new URL(page.url()).hash,'')
+      assert.equal(await page.locator('#http[open]').count(),0)
+    } else {
+      await page.addStyleTag({content:'html{overflow-anchor:none}'})
+      await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())))
+      await entry(page).evaluate(row => row.scrollIntoView())
+      const before = await scrollEntry(page,180)
+      release()
+      await settled(page)
+      assert(Math.abs(await entryTop(page)-before) <= 1,'Loading search moved the reader')
+      assert.equal(await filter.isVisible(),intent === 'read')
+    }
+  } finally {
+    release()
+    await page.close()
+  }
+}
+
 async function backFromSource(browser,origin,home) {
   const page = await browser.newPage({viewport})
   const url = origin+'/library/?q=htt'
@@ -150,6 +231,7 @@ module.exports = async (browser, origin) => {
   const hosted = origin+'/library/#'+id
   for (const intent of ['follow','down','up','search']) await delayedRail(browser,hosted,intent)
   for (const route of ['/library/','/offline/library.html']) {
+    for (const intent of ['type','tab','query','skip','close','read','offline']) await delayedSearch(browser,origin+route,intent)
     for (const intent of ['clear','clear-and-scroll','use-rail']) await delayedRail(browser,origin+route,intent)
   }
   const offline = pathToFileURL(path.join(__dirname,'..','out','library.html')).href+'#'+id

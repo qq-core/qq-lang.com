@@ -38,14 +38,42 @@ function library(root, qq, source, html) {
     return `<details id="${name}"><summary><code>${name}</code> <small>${symbols.length}</small></summary>${doc?moduleNote(doc,note):''}<dl>${rows.join('')}</dl></details>`
   })
   const body = `<h1>Standard library</h1><p>This page follows the compiler source. Run <code>qq std</code> to list modules in your installed version. Use <code>qq std bytes</code> for signatures and notes or <code>qq doc --compact std/bytes</code> for a quick overview.</p>
+<script>
+  // A reader can press Home before search loads, even on the way back from a source file.
+  window.libraryVisit = {signal:window.afterLoad?.(() => libraryVisit.align?.())}
+  // A reader can type and Tab away while the browser is still parsing a symbol link.
+  if (location.hash) document.addEventListener('readystatechange', () => {
+    const {editedAt} = libraryVisit
+    if (editedAt === undefined) return
+    // Keep a link the reader followed after typing.
+    if (location.hash && location.hash === editedAt) history.replaceState(history.state,'',location.href.split('#')[0])
+    // Some browsers still follow the original link when parsing finishes.
+    const active = document.activeElement, top = scrollY
+    document.addEventListener('DOMContentLoaded', () => {
+      if (document.hasFocus() && document.activeElement === document.body && active !== document.body) {
+        active.focus({preventScroll:true})
+        if (document.activeElement === active) scrollTo(0,top)
+      }
+    },{once:true})
+  },{once:true})
+</script>
 <div id="name-search">
-<label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="find-help" oninput="this.dataset.edited=''"></label>
+<label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="find-help" oninput="libraryVisit.editedAt=location.hash"></label>
 <p id="find-help">You can also paste a file name like <code>std/bufio.qq</code> or a result from <code>qq find</code>.</p>
 <div id="matches" role="status"></div>
 <p id="task-search" hidden><a href="docs.html#lookup">Search by task with <code>qq find</code></a></p>
-</div>
 <p id="browse-library">Open a module below or <a href="docs.html#lookup">search from your terminal</a>. Try <code>qq find "read line"</code>.</p>
-<div id="modules">${builtins(root,qq,html)}${sections.join('')}</div><script src="library.js" onerror="document.getElementById('name-search').hidden=true"></script>`
+</div>
+<div id="modules">${builtins(root,qq,html)}${sections.join('')}</div>
+<script src="library.js" async onerror="
+  const field = document.getElementById('filter')
+  document.getElementById('name-search').classList.add('unavailable')
+  if (field.value || field === document.activeElement) {
+    field.readOnly = true
+    field.setAttribute('aria-describedby','matches browse-library')
+    document.getElementById('matches').textContent = 'Search didn’t load.'
+  } else field.closest('label').style.visibility = 'hidden'
+"></script>`
   const hasSymbol = (module, name) => modules.some(m => m.name === module && m.symbols.some(s => s.name === name))
   return {slug:'library', title:'Standard library', body, toc:[], hasSymbol, moduleSizes}
 }

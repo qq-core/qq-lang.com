@@ -36,6 +36,7 @@ function libraryQuery(value) {
   return {q,matches}
 }
 function search(open) {
+  const active = document.activeElement
   const {q,matches,builtin} = libraryQuery(filter.value)
   const result = builtins.find(row=>row.dataset.builtin===builtin)
   for (const row of builtins) row.hidden = row!==result
@@ -58,6 +59,8 @@ function search(open) {
   const status = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
   document.getElementById('matches').textContent = result ? '1 compiler built-in' : status
   if (taskSearch) taskSearch.hidden = shown > 0 || !!result
+  // A pending search or a restored URL can hide the row the reader tabbed to.
+  if (active !== filter && active?.closest('#modules [hidden]')) filter.focus()
 }
 function libraryTarget() {
   let id
@@ -66,36 +69,27 @@ function libraryTarget() {
   const target = document.getElementById(id)
   return target?.closest('#modules details') ? target : null
 }
+const visit = window.libraryVisit || {}
 function restore(event) {
   const target = libraryTarget()
   filter.value = target ? '' : new URLSearchParams(location.search).get('q') || ''
-  const saved = history.state?.openModules
   const section = target?.closest('details')
+  // The browser can open a linked module before search loads. The reader may have closed it.
+  const used = !event && (visit.signal?.aborted || document.activeElement !== document.body)
+  if (used && section && !section.open) saveChoices()
+  const saved = history.state?.openModules
+  const reading = !event && section?.open && scrollY
   const open = Array.isArray(saved) ? new Set(saved) : section && new Set([section.id])
   search(open)
-  if (!section?.open) return
+  if (!section?.open || reading || used) return
   // Reload and Back can restore the reader's place before this script runs.
   const navigation = event ? null : performance.getEntriesByType('navigation')[0]?.type
   if (navigation === 'reload' || navigation === 'back_forward') return
   target.scrollIntoView()
-  if (navigation === 'navigate') window.afterLoad?.(() => {
+  if (navigation === 'navigate') visit.align = () => {
     const {top} = target.getBoundingClientRect()
     if (top < 0 || top >= innerHeight) target.scrollIntoView()
-  })
-}
-function preserveSearchFocus() {
-  if (document.readyState !== 'loading' || document.activeElement !== filter || !libraryTarget()) return
-  // The browser can finish the original fragment navigation after an edit removes the hash.
-  const controller = new AbortController()
-  const options = {capture:true,signal:controller.signal}
-  const stop = () => controller.abort()
-  addEventListener('pointerdown',event => { if (event.target !== filter) stop() },options)
-  addEventListener('keydown',event => { if (event.key === 'Tab') stop() },options)
-  addEventListener('focusin',event => { if (event.target !== filter && event.target !== document.body) stop() },options)
-  document.addEventListener('DOMContentLoaded',() => {
-    stop()
-    if (document.hasFocus() && document.activeElement === document.body) filter.focus({preventScroll:true})
-  },{once:true,signal:controller.signal})
+  }
 }
 function remember(openModules) {
   const url = new URL(location.href)
@@ -114,14 +108,16 @@ function remember(openModules) {
   history.replaceState(state,'',url)
 }
 // A reload can start before the browser dispatches a toggle event.
-const choices = new MutationObserver(() => {
+function saveChoices() {
   remember(modules.filter(m => m.section.open).map(m => m.section.id))
-})
+}
+const choices = new MutationObserver(saveChoices)
 choices.observe(document.getElementById('modules'),{subtree:true,attributeFilter:['open']})
-filter.oninput = () => {
+function applySearch() {
   search()
   remember()
 }
+filter.addEventListener('input',applySearch)
 window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',restore)
 // Back from a source file can leave the reader at the top or at an old fragment.
@@ -171,13 +167,12 @@ function restorePosition(saved) {
 // Someone can start typing or open a module before this script arrives.
 const early = modules.filter(m => m.section.open)
 const position = takePosition()
-if (Object.hasOwn(filter.dataset,'edited')) {
-  preserveSearchFocus()
-  filter.oninput()
+if (visit.editedAt !== undefined) {
+  applySearch()
 } else {
   restore()
   if (position && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
-    window.afterLoad?.(() => restorePosition(position))
+    visit.align = () => restorePosition(position)
   }
 }
 for (const {section} of early) if (!section.hidden && !section.open) section.open = true
