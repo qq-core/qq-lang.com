@@ -339,8 +339,8 @@ async function inspectTitleLinks(browser,origin) {
   try {
     const titles = [
       ['guide','concurrency-and-send-sync','language-guide','qq-v089-cheatsheet','qq-v0821-cheatsheet'],
-      ['agents','find-apis-and-verify','using-qq-with-an-agent','qq-v0821'],
-      ['reference','compilers--targets','language-reference','qq-language-specification-v0821'],
+      ['agents','find-apis-and-verify','using-qq-with-an-agent','qq-v089','qq-v0821','qq-v0823','qq-v0824'],
+      ['reference','compilers--targets','language-reference','qq-language-specification-v089','qq-language-specification-v0821','qq-language-specification-v0823','qq-language-specification-v0824'],
     ]
     for (const [name,start,title,...aliases] of titles) {
       for (const url of [origin+'/'+name+'/',file(name)]) {

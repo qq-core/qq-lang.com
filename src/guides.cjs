@@ -16,8 +16,14 @@ const cmd=text=>`<pre>${text}</pre>`
 const program=text=>`<pre><code>${highlight(text)}</code></pre>`
 const fold=(id,label,body)=>`<details id="${id}"><summary>${label}</summary>${body}</details>`
 const previewNotice=(notice,html)=>notice ? `<p>${html(notice)}</p>\n` : ''
-const heading=(id,label,aliases=[])=>`<h1 id="${id}">${[...new Set(aliases)]
-  .filter(alias=>alias!==id).map(alias=>`<span id="${alias}"></span>`).join('')}${label}</h1>`
+// Keep old title links without adding a new one when a Markdown title changes version.
+function oldTitles(prefix,last,suffix='') {
+  const ids = []
+  for (let patch=9; patch<=last; patch++) ids.push(`${prefix}-v08${patch}${suffix}`)
+  return ids
+}
+const heading=(id,label,aliases=[])=>`<h1 id="${id}">${aliases
+  .map(alias=>`<span id="${alias}"></span>`).join('')}${label}</h1>`
 
 const agentFiles = `<div class="link-list agent-files">
   <a href="llms.txt"><span>First steps</span><code>llms.txt</code></a>
@@ -32,7 +38,7 @@ const shortMessage = String.raw`test "short message":
 
 function agents({sections,notice},{agent,prompt,version,html}) {
  const packet=listingCode(sample(sections,'first-task','qq').text)
- return `${heading('using-qq-with-an-agent','Using qq with an agent',['qq-v0821',sections[0].id])}
+ return `${heading(sections[0].id,'Using qq with an agent',oldTitles('qq',24))}
 ${previewNotice(notice,html)}<p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
 <div class="prompt" id="agent-prompt"><p>${html(prompt)}</p>${agent.replace('class="button"','class="button primary"')}</div>
 <h2 id="more">Files for your agent</h2>
@@ -184,17 +190,15 @@ cat "$out/cpu.folded"`)}
 
 function guide({notice},{html,coverage}) {
  const render = listings(html)
- // Keep title links from the old cheatsheet builds through v0.8.21.
- const aliases = []
- for (let patch=9; patch<=21; patch++) aliases.push(`qq-v08${patch}-cheatsheet`)
+ const aliases = oldTitles('qq',21,'-cheatsheet')
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}${syntaxGuide(render,coverage)}
 ${ownershipGuide(render)}
 ${toolsGuide(render,coverage)}`
 }
 
-function article([first,...sections],{label,id=first.id,aliases},...intro) {
-  return heading(id,label,aliases)+'\n' + intro.map(p=>`<p>${p}</p>\n`).join('') +
+function article([first,...sections],{label,aliases},...intro) {
+  return heading(first.id,label,aliases)+'\n' + intro.map(p=>`<p>${p}</p>\n`).join('') +
     sections.map(s => s.head+s.body).join('')
 }
 function contributing({sections}) {
@@ -217,8 +221,8 @@ function reference({sections},{editors,profile,version,html}) {
     const topics = `<div class="folds topics"><details id="${id}"><summary aria-labelledby="${section.id} ${id}-count"><span id="${id}-count">${links.length} topics</span></summary><ul>${links.join('')}</ul></details></div>`
     return {...section,head:section.head+topics}
   })
-  return article(chapters, {id:'language-reference',label:'Language reference',
-    aliases:['qq-language-specification-v0821',sections[0].id]},
+  return article(chapters, {label:'Language reference',
+    aliases:oldTitles('qq-language-specification',24)},
     'Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide.html">language guide</a>.',
     `Use <a href="#types">Types</a> to check what a value can hold. If you see <code>!badint</code> or <code>uses io</code> in a function signature, look up <a href="#${errors}">typed errors and effects</a>.`,
     'See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors,version) +

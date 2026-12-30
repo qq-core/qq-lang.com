@@ -51,10 +51,8 @@ test('a source archive checks the release it contains',t => {
   assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
 })
 
-test('the Language Guide renders independently of the downloadable cheatsheet',t => {
+function docSource(t) {
   const {source} = fixture(t)
-  const {docs} = require('../src/markdown.cjs')
-  const {guide} = require('../src/guides.cjs')
   const guides = ['ai.txt','llms.txt','skills/qq/SKILL.md']
   const frontmatter = '---\r\nname: qq\r\n# Skill metadata\r\n---\r\n\r\n'
   const body = 'Use the same SDK as your project.'
@@ -65,6 +63,28 @@ test('the Language Guide renders independently of the downloadable cheatsheet',t
     const text = file === guides[2] ? frontmatter+'# Working in qq\r\n\r\n'+body+'\r\n' : '# Guide\n\n'+body+'\n'
     fs.writeFileSync(target,text)
   }
+  return {source,guides,frontmatter,body}
+}
+
+test('links to source titles use the permanent article IDs',t => {
+  const {source} = docSource(t)
+  const {docs} = require('../src/markdown.cjs')
+  fs.writeFileSync(path.join(source,'llms.txt'),'# qq v1.0\n')
+  fs.writeFileSync(path.join(source,'SPEC.md'),'# Specification v1.0\n')
+  fs.writeFileSync(path.join(source,'STABILITY.md'),
+    '# Stability\n\n[Agents](llms.txt#qq-v10) and [Reference](SPEC.md#specification-v10)\n')
+  const pages = docs(source,{},'https://qq-lang.com/',()=>{},false)
+  const page = slug => pages.find(p=>p.slug===slug)
+  for (const [slug,id] of [['agents','using-qq-with-an-agent'],['reference','language-reference']]) {
+    assert.equal(page(slug).sections[0].id,id)
+    assert(page('stability').body.includes(`href="${slug}.html#${id}"`))
+  }
+})
+
+test('the Language Guide renders independently of the downloadable cheatsheet',t => {
+  const {source,guides,frontmatter,body} = docSource(t)
+  const {docs} = require('../src/markdown.cjs')
+  const {guide} = require('../src/guides.cjs')
   const build = preview => {
     const saved = new Map()
     const pages = docs(source,{},'https://qq-lang.com/',(file,text)=>saved.set(file,text),preview)

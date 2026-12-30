@@ -21,6 +21,8 @@ const pages = new Map([
   ["editors/vscode/README.md", "editor"],
 ])
 
+const titleIds = {agents:'using-qq-with-an-agent', reference:'language-reference'}
+
 const short={
  'stability-tiers':'Stability tiers','standard-library-module-status':'Library modules',
  'exit-code-contract-stable-v07':'Exit codes','cli-json-envelopes':'JSON responses',
@@ -108,7 +110,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
   for (const file of [skill, cheatsheet]) {
     saveText(file, addPreviewNotice(fs.readFileSync(path.join(repo, file), "utf8"), previewNotice))
   }
-  const anchors = new Set(), fragments = []
+  const anchors = new Set(), titles = new Map(), fragments = []
   const render = Array.from(pages, ([file, slug]) => {
     let title
     const md = new Marked({
@@ -127,9 +129,18 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
           let id = base
           for (let i = 1; anchors.has(slug + ".html#" + id); i++) id = base + "-" + i
           anchors.add(slug + ".html#" + id)
+          if (depth === 1) {
+            title = label
+            // A Markdown link can name the source title, which includes the release.
+            const stable = titleIds[slug]
+            if (stable) {
+              titles.set(slug + ".html#" + id, slug + ".html#" + stable)
+              id = stable
+              anchors.add(slug + ".html#" + id)
+            }
+          }
           token.id = id
           token.label = label
-          if (depth === 1) title = label
           const name = short[id]
           const inline = this.parser.parseInline(tokens)
           const status = inline.match(/ \(<code>[^<]+<\/code>\)$/)?.[0] || ""
@@ -229,7 +240,9 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
   for (const [file, link] of fragments) {
     const topic = topics.get(link.text)
     if (topic && link.href === topic[0] && anchors.has(topic[1])) link.href = topic[1]
-    if (!anchors.has(decodeURI(link.href))) throw new Error(`Broken link in ${file}: ${link.href}`)
+    const target = decodeURI(link.href)
+    if (!anchors.has(target)) throw new Error(`Broken link in ${file}: ${link.href}`)
+    if (titles.has(target)) link.href = titles.get(target)
   }
   const result = render.map(page => page())
   result.push({slug:"guide",notice:previewNotice})
