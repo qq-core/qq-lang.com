@@ -74,17 +74,19 @@ async function inspectBuiltins(page,filter,help) {
   }
   const builtin = page.locator('#modules [data-builtin]:visible')
   for (const signature of ['assert(cond bool)','sizeof(T or value) uint','drop_val(ptr *T)']) {
-    const target = 'builtin/'+signature.split('(',1)[0]
-    await filter.fill(target+' '+signature)
-    assert.deepEqual(await builtin.locator('dt').allTextContents(),[signature])
-    assert.match(await builtin.locator('dd').textContent(),/No import is needed\./)
-    assert.equal(await page.getByRole('status').textContent(),'1 compiler built-in')
-    assert(!(await help.isVisible()))
+    const name = signature.split('(',1)[0]
+    for (const query of [name,signature,'builtin/'+name+' '+signature]) {
+      await filter.fill(query)
+      assert.deepEqual(await builtin.locator('dt').allTextContents(),[signature])
+      assert.match(await builtin.locator('dd').textContent(),/No import is needed\./)
+      assert.match(await page.getByRole('status').textContent(),/^1 compiler built-in(?:, \d+ modules?)?$/)
+      assert(!(await help.isVisible()))
+    }
   }
   await filter.fill('builtin/sizeof')
   await page.reload()
   assert.equal(await builtin.locator('dt').textContent(),'sizeof(T or value) uint')
-  for (const miss of ['builtin/puts','builtin/assert sizeof(T or value) uint']) {
+  for (const miss of ['std/sizeof','builtin/puts','builtin/assert sizeof(T or value) uint']) {
     await filter.fill(miss)
     assert(await help.isVisible())
     assert.equal(await builtin.count(),0)

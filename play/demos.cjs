@@ -203,20 +203,24 @@ async function downloads(page, origin) {
   await page.waitForSelector('#where-did-the-time-go[open]')
 }
 
-async function lessons(page, origin) {
-  await require('./install.cjs')(page)
-  await page.goto(origin+'/learn/')
-  await page.click('[data-os=windows]')
-  await page.check('#ci')
-  assert.match(await page.textContent('#commands'),/-Json/)
-  assert.match(await page.textContent('#starter'),/Set-Location hello/)
-  assert.equal(await page.locator('#navbar a[href="docs/"]').evaluate(a=>a.href),origin+'/docs/')
-  await page.locator('a[href="tour/"]').click()
-  const [input,source] = await page.locator('article pre code').allTextContents()
-  const emptyHref = await page.textContent('#empty-href')
-  const missingIo = await page.textContent('#missing-io-diagnostic')
-  const restoreIo = await page.textContent('#restore-io')
-  await page.locator('article a[href*="example=links"]').first().click()
+async function lessons(lesson, origin) {
+  await require('./install.cjs')(lesson)
+  await lesson.goto(origin+'/learn/')
+  await lesson.click('[data-os=windows]')
+  await lesson.check('#ci')
+  assert.match(await lesson.textContent('#commands'),/-Json/)
+  assert.match(await lesson.textContent('#starter'),/Set-Location hello/)
+  assert.equal(await lesson.locator('#navbar a[href="docs/"]').evaluate(a=>a.href),origin+'/docs/')
+  await lesson.locator('a[href="tour/"]').click()
+  async function openEditor(name) {
+    const link = lesson.locator('article a[href*="example='+name+'"]').first()
+    assert.match(await link.textContent(),/new tab/)
+    const [editor] = await Promise.all([lesson.context().waitForEvent('page'),link.click()])
+    await editor.waitForURL(url=>url.pathname.endsWith('/play/') && url.searchParams.get('example')===name)
+    return editor
+  }
+  let page = await openEditor('links')
+  const [input,source] = await lesson.locator('article pre code').allTextContents()
   const original = await page.inputValue('#source')
   assert.equal(original.trim(),source.trim())
   // Multiline results and examples without arguments share one console.
@@ -246,6 +250,7 @@ async function lessons(page, origin) {
   assert.equal(await execute(),'No output')
   await page.fill('#input',input.replace('href="/docs"','href=""'))
   assert.equal(await execute(),'Read the docs ->')
+  const emptyHref = await lesson.textContent('#empty-href')
   await page.fill('#source',original.replace('else continue','else continue\n'+emptyHref))
   assert.equal(await execute(),'Read the docs -> (empty)')
   assert.equal(await page.locator('#syntax .kw').filter({hasText:/^match$/}).count(),1)
@@ -253,6 +258,8 @@ async function lessons(page, origin) {
   await page.fill('#source',broken)
   const diagnostic = await execute()
   assert.match(diagnostic,/^main\.qq:1:\d+: error\[E105\]/m)
+  const missingIo = await lesson.textContent('#missing-io-diagnostic')
+  const restoreIo = await lesson.textContent('#restore-io')
   for (const line of missingIo.split('\n')) assert(diagnostic.includes(line),diagnostic)
   await page.fill('#source',broken.replace(/^[^\n]+/,restoreIo))
   assert.equal(await execute(),'Read the docs ->')
@@ -261,19 +268,15 @@ async function lessons(page, origin) {
   assert.equal(await page.inputValue('#input'),input)
   assert.equal(await execute(),'Read the docs -> /docs')
 
-  await page.goto(origin+'/docs/')
-  await page.click('#changes summary')
-  const packet = await page.textContent('#packet-input')
-  const tail = await page.textContent('#packet-tail')
-  const packetLink = page.locator('article a[href*="example=packet"]')
-  await Promise.all([
-    page.waitForURL(url=>(url.pathname.endsWith('/play.html') || url.pathname.endsWith('/play/')) && url.searchParams.get('example')==='packet',
-      {waitUntil:'domcontentloaded'}),
-    packetLink.click()
-  ])
+  await page.close()
+  await lesson.goto(origin+'/docs/')
+  await lesson.click('#changes summary')
+  page = await openEditor('packet')
+  const packet = await lesson.textContent('#packet-input')
   const program = await page.inputValue('#source')
   await page.fill('#input',packet)
   assert.equal(await execute(),'5 B -> Cocoa')
+  const tail = await lesson.textContent('#packet-tail')
   await page.fill('#source',program.slice(0,program.lastIndexOf('\n')+1)+tail)
   assert.equal(await execute(),'Cocoa!')
   await page.fill('#input',packet.slice(0,-2))
@@ -291,6 +294,7 @@ async function lessons(page, origin) {
     await page.fill('#source',program)
     assert.equal(await execute(),message)
   }
+  await page.close()
 }
 
 // The agent guides can be downloaded separately from the site and checkout.
@@ -398,7 +402,7 @@ async function main() {
     await rawHighlight(browser,origin)
     const page = await browser.newPage({hasTouch:true})
     const errors = []
-    page.on('pageerror', e=>errors.push(e.message))
+    page.context().on('weberror', e=>errors.push(e.error().message))
     await downloads(page,origin)
     await page.goto(origin+'/')
     await page.locator('#tab-speed').press('ArrowRight')

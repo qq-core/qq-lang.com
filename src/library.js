@@ -33,7 +33,7 @@ function libraryQuery(value) {
   const anchored = input.startsWith('std/')
   const q = anchored ? input.slice(4) : input
   const matches = (node,name) => anchored ? name.startsWith(q) : name.includes(q)
-  return {q,matches}
+  return {q,matches,builtin:input}
 }
 function search(open) {
   const active = document.activeElement
@@ -56,9 +56,11 @@ function search(open) {
   }
   // Ignore the changes made by the filter itself.
   choices.takeRecords()
-  const status = shown ? shown+(shown===1?' module':' modules') : 'No matching names.'
-  document.getElementById('matches').textContent = result ? '1 compiler built-in' : status
-  if (taskSearch) taskSearch.hidden = shown > 0 || !!result
+  const counts = []
+  if (result) counts.push('1 compiler built-in')
+  if (shown) counts.push(shown+(shown===1?' module':' modules'))
+  document.getElementById('matches').textContent = counts.join(', ') || 'No matching names.'
+  if (taskSearch) taskSearch.hidden = counts.length > 0
   // A pending search or a restored URL can hide the row the reader tabbed to.
   if (active !== filter && active?.closest('#modules [hidden]')) filter.focus()
 }
