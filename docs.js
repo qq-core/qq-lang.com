@@ -89,21 +89,27 @@ addEventListener('resize',()=>requestAnimationFrame(showIndexes))
 // Reveal a linked exercise once. A reader may close it before the next event.
 const closedSection='article details:not([open])'
 addEventListener('hashchange',e=>{
-  if(e.newURL===location.href)revealSection()
+  if(e.newURL===location.href)revealSection(history.state?.openSections)
 })
 // Back can recreate the document after its live copy leaves the browser cache.
 const disclosures = [...document.querySelectorAll('article .folds details[id]')]
-if (disclosures.length) {
-  const saved = history.state?.openSections
-  if (Array.isArray(saved)) {
-    const open = new Set(saved)
-    // The script can arrive after someone opens a guide. Keep that guide open.
-    for (const disclosure of disclosures) if (open.has(disclosure.id)) disclosure.open = true
+const savedSections = history.state?.openSections
+function restoreSections(saved, keepOpen = false) {
+  if (!Array.isArray(saved)) return false
+  const open = new Set(saved)
+  for (const disclosure of disclosures) {
+    if (!keepOpen || !disclosure.open) disclosure.open = open.has(disclosure.id)
   }
+  return true
+}
+// The script can arrive after someone opens a guide. Keep that guide open.
+restoreSections(savedSections,true)
+revealSection(savedSections)
+if (disclosures.length) {
   function rememberSections() {
     const openSections = disclosures.filter(disclosure => disclosure.open).map(disclosure => disclosure.id)
     const earlier = history.state?.openSections
-    if (!earlier && !openSections.length) return
+    // Save an empty list too. Back to a closed page differs from a new link.
     if (earlier?.length === openSections.length && openSections.every((id,i) => earlier[i] === id)) return
     history.replaceState({...history.state, openSections}, '')
   }
@@ -111,9 +117,10 @@ if (disclosures.length) {
   // Save each change before the next navigation, even before toggle fires.
   const changes = new MutationObserver(rememberSections)
   for (const disclosure of disclosures) changes.observe(disclosure,{attributeFilter:['open']})
-  // A heading link changes no disclosures. Save the list before we can leave
-  // again. If a section needs to open, hashchange will save it after opening.
-  addEventListener('popstate',()=>{
+  // On Back or Forward restore that entry before recording any changes.
+  // A fresh heading link inherits the current list until hashchange.
+  addEventListener('popstate',event=>{
+    if(restoreSections(event.state?.openSections))return
     if(!sectionTarget()?.closest(closedSection))rememberSections()
   })
   addEventListener('hashchange',rememberSections)
@@ -127,10 +134,12 @@ function sectionTarget(){
   const target=document.getElementById(fragmentId(location.hash))
   if(target&&!target.closest('#modules'))return target
 }
-function revealSection(){
+function revealSection(saved){
   const target=sectionTarget()
   let fold=target?.closest(closedSection)
   if(!fold)return
+  // Back and Reload can restore a link to an exercise the reader closed.
+  if(Array.isArray(saved)&&disclosures.includes(fold)&&!saved.includes(fold.id))return
   while(fold){
     fold.open=true
     fold=fold.parentElement.closest(closedSection)
@@ -149,7 +158,6 @@ addEventListener('click',e=>{
   // Following the current fragment does not fire hashchange.
   if(location.hash&&link.href===location.href)revealSection()
 })
-revealSection()
 
 // The terrain map is only used inside its benchmark panel.
 const terrain=document.getElementById('terrain')
