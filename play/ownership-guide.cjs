@@ -5,7 +5,7 @@ const os = require('node:os')
 const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed} = require('../src/guides.cjs')
-const {samples,changes} = require('../src/ownership-guide.cjs')
+const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
 const {examples,modules,moduleFiles,exampleFile,packageExample,challenges,invalidTime} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
@@ -19,7 +19,8 @@ const native = process.platform==='linux' && process.arch==='x64' && spawnSync('
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',wake:'0\nwake'}
 const repairOutputs = {
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17','external-call':'17',
-  'inferred-owner':outputs.borrowing,'live-view':outputs.borrowing,'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
+  'inferred-owner':outputs.borrowing,'live-view':outputs.borrowing,'borrowed-field':'db\n17\ndb=170',
+  'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'interface-effect':outputs.label,
   'sent-view':outputs.concurrency,'worker-result':'Cocoa'
 }
@@ -199,6 +200,14 @@ try {
     expectTests('sample.qq',source,2,failure && ['missing separator',failure])
   }
   put('sample.qq',sample)
+  const fields = examples.parser+'\n'+borrowedField
+  expectOutput('parsed number','fields.qq',fields,repairOutputs['borrowed-field'])
+  const lateKey = fields.replace(' puts(s.key)\n line.push("0")',' line.push("0")\n puts(s.key)')
+  expectChallenge('borrowed-field',{
+    file:'fields.qq',source:lateKey,
+    error:"error[E130]: use of 's' invalidated by mutation of 'line'",
+    repair:lateKey.replace(' line.push',' key=str.buf_from(s.key)\n line.push').replace('puts(s.key)','puts(key)')
+  })
   for (const [name,source] of Object.entries(samples)) expectOutput(name,exampleFile,source,outputs[name])
   expectChallenge('inferred-owner',{
     source:samples.borrowing.replace('view str=buf','view=buf'),

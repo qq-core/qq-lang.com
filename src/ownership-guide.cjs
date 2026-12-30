@@ -1,9 +1,8 @@
+const highlight = require('./highlight.js')
 const {table,exampleFile} = require('./language-guide.cjs')
 
 const samples = {
-  borrowing: `import std/str
-
-main() uses alloc io:
+  borrowing: `main() uses alloc io:
  buf=str.buf_from("Cocoa")
  view str=buf
  puts(view)
@@ -63,17 +62,20 @@ const topics = [
   ['wake-a-poller','Wake a poller'],
 ]
 
-const returningView = `import std/str
-
-passenger() str uses alloc:
+const borrowedField = `main() uses alloc io:
+ line=str.buf_from("db=17")
+ s=parse(line) !_: return
+ puts(s.key)
+ line.push("0")
+ print_u(s.ms)
+ puts(line)`
+const returningView = `passenger() str uses alloc:
  name=str.buf_from("Cocoa")
  name.as_str()
 
 main() uses alloc io:
  puts(passenger())`
-const returningBuffer = `import std/str
-
-passenger() str.Buf uses alloc:
+const returningBuffer = `passenger() str.Buf uses alloc:
  str.buf_from("Cocoa")
 
 main() uses alloc io:
@@ -190,7 +192,14 @@ ${program(samples.borrowing,'Read a name before you change it')}
 <p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety.html">ferry booking example</a> in your browser.</p>
 <p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check ${exampleFile}</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 ${tryChange('live-view')}
-<p>The <a href="#read-a-log">log parser</a> returns a key borrowed from its input. qq can trace the key back to bytes the caller still owns. If your function builds its own buffer, return that buffer so the caller can keep it alive.</p>
+<p>A function can return a view when the caller keeps the bytes alive. The <a href="#read-a-log">log parser</a> does this with the <code>key</code> field of a <code>Sample</code>.</p>
+<div class="folds"><details id="borrowed-field"><summary>Which field still needs the original line?</summary>
+<p>Copy the first listing in <a href="#read-a-log">Read a line from a log</a> into <code>fields.qq</code>. Add this <code>main</code> below <code>parse</code>.</p>
+<pre><code>${highlight(borrowedField)}</code></pre>
+<p>Run <code>qq run -t interp fields.qq</code>. You see <code>db</code>, <code>17</code> and <code>db=170</code>. Why is the time still <code>17</code>? <code>parse</code> already turned the digits into a number. Reading <code>s.ms</code> doesn’t touch the line.</p>
+<p>Move <code>puts(s.key)</code> just below <code>line.push("0")</code>. Run <code>qq check fields.qq</code>. You get <code>E130</code>. The key borrows the first two bytes of the line. Appending even one byte can move the whole buffer.</p>
+<p>Put <code>key=str.buf_from(s.key)</code> before the push and change <code>puts(s.key)</code> to <code>puts(key)</code>. Now <code>key</code> owns a copy of <code>db</code>. Run <code>qq run -t interp fields.qq</code> again. You see the same three lines.</p>
+</details></div>
 ${tryChange('returned-view')}
 ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
@@ -251,4 +260,4 @@ ${program(samples.wake,'Send a wake request before the wait')}
 <p><strong>Rule.</strong> A wake request can end <code>wait(5000)</code> early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>`
 }
 
-module.exports = {ownershipGuide,samples,changes}
+module.exports = {ownershipGuide,samples,changes,borrowedField}
