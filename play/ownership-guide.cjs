@@ -171,6 +171,18 @@ function expectLocalEdits() {
   assert.match(added.sha256,/^[a-f0-9]{64}$/)
   assert.equal(added.sha256,preview.pkgs[0].sha256)
   const original = fs.readFileSync(lock,'utf8')
+  // On a second machine the local source is there but the cache is empty.
+  fs.renameSync(qqEnv.QQ_CACHE,path.join(temp,'first-cache'))
+  assert.equal(run(),'2048')
+  const check = [...locked,'--json']
+  const missing = call(check,app)
+  assert.equal(missing.status,1,missing.stderr)
+  assert.equal(JSON.parse(missing.stdout).err,'cache_missing')
+  assert(JSON.parse(success(['sync','--json'],app)).ok)
+  assert.equal(fs.readFileSync(lock,'utf8'),original)
+  assert(JSON.parse(success(check,app)).ok)
+  console.log('The local app ran with an empty cache. Sync restored the cache without changing the lockfile.')
+
   writeExample('kib_to_bytes')
   assert.equal(run(),'2048')
   const stale = call(locked,app)
@@ -179,7 +191,7 @@ function expectLocalEdits() {
   assert.equal(fs.readFileSync(lock,'utf8'),original)
   success(['t','-t','interp'],units)
   success(add,app)
-  assert(JSON.parse(success([...locked,'--json'],app)).ok)
+  assert(JSON.parse(success(check,app)).ok)
   const refreshed = info()
   assert.notEqual(refreshed.sha256,added.sha256)
   assert(refreshed.sigs.some(sig=>sig.startsWith('lib.kib_to_bytes(')))
@@ -192,6 +204,14 @@ function expectLocalEdits() {
     assert(fs.readFileSync(file,'utf8').includes(hash))
   }
   success(['vendor'],app)
+  // Local paths still have to resolve after vendoring.
+  const saved = path.join(temp,'library')
+  fs.renameSync(units,saved)
+  const absent = call(check,app)
+  assert.equal(absent.status,1,absent.stderr)
+  assert.match(JSON.parse(absent.stdout).err,/^missing:/)
+  fs.renameSync(saved,units)
+  success(check,app)
   put('qq.toml',packageExample.workspace,root)
   success(['sync'],root)
   expectRootLock(refreshed.sha256)

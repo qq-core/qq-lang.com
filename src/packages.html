@@ -47,15 +47,19 @@ units = ["trust"]</code></pre>
 <pre>qq add github.com/OWNER/units@COMMIT</pre>
 <p>The preview may fill the cache. Only the second command changes your project. The import stays the same. You can also use <code>gitlab.com</code>, <code>codeberg.org</code> or <code>git:URL#REV</code>. Use <code>--as units</code> if the repository has a different name.</p>
 <h2 id="sync">Reproduce a build</h2>
-<p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. For a Git dependency, the lockfile records the exact commit and the source tree’s SHA-256. For a local dependency, keep the source at the path in <code>qq.toml</code>. In our example, copy <code>units</code> alongside <code>demo</code>.</p>
+<p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. For a Git dependency, the lockfile records the exact commit and the source tree’s SHA-256. For a local dependency, keep the source at the path in <code>qq.toml</code>.</p>
+<p>Go back to the <a href="#import">local example</a>. Copy <code>demo</code> and <code>units</code> side by side to a machine with an empty cache. Leave out <code>vendor/</code>. In <code>demo</code>, try both commands.</p>
+<pre>qq run -t interp
+qq sync --locked --json</pre>
+<p>Why does the app print <code>2048</code> when the second command reports <code>cache_missing</code>? The app reads <code>../units</code>. The offline check also needs a copy in <code>vendor/units</code> or the shared cache.</p>
+<p>Run <code>qq sync --json</code> to fill the cache. If the local source changed, this can update <code>qq.lock</code>. Review any changes before you continue. With the original files, the lockfile stays the same and <code>qq sync --locked --json</code> now reports <code>"ok":true</code>.</p>
 <p>Run <code>qq cache dir</code> to find the shared cache. It defaults to <code>~/.qq/pkg</code>. Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
 <table>
   <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Restore on a fresh machine</th><td><code>qq sync --json</code></td><td>Restores the cache. For a local path, this can update <code>qq.lock</code> to match the files on disk. Review the diff before committing.</td></tr>
     <tr><th scope="row">Check the lockfile in CI</th><td><code>git diff --exit-code -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
-    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</td></tr>
-    <tr><th scope="row">Check the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks local sources against the lock. Looks in <code>vendor/NAME</code> first and falls back to the shared cache if that directory is missing. Without either copy, it reports <code>cache_missing</code>.</td></tr>
+    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. Keep <code>../units</code> in place. If you leave it out, the offline check reports <code>missing</code> even with <code>vendor/units</code>.</td></tr>
+    <tr><th scope="row">Check the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks local sources against the lock. Looks in <code>vendor/NAME</code> first and falls back to the shared cache if that directory is missing.</td></tr>
     <tr><th scope="row">Check package sources and effects</th><td><code>qq pkg-verify --json</code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
     <tr><th scope="row">Inspect the dependency graph</th><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <code>units</code>.</td></tr>
     <tr><th scope="row">Remove a direct dependency</th><td><code>qq rm units</code></td><td>Removes <code>units</code> from the app.</td></tr>
