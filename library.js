@@ -107,6 +107,7 @@ window.navigation?.addEventListener('currententrychange',({from,navigationType})
   symbolOffsets.set(id,box.top)
 })
 const visit = window.libraryVisit || {}
+visit.pending?.abort()
 function restore(event) {
   cancelEdit()
   const edit = takeEdit()
@@ -161,8 +162,9 @@ function remember(openModules) {
     if (target) url.hash = ''
   }
   cancelEdit()
-  if (!openModules && !history.state?.openModules && url.href === location.href) return
+  if (!openModules && !history.state?.openModules && history.state?.libraryEdit == null && url.href === location.href) return
   const state = {...history.state}
+  delete state.libraryEdit
   if (openModules) state.openModules = openModules
   else delete state.openModules
   history.replaceState(state,'',url)
@@ -182,6 +184,7 @@ choices.observe(document.getElementById('modules'),{subtree:true,attributeFilter
 // edit, then update the address when the reader pauses or leaves the field.
 let editTimer
 function cancelEdit() {
+  removeEventListener('beforeunload',visit.saveEdit)
   clearTimeout(editTimer)
   editTimer = 0
 }
@@ -191,6 +194,7 @@ function commitEdit() {
 function applySearch(event) {
   search()
   if (!event || !filter.value || libraryTarget() || history.state?.openModules) return remember()
+  if (!editTimer) addEventListener('beforeunload',visit.saveEdit)
   clearTimeout(editTimer)
   editTimer = setTimeout(commitEdit,250)
 }
@@ -206,8 +210,9 @@ function leaveEdit(entry) {
   catch { edits.set(key,filter.value) }
 }
 function takeEdit() {
+  const pending = history.state?.libraryEdit
   const entry = window.navigation?.currentEntry
-  if (!entry) return
+  if (!entry) return pending
   const key = editKey(entry)
   let value = edits.get(key)
   edits.delete(key)
@@ -215,7 +220,7 @@ function takeEdit() {
     value ??= sessionStorage.getItem(key)
     if (value != null) sessionStorage.removeItem(key)
   } catch {} // With storage disabled, Back can still return to the same document.
-  return value
+  return pending ?? value
 }
 filter.addEventListener('input',applySearch)
 filter.addEventListener('blur',commitEdit)
