@@ -19,21 +19,10 @@ main() int uses alloc mem io state:
 
 _compile(files const []str) int:
  game=files.len>1
- src=files[0]
  ctx=ast.ctx_new()
  ctx.quiet=play_std_sources.BYTE_COLUMNS
  defer _report_bytes(&ctx)
- path=if game: "game.qq" else: "main.qq"
- ctx.files.push(ast.File{=path =src})
- toks=lex.lex_vec(&ctx,0,src)
- if ctx.errs!=0: return 1
- scratch=prs.scratch_new()
- _=prs.parse_module_with(&ctx,if game: "game" else: "main",0,&toks,&scratch)
- if ctx.errs!=0: return 1
- if !game&&_has_extern(&ctx):
-  io.eprintln("External functions are unavailable in the playground.")
-  return 1
- if !play_std.load(&ctx,files,scratch.prelude): return 1
+ if !play_std.load(&ctx,files): return 1
  sm=chk.check(&ctx)
  if ctx.errs!=0: return 1
  if sm.main_fn==ast.NO {io.eprintln("No main() function found.");return 1}
@@ -48,10 +37,6 @@ _compile(files const []str) int:
  if !output.ok {io.eprintln(output.err);return 1}
  trust { _module(output.data.ptr,output.data.len as word,unsigned) }
  0
-
-_has_extern(ctx const *ast.Ctx) bool:
- for d in ctx.decls: if d.kind==ast.DK_EXTERN: return true
- false
 
 // Older editors use the stored UTF-8 offsets to select the source range.
 _report_bytes(ctx *ast.Ctx) uses alloc mem io:

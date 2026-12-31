@@ -9,13 +9,40 @@ _request(files const []str,seen *map.StrMap,queue *Vec<str>,name str) uint uses 
  queue.len
 
 /// Resolve explicit and implicit imports from the bundled sources only.
-load(ctx *Ctx,files const []str,root_prelude byte) bool uses alloc mem io:
+load(ctx *Ctx,files const []str) bool uses alloc mem io:
  seen=map.str_new();queue=vec.new<str>();refs=vec.new<str>()
  marks=map.str_new();miss=map.str_new()
- pe=0;first=peer_refs.Start{}
  toks=vec.new<tok.Tok>();ind=vec.new<uint>();scratch=prs.scratch_new()
+ entry=if files.len==1: "main" else: "game"
  while true:
-  m=ctx.mods[ctx.mods.len-1]
+  pe=ctx.exprs.len;first=peer_refs.start(ctx)
+  fi=ctx.files.len
+  module=if fi==0: entry else: queue[fi-1]
+  lib=fi>0&&play_std_sources.local(module)==0
+  path=pool.join3(&ctx.sp,if lib: "std/" else: "",module,".qq")
+  src=if fi==0: files[0] else: play_std_sources.source(module,files)
+  ctx.files.push(File{=path =src})
+  lexer=lex.Lexer{=ctx file=fi}
+  lexer.out=&toks
+  lexer.indents=&ind
+  lexer.scan()
+  if ctx.errs!=0: return false
+  // Reuse the buffers, but collect implicit imports for this file alone.
+  scratch.prelude=0
+  p=prs.Parser{=ctx file=fi}
+  p.sc=&scratch
+  p.toks=toks[..]
+  mid=pdecl.parse_mod(&p,module)
+  if ctx.errs!=0: return false
+  if lib:
+   ctx.mods[mid].is_std=true
+   ctx.mods[mid].origin=1
+  if fi==0&&files.len==1:
+   for d in ctx.decls:
+    if d.kind!=DK_EXTERN: continue
+    io.eprintln("External functions are unavailable in the playground.")
+    return false
+  m=ctx.mods[mid]
   for i..m.imp_n:
    imp=ctx.imports[m.imp_s+i]
    name=imp.path
@@ -26,7 +53,7 @@ load(ctx *Ctx,files const []str,root_prelude byte) bool uses alloc mem io:
     err_code(ctx,"E108",m.file,imp.line,imp.col,msg)
     return false
    ctx.imports[m.imp_s+i].target=target
-  prelude=imports.collect_prelude_refs(ctx,m,if ctx.mods.len==1: root_prelude else: scratch.prelude)
+  prelude=imports.collect_prelude_refs(ctx,m,scratch.prelude)
   if (prelude&1)!=0: _=_request(files,&seen,&queue,"vec")
   // Both the Buf prelude and formatted strings load std/str.
   if (prelude&6)!=0: _=_request(files,&seen,&queue,"str")
@@ -39,16 +66,3 @@ load(ctx *Ctx,files const []str,root_prelude byte) bool uses alloc mem io:
   peer_refs.prune(&ra,m,first)
   for name in refs: _=_request(files,&seen,&queue,name)
   if ctx.mods.len>queue.len: return true
-  pe=ctx.exprs.len;first=peer_refs.start(ctx)
-  name=queue[ctx.mods.len-1]
-  fi=ctx.files.len
-  lib=play_std_sources.local(name)==0
-  path=pool.join3(&ctx.sp,if lib: "std/" else: "",name,".qq")
-  ctx.files.push(File{=path src=play_std_sources.source(name,files)})
-  lex.Lexer{=ctx file=fi out=&toks indents=&ind}.scan()
-  if ctx.errs!=0: return false
-  mid=prs.parse_module_with(ctx,name,fi,&toks,&scratch)
-  if ctx.errs!=0: return false
-  if lib:
-   ctx.mods[mid].is_std=true
-   ctx.mods[mid].origin=1
