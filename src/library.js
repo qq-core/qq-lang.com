@@ -6,11 +6,22 @@ const modules = [...document.querySelectorAll('#modules details')].map(section =
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
 }))
 const declarationPrefix = /^(?:@zero_valid )?(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/
-function declarationName(signature) {
-  const head = signature.replace(declarationPrefix,'')
-  // Fields live in their type's declaration. Methods have their own entries.
-  const field = /^(\w+)\.\w+:?\s/.exec(head)
-  return field ? field[1] : /^\w+(?:\.\w+)?/.exec(head)?.[0]
+// A method has its own row. Other members appear in the type declaration.
+function hasMember(row, name) {
+  return row?.dataset.members?.split(' ').includes(name) && !document.getElementById(row.id+'.'+name)
+}
+function declarationQuery(signature, module) {
+  const name = /^\w+(?:\.\w+)?/.exec(signature.replace(declarationPrefix,''))?.[0]
+  if (!name) return
+  const [type,member] = name.split('.')
+  const q = module ? module+'.'+name : name
+  return {q,matches:node=>{
+    const dot = node.id.indexOf('.')
+    if (dot<0 || module && node.id.slice(0,dot)!==module) return false
+    const row = node.id.slice(dot+1)
+    if (row===name) return true
+    return member && row===type && hasMember(node,member)
+  }}
 }
 function sourceQuery(text) {
   const file = /^std\/(\w+)\.qq(?::(\d+)(?:\s+(.+))?)?$/.exec(text)
@@ -26,9 +37,7 @@ function sourceQuery(text) {
     return {q:text,matches:node=>rows.has(node)}
   }
   // qq find reports the public name. Re-exports and other editions can have different source lines.
-  const name = declarationName(signature)
-  const q = name ? module+'.'+name : text
-  return {q,matches:node=>node.id===q}
+  return declarationQuery(signature,module) || {q:text,matches:()=>false}
 }
 function libraryQuery(value) {
   const line = value.trim()
@@ -55,14 +64,17 @@ function libraryQuery(value) {
   // partial or module-qualified search if no declaration has this name.
   const compact = callable && line.includes(')') && modules.some(({section})=>document.getElementById(section.id+'.'+text))
   if (doc || std || compact || declarationPrefix.test(text)) {
-    const q = declarationName(doc ? text.slice('Signature: '.length) : text)
-    if (q) return {q,builtin:doc ? q : undefined,matches:node=>{
-      const dot = node.id.indexOf('.')
-      return dot>=0 && node.id.slice(dot+1)===q
-    }}
+    const query = declarationQuery(doc ? text.slice('Signature: '.length) : text)
+    if (query) return {...query,builtin:doc ? query.q : undefined}
   }
   const source = sourceQuery(text)
   if (source) return source
+  // qq doc prints the full path above the signature. Keep partial searches for methods.
+  const path = /^std\/(\w+\.\w+)\.(\w+)$/.exec(text)
+  if (path) {
+    const row = document.getElementById(path[1])
+    if (hasMember(row,path[2])) return {q:text,matches:node=>node===row}
+  }
   const input = text.toLowerCase()
   const anchored = input.startsWith('std/')
   const q = anchored ? input.slice(4) : input

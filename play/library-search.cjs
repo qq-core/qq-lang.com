@@ -37,6 +37,13 @@ async function inspectTaskSearch(page,route) {
     ['open file:12',[]],
     ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',['bufio.Reader.read_line']],
     ['Signature: Vec<T>.push(val T) uses alloc [trust]',['vec.Vec.push']],
+    ['Signature: Vec<T>.ptr *T',['vec.Vec']],
+    ['Signature: Reader.src const []byte',['bytes.Reader','csv.Reader']],
+    ['std/bytes.Reader.src',['bytes.Reader']],
+    ['Signature: Reader.sr const []byte',[]],
+    ['Signature: Kind.seq',['yaml.Kind']],
+    ['Signature: Allocator.try_alloc(size, align uint) ?bytes',['alloc.Allocator']],
+    ['Signature: UdpAddr.port uint',['net.UdpAddr','net_udp.UdpAddr']],
     ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']],
     [await page.locator('#find-help code').filter({hasText:/\.PI$/}).textContent(),['math.PI']]
   ]) {

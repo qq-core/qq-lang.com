@@ -13,8 +13,8 @@ function doc(lines, end) {
   return lines.slice(start, end).map(s => s.replace(/^\s*\/\/\/ ?/, '').trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
-function sigs(root, qq, files, mode) {
-  return execFileSync(qq, ['sigs', mode, '--no-deps', '--lines', ...files], {
+function sigs(root, qq, files, ...modes) {
+  return execFileSync(qq, ['sigs', ...modes, '--no-deps', '--lines', ...files], {
     cwd: root, env: {...process.env, QQ_STD: path.resolve(root, 'std')}, encoding: 'utf8'
   })
 }
@@ -78,6 +78,25 @@ function signatures(root, qq, files) {
   assert(modules.length && modules.length === files.length)
   for (const m of modules) m.symbols.sort((a, b) => a.line - b.line)
   return modules
+}
+
+// qq doc gives each field, variant and interface method its own name.
+// Keep those names on the defining type so its re-exports share them.
+function addMembers(root, qq, modules) {
+  const types = [...modules].flatMap(m => m.symbols.filter(s => ['struct', 'enum', 'iface'].includes(s.kind)))
+  if (!types.length) return
+  const files = new Set(types.map(s => s.file))
+  const data = JSON.parse(sigs(root, qq, files, '--pub', '--json'))
+  const declarations = new Map(data.modules.map(m => [m.file, m]))
+  for (const type of types) {
+    const item = declarations.get(type.file)[type.kind + 's']?.find(d => d.name === type.name)
+    assert(item, type.sig)
+    // Variants inherit visibility. The JSON can include private interface methods.
+    const names = item.variants ?? item.fields?.map(f => f.name)
+      ?? item.methods?.map(m => m.name).filter(name => !name.startsWith('_')) ?? []
+    for (const name of names) assert.match(name, /^[A-Za-z_]\w*$/)
+    if (names.length) type.members = names
+  }
 }
 
 // Ordinary imports like std/_http_head need not appear in the public re-export graph.
@@ -192,6 +211,7 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
     }
     batch = [...next].filter(file => !modules.has(file)).sort()
   }
+  addMembers(root, qq, modules.values())
   explainConstants(root, qq, modules.values())
   return files.map(file => {
     const {reexports, ...module} = modules.get(file)

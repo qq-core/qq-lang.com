@@ -20,9 +20,14 @@ test('the library index preserves module notes and links to the defining source'
         '/// A response.', '@non_exhaustive pub enum Response: Accepted',
         '/// A small record.', '@zero_valid pub packed struct Header: value uint',
         '/// One possible state.', '@non_exhaustive // More states may follow.',
-        '@zero_valid', 'pub enum State: Ready'],
+        '@zero_valid', 'pub enum State: Ready', 'iface Sink:', '  write(s str)', '  _flush()'],
       rows: ['is_utf8(s str) bool:2', '@non_exhaustive enum Result:6', '@non_exhaustive enum Response:10',
-        '@zero_valid packed struct Header {value}:12', '@zero_valid @non_exhaustive enum State: Ready:14']
+        '@zero_valid packed struct Header {value}:12', '@zero_valid @non_exhaustive enum State: Ready:14',
+        'iface Sink: write(s str); _flush():17'],
+      structs: [{name:'Header', fields:[{name:'value'}]}],
+      enums: [{name:'Result', variants:['Ready']}, {name:'Response', variants:['Accepted']},
+        {name:'State', variants:['Ready']}],
+      ifaces: [{name:'Sink', methods:[{name:'write'}, {name:'_flush'}]}]
     },
     'unicode.qq': {
       source: ['/// Unicode scalar operations.', '///', '/// Read and check a value.',
@@ -48,6 +53,7 @@ test('the library index preserves module notes and links to the defining source'
         'const _END uint=_LARGE - 8', 'const _LARGE uint=9007199254740993', 'import std/_limits as _bounds', 'const _end uint=3'],
       rows: ['next(cp uint, _end uint, step = _STEP, limit = _bounds.MAX) uint req cp <= _END && cp <= _end:2',
         'struct Scalar:4', 'Scalar.value() uint:5', 'Scalar.is_zero() bool:6', 'other() uint:7'],
+      structs: [{name:'Scalar', fields:[{name:'cp'}]}],
       consts: [{name:'_STEP',val:'2',line:8}, {name:'_END',val:'_LARGE - 8',line:9},
         {name:'_LARGE',val:'9007199254740993',line:10}, {name:'_end',val:'3',line:12}],
       fns: [{name:'next',line:2,params:[{name:'cp'},{name:'_end'},{name:'step',default:'_STEP'},{name:'limit',default:'_bounds.MAX'}],
@@ -58,11 +64,13 @@ test('the library index preserves module notes and links to the defining source'
   files['unicode.qq'].source.push('const _STEP uint=7')
   files['unicode.qq'].consts = [{name:'_STEP',val:'7'}]
   const rows = {}
-  const declarations = {}
+  const declarations = {}, types = {}
   for (const [file, fixture] of Object.entries(files)) {
     fs.writeFileSync(path.join(std, file), fixture.source.join('\n') + '\n')
     rows['std/' + file] = fixture.rows
-    declarations['std/' + file] = {file:'std/'+file, consts:fixture.consts, fns:fixture.fns}
+    const {consts, fns, structs, enums, ifaces} = fixture
+    declarations['std/' + file] = {file:'std/'+file, consts, fns}
+    types['std/' + file] = {file:'std/'+file, structs, enums, ifaces}
   }
   const qq = path.join(root, 'qq')
   const script = [
@@ -73,9 +81,10 @@ test('the library index preserves module notes and links to the defining source'
     '  process.exit()',
     '}',
     'if (process.argv.includes("--json")) {',
-    '  const declarations = ' + JSON.stringify(declarations),
-    '  if (process.argv.includes("--pub") || !process.argv.includes("--no-deps")) process.exit(1)',
-    '  console.log(JSON.stringify({modules:process.argv.slice(6).map(file => declarations[file])}))',
+    '  const declarations = process.argv.includes("--pub") ? ' + JSON.stringify(types) + ' : ' + JSON.stringify(declarations),
+    '  if (!process.argv.includes("--no-deps")) process.exit(1)',
+    '  const modules = process.argv.filter(arg => arg.startsWith("std/")).map(file => declarations[file])',
+    '  console.log(JSON.stringify({modules}))',
     '  process.exit()',
     '}',
     'console.log("# dir: std")',
@@ -85,7 +94,7 @@ test('the library index preserves module notes and links to the defining source'
 
   const html = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const {body,moduleSizes} = library(root, qq, 'https://example.test/source', html)
-  const entry = name => (body.split('<div id="unicode.' + name + '">')[1] || '').split('</div>', 1)[0]
+  const entry = name => (body.split('<div id="unicode.' + name + '"')[1] || '').split('</div>', 1)[0]
   assert.match(body, /<p>Unicode scalar operations\.<\/p><p>Read and check a value\.<\/p><ul>/)
   assert.match(body, /<li><code>next<\/code> reads a scalar\.\s+It advances by one value\.<\/li>/)
   assert.match(body, /<li><code>valid<\/code> checks <code>cp &lt; 128<\/code>\.<\/li><\/ul><p>See the public signatures below\.<\/p>/)
@@ -97,15 +106,16 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(entry('next'), /<code>_END<\/code> is <code>9007199254740993 - 8<\/code>\.<\/dd>/)
   assert.match(entry('next'), /data-via="std\/_bridge\.qq std\/_relay\.qq"/)
   assert.match(entry('next'), /data-find="std\/unicode\.qq:9"/)
-  assert.match(entry('Scalar'), /data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
+  assert.match(entry('Scalar'), /data-members="cp".*data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
   assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L14/)
   assert.doesNotMatch(body, /id="_(?:codec|bridge|relay|limits)"|id="unicode\.(?:other|_STEP|MAX)"/)
   assert.match(body, /id="str\.is_utf8".*?\/std\/str\.qq#L2">source<\/a><\/dt><dd>Validate the encoded bytes\.<\/dd>/)
   assert.match(body, /id="str\.Result".*?\/std\/str\.qq#L6">source<\/a><\/dt><dd>A check result\.<\/dd>/)
   assert.match(body, /id="str\.Response".*?\/std\/str\.qq#L10">source<\/a><\/dt><dd>A response\.<\/dd>/)
-  assert.match(body, /id="str\.Header"><dt><code>@zero_valid packed struct Header .*?\/std\/str\.qq#L12">source<\/a><\/dt><dd>A small record\.<\/dd>/)
-  assert.match(body, /id="str\.State"><dt><code>@zero_valid @non_exhaustive enum State: Ready.*?\/std\/str\.qq#L14">source<\/a><\/dt><dd>One possible state\.<\/dd>/)
+  assert.match(body, /id="str\.Header" data-members="value"><dt><code>@zero_valid packed struct Header .*?\/std\/str\.qq#L12">source<\/a><\/dt><dd>A small record\.<\/dd>/)
+  assert.match(body, /id="str\.State" data-members="Ready"><dt><code>@zero_valid @non_exhaustive enum State: Ready.*?\/std\/str\.qq#L14">source<\/a><\/dt><dd>One possible state\.<\/dd>/)
+  assert.match(body, /id="str\.Sink" data-members="write">/)
 
   const {docs} = require('../src/markdown.cjs')
   for (const file of ['SPEC.md','CONTRIBUTING.md','examples/README.md','editors/vscode/README.md',
