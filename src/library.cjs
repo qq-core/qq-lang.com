@@ -71,13 +71,17 @@ function library(root, qq, source, html) {
   window.libraryVisit = {signal:window.afterLoad?.(() => libraryVisit.align?.())}
   // A module link can land on a closed section. Remember if the reader closed it.
   const pendingLibrary = new AbortController()
+  libraryVisit.pending = pendingLibrary
   addEventListener('click',event => {
     const section = event.target.closest?.('#modules details[open] > summary')?.parentElement
     if (section?.contains(document.querySelector(':target'))) libraryVisit.closed = section
   },{signal:pendingLibrary.signal})
   addEventListener('popstate',() => {
     libraryVisit.closed = null
-    if (libraryVisit.editedAt !== undefined) libraryVisit.editedAt = null
+    if (libraryVisit.editedAt !== undefined) {
+      libraryVisit.editedAt = null
+      removeEventListener('beforeunload',libraryVisit.saveEdit)
+    }
   },{signal:pendingLibrary.signal})
   addEventListener('load',() => pendingLibrary.abort(),{once:true})
   // A reader can type and Tab away while the browser is still parsing a symbol link.
@@ -97,11 +101,19 @@ function library(root, qq, source, html) {
   },{once:true})
 </script>
 <div id="name-search">
-<label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="find-help" oninput="libraryVisit.editedAt=location.hash"></label>
+<label class="lookup">Find a module or function<input id="filter" type="search" placeholder="html, split_once, Reader.take…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="find-help"></label>
 <script>
   // Show a search from Docs before library.js loads. Leave any edits in place.
-  const docsQuery = new URLSearchParams(location.search).get('q')
-  if (docsQuery && !location.hash) document.getElementById('filter').defaultValue = docsQuery
+  const docsQuery = history.state?.libraryEdit ?? new URLSearchParams(location.search).get('q')
+  const libraryInput = document.getElementById('filter')
+  if (docsQuery && (!location.hash || history.state?.libraryEdit != null)) libraryInput.defaultValue = docsQuery
+  // A reload can start before search loads or writes the address. Keep the
+  // edit on this entry without changing the URL the browser is loading.
+  libraryVisit.saveEdit = () => history.replaceState({...history.state,libraryEdit:libraryInput.value},'')
+  libraryInput.addEventListener('input',() => {
+    libraryVisit.editedAt = location.hash
+    addEventListener('beforeunload',libraryVisit.saveEdit,{signal:pendingLibrary.signal})
+  },{signal:pendingLibrary.signal})
 </script>
 <p id="find-help">Paste a path like <code>std/bufio.qq</code> or a <code>qq find</code> result. A symbol line from <code>qq std bytes</code> or a <code>Signature:</code> line from <code>qq doc</code> matches by name across modules. To narrow the search, include the module as in <code>std/math.PI</code>.</p>
 <div id="matches" role="status"></div>

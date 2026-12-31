@@ -306,6 +306,24 @@ async function filteredFragment(page) {
   assert(!await page.locator('#bytes').evaluate(section => section.open))
 }
 
+async function reloadSearch(page,origin) {
+  // Reload in the same task as the edit, before it reaches the address bar.
+  await page.goto(origin+'/library/?q=bytes')
+  const filter = page.locator('#filter')
+  const value = 'std/http.Header'
+  await Promise.all([page.waitForEvent('load'),filter.evaluate((input,value) => {
+    Object.defineProperty(window,'sessionStorage',{get() { throw new Error('Storage unavailable') }})
+    input.focus()
+    input.value = value
+    input.dispatchEvent(new InputEvent('input',{bubbles:true}))
+    if (location.search !== '?q=bytes') throw new Error('The edit already reached the address bar')
+    location.reload()
+  },value)])
+  assert.equal(await filter.inputValue(),value,'Reload lost the pending search')
+  assert.equal(new URL(page.url()).searchParams.get('q'),value)
+  assert(await entry(page,'http.Header').isVisible())
+}
+
 module.exports = async (browser, origin) => {
   for (const home of [false,true]) await backFromSource(browser,origin,home)
   const hosted = origin+'/library/#'+id
@@ -348,6 +366,7 @@ module.exports = async (browser, origin) => {
     assert(Math.abs(await entryTop(page,other)-second) <= 1,'Forward lost the second position')
     await typedFragment(page)
     await filteredFragment(page)
+    await reloadSearch(page,origin)
   } finally { await page.close() }
   console.log('SITE_LIBRARY_FRAGMENT_OK visible deep links preserve deliberate scroll and search')
 }
