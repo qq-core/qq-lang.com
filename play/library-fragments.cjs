@@ -145,20 +145,26 @@ async function delayedSearch(browser, url, intent) {
     },query)
     const searching = submitted || intent === 'type' || intent === 'tab'
     const search = submitted || intent === 'offline' ? '?q='+encodeURIComponent(query) : ''
-    const symbol = intent === 'follow' ? 'bytes.Reader.take' : id
+    const heading = intent === 'module' || intent === 'module-close'
+    const symbol = heading ? 'http' : intent === 'follow' ? 'bytes.Reader.take' : id
     const suffix = submitted ? search : search+'#'+symbol
     const waitUntil = searching ? 'commit' : 'domcontentloaded'
     await Promise.all([page.waitForRequest(script),page.goto(url+suffix,{waitUntil})])
-    if (intent === 'follow') {
+    if (intent === 'follow' || intent === 'module') {
       await filter.fill(query)
-      // Follow another symbol before the search script can apply the edit.
-      await page.evaluate(name => { location.hash = name },id)
-      await page.waitForURL(url+'#'+id,{waitUntil:'commit'})
+      const follow = async name => {
+        await page.evaluate(name => { location.hash = name },name)
+        await page.waitForURL(url+'#'+name,{waitUntil:'commit'})
+      }
+      // A reader can return to the same module after typing and following another link.
+      if (heading) await follow('xml')
+      const target = heading ? symbol : id
+      await follow(target)
       release()
       await settled(page)
-      assert.equal(page.url(),url+'#'+id,'Loading search replaced the newer symbol link')
+      assert.equal(page.url(),url+'#'+target,'Loading search replaced the newer link')
       assert.equal(await filter.inputValue(),'')
-      assert(await entryInView(page),'Keep the newly linked symbol in view')
+      assert(await entryInView(page,target),'Keep the newly linked entry in view')
       return
     }
     if (intent === 'skip') {
@@ -197,8 +203,9 @@ async function delayedSearch(browser, url, intent) {
     const summary = page.locator('#http > summary')
     if (!await entry(page).isVisible()) await summary.press('Enter')
     assert(await sourceLink(page).isVisible(),'Identify the source link before search loads')
-    if (intent === 'close') {
+    if (intent === 'close' || intent === 'module-close') {
       await summary.press('Enter')
+      if (heading) await page.locator('#bytes > summary').focus()
       release()
       await settled(page)
       assert.equal(new URL(page.url()).hash,'')
@@ -277,7 +284,7 @@ module.exports = async (browser, origin) => {
   const hosted = origin+'/library/#'+id
   for (const intent of ['follow','down','up','search']) await delayedRail(browser,hosted,intent)
   for (const route of ['/library/','/offline/library.html']) {
-    for (const intent of ['type','tab','follow','query','query-offline','skip','close','read','offline']) await delayedSearch(browser,origin+route,intent)
+    for (const intent of ['type','tab','follow','module','module-close','query','query-offline','skip','close','read','offline']) await delayedSearch(browser,origin+route,intent)
     for (const intent of ['clear','clear-and-scroll','use-rail']) await delayedRail(browser,origin+route,intent)
   }
   const offline = pathToFileURL(path.join(__dirname,'..','out','library.html')).href+'#'+id

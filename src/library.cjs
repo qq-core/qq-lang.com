@@ -69,6 +69,17 @@ function library(root, qq, source, html) {
 <script>
   // A reader can press Home before search loads, even on the way back from a source file.
   window.libraryVisit = {signal:window.afterLoad?.(() => libraryVisit.align?.())}
+  // A module link can land on a closed section. Remember if the reader closed it.
+  const pendingLibrary = new AbortController()
+  addEventListener('click',event => {
+    const section = event.target.closest?.('#modules details[open] > summary')?.parentElement
+    if (section?.contains(document.querySelector(':target'))) libraryVisit.closed = section
+  },{signal:pendingLibrary.signal})
+  addEventListener('popstate',() => {
+    libraryVisit.closed = null
+    if (libraryVisit.editedAt !== undefined) libraryVisit.editedAt = null
+  },{signal:pendingLibrary.signal})
+  addEventListener('load',() => pendingLibrary.abort(),{once:true})
   // A reader can type and Tab away while the browser is still parsing a symbol link.
   if (location.hash) document.addEventListener('readystatechange', () => {
     const {editedAt} = libraryVisit
