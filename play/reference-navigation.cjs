@@ -16,7 +16,7 @@ async function visibleLink(page,selector) {
   },selector,{timeout:5000})
 }
 
-async function checkTopics(page,article,reference,docs) {
+async function checkTopics(page,article,url,docs) {
   const chapters = await article.locator('h2[id],h3[id]').evaluateAll(headings=>{
     const rows = []
     for (const h of headings) {
@@ -32,7 +32,7 @@ async function checkTopics(page,article,reference,docs) {
   if (!chapters.length) return
 
   const longest = chapters.sort((a,b)=>b.length-a.length)[0]
-  await page.goto(reference+'#'+longest[0])
+  await page.goto(url+'#'+longest[0])
   const topics = article.locator('h2:target + .topics')
   await topics.locator('summary').press('Enter')
   // Leaving before hashchange can lose the open list and shift the saved viewport.
@@ -40,7 +40,7 @@ async function checkTopics(page,article,reference,docs) {
     window.savedTopics = history.state?.openSections
   },{once:true}))
   await topics.getByRole('link').last().press('Enter')
-  const target = reference+'#'+longest.at(-1)
+  const target = url+'#'+longest.at(-1)
   await page.waitForURL(target)
   assert.deepEqual(await page.evaluate(()=>window.savedTopics),['topics-'+longest[0]],'Save the list with the new heading')
   await visibleLink(page,'article h3:target')
@@ -335,6 +335,10 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         }
       }
       await page.goto(url('stability'))
+      await checkTopics(page,article,url('stability'),url('docs'))
+      const tests = article.locator('.topics a').filter({hasText:'qq test / qq t / qq d'})
+      const target = await article.locator('h3').filter({hasText:'qq test --json'}).getAttribute('id')
+      assert.equal(await tests.evaluate(a=>a.hash),'#'+target)
       await checkSource(article.locator('pre code.language-sh'))
       for (const [name,topic,chapter] of [
         ['progress example','function-pointers-and-closures','types'],

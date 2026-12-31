@@ -208,30 +208,37 @@ function contributing({sections}) {
     'Start with a Rust toolchain that supports the 2024 edition. The bootstrap compiler has no external Rust dependencies. Install Clang for C builds. To write a program, you can <a href="install.html">install qq</a> directly.') +
     '<p><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">qq logos and illustrations</a></p>'
 }
-function reference({sections},{editors,profile,version,html}) {
-  const errors = sections.find(s => s.id === 'typed-errors-and-effects')?.id ?? 'declarations'
-  // Keep the chapter index short. Offer the next level where each chapter starts.
-  const chapters = sections.map((section,i) => {
+// Keep the chapter index short. Offer the next level where each chapter starts.
+function withTopics(sections,html,label = title => title) {
+  return sections.map((section,i) => {
     if (section.depth !== 2) return section
     const links = []
     for (let j=i+1; sections[j]?.depth>2; j++) {
       const {depth,id,title} = sections[j]
-      if (depth === 3) links.push(`<li><a href="#${id}">${html(title)}</a></li>`)
+      if (depth === 3) links.push(`<li><a href="#${id}">${html(label(title))}</a></li>`)
     }
     if (links.length < 2) return section
     const id = 'topics-'+section.id
     const topics = `<div class="folds topics"><details id="${id}"><summary aria-labelledby="${section.id} ${id}-count"><span id="${id}-count">${links.length} topics</span></summary><ul>${links.join('')}</ul></details></div>`
     return {...section,head:section.head+topics}
   })
-  return article(chapters, {label:'Language reference',
+}
+function reference({sections},{editors,profile,version,html}) {
+  const errors = sections.find(s => s.id === 'typed-errors-and-effects')?.id ?? 'declarations'
+  return article(withTopics(sections,html), {label:'Language reference',
     aliases:oldTitles('qq-language-specification',24)},
     'Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide.html">language guide</a>.',
     `Use <a href="#types">Types</a> to check what a value can hold. If you see <code>!badint</code> or <code>uses io</code> in a function signature, look up <a href="#${errors}">typed errors and effects</a>.`,
     'See <a href="editor.html">editor setup</a> for the language server and syntax highlighting. '+debugLink(editors,version) +
     (profile ? ' <a href="docs.html#profile">Profile a program</a> on Linux.' : ''))
 }
-function stability({sections}) {
-  return article(sections, {label:'What’s stable in qq'},
+function responseTopic(title) {
+  // Keep aliases searchable. The heading at the destination has the flags and stability tier.
+  const commands = title.match(/\bqqc? [\w-]+/g)
+  return commands ? [...new Set(commands)].join(' / ') : title.split(' (')[0]
+}
+function stability({sections},{html}) {
+  return article(withTopics(sections,html,responseTopic), {label:'What’s stable in qq'},
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
