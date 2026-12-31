@@ -213,14 +213,19 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <p>Save the fix and run <span><code>qq run -t interp parse-time.qq</code>.</span></p></details></div>
 <p>Now add <code>main</code> below <a href="guide/#read-a-log"><code>parse</code></a> in <span><code>sample.qq</code>.</span> Start it on a new line at the left margin.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
- s=<span class="fn">parse</span>(<span class="str">"db=17"</span>) !_: <span class="kw">return</span>
+ s=<span class="fn">parse</span>(<span class="str">"db=17"</span>) <span class="kw">catch</span>:
+  badline:
+   <span class="kw">return</span> <span class="fn">puts</span>(<span class="str">"missing ="</span>)
+  badint:
+   <span class="kw">return</span> <span class="fn">puts</span>(<span class="str">"invalid time"</span>)
  <span class="fn">print_u</span>(s.ms)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 8. Print the time if the line parses</figcaption></figure>
-<p>Run <span><code>qq run -t interp sample.qq</code>.</span> You see <span><code>17</code>.</span> Try <code>"bad"</code> and <code>"db=slow"</code> in place of <span><code>"db=17"</code>.</span> Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly.</p>
-<p>What about <span><code>"db=1_000"</code>?</span> <a href="library/#str.parse_u64"><code>str.parse_u64</code></a> accepts underscores, so you see <span><code>1000</code>.</span> If your log requires digits only, switch to <a href="library/#str.parse_u64_strict"><code>str.parse_u64_strict</code></a>. It returns <code>badint</code> for <code>1_000</code> and the program prints nothing. Restore <code>str.parse_u64</code> and <span><code>"db=17"</code>.</span></p>
+<figcaption>Listing 8. Print the time or explain what went wrong</figcaption></figure>
+<p>Run <span><code>qq run -t interp sample.qq</code>.</span> You see <span><code>17</code>.</span> Replace <code>"db=17"</code> with <code>"bad"</code> and run it again. You see <span><code>missing =</code>.</span> Try <span><code>"db=slow"</code>.</span> This time you see <span><code>invalid time</code>.</span></p>
+<p>On success, <code>s</code> holds the sample. On error, <code>catch</code> chooses the matching arm. Each arm prints a message and returns from <code>main</code> before we reach <span><code>print_u</code>.</span></p>
+<p>What about <span><code>"db=1_000"</code>?</span> <a href="library/#str.parse_u64"><code>str.parse_u64</code></a> accepts underscores, so you see <span><code>1000</code>.</span> If your log requires digits only, switch to <a href="library/#str.parse_u64_strict"><code>str.parse_u64_strict</code></a>. It returns <code>badint</code> for <code>1_000</code> and you see <span><code>invalid time</code>.</span> Restore <code>str.parse_u64</code> and <span><code>"db=17"</code>.</span></p>
 <h3 id="test-an-error">Test an error</h3>
-<p>How can you tell which error you got? Add these tests below <code>main</code> in <span><code>sample.qq</code>.</span> Line up each <code>test</code> with <span><code>main</code>.</span></p>
+<p>The message can change. To check which error you got, call <code>parse</code> directly. Add these tests below <code>main</code> in <span><code>sample.qq</code>.</span> Line up each <code>test</code> with <span><code>main</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"parse a sample"</span>:
  s=<span class="fn">parse</span>(<span class="str">"db=17"</span>)?
  <span class="fn">assert</span>(s.key==<span class="str">"db"</span>&amp;&amp;s.ms==<span class="num">17</span>)
