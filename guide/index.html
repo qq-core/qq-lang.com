@@ -56,6 +56,7 @@
 
 <span class="kw">test</span> <span class="str">"at the limit"</span>:
  <span class="fn">assert</span>(<span class="fn">slow</span>(<span class="num">20</span>))
+ <span class="fn">assert</span>(!<span class="fn">slow</span>(<span class="num">19</span>))
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  <span class="kw">if</span> <span class="fn">slow</span>(<span class="num">25</span>): <span class="fn">puts</span>(<span class="str">"slow"</span>)</code>
@@ -66,10 +67,12 @@
 <div class="clip"><pre tabindex="0"><code class="command">qq check limit.qq
 qq run <span>-t</span> interp limit.qq
 qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>The first command checks the file. The second starts at <code>main</code> and prints <code>slow</code> because 25 is above the limit. The last runs the test. It passes because 20 counts too.</p>
+<p>The first command checks the file. The second starts at <code>main</code> and prints <code>slow</code> because 25 is above the limit. The last runs the test.</p>
+<p>Each <code>assert</code> expects <span><code>true</code>.</span> The first checks that 20 counts as slow. The <code>!</code> in the second means “not”, so it checks that 19 doesn’t.</p>
 <p>Change <code>&gt;=</code> to <code>&gt;</code> and run all three again. The file still checks and the program still prints <span><code>slow</code>.</span> Only the test fails.</p>
 <p><code>assert failed at limit.qq:4</code></p>
-<p>Now <code>slow(20)</code> returns <span><code>false</code>.</span> Put the equals sign back and run the test again. When you choose a limit, test the value right on it.</p>
+<p>Now <code>slow(20)</code> returns <span><code>false</code>.</span> Try <code>ms&gt;=19</code> and run the test again. This time line 5 fails because <code>slow(19)</code> returns <span><code>true</code>.</span></p>
+<p>Put <code>ms&gt;=20</code> back and run the test. It passes. We’ve checked both the first value that counts and the one just below it.</p>
 <h2 id="names-and-types">Structs and enums</h2>
 <p>A log entry gives us a name and a time. A <code>struct</code> keeps them together. Save this as <span><code>types.qq</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
@@ -169,7 +172,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <p>Run <span><code>qq run -t interp first.qq</code>.</span> You see <code>17</code> and <span><code>db</code>.</span> The call <code>first(times)</code> borrows both numbers in the array. The function checks the length before it reads <span><code>xs[0]</code>.</span></p>
 <p>In <span><code>first&lt;T&gt;</code>,</span> <code>T</code> is a <a href="reference/#generics-and-compile-time-reflection">type parameter</a>. Read <code>const []T</code> as “a read-only slice of <span><code>T</code>”.</span> qq infers <code>T</code> from each call. With <code>times</code> the result is <span><code>?uint</code>.</span> With <code>names</code> it’s <span><code>?str</code>.</span></p>
 <p>Try changing <code>xs const []T</code> to <span><code>xs []T</code>.</span> Run <span><code>qq check first.qq</code>.</span> You get <code><a href="reference/#E114" aria-label="E114 in the language reference">E114</a></code> at <span><code>first(times)</code>.</span> Now the function could change an element, but <code>times</code> is a constant. Put <code>const</code> back.</p>
-<p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <span><code>none</code>.</span> The caller supplies <code>"n/<wbr>a"</code> with <span><code>??</code>.</span></p>
+<p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run <span><code>qq run -t interp first.qq</code>.</span> You see <code>17</code> and <span><code>n/<wbr>a</code>.</span> The slice stops before index zero. It’s empty, so <code>first</code> returns <span><code>none</code>.</span> The caller supplies <code>"n/<wbr>a"</code> with <span><code>??</code>.</span></p>
 <h3 id="read-a-log">Read a line from a log</h3>
 <p>Why couldn’t we read the time? Did we miss the <span><code>=</code>,</span> or did we find something other than a number after it? Save this as <span><code>sample.qq</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
