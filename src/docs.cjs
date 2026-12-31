@@ -70,10 +70,15 @@ function formatListing(code) {
   return `<code class="${shell ? 'language-sh' : 'command'}">${flags}</code>`
 }
 
-// Keep punctuation beside inline code without putting it in the copied snippet.
+// Let paths wrap at slashes and keep punctuation out of copied code.
 function prose(body) {
-  return body.replace(/(\(?)(<code>[^<]+<\/code>)([.,!?)”’:\]]*)/g,
-    (text,open,code,end) => open || end ? '<span>'+text+'</span>' : text)
+  return body.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>|(\(?)<code>([^<]+)<\/code>([.,!?)”’:\]]*)/g,
+    (text,open,code,end) => {
+      if (!code) return text
+      const path = code.replace(/\/(?=[^/\s])/g,'/<wbr>')
+      const inline = open+'<code>'+path+'</code>'+end
+      return open || end ? '<span>'+inline+'</span>' : inline
+    })
 }
 
 function render(pages, options) {

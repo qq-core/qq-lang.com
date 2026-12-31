@@ -70,11 +70,11 @@ async function checkSource(examples) {
       return false
     }
     return blocks.filter(code=>{
-      const pre = code.closest('pre')
+      const box = code.closest('pre,p')
       selection.selectAllChildren(code)
       const text = selection.toString()
       selection.removeAllRanges()
-      return !pre.clientWidth || pre.scrollWidth>pre.clientWidth || text!==code.textContent || splitName(code)
+      return !box.clientWidth || box.scrollWidth>box.clientWidth || text!==code.textContent || splitName(code)
     }).map(code=>code.textContent)
   })
   assert.deepEqual(problems,[],'Keep names and flags on one line and preserve the selected source')
@@ -368,6 +368,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await checkSource(article.locator('#method pre code'))
       await page.goto(url('editor')+'#extension-test')
       await checkSource(article.locator('#extension-test pre code'))
+      await checkSource(article.locator('p code').filter({hasText:'~/.local/share/zed/extensions/installed/qq'}))
     } finally { await page.close() }
   }
   console.log('Reference headings and contents links follow reading order online and offline.')
