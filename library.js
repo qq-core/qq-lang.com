@@ -110,9 +110,10 @@ function restore(event) {
   const target = libraryTarget()
   filter.value = target ? '' : new URLSearchParams(location.search).get('q') || ''
   const section = target?.closest('details')
-  // The browser can open a linked module before search loads. The reader may have closed it.
+  // A symbol link opens its module in the browser. A module link can leave it closed.
   const used = !event && (visit.signal?.aborted || document.activeElement !== document.body)
-  if (used && section && !section.open) saveChoices()
+  const closed = visit.closed === section || target !== section && used
+  if (!event && section && !section.open && closed) saveChoices()
   const saved = history.state?.openModules
   const reading = !event && section?.open && scrollY
   const open = Array.isArray(saved) ? new Set(saved) : section && new Set([section.id])
