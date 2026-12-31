@@ -57,14 +57,22 @@ module.exports = async function inputLimits(browser, origin) {
       assert.equal(await output(),'accepted')
       assert(await loads()>0)
       assert.deepEqual(await page.evaluate(async ()=>{
-        const game=['main() uses io: puts("game limit")','//','//','//']
-        const bytes=game.reduce((n,text)=>n+new TextEncoder().encode(text).length,0)
-        game[3]+=' '.repeat(65536-bytes)
-        const exact=await runProgram(game)
-        game[3]+=' '
+        // The imported function needs the final digit at byte 65536.
+        function full(module,index) {
+          const files=[`main() int: ${module}.last()`,'','','']
+          const end='\nlast() int: 1'
+          files[index]='//'
+          const bytes=new TextEncoder().encode(files.join('')+end).length
+          files[index]+=' '.repeat(65536-bytes)+end
+          return files
+        }
+        const exact=await runProgram(full('sound',3))
+        const game=full('art',2)
+        const emptyLast=await runProgram(game)
+        game[3]=' '
         const over=await runProgram(game)
-        return [exact.ok,over.stderr]
-      }),[true,'The four qq files are limited to 64 KiB in total.'])
+        return [exact.ok,emptyLast.ok,over.stderr]
+      }),[true,true,'The four qq files are limited to 64 KiB in total.'])
       console.log('SITE_INPUT_LIMIT_OK '+route+' rejects input before compiler downloads and accepts the exact source limit')
     } finally {
       await page.close()

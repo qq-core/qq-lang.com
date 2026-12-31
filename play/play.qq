@@ -9,13 +9,12 @@ mut files str[4]
 main() int uses alloc mem io state:
  count=trust { _file_count() } as uint
  if count!=1&&count!=files.len: return 1
- at=0
+ rest=data[..]
  for i..count:
-  if at>=data.len: return 1
-  n=trust { _source(i as word,&data[at],(data.len-at) as word) } as uint
-  if n>data.len-at: return 1
-  files[i]=str(data[at..at+n])
-  at+=n
+  n=trust { _source(i as word,rest.ptr,rest.len as word) } as uint
+  if n>rest.len: return 1
+  files[i]=str(rest[..n])
+  rest=rest[n..]
  _compile(files[..count])
 
 _compile(files const []str) int:
