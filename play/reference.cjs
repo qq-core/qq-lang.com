@@ -95,6 +95,7 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(entry('next'), /\/std\/_codec\.qq#L2">source<\/a><\/dt><dd>Read the next scalar\./)
   assert.match(entry('next'), /<code>step<\/code> defaults to <code>0x02<\/code>\. <code>limit<\/code> defaults to <code>0x2a<\/code>\./)
   assert.match(entry('next'), /<code>_END<\/code> is <code>9007199254740993 - 8<\/code>\.<\/dd>/)
+  assert.match(entry('next'), /data-via="std\/_bridge\.qq std\/_relay\.qq"/)
   assert.match(entry('next'), /data-find="std\/unicode\.qq:9"/)
   assert.match(entry('Scalar'), /data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)

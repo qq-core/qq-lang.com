@@ -197,11 +197,13 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
     const {reexports, ...module} = modules.get(file)
     if (!reexports.size) return module
     const symbols = new Map(module.symbols.map(s => [s.name, s]))
-    for (const name of reexports.keys()) {
+    for (const [name, paths] of reexports) {
       const owner = exportOwner(modules, file, name)
+      // A public import can name a module that re-exports the same declaration.
+      const via = [...paths].filter(path => path !== owner.file)
       for (const symbol of owner.symbols) {
         if ((symbol.name === name || symbol.name.startsWith(name + '.')) && !symbols.has(symbol.name)) {
-          symbols.set(symbol.name, symbol)
+          symbols.set(symbol.name, via.length && symbol.name === name ? {...symbol, via} : symbol)
         }
       }
     }
