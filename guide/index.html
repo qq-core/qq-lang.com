@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://qq-lang.com/guide/share.png?v=9c7d14760d19">
 <meta name="twitter:image:alt" content="Language guide"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Language guide · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=5e120343c07f"><link rel="stylesheet" href="directory.css?v=8de57f9893b9"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=698f2ef1cb5b"><link rel="stylesheet" href="directory.css?v=8de57f9893b9"></head>
 <body><a class="skip" href="guide/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -90,7 +90,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
  <span class="fn">puts</span>(s.key)
  <span class="fn">print_u</span>(s.ms)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E116]: struct literal requires a struct type</code></p>
+<p><code>error[<a href="reference/#E116" aria-label="E116 in the language reference">E116</a>]: struct literal requires a struct type</code></p>
 <p>Several structs could have fields named <code>key</code> and <span><code>ms</code>.</span> The literal <code>.{…}</code> needs an expected type. Put <code>Sample</code> after <code>s</code> to tell qq which struct to build.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
 
@@ -122,7 +122,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
  <span class="kw">match</span> <span class="fn">pace</span>(<span class="num">17</span>):
   .fast: <span class="fn">puts</span>(<span class="str">"fast"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E116]: non-exhaustive match on enum 'Pace' (cover all variants or add '_')</code></p>
+<p><code>error[<a href="reference/#E116" aria-label="E116 in the language reference">E116</a>]: non-exhaustive match on enum 'Pace' (cover all variants or add '_')</code></p>
 <p>The compiler checks the type of <span><code>pace(17)</code>.</span> It’s <span><code>Pace</code>,</span> so the <code>match</code> has to cover both variants. Put the <code>.slow</code> arm back.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">enum</span> Pace: fast slow
 <span class="fn">pace</span>(ms <span class="kw">uint</span>) Pace:
@@ -168,7 +168,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <figcaption>Listing 6. Read the first item from a slice</figcaption></figure>
 <p>Run <span><code>qq run -t interp first.qq</code>.</span> You see <code>17</code> and <span><code>db</code>.</span> The call <code>first(times)</code> borrows both numbers in the array. The function checks the length before it reads <span><code>xs[0]</code>.</span></p>
 <p>In <span><code>first&lt;T&gt;</code>,</span> <code>T</code> is a <a href="reference/#generics-and-compile-time-reflection">type parameter</a>. Read <code>const []T</code> as “a read-only slice of <span><code>T</code>”.</span> qq infers <code>T</code> from each call. With <code>times</code> the result is <span><code>?uint</code>.</span> With <code>names</code> it’s <span><code>?str</code>.</span></p>
-<p>Try changing <code>xs const []T</code> to <span><code>xs []T</code>.</span> Run <span><code>qq check first.qq</code>.</span> You get <code>E114</code> at <span><code>first(times)</code>.</span> Now the function could change an element, but <code>times</code> is a constant. Put <code>const</code> back.</p>
+<p>Try changing <code>xs const []T</code> to <span><code>xs []T</code>.</span> Run <span><code>qq check first.qq</code>.</span> You get <code><a href="reference/#E114" aria-label="E114 in the language reference">E114</a></code> at <span><code>first(times)</code>.</span> Now the function could change an element, but <code>times</code> is a constant. Put <code>const</code> back.</p>
 <p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <span><code>none</code>.</span> The caller supplies <code>"n/<wbr>a"</code> with <span><code>??</code>.</span></p>
 <h3 id="read-a-log">Read a line from a log</h3>
 <p>Why couldn’t we read the time? Did we miss the <span><code>=</code>,</span> or did we find something other than a number after it? Save this as <span><code>sample.qq</code>.</span></p>
@@ -197,7 +197,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">show</span>(<span class="str">"slow"</span>)
  <span class="fn">show</span>(<span class="str">"17"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E116]: cannot use 'else' on a fallible expression (use '!_: ...' or 'catch { _: ... }' for errors, 'else' is for '?T' optionals)</code></p>
+<p><code>error[<a href="reference/#E116" aria-label="E116 in the language reference">E116</a>]: cannot use 'else' on a fallible expression (use '!_: ...' or 'catch { _: ... }' for errors, 'else' is for '?T' optionals)</code></p>
 <p>Look at the return types. <code>split_once</code> returns an optional, so <code>else</code> handles <span><code>none</code>.</span> <code>parse_u64</code> returns <span><code>uint!badint</code>.</span> Use <code>catch</code> to return from <code>show</code> on <span><code>badint</code>.</span> The first call prints nothing. The second prints <span><code>17</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(raw <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
  ms=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw) <span class="kw">catch</span>:
@@ -249,7 +249,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 10. Read a name before you change it<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>You see <code>Cocoa</code> and then <span><code>Cocoa!</code>.</span> Notice where you last use <span><code>view</code>.</span> After that line you can change the buffer. Try the <a href="safety/">ferry booking example</a> in your browser.</p>
-<p>Leave out the type. Change the line to <code>view=buf</code> and run <span><code>qq check app.qq</code>.</span> Now qq infers <code>str.Buf</code> and moves the buffer into <span><code>view</code>.</span> That’s why you get <code>E123</code> at <span><code>buf.push("!")</code>.</span> Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
+<p>Leave out the type. Change the line to <code>view=buf</code> and run <span><code>qq check app.qq</code>.</span> Now qq infers <code>str.Buf</code> and moves the buffer into <span><code>view</code>.</span> That’s why you get <code><a href="reference/#E123" aria-label="E123 in the language reference">E123</a></code> at <span><code>buf.push("!")</code>.</span> Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 <div class="folds"><details id="live-view" class="exercise"><summary>What if you change the buffer first?</summary>
 <p>Save this version as <code>app.qq</code> and run <span><code>qq check app.qq</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
@@ -259,7 +259,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">puts</span>(view)
  <span class="fn">puts</span>(buf)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E130]: use of 'view' invalidated by mutation of 'buf'</code></p>
+<p><code>error[<a href="reference/#E130" aria-label="E130 in the language reference">E130</a>]: use of 'view' invalidated by mutation of 'buf'</code></p>
 <p>Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
@@ -279,7 +279,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">print_u</span>(s.ms)
  <span class="fn">puts</span>(line)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Run <span><code>qq run -t interp fields.qq</code>.</span> You see <span><code>db</code>,</span> <code>17</code> and <span><code>db=170</code>.</span> Why is the time still <span><code>17</code>?</span> <code>parse</code> already turned the digits into a number. Reading <code>s.ms</code> doesn’t touch the line.</p>
-<p>Move <code>puts(s.key)</code> just below <span><code>line.push("0")</code>.</span> Run <span><code>qq check fields.qq</code>.</span> You get <span><code>E130</code>.</span> The key borrows the first two bytes of the line. Appending even one byte can move the whole buffer.</p>
+<p>Move <code>puts(s.key)</code> just below <span><code>line.push("0")</code>.</span> Run <span><code>qq check fields.qq</code>.</span> You get <span><code><a href="reference/#E130" aria-label="E130 in the language reference">E130</a></code>.</span> The key borrows the first two bytes of the line. Appending even one byte can move the whole buffer.</p>
 <p>Put <code>key=str.buf_from(s.key)</code> before the push and change <code>puts(s.key)</code> to <span><code>puts(key)</code>.</span> Now <code>key</code> owns a copy of <span><code>db</code>.</span> Run <code>qq run -t interp fields.qq</code> again. You see the same three lines.</p>
 </details></div>
 <div class="folds"><details id="returned-view" class="exercise"><summary>Can you return a view of a buffer you just made?</summary>
@@ -291,7 +291,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  <span class="fn">puts</span>(<span class="fn">passenger</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E122]: returned value refers to local or temporary storage (return str.Buf and take the view in the caller)</code></p>
+<p><code>error[<a href="reference/#E122" aria-label="E122 in the language reference">E122</a>]: returned value refers to local or temporary storage (return str.Buf and take the view in the caller)</code></p>
 <p>The buffer is local to <span><code>passenger</code>.</span> When the function returns, its storage is freed. Return the <code>str.Buf</code> to pass ownership to <span><code>main</code>.</span> Now <code>main</code> can print the name before it frees the buffer.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">passenger</span>() <span class="kw">str</span>.<span class="kw">Buf</span> <span class="kw">uses</span> <span class="kw">alloc</span>:
  <span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
@@ -314,7 +314,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <span><code>alloc</code>?</span></span></summary>
 <p>In <a href="guide/#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <span><code>show</code>.</span> Leave <code>main</code> as it is. Save <code>app.qq</code> and preview a fix.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq check <span>--fix</span> <span>--dry-run</span> app.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Inside <code>show</code> you wrote just <span><code>puts(s)</code>.</span> Read the note under <span><code>E105</code>.</span> It points to <span><code>str.Buf.close</code>,</span> the call qq makes to free the buffer.</p>
+<p>Inside <code>show</code> you wrote just <span><code>puts(s)</code>.</span> Read the note under <span><code><a href="reference/#E105" aria-label="E105 in the language reference">E105</a></code>.</span> It points to <span><code>str.Buf.close</code>,</span> the call qq makes to free the buffer.</p>
 <p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <span><code>qq check app.qq</code>.</span></p>
 </details></div>
 <div class="folds"><details id="moved-buffer" class="exercise"><summary>Can you still print the name in main?</summary>
@@ -327,7 +327,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">show</span>(name)
  <span class="fn">puts</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E123]: use of moved owning value 'name'</code></p>
+<p><code>error[<a href="reference/#E123" aria-label="E123 in the language reference">E123</a>]: use of moved owning value 'name'</code></p>
 <p>Change the parameter to <code>str</code> so <code>show</code> borrows the bytes. Now <code>main</code> prints the name a second time and frees the buffer. You can drop <code>alloc</code> from <span><code>show</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(s <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
  <span class="fn">puts</span>(s)
@@ -382,7 +382,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">paint</span>(cells[..i],cells[..i])
  <span class="fn">print_u</span>(cells[<span class="num">0</span>]+cells[<span class="num">1</span>])</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E132]: cannot borrow 'cells' as mutable while also borrowed in the same call</code></p>
+<p><code>error[<a href="reference/#E132" aria-label="E132 in the language reference">E132</a>]: cannot borrow 'cells' as mutable while also borrowed in the same call</code></p>
 <p>Both arguments let <code>paint</code> change the same cell. Pass <code>cells[i..]</code> as the second argument. It starts where the first slice ends.</p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">paint</span>(left,right []<span class="kw">uint</span>):
  left[<span class="num">0</span>]=<span class="num">6</span>
@@ -403,7 +403,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 13. Follow an effect through a call<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>You see <span><code>42</code>.</span> Calling <code>log</code> brings its <code>io</code> effect into <span><code>main</code>.</span></p>
-<p>Remove <code>uses io</code> from the first line. Save the file and run <span><code>qq check app.qq</code>.</span> You get <code>E105</code> because <code>log</code> is public.</p>
+<p>Remove <code>uses io</code> from the first line. Save the file and run <span><code>qq check app.qq</code>.</span> You get <code><a href="reference/#E105" aria-label="E105 in the language reference">E105</a></code> because <code>log</code> is public.</p>
 <p>Now put <code>pkg</code> before <code>log</code> on that line. Run <span><code>qq run -t interp app.qq</code>.</span> You see <code>42</code> again. qq infers effects for <a href="guide/#modules"><code>pkg</code> and file-private functions</a>.</p>
 <div class="folds"><details id="missing-effect" class="exercise"><summary>Can you leave uses io off main?</summary>
 <p>Save this version as <code>app.qq</code> and run <span><code>qq check app.qq</code>.</span></p>
@@ -413,7 +413,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <span class="fn">main</span>():
  <span class="fn">log</span>(<span class="num">42</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E105]: function 'main' performs undeclared effect(s): io</code></p>
+<p><code>error[<a href="reference/#E105" aria-label="E105 in the language reference">E105</a>]: function 'main' performs undeclared effect(s): io</code></p>
 <p>The call to <code>print_u</code> still needs <span><code>io</code>.</span> qq infers this effect for <span><code>log</code>.</span> As a public function, <code>main</code> must declare it. Put <code>uses io</code> back on <span><code>main</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">log</span>(n <span class="kw">uint</span>):
  <span class="fn">print_u</span>(n)
@@ -435,7 +435,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 14. Call a method through an interface<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p>You see <span><code>42</code>.</span> When you pass <span><code>&amp;seat</code>,</span> qq checks that <code>Seat.show</code> matches the method in <span><code>Label</code>.</span> You don’t need to name <code>Label</code> when you define <span><code>Seat</code>.</span> Here, <code>x.show()</code> calls <span><code>Seat.show</code>.</span></p>
-<p>Try <code>log(seat)</code> and run <span><code>qq check app.qq</code>.</span> You get <span><code>E116</code>.</span> Pass a pointer to the seat with <span><code>&amp;seat</code>.</span></p>
+<p>Try <code>log(seat)</code> and run <span><code>qq check app.qq</code>.</span> You get <span><code><a href="reference/#E116" aria-label="E116 in the language reference">E116</a></code>.</span> Pass a pointer to the seat with <span><code>&amp;seat</code>.</span></p>
 <div class="folds"><details id="interface-effect" class="exercise"><summary>Can you leave uses io off the interface?</summary>
 <p>Save this version as <code>app.qq</code> and run <span><code>qq check app.qq</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">iface</span> Label: <span class="fn">show</span>()
@@ -447,7 +447,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  seat=Seat{<span class="num">42</span>}
  <span class="fn">log</span>(&amp;seat)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E116]: method 'Seat.show' performs effect(s) 'io' not declared on 'Label'</code></p>
+<p><code>error[<a href="reference/#E116" aria-label="E116 in the language reference">E116</a>]: method 'Seat.show' performs effect(s) 'io' not declared on 'Label'</code></p>
 <p>The call to <code>print_u</code> needs <span><code>io</code>.</span> Without <code>uses io</code> on the first line, <code>Label</code> promises that <code>show</code> won’t do I/O. qq checks that promise when you pass <span><code>&amp;seat</code>.</span> Put <code>uses io</code> back on the interface method.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">iface</span> Label: <span class="fn">show</span>() <span class="kw">uses</span> <span class="kw">io</span>
 <span class="kw">struct</span> Seat: number <span class="kw">uint</span>
@@ -472,7 +472,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Follow the values in both directions. <a href="library/#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <span><code>length</code>.</span> The worker sends a <code>uint</code> back. Both types are <span><code>Send</code>,</span> so both can cross a thread boundary.</p>
 <p>Starting and joining the worker both need <span><code>sync</code>.</span> If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
 <p><code>worker.join()</code> waits for <code>length</code> and returns its result. You see <span><code>5</code>,</span> the number of bytes in <span><code>Cocoa</code>.</span> Change <code>Cocoa</code> to <code>Zoë Green</code> and run it again. You get <code>10</code> because <code>ë</code> takes two bytes in UTF-8.</p>
-<p>Does <code>main</code> get the name back? Add <code>puts(name)</code> after <code>print_u(worker.join())</code> and run <span><code>qq check app.qq</code>.</span> You get <span><code>E123</code>.</span> The buffer moved at <span><code>par.go</code>.</span> Only the byte count came back. Remove the extra line.</p>
+<p>Does <code>main</code> get the name back? Add <code>puts(name)</code> after <code>print_u(worker.join())</code> and run <span><code>qq check app.qq</code>.</span> You get <span><code><a href="reference/#E123" aria-label="E123 in the language reference">E123</a></code>.</span> The buffer moved at <span><code>par.go</code>.</span> Only the byte count came back. Remove the extra line.</p>
 <div class="folds"><details id="sent-view" class="exercise"><summary>Can you send a view and join immediately?</summary>
 <p>Save this version as <code>app.qq</code> and run <span><code>qq check app.qq</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>) <span class="kw">uint</span>:
@@ -484,7 +484,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  worker=par.<span class="fn">go</span>(length,view)?
  <span class="fn">print_u</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E134]: 'par.go' requires a Send type argument, got 'str'</code></p>
+<p><code>error[<a href="reference/#E134" aria-label="E134 in the language reference">E134</a>]: 'par.go' requires a Send type argument, got 'str'</code></p>
 <p>Even if you join right away, <code>view</code> borrows the bytes from <span><code>main</code>.</span> Move the buffer to the worker. Change the parameter to <span><code>str.Buf</code>,</span> remove <code>view str=name</code> and pass <code>name</code> to <span><code>par.go</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uint</span>:
  name.len
@@ -503,7 +503,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  worker=par.<span class="fn">go</span>(name,<span class="num">7</span>)?
  <span class="fn">puts</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E134]: 'Future&lt;str&gt;' requires a Send result type</code></p>
+<p><code>error[<a href="reference/#E134" aria-label="E134 in the language reference">E134</a>]: 'Future&lt;str&gt;' requires a Send result type</code></p>
 <p>This time the argument is a <span><code>uint</code>.</span> The compiler checks the result too. Even when both names are literals, the result type is <span><code>str</code>.</span> A view isn’t <span><code>Send</code>.</span> Return a <code>str.Buf</code> so <code>main</code> takes ownership when it calls <span><code>join</code>.</span> You’ll see <span><code>Cocoa</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">name</span>(id <span class="kw">uint</span>) <span class="kw">str</span>.<span class="kw">Buf</span>:
  <span class="kw">if</span> id==<span class="num">7</span>:
@@ -576,7 +576,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  delta=<span class="fn">abs</span>(-<span class="num">17</span>)
  <span class="fn">print_i</span>(delta)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
-<p><code>error[E105]: function 'main' performs undeclared effect(s): mem</code></p>
+<p><code>error[<a href="reference/#E105" aria-label="E105 in the language reference">E105</a>]: function 'main' performs undeclared effect(s): mem</code></p>
 <p>The call to <code>abs</code> requires <span><code>mem</code>.</span> We’ve checked the declaration and the argument, so we can put <code>trust</code> around just that call. Printing the result still requires <span><code>io</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">abs</span>(n <span class="kw">i32</span>) <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
 
