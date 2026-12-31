@@ -606,6 +606,12 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Run <code>qq run -t interp lines.qq</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library/#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
 <p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>
+<div class="folds"><details id="borrow-a-line"><summary>Can you borrow each line?</summary>
+<p>In <a href="guide/#read-lines"><code>lines.qq</code></a>, you only need a line long enough to count its bytes. Try <a href="library/#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a>. It gives you a <a href="guide/#views-and-borrowing">borrowed <code>str</code></a>.</p>
+<p>Put <code>scratch=str.buf_new()</code> on the line above <code>while true:</code>, with the same indentation. Replace <code>r.read_line()</code> with <code>r.read_line_view(&scratch)</code>.</p>
+<p>Run <code>qq run -t interp lines.qq</code> again. You still see <code>1</code>, <code>0</code> and <code>2</code>. The reader uses <code>scratch</code> when a line spans reads or has no final newline, like <code>bc</code>.</p>
+<p>Finish using the view before you change the reader or <code>scratch</code>. To keep a line past the next read, use <code>read_line</code>.</p>
+</details></div>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the <a href="guide/#read-a-log">log reader, including <code>main</code></a>, and <a href="guide/#test-an-error">both tests</a> together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Check a change to the parser</caption>
