@@ -39,6 +39,18 @@ function libraryQuery(value) {
   // Like qq doc signatures, it has no module name. Show each exact match.
   const doc = text.startsWith('Signature: ')
   const std = /:\d+(?: +\/\/\/.*)?$/.test(line) && (declarationPrefix.test(text) || /^[\w.]+$/.test(text))
+  // A public import lists several names and gives their source module.
+  const exported = /^pub import "(?:std\/|\.\/)?(\w+)(?:\.qq)?": (\w+(?:, \w+)*):\d+(?: +\/\/\/.*)?$/.exec(line)
+  if (exported) {
+    const file = 'std/'+exported[1]+'.qq'
+    const names = new Set(exported[2].split(', '))
+    return {q:line,matches:node=>{
+      const dot = node.id.indexOf('.')
+      if (dot<0 || !names.has(node.id.slice(dot+1))) return false
+      const source = node.querySelector('dt a')
+      return source.pathname.endsWith('/'+file) || source.dataset.via?.split(' ').includes(file)
+    }}
+  }
   if (doc || std) {
     const q = declarationName(doc ? text.slice('Signature: '.length) : text)
     if (q) return {q,builtin:doc ? q : undefined,matches:node=>{
