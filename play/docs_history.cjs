@@ -128,13 +128,13 @@ module.exports = async function docsHistory(browser, origin) {
 }
 
 async function returnToRule(browser, origin) {
-  for (const missing of [false,true]) {
+  for (const action of ['wait','fail','follow']) {
     const page = await browser.newPage({viewport:{width:320,height:800}})
     let release
     const pending = new Promise(resolve => { release = resolve })
     const position = () => page.evaluate(async () => {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      return document.querySelector('article h3:target').getBoundingClientRect().top
+      return document.querySelector('article :is(h2,h3):target').getBoundingClientRect().top
     })
     try {
       const url = origin+'/reference/#generics-and-compile-time-reflection'
@@ -148,20 +148,34 @@ async function returnToRule(browser, origin) {
       await page.keyboard.press('Enter')
       await page.waitForURL(origin+'/guide/#generic-functions')
       // The same pixel offset now lands on a different paragraph.
-      await page.setViewportSize({width:375,height:740})
+      await page.setViewportSize({width:action === 'follow' ? 1280 : 375,height:740})
       await page.route(/\.woff2\b/,async route => {
         await pending
-        if (missing) await route.abort()
+        if (action === 'fail') await route.abort()
         else await route.continue()
       })
       await page.goBack({waitUntil:'domcontentloaded'})
       assert.equal(page.url(),url)
       await page.waitForFunction(() => scrollY>0 && document.fonts.status==='loading')
       assert(Math.abs(await position() - top) <= 1,'Back moved the heading before the font loaded')
+      if (action === 'follow') {
+        const link = page.locator('.contents a[href$="#types"]')
+        await link.press('Enter')
+        await page.waitForURL(origin+'/reference/#types',{waitUntil:'commit'})
+        // A second click on the same link need not fire hashchange.
+        await link.click()
+        const start = await position()
+        assert(start >= 0 && start < 740)
+      }
       release()
       await page.waitForLoadState()
       await page.evaluate(() => document.fonts.ready)
-      assert(Math.abs(await position() - top) <= 1,'The heading moved after the font request finished')
+      const end = await position()
+      if (action === 'follow') {
+        assert.equal(page.url(),origin+'/reference/#types')
+        assert(end >= 0 && end < 740,'Loading the font took the reader back to the previous heading')
+        assert.equal(await page.locator('.contents a[aria-current]').evaluate(link => link.hash),'#types')
+      } else assert(Math.abs(end - top) <= 1,'The heading moved after the font request finished')
     } finally { release(); await page.close() }
   }
 }
