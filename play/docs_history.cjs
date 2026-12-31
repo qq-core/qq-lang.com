@@ -123,5 +123,45 @@ module.exports = async function docsHistory(browser, origin) {
       assert.equal(await exercise.getAttribute('open'),null,'Reload reopened the closed exercise')
     } finally { release(); await page.close() }
   }
+  await returnToRule(browser,origin)
   console.log('SITE_DOCS_HISTORY_OK opened guides survive Back and reload online and offline')
+}
+
+async function returnToRule(browser, origin) {
+  for (const missing of [false,true]) {
+    const page = await browser.newPage({viewport:{width:320,height:800}})
+    let release
+    const pending = new Promise(resolve => { release = resolve })
+    const position = () => page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return document.querySelector('article h3:target').getBoundingClientRect().top
+    })
+    try {
+      const url = origin+'/reference/#generics-and-compile-time-reflection'
+      await page.goto(url)
+      await page.evaluate(() => document.fonts.ready)
+      await page.locator('article h3:target + p a[href$="#generic-functions"]').focus()
+      // A jump to the fragment would lose the reader’s own scroll.
+      await page.evaluate(() => scrollBy(0,-80))
+      const top = await position()
+      assert(top > 80 && top < 800)
+      await page.keyboard.press('Enter')
+      await page.waitForURL(origin+'/guide/#generic-functions')
+      // The same pixel offset now lands on a different paragraph.
+      await page.setViewportSize({width:375,height:740})
+      await page.route(/\.woff2\b/,async route => {
+        await pending
+        if (missing) await route.abort()
+        else await route.continue()
+      })
+      await page.goBack({waitUntil:'domcontentloaded'})
+      assert.equal(page.url(),url)
+      await page.waitForFunction(() => scrollY>0 && document.fonts.status==='loading')
+      assert(Math.abs(await position() - top) <= 1,'Back moved the heading before the font loaded')
+      release()
+      await page.waitForLoadState()
+      await page.evaluate(() => document.fonts.ready)
+      assert(Math.abs(await position() - top) <= 1,'The heading moved after the font request finished')
+    } finally { release(); await page.close() }
+  }
 }

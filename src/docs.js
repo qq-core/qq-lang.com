@@ -169,6 +169,13 @@ addEventListener('click',e=>{
   if(menu){
     const chapter={href:link.href,top:chapterPanel(menu).scrollTop}
     history.replaceState({...history.state,chapter},'')
+  }else if(location.hash&&(link.origin!==location.origin||link.pathname!==location.pathname||link.search!==location.search)){
+    // Record the heading only while it is still in view.
+    const target=document.querySelector('article :is(h1,h2,h3,h4):target')
+    if(target&&inViewport(target)){
+      const reading={id:target.id,top:target.getBoundingClientRect().top}
+      history.replaceState({...history.state,reading},'')
+    }
   }
   // Following the current fragment does not fire hashchange.
   if(location.hash&&link.href===location.href)revealSection()
