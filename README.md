@@ -74,12 +74,12 @@ The [playground panel](src/dead-shift/) handles editing, rebuilding and download
 
 The build runs `qq check` on all four qq programs from the compiler checkout. The source panels, `results.json` and `apps.zip` keep the measured bytes. When a qq file changes, `source_updates` records the current code, path, revision and SHA-256 separately. The panel links to that revision. The timing tables show production tokens after `qq fmt --pretty` for qq, using checked-in formatting for the other languages. The panels show full file counts.
 
-The whole-program results come from one run of all four languages on one CPU. On a quiet Linux machine, run this from the compiler checkout with the matching self-hosted compiler, Clang, Go 1.24+, Rust 2024, Python 3.9+, GNU time, Node.js, `taskset` and `js-tiktoken`. The published run used CPU 13 and Go 1.27.5. Replace `13` with a CPU available on your machine.
+The whole-program results come from one run of all four languages on one CPU. On a quiet Linux machine, run this from the compiler checkout with the matching self-hosted compiler, Clang, Go 1.24+, Rust 2024, Python 3.9+, GNU time, Node.js, `taskset` and `js-tiktoken`. We used CPU 14 on an AMD EPYC 4545P 16-Core Processor with Go 1.27.5. Pick an available CPU on your machine.
 
 ```sh
 export QQ_BIN="$PWD/bin/qq"
 export GOTOOLCHAIN=go1.27.5
-taskset -c 13 python3 -B bench/apps/run.py --runs 12 --rss --json > ../results.json
+taskset -c 14 python3 -B bench/apps/run.py --runs 12 --rss --json > ../results.json
 ```
 
 Keep `QQ_BIN` and `GOTOOLCHAIN` set. From the compiler checkout, enter the adjacent `qq-lang.com` checkout and run the collector with the full compiler revision used for the measurement. If you updated the checkout after measurement, pass the revision from the run. Keep the measured programs, runner and shared code unchanged.

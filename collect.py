@@ -159,14 +159,19 @@ guide_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
 def guide_link(match):
     if match[1] == "#separate-runners":
         return "](https://qq-lang.com/benchmarks/#runners)"
-    if match[1] == "../../README.md#how-fast-is-qq":
-        return "](https://qq-lang.com/benchmarks/)"
     href = urljoin("bench/apps/README.md", match[1])
     path = root / href.partition("#")[0]
     if path not in files and not any(f.parent == path for f in files):
         kind = "tree" if path.is_dir() else "blob"
         href = urljoin(f"https://github.com/qq-core/qq/{kind}/{guide_revision}/", href)
     return f"]({href})"
+
+
+def replace_note(guide, link, note):
+    # The checkout can describe a different run. Each note has a single link to its results.
+    matches = [line for line in guide.splitlines() if f"]({link})" in line]
+    assert len(matches) == 1, f"Check the benchmark guide paragraph linking to {link}."
+    return guide.replace(matches[0], note)
 
 
 bundle = io.BytesIO()
@@ -179,8 +184,16 @@ with zipfile.ZipFile(bundle, "w") as archive:
     guide = (apps / "README.md").read_text(encoding="utf-8")
     # Only the whole-program runner ships in the ZIP. Keep the link to the other runners.
     guide = guide.partition("\n## Separate runners\n")[0]
+    command = (f"GOTOOLCHAIN={result['versions']['Go']} taskset -c {method['cpu_affinity'][0]} "
+               f"python3 -B bench/apps/run.py --runs {method['runs']} --rss --json")
+    guide = replace_note(guide, "https://qq-lang.com/benchmarks/#method",
+                         f"We ran `{command}` on Linux with GNU time and `taskset`. Pick an available CPU on your machine. "
+                         "Install Node.js and `js-tiktoken` to include token counts.")
+    guide = replace_note(guide, "../../README.md#how-fast-is-qq",
+                         "For each [published task](https://qq-lang.com/benchmarks/), read `qq_pretty_prod_o200k` for qq and `prod_o200k` for the other languages. "
+                         "We count production code after `qq fmt --pretty` for qq and as written for the other languages. The runner compiles the original files.")
     guide = re.sub(r"\]\(([^)]+)\)", guide_link, guide)
-    guide = guide.replace("the repository root", "the extracted folder")
+    guide = guide.replace("the repository root", "the extracted folder").replace("this checkout’s", "the extracted folder’s")
     for command in re.findall(r"^python3 (?:-B )?(\S+\.py)\b", guide, re.MULTILINE):
         assert root / command in files, f"Guide uses a script outside the ZIP: {command}"
     sdk = 'export QQ_BIN="$PWD/bin/qq"'
