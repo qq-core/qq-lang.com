@@ -161,10 +161,32 @@ function revealSection(saved){
   }
   target.scrollIntoView()
 }
+// Back can restore the scroll position but leave Tab at the diagnostic.
+// A code can appear more than once in the same article.
+function restoreLink(){
+  const codeLink=history.state?.codeLink
+  if(!codeLink)return
+  afterLoad(()=>{
+    const active=document.activeElement
+    if(active!==document.body&&active?.id!==codeLink.hash.slice(1))return
+    const link=document.links[codeLink.index]
+    if(link?.hash===codeLink.hash&&inViewport(link))link.focus({preventScroll:true})
+  },location.href)
+}
+addEventListener('popstate',restoreLink)
+addEventListener('pageshow',event=>{if(event.persisted)restoreLink()})
+if(returning)restoreLink()
 addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
   const link=e.target.closest?.('a[href]:not([download])')
   if(!link||link.target&&link.target!=='_self')return
+  if(!e.pointerType&&link.matches('article code a:focus-visible')&&/^#E\d{3}$/.test(link.hash)&&link.href!==location.href){
+    const codeLink={hash:link.hash,index:[...document.links].indexOf(link)}
+    history.replaceState({...history.state,codeLink},'')
+  }else if(history.state?.codeLink){
+    const {codeLink,...state}=history.state
+    history.replaceState(state,'')
+  }
   const menu=link.closest('.chapters')
   if(menu){
     const chapter={href:link.href,top:chapterPanel(menu).scrollTop}
