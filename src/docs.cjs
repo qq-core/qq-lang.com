@@ -1,5 +1,6 @@
 const fs = require('node:fs')
 const guides = require('./guides.cjs')
+const favicons = require('./favicons.cjs')
 const {chevron,copy} = require('./icons.cjs')
 
 const chapters = {
@@ -129,7 +130,8 @@ function render(pages, options) {
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>${html(name)}${/\bqq\b/.test(name)?'':' · qq'}</title>
-<link rel="icon" href="qq.svg" type="image/svg+xml"><script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css">${styles}</head>
+${favicons.links}
+<script src="site.js"></script><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="docs.css">${styles}</head>
 <body>${nav}
 <main class="wrap docs${wide.has(slug)?' wide':''} ${slug}-page${benchmarks?' measures':''}">
 ${navigation(slug,body)}

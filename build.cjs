@@ -34,7 +34,7 @@ const gameRepo = 'https://github.com/qq-core/qq-lang.com/tree/main/dead-shift'
 const origin = 'https://qq-lang.com/'
 const read = (name, dir = __dirname) => fs.readFileSync(path.join(dir, name), 'utf8')
 const mark = read('brand/qq.svg')
-const favicon = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base64')
+const favicons = require('./src/favicons.cjs')
 
 const urls = []
 const descriptions = {
@@ -73,7 +73,6 @@ function assetURL(file) {
 }
 function save(file, contents) {
   if (/\.(css|js|svg|png|jpg|wasm)$/.test(file)) versions.set(file,hash('sha256',contents).slice(0,12))
-  if (file.endsWith('.html')) contents = contents.replace('href="qq.svg"', 'href="'+favicon+'"')
   fs.writeFileSync(path.join(out, file), contents)
   if (file.startsWith('local-')) return
   if (file.endsWith('.html')) {
@@ -170,7 +169,7 @@ function page(slug, title, cls, body, scripts, style='home') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fffaf0">
 <title>${title}</title>
-<link rel="icon" href="qq.svg" type="image/svg+xml">
+${favicons.links}
 <script src="site.js"></script>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="${style}.css">
@@ -308,6 +307,7 @@ async function main() {
   save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
   save('qq.svg', mark)
+  await favicons.write(mark,save)
   for (const file of ['wave','quokka','pack','reader','ferry','alpine']) save(file+'.svg',read('brand/'+file+'.svg'))
   save('alpine-night.svg',require('./brand/night.cjs')(read('brand/alpine.svg')))
   save('sans.woff2', fs.readFileSync(path.join(__dirname, 'brand/ibmplexsans.woff2')))
@@ -433,6 +433,7 @@ async function main() {
   fs.writeFileSync(path.join(site,'.nojekyll'),'')
   const links = checkGitHubLinks(site,root,revision,version) + checkGitHubLinks(out,root,revision,version)
   assert(links > 0, 'No qq GitHub links checked')
+  for (const [dir] of outputs) favicons.check(dir)
   checkTree(site,root,qq)
   checkTree(out,root,qq)
   replaceOutputs(outputs)

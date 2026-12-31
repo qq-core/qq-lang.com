@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
+import favicons from '../src/favicons.cjs'
 import {boundMemory, run} from './worker.mjs'
 
 const here = name => new URL(name, import.meta.url)
@@ -69,7 +70,8 @@ ${rows.join('\n')}
       const runtime = asset('qq_web.js').replaceAll('./app.wasm', 'data:application/wasm;base64,' + wasm.toString('base64'))
       const capture = file === 'graph' && profile ? '<a href="docs.html#profile">Record stacks</a>' : ''
       const page = asset('index.html')
-        .replace(/<title>[^<]*<\/title>/, '<title>' + title + ' · qq</title><link rel="icon" href="qq.svg" type="image/svg+xml">')
+        .replace(/<title>[^<]*<\/title>/, `<title>${title} · qq</title>
+${favicons.links}`)
         .replace(/<style>[\s\S]*?<\/style>/, '<meta name="theme-color" content="#fffaf0"><script src="site.js"></script><link rel="stylesheet" href="site.css">')
         .replace('</head>', '<link rel="stylesheet" href="demos.css"></head>')
         .replace('<body>', () => `<body class="example-app ${file==='graph'?'flame':file}-app">${header}

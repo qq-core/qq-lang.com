@@ -41,7 +41,7 @@ module.exports = function checkTree(dir, root, qq, source = dir === base) {
     if (entry.isDirectory()) checkTree(file,root,qq,source)
     else {
       assert(entry.isFile(), 'Expected a regular file at '+relative)
-      if (/\.(?:jpe?g|png|woff2?|gz)$/i.test(name)) continue
+      if (/\.(?:jpe?g|png|ico|woff2?|gz)$/i.test(name)) continue
       if (/\.wasm$/i.test(name)) {
         const mod = new WebAssembly.Module(fs.readFileSync(file))
         for (const entry of WebAssembly.Module.imports(mod)) checkCopy(relative,entry.module+'.'+entry.name)
