@@ -35,10 +35,6 @@ function libraryQuery(value) {
   const builtin = /^builtin\/(\w+)(?:\s+\1\(.*\).*)?$/.exec(line)
   if (builtin) return {q:value,builtin:builtin[1],matches:()=>false}
   const text = line.split('(', 1)[0].replace(/<[^>]+>/g, '').trimEnd()
-  // A qq std line ends in a source line number and an optional note.
-  // Like qq doc signatures, it has no module name. Show each exact match.
-  const doc = text.startsWith('Signature: ')
-  const std = /:\d+(?: +\/\/\/.*)?$/.test(line) && (declarationPrefix.test(text) || /^[\w.]+$/.test(text))
   // A public import lists several names and gives their source module.
   const exported = /^pub import "(?:std\/|\.\/)?(\w+)(?:\.qq)?": (\w+(?:, \w+)*):\d+(?: +\/\/\/.*)?$/.exec(line)
   if (exported) {
@@ -51,7 +47,14 @@ function libraryQuery(value) {
       return source.pathname.endsWith('/'+file) || source.dataset.via?.split(' ').includes(file)
     }}
   }
-  if (doc || std) {
+  // qq std and qq doc omit the module in a signature. Match the full name.
+  const doc = text.startsWith('Signature: ')
+  const callable = /^[\w.]+$/.test(text)
+  const std = callable && /:\d+(?: +\/\/\/.*)?$/.test(line)
+  // qq doc --compact drops both the label and the line number. Keep a
+  // partial or module-qualified search if no declaration has this name.
+  const compact = callable && line.includes(')') && modules.some(({section})=>document.getElementById(section.id+'.'+text))
+  if (doc || std || compact || declarationPrefix.test(text)) {
     const q = declarationName(doc ? text.slice('Signature: '.length) : text)
     if (q) return {q,builtin:doc ? q : undefined,matches:node=>{
       const dot = node.id.indexOf('.')
