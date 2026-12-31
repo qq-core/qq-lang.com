@@ -111,7 +111,7 @@
 <p>Edit the qq file on the left. The right pane is a read-only view generated locally. Use <strong>qq: Compare Changes</strong> to review unsaved edits.</p>
 <p>Toggle the pane with <kbd>Ctrl+K</kbd> then <kbd>V</kbd>. On macOS, press <kbd>⌘K</kbd> then <kbd>V</kbd>.</p>
 <h2 id="try-it">Navigate a project</h2>
-<p>In VS Code, open <a href="examples/#where-did-the-time-go"><code>examples/latency</code></a> in the qq checkout. In <span><code>main.qq</code>,</span> put the cursor on <span><code>summarize</code>.</span></p>
+<p>In VS Code, open <a href="examples/#where-did-the-time-go"><code>examples/<wbr>latency</code></a> in the qq checkout. In <span><code>main.qq</code>,</span> put the cursor on <span><code>summarize</code>.</span></p>
 <ul><li>Press <kbd>F12</kbd> to jump to the definition in <span><code>report.qq</code>.</span> Press <kbd>Shift+F12</kbd> to see its callers.</li>
 <li>Use <strong>Go to Symbol in Workspace</strong> to find <code>summarize</code> with the file closed. Turn on inlay hints to see the inferred types.</li>
 <li>Edit the <code>///</code> comment. Hover over the call in <code>main.qq</code> before saving. You’ll see the new text.</li>
@@ -119,15 +119,15 @@
 <h2 id="other-editors">Other editors</h2>
 <p>Use the source from the tag that matches <span><code>qq --version</code>.</span> <a href="https://github.com/qq-core/qq/blob/v0.8.24/editors/README.md">Compare editor features</a>.</p>
 <h3 id="zed">Zed</h3>
-<p>Install Python 3, Node.js, Tree-sitter, wit-bindgen and the WASI SDK. From your qq checkout, run <span><code>python3 editors/zed/build.py --sdk /path/to/wasi-sdk</code>.</span></p>
-<p>Quit Zed. Copy <code>editors/zed/dist/qq</code> into Zed’s installed extensions directory as <span><code>qq</code>.</span> On Linux the bundle goes in <span><code>~/.local/share/zed/extensions/installed/qq</code>.</span> Put <code>qq</code> on <span><code>PATH</code>,</span> then restart Zed and open a <code>.qq</code> file in a trusted project.</p>
+<p>Install Python 3, Node.js, Tree-sitter, wit-bindgen and the WASI SDK. From your qq checkout, run <span><code>python3 editors/<wbr>zed/<wbr>build.py --sdk /<wbr>path/<wbr>to/<wbr>wasi-sdk</code>.</span></p>
+<p>Quit Zed. Copy <code>editors/<wbr>zed/<wbr>dist/<wbr>qq</code> into Zed’s installed extensions directory as <span><code>qq</code>.</span> On Linux the bundle goes in <span><code>~/<wbr>.local/<wbr>share/<wbr>zed/<wbr>extensions/<wbr>installed/<wbr>qq</code>.</span> Put <code>qq</code> on <span><code>PATH</code>,</span> then restart Zed and open a <code>.qq</code> file in a trusted project.</p>
 <p><a href="https://github.com/qq-core/qq/blob/v0.8.24/editors/zed/README.md">Zed setup</a></p>
 <h3 id="neovim">Neovim</h3>
-<p>Put <code>qq</code> on <span><code>PATH</code>.</span> In Neovim 0.11 or later, point lazy.nvim at <code>editors/nvim</code> in your qq checkout. The setup guide also covers <code>vim.pack</code> on Neovim 0.12 or later.</p>
+<p>Put <code>qq</code> on <span><code>PATH</code>.</span> In Neovim 0.11 or later, point lazy.nvim at <code>editors/<wbr>nvim</code> in your qq checkout. The setup guide also covers <code>vim.pack</code> on Neovim 0.12 or later.</p>
 <p>Open a <code>.qq</code> file. Press <kbd>K</kbd> on a name for hover or run <code>:QqCheck</code> to list diagnostics.</p>
 <p><a href="https://github.com/qq-core/qq/blob/v0.8.24/editors/nvim/README.md">Neovim setup</a></p>
 <h3 id="sublime-text">Sublime Text</h3>
-<p>In Sublime Text 4, choose <strong>Preferences → Browse Packages</strong>. Copy <code>editors/sublime</code> there as <span><code>LSP-qq</code>,</span> including <span><code>.python-version</code>.</span> Restart and open a <code>.qq</code> file for highlighting and indentation.</p>
+<p>In Sublime Text 4, choose <strong>Preferences → Browse Packages</strong>. Copy <code>editors/<wbr>sublime</code> there as <span><code>LSP-qq</code>,</span> including <span><code>.python-version</code>.</span> Restart and open a <code>.qq</code> file for highlighting and indentation.</p>
 <p>Put <code>qq</code> on Sublime Text’s <code>PATH</code> to run files. Install LSP 2.11 or later for diagnostics and navigation.</p>
 <p><a href="https://github.com/qq-core/qq/blob/v0.8.24/editors/sublime/README.md">Sublime Text setup</a></p>
 <h2 id="tree-sitter">Tree-sitter</h2>
@@ -153,11 +153,11 @@ lldb ./debug-demo</code></pre><button aria-label="Copy code" title="Copy code" h
 run</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>It stops at <span><code>print_u(n)</code>.</span> Enter <code>continue</code> to print <code>42</code> and exit.</p>
 <h3 id="value-formatters">Show qq values in your debugger</h3>
-<p>On macOS and Linux, the default install puts the formatters in <span><code>~/.qq/current/share/qq/debug/</code>.</span> In an extracted SDK, look under <span><code>share/qq/debug/</code>.</span></p>
+<p>On macOS and Linux, the default install puts the formatters in <span><code>~/<wbr>.qq/<wbr>current/<wbr>share/<wbr>qq/<wbr>debug/</code>.</span> In an extracted SDK, look under <span><code>share/<wbr>qq/<wbr>debug/</code>.</span></p>
 
 <p>To get them from source, copy <span><code>qq_debug.py</code>,</span> <code>qq_gdb.py</code> and <code>qq_lldb.py</code> from the <a href="https://github.com/qq-core/qq/tree/v0.8.24/editors/vscode">release source</a> into one directory.</p>
 <p>Build with <span><code>-g -O0</code>.</span> Optimised builds can leave local values unavailable.</p>
-<p>Use a debugger with Python support. Replace <code>/path/to</code> with the directory that holds the formatter files.</p>
+<p>Use a debugger with Python support. Replace <code>/<wbr>path/<wbr>to</code> with the directory that holds the formatter files.</p>
 <p>Inside GDB, run this command.</p>
 <div class="clip"><pre tabindex="0"><code class="command">source /path/to/qq_gdb.py</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Inside LLDB, keep the quotes around the path so it can contain spaces.</p>
@@ -166,7 +166,7 @@ run</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg cla
 <h3 id="vscode-debug">Debug a file or test in VS Code</h3>
 <p>On Linux, install Clang and either <code>lldb-dap</code> or GDB 14 or later with Python and DAP support. Run <code>qq help dap</code> to check your compiler.</p>
 <p>If LLDB 18 aborts when you end a session, try a newer LLDB or GDB.</p>
-<p>Open the <a href="https://github.com/qq-core/qq/tree/v0.8.24/examples/latency"><code>examples/latency</code> folder</a> from the matching checkout in a trusted VS Code workspace. In <span><code>report.qq</code>,</span> click the gutter beside <span><code>line=str.buf_new()</code>.</span> Open <code>main.qq</code> and press <kbd>F5</kbd> or run <strong>qq: Debug File</strong>.</p>
+<p>Open the <a href="https://github.com/qq-core/qq/tree/v0.8.24/examples/latency"><code>examples/<wbr>latency</code> folder</a> from the matching checkout in a trusted VS Code workspace. In <span><code>report.qq</code>,</span> click the gutter beside <span><code>line=str.buf_new()</code>.</span> Open <code>main.qq</code> and press <kbd>F5</kbd> or run <strong>qq: Debug File</strong>.</p>
 <p>At the breakpoint, open <strong>Locals</strong> under <strong>Variables</strong> if you use LLDB, or <strong>Arguments</strong> if you use GDB. Expand <span><code>recent</code>.</span> This <code>[]uint</code> slice has room for 4,096 timings. VS Code groups the first 256 entries into ranges. Open <code>[0..99]</code> to see the first group. Press <kbd>F10</kbd> to step over the line, then <kbd>F5</kbd> to continue.</p>
 <p>Now put the cursor inside <code>test "nearest ranks and the slow tail"</code> in <code>main.qq</code> and run <strong>qq: Debug Test</strong>. The test calls <code>summarize</code> twice with a smaller slice. At the first stop, expand <code>recent</code> to see all 25 entries.</p>
 <h3 id="debug-adapter">Use a debug adapter</h3>
@@ -177,18 +177,18 @@ run</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg cla
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="folds">
 <details id="server"><summary>The language server won’t start</summary><p>Check <strong>Output → qq</strong>. Set <code>qq.executablePath</code> to the absolute path of the compiler in User Settings, then run <strong>qq: Restart Language Server</strong>. For a source build, keep the matching <code>std/</code> beside <span><code>bin/</code>.</span></p></details>
-<details id="reader"><summary>The reading pane stopped updating</summary><p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p><p>To compare a saved file with <code>HEAD</code> in a terminal, run <span><code>qq view --style go --diff examples/frames.qq</code>.</span> Use <code>python</code> or <code>js</code> for the other views.</p></details>
+<details id="reader"><summary>The reading pane stopped updating</summary><p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p><p>To compare a saved file with <code>HEAD</code> in a terminal, run <span><code>qq view --style go --diff examples/<wbr>frames.qq</code>.</span> Use <code>python</code> or <code>js</code> for the other views.</p></details>
 </div>
 <h2 id="development">Extension development</h2><div class="folds">
 <details id="build-from-source"><summary>Build from source</summary><p>For a released compiler, check out the <a href="https://github.com/qq-core/qq/tree/29579eaa6a43a61d38444a42eeb9cc9ce65aa766">qq source</a> at the tag matching <span><code>qq --version</code>.</span></p>
 <p>For a development build, package the extension from the same checkout as the compiler. Set <code>qq.executablePath</code> to that binary. Check <code>qq help dap</code> before using F5.</p>
 <p>Install Node.js 20.x or 22 and later, Python 3.9 or later and the VS Code CLI.</p>
-<p>Put that <code>qq</code> on PATH to build the reading pane’s parser. From <span><code>editors/vscode</code>,</span> run</p>
+<p>Put that <code>qq</code> on PATH to build the reading pane’s parser. From <span><code>editors/<wbr>vscode</code>,</span> run</p>
 <div class="clip"><pre tabindex="0"><code class="language-sh">npm ci
 npm run package
 code <span>--install-extension</span> qq.vsix</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 </details>
-<details id="extension-test"><summary>Test the extension</summary><p>From <span><code>editors/vscode</code>,</span> run <code>npm ci</code> first. The test checks a compiler fix, diagnostics, hover, formatting and navigation back to the qq source.</p><div class="clip"><pre tabindex="0"><code class="command">npm run compile
+<details id="extension-test"><summary>Test the extension</summary><p>From <span><code>editors/<wbr>vscode</code>,</span> run <code>npm ci</code> first. The test checks a compiler fix, diagnostics, hover, formatting and navigation back to the qq source.</p><div class="clip"><pre tabindex="0"><code class="command">npm run compile
 code <span>--user-data-dir</span> &quot;$(mktemp <span>-d</span>)&quot; <span>--disable-extensions</span> <span>--extensionDevelopmentPath</span>=<wbr><span>&quot;$PWD&quot;</span> <span>--extensionTestsPath</span>=<wbr><span>&quot;$PWD/test.js&quot;</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></details>
 </div></article>
 </main><footer class="end"><div class="wrap">

@@ -169,7 +169,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <p>Run <span><code>qq run -t interp first.qq</code>.</span> You see <code>17</code> and <span><code>db</code>.</span> The call <code>first(times)</code> borrows both numbers in the array. The function checks the length before it reads <span><code>xs[0]</code>.</span></p>
 <p>In <span><code>first&lt;T&gt;</code>,</span> <code>T</code> is a <a href="reference/#generics-and-compile-time-reflection">type parameter</a>. Read <code>const []T</code> as “a read-only slice of <span><code>T</code>”.</span> qq infers <code>T</code> from each call. With <code>times</code> the result is <span><code>?uint</code>.</span> With <code>names</code> it’s <span><code>?str</code>.</span></p>
 <p>Try changing <code>xs const []T</code> to <span><code>xs []T</code>.</span> Run <span><code>qq check first.qq</code>.</span> You get <code>E114</code> at <span><code>first(times)</code>.</span> Now the function could change an element, but <code>times</code> is a constant. Put <code>const</code> back.</p>
-<p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <span><code>none</code>.</span> The caller supplies <code>"n/a"</code> with <span><code>??</code>.</span></p>
+<p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <span><code>none</code>.</span> The caller supplies <code>"n/<wbr>a"</code> with <span><code>??</code>.</span></p>
 <h3 id="read-a-log">Read a line from a log</h3>
 <p>Why couldn’t we read the time? Did we miss the <span><code>=</code>,</span> or did we find something other than a number after it? Save this as <span><code>sample.qq</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
@@ -518,7 +518,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <thead><tr><th scope="col">What you want to do</th><th scope="col">What the worker needs</th></tr></thead>
 <tbody><tr><th scope="row">Move a value</th><td>A <code>Send</code> value can move to another thread.</td></tr><tr><th scope="row">Share read-only access</th><td>Use <a href="library/#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <span><code>Sync</code>.</span> <code>Sync</code> means threads can share a read-only reference.</td></tr><tr><th scope="row">Take turns making changes</th><td>Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.</td></tr></tbody></table></div>
 <p>To run several workers together, use <a href="library/#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
-<p>For tasks that wait on I/O, <a href="library/#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
+<p>For tasks that wait on I/O, <a href="library/#async"><code>std/<wbr>async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
 <h3 id="wake-a-poller">Wake a poller</h3>
 <p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
 <p><a href="library/#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <span><code>Send</code>,</span> so you can move it to the worker.</p>
@@ -539,13 +539,13 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p><strong>Rule.</strong> A wake request can end a wait early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>
 <h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
-<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <span><code>modules/timing.qq</code>.</span></p>
+<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <span><code>modules/<wbr>timing.qq</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
 
 <span class="fn">slow</span>(s Sample) <span class="kw">bool</span>: s.ms&gt;=<span class="num">20</span></code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 17. Define Sample and slow in timing.qq</figcaption></figure>
-<p>Save the caller as <span><code>modules/main.qq</code>.</span></p>
+<p>Save the caller as <span><code>modules/<wbr>main.qq</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  s=timing.Sample{
   key=<span class="str">"db"</span> ms=<span class="num">25</span>
@@ -553,7 +553,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  <span class="kw">if</span> timing.<span class="fn">slow</span>(s): <span class="fn">puts</span>(s.key)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 18. Use the timing module from main.qq</figcaption></figure>
-<p>Run <span><code>qq run -t interp modules/main.qq</code>.</span> You see <span><code>db</code>.</span> Change 25 to 17 and run it again. This time the program prints nothing.</p>
+<p>Run <span><code>qq run -t interp modules/<wbr>main.qq</code>.</span> You see <span><code>db</code>.</span> Change 25 to 17 and run it again. This time the program prints nothing.</p>
 <p>Each file is a module. In <span><code>timing.slow</code>,</span> the part before the dot tells qq to look for <code>timing.qq</code> beside <span><code>main.qq</code>.</span> You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
 <h3 id="calling-c">Call a C function</h3>
 <p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>distance.qq</code> in your practice folder.</p>
@@ -586,7 +586,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Save the fix and run <span><code>qq run -t native distance.qq</code>.</span></p></details></div>
 <p><strong>Rule.</strong> Before you use <span><code>trust</code>,</span> check that the declaration matches the C function and that the argument meets its requirements. Keep the block as small as you can.</p>
 <h2 id="standard-library">Standard library</h2>
-<p>Where did the <a href="guide/#read-a-log">log parser</a> get the bytes for <span><code>key</code>?</span> <code>str</code> is part of the standard library and is available here without an import. Open <a href="library/#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/str.split_once</code> to see that both halves of the pair borrow from the original line.</p>
+<p>Where did the <a href="guide/#read-a-log">log parser</a> get the bytes for <span><code>key</code>?</span> <code>str</code> is part of the standard library and is available here without an import. Open <a href="library/#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/<wbr>str.split_once</code> to see that both halves of the pair borrow from the original line.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Choose a reader</caption>
 <thead><tr><th scope="col">Task</th><th scope="col">Function</th></tr></thead>
 <tbody><tr><th scope="row">Read one line</th><td><a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code></a> gives you an owned buffer or <code>none</code> at the end of the input.</td></tr><tr><th scope="row">Read a fixed number of bytes</th><td><a href="library/#bytes.Reader.take_str"><code>Reader.take_str</code></a> returns a view. Try the <a href="docs/#changes">packet reader</a>.</td></tr><tr><th scope="row">Read a number</th><td><a href="library/#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.</td></tr></tbody></table></div>
@@ -619,12 +619,12 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <tbody><tr><th scope="row">Where is the function used?</th><td><code>qq refs parse sample.qq</code></td></tr><tr><th scope="row">Which input does the result borrow from?</th><td><code>qq ownership parse --json sample.qq</code></td></tr><tr><th scope="row">Does the missing separator test still pass?</th><td><code>qq test -t interp -k "missing separator" sample.qq</code></td></tr><tr><th scope="row">What does a borrow error mean?</th><td><code>qq explain E130</code></td></tr></tbody></table></div>
 <p>Look for <code>"return_from":["line"]</code> in the ownership report. That’s the connection between the input line and the name in the returned sample.</p>
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
-<p>In your practice folder, run <span><code>qq init demo</code>.</span> The <code>entry</code> in <code>demo/qq.toml</code> points to <span><code>src/main.qq</code>.</span></p>
-<p>Replace the contents of <code>demo/src/main.qq</code> with the <a href="guide/#read-a-log">log reader, including <code>main</code></a>, and <a href="guide/#test-an-error">both tests</a>. If you followed along, copy them from <span><code>sample.qq</code>.</span> Run <code>qq test -t interp</code> in <span><code>demo</code>.</span> Both tests should pass.</p>
+<p>In your practice folder, run <span><code>qq init demo</code>.</span> The <code>entry</code> in <code>demo/<wbr>qq.toml</code> points to <span><code>src/<wbr>main.qq</code>.</span></p>
+<p>Replace the contents of <code>demo/<wbr>src/<wbr>main.qq</code> with the <a href="guide/#read-a-log">log reader, including <code>main</code></a>, and <a href="guide/#test-an-error">both tests</a>. If you followed along, copy them from <span><code>sample.qq</code>.</span> Run <code>qq test -t interp</code> in <span><code>demo</code>.</span> Both tests should pass.</p>
 <div class="folds"><details id="test-coverage"><summary>Which error did the tests miss?</summary>
 <p>Run this command in the <a href="guide/#projects-and-dependencies"><code>demo</code> project</a>.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq test <span>-t</span> interp <span>--coverage</span> <span>--json</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>In <span><code>coverage.uncovered</code>,</span> find the entry with <code>"function":"parse"</code> and <span><code>"error":"badint"</code>.</span> We tested a line without <span><code>=</code>.</span> What if the separator is there but the time isn’t a number? Append this test to <span><code>src/main.qq</code>.</span></p>
+<p>In <span><code>coverage.uncovered</code>,</span> find the entry with <code>"function":"parse"</code> and <span><code>"error":"badint"</code>.</span> We tested a line without <span><code>=</code>.</span> What if the separator is there but the time isn’t a number? Append this test to <span><code>src/<wbr>main.qq</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"invalid time"</span>:
  _=<span class="fn">parse</span>(<span class="str">"db=slow"</span>) !badint:
   <span class="kw">return</span>

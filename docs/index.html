@@ -94,7 +94,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
     <summary>Find a library function</summary>
     <p>Suppose you want to read a file one line at a time. Start with a search that describes the task. Quote the words so <code>qq find</code> receives one query.</p>
     <div class="clip"><pre tabindex="0"><code class="command">qq find <span>"read line"</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Look for <code>Reader.read_line</code> in <span><code>std/bufio.qq</code>.</span> To see what the method returns, give <code>qq doc</code> the module and method name as one argument.</p>
+    <p>Look for <code>Reader.read_line</code> in <span><code>std/<wbr>bufio.qq</code>.</span> To see what the method returns, give <code>qq doc</code> the module and method name as one argument.</p>
     <div class="clip"><pre tabindex="0"><code class="command">qq doc <span>std/bufio.Reader.read_line</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <span><code>alloc</code>.</span></p>
     <p>Open <a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a> to check the default line limit. Then try <a href="guide/#read-lines">reading past a blank line</a>.</p>
@@ -102,9 +102,9 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
       <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
       <tbody>
         <tr><th scope="row">Search without the 20-result limit</th><td><code>qq find --all "read line"</code></td></tr>
-        <tr><th scope="row">Skim a module</th><td><code>qq doc --compact std/bufio</code></td></tr>
-        <tr><th scope="row">Include every public signature in the module listing</th><td><code>qq doc --compact --all std/bufio</code></td></tr>
-        <tr><th scope="row">Look up two symbols in one command</th><td><code>qq doc std/bytes.Reader.take_str std/fs.write_atomic</code></td></tr>
+        <tr><th scope="row">Skim a module</th><td><code>qq doc --compact std/<wbr>bufio</code></td></tr>
+        <tr><th scope="row">Include every public signature in the module listing</th><td><code>qq doc --compact --all std/<wbr>bufio</code></td></tr>
+        <tr><th scope="row">Look up two symbols in one command</th><td><code>qq doc std/<wbr>bytes.Reader.take_str std/<wbr>fs.write_atomic</code></td></tr>
       </tbody>
     </table></div>
   </details>
@@ -140,7 +140,7 @@ qq profile \
   <span>--folded</span> "$out/cpu.folded" \
   app.qq &gt;"$out/report" &amp;&amp;
 cat "$out/cpu.folded"</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Paste the printed lines into the <a href="flame/">flame graph</a>. Each line shows a stack of calls and a sample count. Read the summary with <span><code>cat "$out/report"</code>.</span> The capture in <code>run.json</code> lets you compare runs.</p>
+<p>Paste the printed lines into the <a href="flame/">flame graph</a>. Each line shows a stack of calls and a sample count. Read the summary with <span><code>cat "$out/<wbr>report"</code>.</span> The capture in <code>run.json</code> lets you compare runs.</p>
 <p>If your program finishes before the first sample, there’s no capture. Try a larger input.</p>
 <p>The graph accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
 <p>Use ordinary release builds to measure speed. The <a href="https://github.com/qq-core/qq/blob/v0.8.24/bench/qq_profile/README.md">profiling guide</a> shows how to compare runs and count allocation requests.</p></details>
