@@ -6,8 +6,9 @@ const count = n=>n.toLocaleString('en-GB')
 const measures = [
   ['Source tokens',a=>count(a.sourceTokens)],['Elapsed time (s)',a=>count(a.wallSeconds)],
   ['Failed / total commands',a=>a.failedCommands+' / '+a.commands],['Turns',a=>count(a.turns)],
-  ['Turns before coding',a=>count(a.discoveryTurns)],['Input tokens',a=>count(a.inputTokens)],
-  ['Output tokens',a=>count(a.outputTokens)]
+  ['Turns before coding',a=>count(a.discoveryTurns)],['Uncached input tokens',a=>count(a.inputTokens)],
+  ['Cache read tokens',a=>count(a.cacheReadTokens)],['Output tokens',a=>count(a.outputTokens)],
+  ['Total agent tokens',a=>count(a.inputTokens+a.cacheReadTokens+a.outputTokens)]
 ]
 const sum = arms=>Object.fromEntries(Object.keys(arms[0]).filter(k=>Number.isSafeInteger(arms[0][k]))
   .map(k=>[k,arms.reduce((n,a)=>n+a[k],0)]))
@@ -16,11 +17,16 @@ function runtime(a) {
   return [median,min,max].map(t=>t.toFixed(1))
 }
 
-async function effort(section, names, arms) {
+async function effort(section, names, arms, report) {
   const table = section.getByRole('table',{name:'Agent effort',exact:true})
   assert.deepEqual(await table.locator('thead th').allTextContents(),['Measure',...names])
   assert.deepEqual(await table.locator('tbody th').allTextContents(),measures.map(([name])=>name))
   assert.deepEqual(await table.locator('tbody td').allTextContents(),measures.flatMap(([,value])=>arms.map(value)))
+  const title = await section.locator('summary').textContent()
+  const rows = arms.map((arm,i)=>[names[i],...measures.map(([,value])=>value(arm).replaceAll(',',''))])
+  const header = [names.includes('Total')?'Task':'Language',...measures.map(([name])=>name)]
+  const block = [header,...rows].map(row=>row.join('\t')).join('\n')
+  assert(report.includes(title+' · Agent effort\n'+block+'\n\n'),title)
 }
 
 async function checkRuntime(section, names, arms) {
@@ -33,6 +39,13 @@ module.exports = async function agentTrials(page, output) {
   await page.locator('#agent-method').waitFor()
   const report = fs.readFileSync(path.join(output,'benchmarks.txt'),'utf8')
   const {method:trialMethod,versions,trials} = JSON.parse(fs.readFileSync(path.join(output,'trials.json'),'utf8'))
+  for (const {arms} of trials) for (const a of arms) {
+    assert.equal(a.uncachedInputTokens,a.inputTokens)
+    assert.equal(a.totalTokens,a.inputTokens+a.cacheReadTokens+a.outputTokens)
+  }
+  assert.match(trialMethod.agentTokens,/uncached input, cache reads and output separately/)
+  assert(report.includes(trialMethod.agentTokens))
+  assert.equal(await page.getByText(trialMethod.agentTokens).count(),1)
   const notes = await page.locator('#agent-method p').allTextContents()
   assert(notes[0]?.includes(`qq v${versions.qq} and Blood v${versions.blood} (${versions.bloodCommit})`))
   assert.match(notes[0],/omit the Rust and Go versions, the agent model and effort settings/)
@@ -47,7 +60,7 @@ module.exports = async function agentTrials(page, output) {
   const totals = page.locator('#totals')
   await totals.locator('summary').click()
   assert.equal(await totals.locator('p').textContent(),trialMethod.scope)
-  await effort(totals,languages,languages.map((_,i)=>sum(primary.map(arms=>arms[i]))))
+  await effort(totals,languages,languages.map((_,i)=>sum(primary.map(arms=>arms[i]))),report)
   for (const [i,trial] of trials.entries()) {
     const section = page.locator('#trial-'+trial.id)
     await section.locator('summary').click()
@@ -58,14 +71,14 @@ module.exports = async function agentTrials(page, output) {
     assert(report.includes(trial.task+' '+setup+'\n'))
     for (const name of trial.rustCrates) assert(setup.includes(name))
     assert.deepEqual(await section.locator('p').allTextContents(),[...context,setup])
-    await effort(section,languages,primary[i])
+    await effort(section,languages,primary[i],report)
     await checkRuntime(section,languages,primary[i])
   }
   const skill = page.locator('#skill-runs')
   const skillRuns = trials.map(t=>t.arms.find(a=>a.id==='qq_skill'))
   const names = trials.map(t=>t.name)
   await skill.locator('summary').click()
-  await effort(skill,[...names,'Total'],[...skillRuns,sum(skillRuns)])
+  await effort(skill,[...names,'Total'],[...skillRuns,sum(skillRuns)],report)
   await checkRuntime(skill,names,skillRuns)
 
   const method = report.split('\njob\t',1)[0]
@@ -107,7 +120,6 @@ module.exports = async function agentTrials(page, output) {
   const [,extra] = report.split('### Second qq setup with SKILL.md\n')
   assert(extra)
   for (const [i,arm] of skillRuns.entries()) {
-    assert(extra.includes([names[i],arm.sourceTokens,arm.wallSeconds].join('\t')+'\t'))
     assert(extra.includes([names[i],...runtime(arm)].join('\t')))
   }
 }

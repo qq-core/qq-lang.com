@@ -93,6 +93,6 @@ The collector checks the compiler digest and matches the programs, standard libr
 
 The page compares HTTP logs, stack profiles and terrain routing. The raw files also include the HTML extraction task. Its parsers do different work, so it stays out of the comparison.
 
-`data/trials.json` contains 15 agent builds. The language tables use the qq runs that started with `ai.txt`. The page and plain-text report show the three runs that started with `SKILL.md` in a separate section. Source tokens count the submitted files. Input and output tokens come from the agent service.
+`data/trials.json` contains 15 agent builds. The language tables use the qq runs that started with `ai.txt`. The page and plain-text report show the three runs that started with `SKILL.md` in a separate section. Source tokens count the submitted files. The agent service reports uncached input as `inputTokens`. Add `cacheReadTokens` and `outputTokens` to get `totalTokens`.
 
 The site and compiler use the Apache License 2.0. IBM Plex [Sans](brand/ibmplexsans-OFL.txt) and [Mono](brand/ibmplexmono-OFL.txt) use the SIL Open Font License.

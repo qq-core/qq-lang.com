@@ -67,6 +67,7 @@
 .measures .side-by-side .clip button{position:absolute;bottom:100%;right:0;margin:0;height:44px;width:44px}
 .measures .side-by-side pre{height:clamp(280px,58vh,540px);padding:14px;font-size:13px;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}
 .agent-trials table{table-layout:fixed}
+.agent-trials .effort{table-layout:auto;min-width:40ch}
 .agent-trials caption{text-align:left;padding-block:6px 10px;font-weight:550}
 .agent-trials th{white-space:normal;vertical-align:bottom;line-height:1.3}
 .agent-trials .effort th:first-child{width:26%}

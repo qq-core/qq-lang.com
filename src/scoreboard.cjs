@@ -4,7 +4,7 @@ const labels = {qq:'qq', rust:'Rust', go:'Go', blood:'Blood'}
 const setups = ['qq','qq_skill','rust','go','blood']
 const tasks = {'release-verifier':'Release verifier', 'http-queue':'HTTP job queue', 'csv-rules':'CSV rules checker'}
 const counts = ['sourceTokens','turns','discoveryTurns','toolCalls','commands','failedCommands','errors',
-  'wallSeconds','inputTokens','uncachedInputTokens','cacheReadTokens','outputTokens','binaryBytes']
+  'wallSeconds','inputTokens','uncachedInputTokens','cacheReadTokens','outputTokens','totalTokens','binaryBytes']
 const definitions = ['scope','setup','build','sourceTokens','agentTokens','errors','runtime','provenance']
 const fields = (obj, keys) => assert.deepEqual(Object.keys(obj).sort(), [...keys].sort())
 const validText = s => typeof s === 'string' && s.trim() && !/[\x00-\x1f]/.test(s)
@@ -32,9 +32,8 @@ function check(data) {
       for (const k of counts) assert(Number.isSafeInteger(a[k]) && a[k] >= 0, context+' '+k)
       assert(a.sourceTokens && a.turns && a.wallSeconds && a.binaryBytes && a.inputTokens && a.outputTokens, context)
       assert(a.discoveryTurns <= a.turns && a.failedCommands <= a.commands, context)
-      // Each turn contributes at most its cache reads to the cached part of the input.
-      const cached = a.inputTokens - a.uncachedInputTokens
-      assert(cached >= 0 && cached <= a.cacheReadTokens, context+' cached input')
+      assert.equal(a.uncachedInputTokens,a.inputTokens,context+' uncached input')
+      assert.equal(a.totalTokens,a.inputTokens+a.cacheReadTokens+a.outputTokens,context+' total agent tokens')
       const ms = a.runtimeMs
       assert(Array.isArray(ms) && ms.length === 3 && ms.every(n => Number.isFinite(n) && n >= 0.1 && Number.isSafeInteger(n*10)), context+' runtimeMs')
     }
@@ -66,7 +65,7 @@ function scoreboard(data,escape) {
   }
   const totals = comparisons[0].map(([name],i)=>[name,sum(comparisons.map(entries=>entries[i]))])
   const guideSetup = 'The language tables use the qq runs that started with ai.txt. The second qq setup used the standalone SKILL.md. Both setups could query compiler documentation. There was one session per task and setup.'
-  const tokenCounts = 'Source tokens count whole files with o200k_base, including comments and tests. The agent service reported input and output tokens. Input includes cached tokens. The counts alone do not establish price.'
+  const tokenCounts = 'Source tokens count whole files with o200k_base, including comments and tests. '+method.agentTokens
   const tools = `The trials used qq v${versions.qq} and Blood v${versions.blood} (${versions.bloodCommit}). The records omit the Rust and Go versions, the agent model and effort settings.`
   const buildTotals = 'Build totals across three tasks'
   const secondSetup = 'Second qq setup with SKILL.md'
@@ -80,8 +79,9 @@ function scoreboard(data,escape) {
   }
   function builds(entries, title, category='Language') {
     const rows = entries.map(([name,a])=>[name,a.sourceTokens,a.wallSeconds,a.failedCommands+' / '+a.commands,
-      a.turns,a.discoveryTurns,a.inputTokens,a.outputTokens])
-    const columns = [category,'Source tokens','Elapsed time (s)','Failed / total commands','Turns','Turns before coding','Input tokens','Output tokens']
+      a.turns,a.discoveryTurns,a.uncachedInputTokens,a.cacheReadTokens,a.outputTokens,a.totalTokens])
+    const columns = [category,'Source tokens','Elapsed time (s)','Failed / total commands','Turns','Turns before coding',
+      'Uncached input tokens','Cache read tokens','Output tokens','Total agent tokens']
     plainTable(title+' · Agent effort',columns,rows)
     // Keep all four columns together on narrow screens.
     const metrics = columns.slice(1).map((name,i)=>[name,...rows.map(row=>row[i+1])])
@@ -122,7 +122,7 @@ function scoreboard(data,escape) {
     ${builds([...skill,['Total',sum(skill)]],secondSetup,'Task')}
     ${timings(skill,secondSetup,'Task')}
   </details>`)
-  html.push(`<p>${tokenCounts.replace('o200k_base','<code>o200k_base</code>')}</p>`)
+  html.push(`<p>${escape(tokenCounts).replace('o200k_base','<code>o200k_base</code>')}</p>`)
   text.push(method.provenance,'')
   return {html:html.join('\n'),text:text.join('\n'),programCount:trials.reduce((n,t)=>n+t.arms.length,0)}
 }
