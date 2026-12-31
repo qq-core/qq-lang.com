@@ -14,31 +14,31 @@ async function settled(page) {
   })
 }
 
-function entry(page) {
-  return page.locator('[id="'+id+'"]')
+function entry(page,name = id) {
+  return page.locator('[id="'+name+'"]')
 }
 
 function sourceLink(page) {
   return entry(page).getByRole('link',{name:'source for '+id,exact:true})
 }
 
-async function entryInView(page) {
-  return entry(page).evaluate(row => {
+async function entryInView(page,name) {
+  return entry(page,name).evaluate(row => {
     const {top} = row.getBoundingClientRect()
     return row.closest('details').open && top >= 0 && top < innerHeight
   })
 }
 
-async function entryTop(page) {
-  return entry(page).evaluate(row => row.getBoundingClientRect().top)
+async function entryTop(page,name) {
+  return entry(page,name).evaluate(row => row.getBoundingClientRect().top)
 }
 
-async function scrollEntry(page,distance) {
+async function scrollEntry(page,distance,name) {
   const start = await page.evaluate(() => scrollY)
   await page.mouse.move(230,420)
   await page.mouse.wheel(0,distance)
   await page.waitForFunction(y => Math.abs(scrollY-y) <= 1,start+distance)
-  return entryTop(page)
+  return entryTop(page,name)
 }
 
 async function fieldInView(filter) {
@@ -295,6 +295,23 @@ module.exports = async (browser, origin) => {
     await settled(page)
     assert.equal(page.url(),hosted)
     assert(Math.abs(await entryTop(page)-before) <= 1,'Back lost the reading position')
+    // Back and Forward between symbols share one document.
+    const other = 'bytes.Reader.take'
+    await page.locator('#xml').evaluate(section => { section.open = true })
+    const next = origin+'/library/#'+other
+    await page.goto(next)
+    await settled(page)
+    assert(await entryInView(page,other),'Show the new symbol')
+    const second = await scrollEntry(page,110,other)
+    await page.goBack()
+    await settled(page)
+    assert.equal(page.url(),hosted)
+    assert(Math.abs(await entryTop(page)-before) <= 1,'Moving between symbols lost the reading position')
+    assert(await page.locator('#xml[open]').count(),'Back closed a module the reader opened')
+    await page.goForward()
+    await settled(page)
+    assert.equal(page.url(),next)
+    assert(Math.abs(await entryTop(page,other)-second) <= 1,'Forward lost the second position')
     await filteredFragment(page)
   } finally { await page.close() }
   console.log('SITE_LIBRARY_FRAGMENT_OK visible deep links preserve deliberate scroll and search')
