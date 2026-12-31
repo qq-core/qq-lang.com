@@ -122,9 +122,12 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       renderer: {
         code(token) {
           const {text, lang} = token
-          if (lang === 'qq') return '<pre><code>' + highlight(text) + '</code></pre>'
+          // On narrow screens, wrap between arguments or alternatives before splitting a name.
+          if (lang === 'qq') {
+            const code = highlight(text)
+            return '<pre><code>' + (slug === 'reference' ? code.replaceAll(',', ',<wbr>') : code) + '</code></pre>'
+          }
           if (slug !== 'reference' || lang !== 'text') return false
-          // Prefer a break between alternatives to one in the middle of a name.
           return Renderer.prototype.code.call(this, token).replace(/\b\|\b/g, '|<wbr>')
         },
         heading(token) {
