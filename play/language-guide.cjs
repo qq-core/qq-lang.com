@@ -3,7 +3,7 @@ const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const serve = require('./site_server.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,challenges} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,lineView,challenges} = require('../src/language-guide.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const file = name=>pathToFileURL(path.join(root,'out',name+'.html')).href
@@ -16,9 +16,7 @@ async function inspectLookup(page,route) {
   await page.goto(docs+'#lookup')
   const lookup = page.locator('details#lookup')
   const ownedLink = lookup.getByRole('link',{name:'Reader.read_line in the standard library',exact:true})
-  const borrowedLink = lookup.getByRole('link',{name:'Reader.read_line_view',exact:true})
   await ownedLink.waitFor()
-  assert.equal(await borrowedLink.count(),borrowed,'Docs should link to the borrowed line reader when the library lists it')
   const lines = lookup.getByRole('link',{name:'reading past a blank line',exact:true})
   assert.equal(await lines.count(),1,'Link the result type to the working loop')
   async function visit(link,id) {
@@ -29,11 +27,6 @@ async function inspectLookup(page,route) {
   await visit(ownedLink,ownedId)
   await page.goBack()
   await lines.waitFor()
-  if (borrowed) {
-    const steps = await lookup.locator('p code').allTextContents()
-    const file = steps.indexOf(moduleFiles.lines)
-    assert(file>=0 && file<steps.indexOf('r.read_line()'),'Name the starting file before asking readers to edit it')
-  }
   await lines.press('Enter')
   await page.waitForURL(route('guide')+'#read-lines')
   await page.locator('#read-lines:target').waitFor()
@@ -43,11 +36,20 @@ async function inspectLookup(page,route) {
   await page.waitForFunction(text=>window.copied===text,modules.lines+'\n')
   const calls = await page.locator('#read-lines ~ p code').filter({hasText:/^r\.read_line\(/}).allTextContents()
   assert.deepEqual(calls,['r.read_line()','r.read_line(1)','r.read_line()'],
-    'After the one-byte trial, restore the call the Docs exercise replaces')
+    'After the one-byte trial, restore the call before borrowing the line')
+  const exercise = page.locator('#read-lines ~ .folds > #borrow-a-line')
+  assert.equal(await exercise.count(),borrowed,'Offer the next edit with the loop when the library supports it')
+  if (borrowed) {
+    await exercise.locator('summary').press('Enter')
+    const edit = exercise.locator('p').filter({hasText:lineView.setup})
+    assert.deepEqual(await edit.locator('code').allTextContents(),[lineView.setup,'while true:','r.read_line()',lineView.read])
+    await visit(exercise.getByRole('link',{name:'Reader.read_line_view',exact:true}),borrowedId)
+    await page.goBack()
+    await exercise.locator('p').first().waitFor()
+  }
   await page.goBack()
   await ownedLink.waitFor()
-  if (borrowed) await visit(borrowedLink,borrowedId)
-  console.log(docs+' links to '+(borrowed ? borrowedId : ownedId)+' in this edition')
+  console.log(docs+' reaches '+ownedId+(borrowed ? ' and '+borrowedId+' via the guide' : ''))
 }
 
 async function inspectTaskSearch(page,route) {

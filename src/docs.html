@@ -47,7 +47,7 @@ qq test -t interp limit.qq</pre>
     <p>Look for <code>Reader.read_line</code> in <code>std/bufio.qq</code>. To see what the method returns, give <code>qq doc</code> the module and method name as one argument.</p>
     <pre><code class="command">qq doc <span>std/bufio.Reader.read_line</span></code></pre>
     <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <code>alloc</code>.</p>
-    <p>Open <a href="library.html#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a> to check the default line limit. Then try <a href="guide.html#read-lines">reading past a blank line</a>.</p><!--borrowedLine-->
+    <p>Open <a href="library.html#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a> to check the default line limit. Then try <a href="guide.html#read-lines">reading past a blank line</a>.</p>
     <table><caption>Look beyond one result</caption>
       <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
       <tbody>

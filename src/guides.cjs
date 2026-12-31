@@ -3,7 +3,7 @@ const {spawnSync} = require('node:child_process')
 const highlight = require('./highlight.js')
 const {download} = require('./icons.cjs')
 const {ownershipGuide} = require('./ownership-guide.cjs')
-const {listingCode,listings,moduleFiles,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
+const {listingCode,listings,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
 const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
 function sample(sections,id,language) {
@@ -160,16 +160,6 @@ const compressed = `main() uses alloc io:
  puts(out)`
 
 const profileDocs = 'bench/qq_profile/README.md'
-const lineView = {setup:'scratch=str.buf_new()',read:'r.read_line_view(&scratch)'}
-
-function borrowedLineGuide(library) {
-  if (!library.hasSymbol('bufio','Reader.read_line_view')) return ''
-  return `
-    <p>Save the example as <code>${moduleFiles.lines}</code> and run it. You only need each line long enough to count its bytes, so you can borrow it.</p>
-    <p>To try <a href="library.html#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a>, add <code>${lineView.setup}</code> just above <code>while true:</code>. Replace <code>r.read_line()</code> with <code>${lineView.read}</code>. Pass the buffer every time. The reader uses it for lines that span reads or lack a final newline, like <code>bc</code>.</p>
-    <p>Run <code>qq run -t interp ${moduleFiles.lines}</code> again. You’ll still see <code>1</code>, <code>0</code> and <code>2</code>.</p>
-    <p>Finish using the <a href="guide.html#views-and-borrowing">borrowed <code>str</code></a> before you change the reader or <code>scratch</code>. To keep a line past the next read, use <code>Reader.read_line</code>.</p>`
-}
 
 function profileAvailable(has,root,qq) {
   return ['selfhost/src/cli_profile.qq',profileDocs].every(has) &&
@@ -190,13 +180,13 @@ cat "$out/cpu.folded"`)}
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 
-function guide({notice},{html,coverage}) {
+function guide({notice},{html,coverage,hasLineView}) {
  const render = listings(html)
  const aliases = oldTitles('qq',21,'-cheatsheet')
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}${syntaxGuide(render,coverage)}
 ${ownershipGuide(render)}
-${toolsGuide(render,coverage)}`
+${toolsGuide(render,coverage,hasLineView)}`
 }
 
 function article([first,...sections],{label,aliases},...intro) {
@@ -242,4 +232,4 @@ function stability({sections},{html}) {
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,agentFiles,shortMessage,editor,guide,compressed,lineView,borrowedLineGuide,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {agents,agentFiles,shortMessage,editor,guide,compressed,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

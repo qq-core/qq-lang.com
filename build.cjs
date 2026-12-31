@@ -15,7 +15,7 @@ const {docs} = require('./src/markdown.cjs')
 const {coverageCommand,packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
-const {agentFiles,compressed,borrowedLineGuide,profileAvailable,profileGuide} = require('./src/guides.cjs')
+const {agentFiles,compressed,profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
 // Check the source, including this file, and the two finished trees. Some text
@@ -455,14 +455,14 @@ async function main() {
       library:highlight(packageExample.library),app:highlight(packageExample.app),workspace:html(packageExample.workspace),
       configHeader:html(packageExample.header),bridge:html(packageExample.bridge),caller:highlight(packageExample.caller),linkTable:html(packageExample.link),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',
-      agentFiles,compressed:highlight(compressed),borrowedLine:slug === 'docs' ? borrowedLineGuide(libraryPage) : ''
+      agentFiles,compressed:highlight(compressed)
     })
     const title = body.match(/<h1>([^<]+)<\/h1>/)[1]
     pages.push({slug,title,body})
   }
   pages.push(libraryPage)
   require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
-    agent:copyPrompt,prompt,programs,editors,profile,coverage})
+    agent:copyPrompt,prompt,programs,editors,profile,coverage,hasLineView:libraryPage.hasSymbol('bufio','Reader.read_line_view')})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

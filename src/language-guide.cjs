@@ -115,6 +115,7 @@ include_dirs = ["include"]`
 }
 
 const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'distance.qq',lines:'lines.qq'}
+const lineView = {setup:'scratch=str.buf_new()',read:'r.read_line_view(&scratch)'}
 const modules = {
   timing: `struct Sample: key str,ms uint
 
@@ -276,7 +277,17 @@ function coverageExercise({interp,args}) {
 </details></div>`
 }
 
-function toolsGuide({listing,exercise},coverage) {
+function borrowLine() {
+  return `
+<div class="folds"><details id="borrow-a-line"><summary>Can you borrow each line?</summary>
+<p>In <a href="#read-lines"><code>${moduleFiles.lines}</code></a>, you only need a line long enough to count its bytes. Try <a href="library.html#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a>. It gives you a <a href="#views-and-borrowing">borrowed <code>str</code></a>.</p>
+<p>Put <code>${lineView.setup}</code> on the line above <code>while true:</code>, with the same indentation. Replace <code>r.read_line()</code> with <code>${lineView.read}</code>.</p>
+<p>Run <code>qq run -t interp ${moduleFiles.lines}</code> again. You still see <code>1</code>, <code>0</code> and <code>2</code>. The reader uses <code>scratch</code> when a line spans reads or has no final newline, like <code>bc</code>.</p>
+<p>Finish using the view before you change the reader or <code>scratch</code>. To keep a line past the next read, use <code>read_line</code>.</p>
+</details></div>`
+}
+
+function toolsGuide({listing,exercise},coverage,hasLineView) {
   return `<h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
 <p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <code>${moduleFiles.timing}</code>.</p>
@@ -307,7 +318,7 @@ ${table('Choose a reader','Task','Function',[
 ${listing(modules.lines,'Count the bytes in each line')}
 <p>Run <code>qq run -t interp ${moduleFiles.lines}</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library.html#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
-<p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>
+<p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>${hasLineView ? borrowLine() : ''}
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the ${parserAndTests} together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[
@@ -323,4 +334,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,packageExample,challenges,invalidTime,coverageCommand,syntaxGuide,toolsGuide}
+module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineView,packageExample,challenges,invalidTime,coverageCommand,syntaxGuide,toolsGuide}
