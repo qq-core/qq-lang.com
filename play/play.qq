@@ -22,6 +22,8 @@ _compile(files const []str) int:
  game=files.len>1
  src=files[0]
  ctx=ast.ctx_new()
+ ctx.quiet=play_std_sources.BYTE_COLUMNS
+ defer _report_bytes(&ctx)
  path=if game: "game.qq" else: "main.qq"
  ctx.files.push(ast.File{=path =src})
  toks=lex.lex_vec(&ctx,0,src)
@@ -29,8 +31,9 @@ _compile(files const []str) int:
  scratch=prs.scratch_new()
  _=prs.parse_module_with(&ctx,if game: "game" else: "main",0,&toks,&scratch)
  if ctx.errs!=0: return 1
- for d in ctx.decls:
-  if !game&&d.kind==ast.DK_EXTERN {io.eprintln("External functions are unavailable in the playground.");return 1}
+ if !game&&_has_extern(&ctx):
+  io.eprintln("External functions are unavailable in the playground.")
+  return 1
  if !play_std.load(&ctx,files,scratch.prelude): return 1
  sm=chk.check(&ctx)
  if ctx.errs!=0: return 1
@@ -46,3 +49,18 @@ _compile(files const []str) int:
  if !output.ok {io.eprintln(output.err);return 1}
  trust { _module(output.data.ptr,output.data.len as word,unsigned) }
  0
+
+_has_extern(ctx const *ast.Ctx) bool:
+ for d in ctx.decls: if d.kind==ast.DK_EXTERN: return true
+ false
+
+// Older editors use the stored UTF-8 offsets to select the source range.
+_report_bytes(ctx *ast.Ctx) uses alloc mem io:
+ if !play_std_sources.BYTE_COLUMNS: return
+ for i..ctx.diags.len:
+  locs=diag_columns.error_sites(&ctx.diags[i])
+  timeline=diag_timeline.source_sites(&ctx.diags[i])
+  sites diag_columns.DisplayLoc[4]
+  for j..locs.len: sites[j]=diag_columns.display_location(ctx,locs[j],false)
+  diag_columns.print_error_at(ctx,i,&sites,&timeline,ctx.files[0].path)
+ for i..ctx.warnings.len: diag_columns.print_warning(ctx,i,false)

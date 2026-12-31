@@ -24,7 +24,7 @@ export function buildReader(view, qq, stage) {
   return compile(view, qq, stage, 'view')
 }
 
-export function build(repo, qq, header, arrow, profile) {
+export function build(repo, qq, header, arrow, profile, releaseBuild) {
   // All compiler inputs, including the generated SDK module, stay in a temporary tree.
   const stage = mkdtempSync(join(tmpdir(), 'qq-play-'))
   try {
@@ -43,7 +43,10 @@ export function build(repo, qq, header, arrow, profile) {
       return '  "' + name + '": ' + JSON.stringify(source)
     })
     const local = gameFiles.slice(1).map((file,i) => '  "' + file.slice(0,-3) + '": ' + (i+1))
-    writeFileSync(join(src, 'play_std_sources.qq'), `local(name str) uint:
+    function playground(byteColumns) {
+      writeFileSync(join(src, 'play_std_sources.qq'), `BYTE_COLUMNS = ${byteColumns}
+
+local(name str) uint:
  match name:
 ${local.join('\n')}
   _: 0
@@ -56,6 +59,8 @@ source(name str,files const []str) str:
 ${rows.join('\n')}
   _: ""
 `)
+      return compile(stage, qq, stage, 'play')
+    }
 
     const demoScript = readFileSync(here('../src/demos.js'), 'utf8')
     function demo(file, source, title, link, release = false) {
@@ -75,7 +80,8 @@ ${rows.join('\n')}
       if (runtime.includes('./app.wasm')) throw Error('Cannot inline every generated WebAssembly URL.')
       return page
     }
-    const compiler = compile(stage,qq,stage,'play')
+    const compiler = playground(false)
+    const byteCompiler = releaseBuild && playground(true)
     const sourceWithFormat = 'main() uses alloc mem io:\n puts(f"Hello, {arg(1)}!")\n'
     const format = run({compiler,source:sourceWithFormat,arg:'Cocoa'})
     assert(format.ok,format.stderr)
@@ -96,7 +102,7 @@ ${rows.join('\n')}
     const orbit = demo('orbit', 'examples/particle_field.qq', 'Orbit lab', 'examples.html#move-96-bodies-under-gravity', true)
     const ui = demo('ui', 'examples/web_ui.qq', 'Reflected UI', 'examples.html#edit-controls-generated-from-types', true)
     const wave = demo('wave', 'examples/web_wave.qq', 'A4 waveform', 'examples.html#plot-a-sound-wave', true)
-    return {compiler, flame, orbit, ui, wave}
+    return {compiler, byteCompiler, flame, orbit, ui, wave}
   } finally {
     rmSync(stage, {recursive: true, force: true})
   }

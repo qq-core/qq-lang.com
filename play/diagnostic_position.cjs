@@ -8,16 +8,23 @@ module.exports = async function diagnosticPosition(browser,origin,hosted) {
     const page = await browser.newPage()
     try {
       await page.goto(routes[0])
-      // A tab opened before the switch to character columns still requests both old URLs.
+      // A tab opened before a release can still request both old URLs.
       const prefix = ' puts("café 🍐"); '
+      const assets = []
+      page.on('request',request=>{
+        const url = new URL(request.url())
+        if (/\/(?:compiler[^/]*\.wasm|(?:run-)?worker\.js)$/.test(url.pathname)) assets.push(url.pathname)
+      })
       const result = await page.evaluate(line => {
         browserFiles['compiler.wasm'] = 'compiler.wasm?v=48718769f813'
         browserFiles['worker.js'] = 'worker.js?v=44e5ef781632'
         return runProgram('main() uses io:\n'+line+'missing_name()\n')
       },prefix)
+      assert.deepEqual(assets.sort(),['/compiler.wasm','/worker.js'])
       assert(result.byteColumns)
-      assert(result.stderr.startsWith('main.qq:2:'+(Buffer.byteLength(prefix)+1)+': error[E108]'),result.stderr)
-      console.log('SITE_OPEN_TAB_OK the previous worker and compiler report byte columns')
+      const column = Buffer.byteLength(prefix)+1
+      assert(result.stderr.startsWith('main.qq:2:'+column+': error[E108]'),result.stderr)
+      console.log('SITE_OPEN_TAB_OK the earlier URLs report the right column after a multibyte character')
     } finally { await page.close() }
   }
   for (const url of routes) {

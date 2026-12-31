@@ -1,8 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
-const {hash} = require('node:crypto')
-const {spawnSync} = require('node:child_process')
 const {run} = require('../play/worker.mjs')
 
 function diagnosticsUseBytes(compiler) {
@@ -14,42 +12,32 @@ function diagnosticsUseBytes(compiler) {
   return col === bytes
 }
 
-// An open tab may still need its first download. Keep each compiler at the
-// URL for its column format. The current worker is always run-worker.js.
-// Each entry gives the byte count, local Git blob and the SHA-256 of the published bytes.
-const published = {
-  'compiler.wasm': [1792791,'c2bd1b1c5d6a3bc3790866e1ba6b6602aca6917b','48718769f813bf19701b2a06643209478befdc6d7df68f28262f4d898056a7e1'],
-  'compiler-characters.wasm': [1973184,'61d04473fb428eaa08b1d5360647eebc2cb12c00','62958a988fe5512a6111af3467db564b12878048d15e52b28a59a022fddb26c1'],
-  'worker.js': [8309,'6bd2c7e4c201f8335e8934bafae5f1f5e6e5ce9e','44e5ef7816320cf2ae71ab48353161d413fa38cfa8c5ebb204f33206e38e2056']
+function markColumns(compiler, name) {
+  // An empty Wasm custom section names the diagnostic format of this binary.
+  const bytes = Buffer.from(name)
+  return Buffer.concat([compiler,Buffer.of(0,bytes.length+1,bytes.length),bytes])
 }
 
-function priorFile(previous,name,size,blob,digest) {
-  const file = path.join(previous,name)
-  const existing = fs.lstatSync(file,{throwIfNoEntry:false})
-  if (existing?.isFile() && existing.size === size) {
-    const data = fs.readFileSync(file)
-    if (hash('sha256',data) === digest) return data
-  }
-  const result = spawnSync('git',['cat-file','blob',blob],{
-    cwd:__dirname, maxBuffer:size,
-    env:{...process.env,GIT_NO_LAZY_FETCH:'1',GIT_ALLOW_PROTOCOL:''}
-  })
-  if (result.status === 0 && hash('sha256',result.stdout) === digest) return result.stdout
-  throw new Error('Missing verified '+name+' for open playground tabs. See Build in README.md.')
-}
-
-function retainPlaygroundFiles(site,previous) {
-  for (const [name,[size,blob,digest]] of Object.entries(published)) {
-    const file = path.join(site,name)
-    if (fs.existsSync(file)) {
-      // The old worker and byte-column compiler share one fixed interface.
-      if (name !== 'compiler-characters.wasm') {
-        assert.equal(hash('sha256',fs.readFileSync(file)),digest,'Use a new URL for the replacement '+name)
-      }
-      continue
+// A tab can have just the compiler cached. Its sixth import used to select
+// the checking mode. Supply the default only for that exact import list.
+async function previousTab({data}) {
+  const imports = WebAssembly.Module.imports(data.compiler).map(({module,name,kind}) => [module,name,kind])
+  if (imports.length === 7 && self.crypto.subtle) {
+    const bytes = new TextEncoder().encode(JSON.stringify(imports))
+    const hash = await crypto.subtle.digest('SHA-256',bytes)
+    const hex = Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+    if (hex === '89009b9973ab0a1b498e88963121275e8c8c69ea18e5474c9b3e28dfb458ffe5') {
+      return reply(data,imports[5][1])
     }
-    fs.writeFileSync(file,priorFile(previous,name,size,blob,digest),{flag:'wx'})
   }
+  reply(data)
 }
 
-module.exports = {diagnosticsUseBytes,retainPlaygroundFiles}
+function previousFiles(site, compiler, worker) {
+  assert(diagnosticsUseBytes(compiler),'Older tabs need UTF-8 byte columns')
+  const bytes = markColumns(compiler,'qq.byte-columns')
+  fs.writeFileSync(path.join(site,'compiler.wasm'),bytes)
+  fs.writeFileSync(path.join(site,'worker.js'),worker+'\nself.onmessage = '+previousTab+'\n')
+}
+
+module.exports = {diagnosticsUseBytes,markColumns,previousFiles}

@@ -10,52 +10,14 @@ const icons = require('./src/icons.cjs')
 const {build, buildReader, gameFiles} = require('./play/build.mjs')
 const {playerHTML, renderer} = require('./dead-shift/renderer.mjs')
 const {run} = require('./play/worker.mjs')
-const {diagnosticsUseBytes,retainPlaygroundFiles} = require('./src/playground-assets.cjs')
+const {diagnosticsUseBytes,markColumns,previousFiles} = require('./src/playground-assets.cjs')
+const checkTree = require('./src/public-copy.cjs')
 const {docs} = require('./src/markdown.cjs')
 const {coverageCommand,packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
 const {agentFiles,compressed,profileAvailable,profileGuide} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
-
-// Check the source, including this file, and the two finished trees. Some text
-// comes from the compiler checkout and some files bypass save().
-const internal = /(?<![a-z0-9])(?:(?:local)?[g]emini\w*|[a]stra\w*|[s](?:cfg\d*|tage3)|[m]odern|[m]ir|[b]randex|[o]penlux|[r]oast[-_]\d+|@[v]iew(?![-_])|[d]x[-_ ](?:lab|trials?)|[t]\d{2,}|[m]3[ab]|[f][-_]\d{3,}|[i]ssue[-_ ]*#?\d+|[f]inding[-_ ]*#?\d+|[t]rial[-_ ]*#?\d+|[a]gent[-_ ]*#?\d+|(?:[p]ass|[t]rain)\s*#\w*|board(?:_(?:sub|ops))?[.]md|roadmap[_-]master|qq[_-]collab|fleet[_-]caps|status[_-]for[_-]aleksis)(?![a-z0-9])/i
-const splitRow = /\bqq(?:\s*\(\s*|\s+)(?:direct\b|native\b|c11(?:\s*\+\s*clang)?\b)|\bqq['’]s?\s+(?:direct|native|c11)\b|\bqq[-_](?:direct|native|targets)\b|\bdirectMs\b|--target\s+both\b|\b(?:direct|native)\s+(?:and|vs\.?|versus)\s+(?:native|c11|clang)\b|\bboth\s+qq\s+(?:builds?|backends?)\b/i
-const ignored = new Set(['.git','.proof','node_modules','out','preview','public','logs','proof','tmp','__pycache__','.DS_Store'])
-function checkCopy(file, text) {
-  // Short codes can occur by chance in embedded programs and compressed terrain.
-  const copy = text.replace(/(?:;base64,|decodeBytes\(['"]|bytes:['"])[A-Za-z0-9+/]{128,}={0,2}/g,' ')
-    .replace(/\\u([a-f\d]{4})|(?:\\x|%)([a-f\d]{2})|&#x([a-f\d]+);|&#(\d+);/gi,
-      (_,u,h,x,d)=>String.fromCodePoint(d ? Number(d) : parseInt(u || h || x,16)))
-    .replace(/&(?:nbsp|tab|newline);/gi,' ').replace(/&num;/gi,'#').replace(/&hyphen;|[‐‑–]/g,'-')
-    .replace(/&(?:lowbar|underbar);/gi,'_').replace(/&period;/gi,'.')
-    .replace(/[\u200B-\u200D\uFEFF]/g,'').normalize('NFKC')
-  const plain = copy.replace(/<\/?(?:em|strong|b|i|code|span)\b[^>]*>/gi,'')
-  for (const [pattern,reason] of [[internal,'Internal identifier'],[splitRow,'Unexpected benchmark label']]) {
-    const match = pattern.exec(copy) || pattern.exec(plain)
-    if (match) throw Error(reason+' in '+file+':'+match.input.slice(0,match.index).split('\n').length)
-  }
-}
-function checkTree(dir, source = false) {
-  for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
-    const name = entry.name
-    if (source && (dir === __dirname && ignored.has(name) || name === '.DS_Store' || name.startsWith('.env'))) continue
-    const file = path.join(dir,name)
-    const relative = path.relative(__dirname,file)
-    checkCopy(relative,name)
-    if (entry.isDirectory()) checkTree(file,source)
-    else {
-      assert(entry.isFile(), 'Expected a regular file at '+relative)
-      if (/\.(?:jpe?g|png|woff2?|wasm|gz)$/i.test(name)) continue
-      // Read names and text without extracting the downloadable source archive.
-      const bytes = /\.zip$/i.test(name) ? execFileSync(qq,['run','-t','interp',path.join(__dirname,'src/archive.qq'),'--',file],{
-        env:{...process.env,QQ_STD:path.join(root,'std')},maxBuffer:5*1024*1024
-      }) : fs.readFileSync(file)
-      checkCopy(relative,new TextDecoder('utf-8',{fatal:true}).decode(bytes))
-    }
-  }
-}
 
 const args = process.argv.slice(2)
 const releaseBuild = args[0] === '--release'
@@ -167,7 +129,7 @@ const version = 'v'+number
 const revision = releaseBuild ? requireReleaseCheckout(root,version)
   : fs.existsSync(path.join(root,'.git'))
     ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
-checkTree(__dirname,true)
+checkTree(__dirname,root,qq)
 const {tagAvailable,has:hasReleaseFile} = releaseFiles(root,version)
 if (!tagAvailable) {
   console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)
@@ -260,20 +222,18 @@ function checkReader(project) {
   }
 }
 
-function runtime(compiler, reader, byteColumns) {
+function runtime(compiler, reader, byteColumns, byteCompiler) {
   const columnSection = 'qq.character-columns'
-  if (!byteColumns) {
-    // An empty Wasm custom section names the diagnostic format of this binary.
-    const name = Buffer.from(columnSection)
-    compiler = Buffer.concat([compiler,Buffer.of(0,name.length+1,name.length),name])
-  }
+  if (!byteColumns) compiler = markColumns(compiler,columnSection)
   const worker = read('play/worker.mjs').replaceAll('export function ', 'function ')
   save('prompt.js', `const agentPrompt = ${JSON.stringify(prompt)}\n`+read('src/prompt.js'))
-  // Older pages can still ask for the byte-column compiler at its original URL.
   const compilerFile = byteColumns ? 'compiler.wasm' : 'compiler-characters.wasm'
   save(compilerFile, compiler)
-  // Keep the worker URL used by older tabs paired with their compiler.
   save('run-worker.js', worker)
+  if (releaseBuild) {
+    assert(!byteColumns,'The current compiler must report character columns')
+    previousFiles(site,byteCompiler,worker)
+  }
   // Offline previews cannot fetch file URLs. Load the fallback only on first use.
   save('local-compiler.js', `window.localCompiler={bytes:"${compiler.toString('base64')}",worker:${JSON.stringify(worker)}}\n`)
   const readerSource = read('editors/vscode/reading/reader.js',view)
@@ -356,7 +316,7 @@ async function main() {
   save('OFL.txt',read('brand/ibmplexmono-OFL.txt'))
   save('LICENSE.txt',read('LICENSE'))
 
-  const {compiler, flame, orbit, ui, wave} = build(root, qq, header, icons.arrow, profile)
+  const {compiler, byteCompiler, flame, orbit, ui, wave} = build(root, qq, header, icons.arrow, profile, releaseBuild)
   save('flame.html',flame)
   save('orbit.html',orbit)
   save('ui.html',ui)
@@ -364,7 +324,7 @@ async function main() {
   await deadShift()
   showcase.render({page,save,qq,root,html,stage,revision})
   const mod = await WebAssembly.compile(compiler)
-  runtime(compiler,reader,diagnosticsUseBytes(mod))
+  runtime(compiler,reader,diagnosticsUseBytes(mod),byteCompiler)
   const programs = {}, buttons = []
   for (const [name, [title,label,input,expected]] of Object.entries(examples)) {
     const source = read('src/'+name+'.qq').trimEnd()
@@ -468,12 +428,10 @@ async function main() {
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')
   fs.writeFileSync(path.join(site,'CNAME'),new URL(origin).hostname+'\n')
   fs.writeFileSync(path.join(site,'.nojekyll'),'')
-  checkTree(site)
-  checkTree(out)
   const links = checkGitHubLinks(site,root,revision,version) + checkGitHubLinks(out,root,revision,version)
   assert(links > 0, 'No qq GitHub links checked')
-  // Validate new content above. Only unchanged published files can carry the older worker interface.
-  if (releaseBuild) retainPlaygroundFiles(site,path.join(__dirname,'public'))
+  checkTree(site,root,qq)
+  checkTree(out,root,qq)
   replaceOutputs(outputs)
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
   console.log('Open out/index.html or serve '+path.basename(site)+'/ over HTTP.')
