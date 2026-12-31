@@ -87,7 +87,7 @@ function render(pages, options) {
     body = body.replace(/<pre(?: tabindex="0")?>([\s\S]*?)<\/pre>/g, (_,code) =>
       `<div class="clip"><pre tabindex="0">${formatListing(code)}</pre><button aria-label="Copy code" title="Copy code" hidden>${copy}</button></div>`)
     // The checkout can be ahead of the downloadable SDK.
-    if (revision !== version && (file || slug === 'library')) {
+    if (revision !== version && revision !== options.releaseRevision && (file || slug === 'library')) {
       const source = ref => file ? `${repo}/blob/${ref}/${file}` : `${repo}/tree/${ref}/std`
       const note = `<p class="edition">Source · <a href="${source(revision)}">qq ${revision.slice(0,7)}</a> · <a href="${source(version)}">${version} release</a></p>`
       if (slug === 'reference' || slug === 'stability') body = body.replace('</h1>', '</h1>'+note)

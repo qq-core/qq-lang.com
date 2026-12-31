@@ -130,7 +130,7 @@ const revision = releaseBuild ? requireReleaseCheckout(root,version)
   : fs.existsSync(path.join(root,'.git'))
     ? execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim() : version
 checkTree(__dirname,root,qq)
-const {tagAvailable,has:hasReleaseFile} = releaseFiles(root,version)
+const {tagAvailable,releaseRevision,has:hasReleaseFile} = releaseFiles(root,version)
 if (!tagAvailable) {
   console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)
 }
@@ -421,7 +421,7 @@ async function main() {
     pages.push({slug,title,body})
   }
   pages.push(libraryPage)
-  require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
+  require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,releaseRevision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
     agent:copyPrompt,prompt,programs,editors,profile,coverage,hasLineView:libraryPage.hasSymbol('bufio','Reader.read_line_view')})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')

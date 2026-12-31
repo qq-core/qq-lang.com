@@ -88,9 +88,11 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
   const previewNotice = preview
     ? "This preview documents the source used for this build. The published SDK may have different commands."
     : ""
-  const url = (file, hash = "") => {
+  const url = (file, hash = "", download = false) => {
+    if (file === "." || file === "./") return sources.tree + hash
     const folder = fs.statSync(path.join(repo, file)).isDirectory()
-    return (folder ? sources.tree : sources.blob) + "/" + file + hash
+    const base = folder ? sources.tree : download && !hash ? sources.raw : sources.blob
+    return base + "/" + file + hash
   }
   // A downloaded guide has no checkout to resolve its relative links.
   const skill = "skills/qq/SKILL.md"
@@ -101,8 +103,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
         let link
         if (target.endsWith(".txt") || target === skill) link = origin + target
         else if (target === "LICENSE") link = origin + "LICENSE.txt"
-        else if (!hash && !target.endsWith("/")) link = sources.raw + "/" + target
-        else link = url(target, hash)
+        else link = url(target, hash, true)
         return prefix + link + ")"
       })
     save(file, raw)

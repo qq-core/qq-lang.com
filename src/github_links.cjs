@@ -31,7 +31,7 @@ function gitSnapshot(options, ref) {
   const revision = gitRevision(options, ref)
   if (revision === null) return null
   const tree = execFileSync('git',['ls-tree','-r','-t','-z',revision],options)
-  const entries = new Map()
+  const entries = new Map([['','tree']])
   for (const entry of tree.split('\0')) {
     if (!entry) continue
     const tab = entry.indexOf('\t')
@@ -51,7 +51,7 @@ function sourcePaths(root, revision, release, allowUnresolved = true) {
     const parts = segments.map(decodeURIComponent)
     if (parts.some(part => part === '.' || part === '..' || /[\/\\\0]/.test(part))) return false
     const file = parts.join('/')
-    if (!file) return type === 'tree'
+    if (!file && type !== 'tree') return false
     if (!checkout) {
       const archiveTag = revision === release && ref === 'refs/tags/'+release
       if (ref !== revision && !archiveTag) return allowUnresolved
@@ -75,7 +75,7 @@ function releaseFiles(root, release) {
   const revision = fs.existsSync(path.join(root,'.git')) && gitRevision(options,'refs/tags/'+release)
   const entries = revision ? gitSnapshot(options,revision) : null
   const has = file => entries?.get(file) === 'blob'
-  return {tagAvailable:entries !== null,has}
+  return {tagAvailable:entries !== null,releaseRevision:revision,has}
 }
 
 function requireReleaseCheckout(root, release) {
@@ -93,7 +93,12 @@ function checkGitHubLinks(dir, root, revision, release) {
   for (const file of files(dir)) {
     const text = fs.readFileSync(file,'utf8')
     for (const match of text.matchAll(/https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/qq-core\/qq(?![\w.-])(?:\/[^\s"'<>)]*)?/g)) {
-      found.set(match[0].replace(/[.,]$/,''),file)
+      // URL parsing removes dot segments, even when the dots are encoded.
+      const link = match[0].replace(/[.,]$/,'')
+      if ([match[0],link].some(url=>/[\\/](?:\.|%2e){1,2}(?:[\\/]|$)/i.test(url.split(/[?#]/,1)[0]))) {
+        throw new Error(`Broken qq GitHub URL in ${file}: ${link}`)
+      }
+      found.set(link,file)
     }
   }
   const hasPath = sourcePaths(root,revision,release)

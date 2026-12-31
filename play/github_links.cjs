@@ -31,16 +31,18 @@ test('file and directory links resolve in the pinned revision',t => {
   fs.writeFileSync(path.join(source,'std','new.qq'),'')
   const blob = repo+'blob/'+revision+'/', tree = repo+'tree/'+revision+'/'
   assert.equal(check(revision,blob+'std/some%20file.qq#L1',tree+'std/',repo+'blob/v0.8.19/std/missing-locally.qq'),3)
-  assert.equal(check(revision,raw+revision+'/std/some%20file.qq'),1)
+  assert.equal(check(revision,raw+revision+'/std/some%20file.qq',tree),2)
   assert.throws(() => check(revision,raw+revision+'/std/new.qq'),/Broken qq GitHub URL/)
   assert.throws(() => check(revision,blob+'std/new.qq'),/Broken qq GitHub URL/)
   const encoded = '%'+revision.charCodeAt(0).toString(16)+revision.slice(1)
   assert.throws(() => check(revision,repo+'blob/'+encoded+'/std/new.qq'),/Broken qq GitHub URL/)
   assert.throws(() => check(revision,tree+'std/some%20file.qq'),/Broken qq GitHub URL/)
   const older = repo+'blob/'+revision.slice(0,-1)+(revision.endsWith('a') ? 'b' : 'a')+'/std/some%20file.qq'
+  const missing = repo+'tree/missing-revision'
+  assert.throws(() => check(revision,missing),/Broken qq GitHub URL/)
   assert.throws(() => check(revision,older),/Broken qq GitHub URL/)
   fs.writeFileSync(path.join(source,'.git','shallow'),revision+'\n')
-  assert.equal(check(revision,older),1)
+  assert.equal(check(revision,older,missing),2)
   assert.throws(() => check(revision,blob+'std/new.qq'),/Broken qq GitHub URL/)
 })
 
@@ -49,6 +51,16 @@ test('a source archive checks the release it contains',t => {
   const revision = 'v0.8.19', blob = repo+'blob/'+revision+'/'
   assert.equal(check(revision,blob+'std/some%20file.qq'),1)
   assert.throws(() => check(revision,blob+'std/missing.qq'),/Broken qq GitHub URL/)
+})
+
+test('GitHub links reject dot segments before URL parsing',t => {
+  const {check} = fixture(t)
+  const tag = 'v0.8.19', tree = repo+'tree/'+tag, file = 'std/some%20file.qq'
+  const blob = repo+'blob/'+tag+'/'
+  assert.equal(check(tag,tree,blob+file+'?path=./std/#L1',raw+tag+'/'+file),3)
+  for (const link of [tree+'/./',tree+'/.',tree+'/std/..',tree+'/std/%2e%2e,',blob+'%2E/'+file,raw+tag+'/src/.%2e/'+file]) {
+    assert.throws(()=>check(tag,link),/Broken qq GitHub URL/)
+  }
 })
 
 function docSource(t) {
@@ -65,6 +77,25 @@ function docSource(t) {
   }
   return {source,guides,frontmatter,body}
 }
+
+test('repository roots link to the pinned tree in HTML and downloaded guides',t => {
+  const {source} = docSource(t)
+  const {docs} = require('../src/markdown.cjs')
+  const refs = {tree:repo+'tree/main',blob:repo+'blob/main',raw:raw+'main'}
+  const links = '\n[Root](../../) [Readme](../..#readme) [Code](../../std/test.qq)\n'
+  fs.writeFileSync(path.join(source,'std/test.qq'),'')
+  const skill = 'skills/qq/SKILL.md'
+  for (const file of ['editors/vscode/README.md',skill]) fs.appendFileSync(path.join(source,file),links)
+  const saved = new Map()
+  const pages = docs(source,refs,'https://qq-lang.com/',(file,text)=>saved.set(file,text),false)
+  const editor = pages.find(page=>page.slug==='editor').body
+  for (const url of [refs.tree,refs.tree+'#readme']) {
+    assert(editor.includes(`href="${url}"`))
+    assert(saved.get(skill).includes(`(${url})`))
+  }
+  assert(editor.includes(`href="${refs.blob}/std/test.qq"`))
+  assert(saved.get(skill).includes(`(${refs.raw}/std/test.qq)`))
+})
 
 test('links to source titles use the permanent article IDs',t => {
   const {source} = docSource(t)
@@ -113,7 +144,16 @@ test('the release build requires the tag and a clean checkout',t => {
   const {source} = fixture(t)
   const release = 'v0.8.21', file = path.join(source,'std','some file.qq')
   const requireTag = () => requireReleaseCheckout(source,release)
+  function library(revision) {
+    const {render} = require('../src/docs.cjs')
+    const {releaseRevision} = releaseFiles(source,release)
+    let page
+    render([{slug:'library',body:''}],{revision,releaseRevision,version:release,repo:repo.slice(0,-1),
+      html:String,headerWithCurrent:()=>'',save:(name,html)=>{if (name==='library.html') page=html}})
+    return page
+  }
   assert.throws(requireTag,/needs a Git checkout/)
+  assert(!library(release).includes('class="edition"'))
 
   const git = (...args) => execFileSync('git',args,{cwd:source,encoding:'utf8'}).trim()
   git('init','-q')
@@ -123,15 +163,20 @@ test('the release build requires the tag and a clean checkout',t => {
   git('update-ref','HEAD',revision)
   git('update-ref','refs/heads/'+release,revision)
   assert.throws(requireTag,/needs a Git checkout/)
+  assert(library(revision).includes('class="edition"'))
   git('update-ref','refs/tags/'+release,revision)
   assert.equal(requireTag(),revision)
+  assert(!library(revision).includes('class="edition"'))
 
   fs.writeFileSync(file,'changed')
   assert.throws(requireTag,/clean checkout/)
   git('add','std')
   assert.throws(requireTag,/clean checkout/)
-  git('update-ref','HEAD',snapshot())
+  const next = snapshot()
+  git('update-ref','HEAD',next)
   assert.throws(requireTag,/Check out v0\.8\.21/)
+  const page = library(next)
+  for (const ref of [next,release]) assert(page.includes(`href="${repo}tree/${ref}/std"`))
   git('checkout','-q','--detach',revision)
   fs.writeFileSync(path.join(source,'std','new.qq'),'')
   assert.throws(requireTag,/clean checkout/)
