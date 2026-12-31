@@ -116,6 +116,7 @@ include_dirs = ["include"]`
 }
 
 const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'distance.qq',lines:'lines.qq'}
+const lineSource = {text:'r=bufio.reader_str("a\\n\\nbc")',stdin:'r=bufio.reader_stdin()'}
 const lineView = {setup:'scratch=str.buf_new()',read:'r.read_line_view(&scratch)'}
 const modules = {
   timing: `struct Sample: key str,ms uint
@@ -135,7 +136,7 @@ main() uses io:
 type ReadErr=read|toolong
 
 main()!ReadErr uses alloc io:
- r=bufio.reader_str("a\\n\\nbc")
+ ${lineSource.text}
  while true:
   s=r.read_line()? else break
   print_u(s.len)`
@@ -322,6 +323,8 @@ ${listing(modules.lines,'Count the bytes in each line')}
 <p>Run <code>qq run -t interp ${moduleFiles.lines}</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library.html#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
 <p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>${hasLineView ? borrowLine() : ''}
+<p>Try the same loop on a file. Save three lines in <code>names.txt</code> next to <code>${moduleFiles.lines}</code>. Put <code>Ada</code> on the first line, leave the second blank and put <code>Jo</code> on the third.</p>
+<p>Change <code>${lineSource.text}</code> to <code>${lineSource.stdin}</code>. In Bash, run <code>qq run -t interp ${moduleFiles.lines} &lt; names.txt</code>. The shell sends the file to the program’s standard input. You see <code>3</code>, <code>0</code> and <code>2</code>.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the ${parserAndTests} together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[
@@ -337,4 +340,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>. Commit <code>qq.toml</code> and <code>qq.lock</code> together so you can <a href="packages.html#sync">reproduce the build</a>.</p>`
 }
 
-module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineView,packageExample,challenges,invalidTime,coverageCommand,syntaxGuide,toolsGuide}
+module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineSource,lineView,packageExample,challenges,invalidTime,coverageCommand,syntaxGuide,toolsGuide}

@@ -6,7 +6,7 @@ const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed} = require('../src/guides.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,lineView,exampleFile,packageExample,challenges,invalidTime,coverageCommand} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,coverageCommand} = require('../src/language-guide.cjs')
 
 const [compiler,std] = process.argv.slice(2)
 assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
@@ -26,8 +26,8 @@ const repairOutputs = {
   'sent-view':outputs.concurrency,'worker-result':'Cocoa'
 }
 
-function call(args,cwd=temp) {
-  const result = spawnSync(qq,args,{cwd,env:qqEnv,encoding:'utf8',timeout:30000})
+function call(args,cwd=temp,input) {
+  const result = spawnSync(qq,args,{cwd,input,env:qqEnv,encoding:'utf8',timeout:30000})
   if (result.error) throw result.error
   assert.equal(result.signal,null,result.signal)
   return result
@@ -50,6 +50,13 @@ function expectOutput(name,file,source,output,target='interp') {
   }
   assert.equal(success(['run','-t',target,file]).trimEnd(),output,name)
   console.log(name+' passed on '+target)
+}
+function expectLines(name,source) {
+  expectOutput(name,moduleFiles.lines,source,'1\n0\n2')
+  const fromFile = source.replace(lineSource.text,lineSource.stdin)
+  const result = call(['run','-t','interp',put(moduleFiles.lines,fromFile)],temp,'Ada\n\nJo')
+  assert.equal(result.status,0,result.stdout+result.stderr)
+  assert.equal(result.stdout.trimEnd(),'3\n0\n2',name+' from standard input')
 }
 function expectTests(file,source,count,failure) {
   const test = call(['test','-t','interp','--json',put(file,source)])
@@ -289,12 +296,12 @@ try {
   expectOutput('sibling module',moduleFiles.main,modules.main,'db')
   expectOutput('fast sibling module',moduleFiles.main,modules.main.replace('ms=25','ms=17'),'')
   assert.match(success(['doc','std/str.split_once']),/Signature: split_once\b/)
-  expectOutput('blank line',moduleFiles.lines,modules.lines,'1\n0\n2')
+  expectLines('blank line',modules.lines)
   if (success(['doc','--compact','--all','std/bufio']).includes('Reader.read_line_view(')) {
     const borrowed = modules.lines.replace('while true:',lineView.setup+'\n while true:')
       .replace('r.read_line()',lineView.read)
     assert(borrowed.includes(lineView.read),'Apply the borrowed read to the blank line example')
-    expectOutput('borrowed lines',moduleFiles.lines,borrowed,'1\n0\n2')
+    expectLines('borrowed lines',borrowed)
   }
   const capped = modules.lines.replace('read_line()','read_line(1)')
   const result = call(['run','-t','interp',put(moduleFiles.lines,capped)])

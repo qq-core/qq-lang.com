@@ -3,7 +3,7 @@ const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const serve = require('./site_server.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,lineView,challenges} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,lineSource,lineView,challenges} = require('../src/language-guide.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const file = name=>pathToFileURL(path.join(root,'out',name+'.html')).href
@@ -47,6 +47,11 @@ async function inspectLookup(page,route) {
     await page.goBack()
     await exercise.locator('p').first().waitFor()
   }
+  const fileInput = page.locator('#read-lines ~ p').filter({hasText:'names.txt'})
+  assert.deepEqual(await fileInput.locator('code').allTextContents(),[
+    'names.txt',moduleFiles.lines,'Ada','Jo',lineSource.text,lineSource.stdin,
+    'qq run -t interp '+moduleFiles.lines+' < names.txt','3','0','2'
+  ])
   await page.goBack()
   await ownedLink.waitFor()
   console.log(docs+' reaches '+ownedId+(borrowed ? ' and '+borrowedId+' via the guide' : ''))
@@ -83,7 +88,8 @@ async function inspectTaskSearch(page,route) {
     ['open file:12',[]],
     ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',['bufio.Reader.read_line']],
     ['Signature: Vec<T>.push(val T) uses alloc [trust]',['vec.Vec.push']],
-    ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']]
+    ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']],
+    [await page.locator('#find-help code').filter({hasText:/\.PI$/}).textContent(),['math.PI']]
   ]) {
     await filter.fill(text)
     assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),expected)
