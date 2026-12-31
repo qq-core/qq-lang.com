@@ -262,7 +262,7 @@ function streamingPilot({save,read,repo,html}) {
   }
 }
 
-function applications(repo,read) {
+function applications(repo,read,html) {
   const source = repo+'/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/'
   const file = 'paired-application-records.csv'
   const csv = read('data/'+file).replaceAll('\r\n','\n')
@@ -294,6 +294,14 @@ function applications(repo,read) {
     [language,median(turns),median(output),Math.round(mean),median(source)])
   const rows = results.map(([language,...values])=>row(language,values.map(count)))
   const contents = table(head,rows,'Results across 15 applications')
+  const names = column('workload').map(html)
+  const columns = ['Application',...groups.map(g=>g.language)]
+  function byTask(key,measure) {
+    const label = measure+' by application'
+    const values = names.map((name,i)=>row(name,groups.map(g=>count(g[key][i]))))
+    return `<details id="application-${key}"><summary>${label}</summary>
+      <div class="table-scroll application-results effort" tabindex="0">${table(columns,values,label)}</div></details>`
+  }
   const [qq,rust,go,blood] = groups
   const higher = qq.output.filter((tokens,i)=>tokens>rust.output[i]).length
   const gap = (100*(qq.mean/rust.mean-1)).toFixed(1)
@@ -309,7 +317,8 @@ function applications(repo,read) {
     applicationMethod:`Rust could use crates on ${crates} tasks. The qq records cover ${revisions} compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.`,
     guideTurns:median(numbers('qq_guide_build_turns')),
     text:[head,...results].map(values=>values.join('\t')),
-    applicationTable:'<div class="table-scroll application-results" tabindex="0">'+contents+'</div>'
+    applicationTable:'<div class="table-scroll application-results" tabindex="0">'+contents+'</div>',
+    applicationCounts:byTask('turns','Build turns')+byTask('output','Model output tokens')+byTask('source','Production source tokens')
   }
 }
 
@@ -324,7 +333,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/bytes.js')+'\n'+read('src/terrain.js').replace('@@GRID@@',bytes))
   save('benchmarks.css',read('src/benchmarks.css'))
-  const applicationStudy = applications(repo,read)
+  const applicationStudy = applications(repo,read,html)
   save('benchmarks.txt',forAgents(origin,agents,applicationStudy))
 
   const scores = Object.fromEntries(languages.map(lang=>{

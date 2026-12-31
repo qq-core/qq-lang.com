@@ -81,7 +81,21 @@ module.exports = async function agentTrials(page, output) {
   assert(report.includes(records.join('\n')))
   const csv = fs.readFileSync(path.join(__dirname,'../data/paired-application-records.csv'),'utf8')
   const [head,...tasks] = csv.trim().split(/\r?\n/).map(line=>line.split(','))
-  const outputColumns = languages.map(lang=>head.indexOf(lang.toLowerCase()+'_output_tokens'))
+  const columns = key=>languages.map(lang=>head.indexOf(lang.toLowerCase()+'_'+key))
+  for (const [key,measure] of [['build_turns','Build turns'],['output_tokens','Model output tokens'],['source_tokens','Production source tokens']]) {
+    const name = measure+' by application'
+    const summary = page.getByText(name,{exact:true})
+    assert.equal(await summary.count(),1,name)
+    const table = page.getByRole('table',{name,exact:true})
+    await summary.press('Enter')
+    assert.deepEqual(await table.locator('thead th').allTextContents(),['Application',...languages])
+    assert.deepEqual(await table.locator('tbody th').allTextContents(),tasks.map(task=>task[0]))
+    const indices = columns(key)
+    assert.deepEqual(await table.locator('tbody td').allTextContents(),tasks.flatMap(task=>indices.map(i=>count(Number(task[i])))))
+    await summary.press('Space')
+    assert.equal(await table.count(),0)
+  }
+  const outputColumns = columns('output_tokens')
   const sums = outputColumns.map(column=>tasks.reduce((sum,task)=>sum+Number(task[column]),0))
   assert.deepEqual(records.slice(1).map(line=>Number(line.split('\t')[3])),sums.map(n=>Math.round(n/tasks.length)))
   const gap = (100*(sums[0]/sums[1]-1)).toFixed(1)+'% higher'
