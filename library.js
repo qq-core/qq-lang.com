@@ -97,8 +97,9 @@ function libraryTarget(hash = location.hash) {
 // An address bar edit can change the entry without a navigate event.
 const symbolOffsets = new Map()
 window.navigation?.addEventListener('currententrychange',({from,navigationType}) => {
-  if (!from.url || history.scrollRestoration === 'manual') return
   if (navigationType !== 'push' && navigationType !== 'traverse') return
+  leaveEdit(from)
+  if (!from.url || history.scrollRestoration === 'manual') return
   const box = libraryTarget(new URL(from.url).hash)?.getBoundingClientRect()
   if (!box?.height) return
   const {id} = from
@@ -107,6 +108,13 @@ window.navigation?.addEventListener('currententrychange',({from,navigationType})
 })
 const visit = window.libraryVisit || {}
 function restore(event) {
+  cancelEdit()
+  const edit = takeEdit()
+  if (edit != null) {
+    filter.value = edit
+    applySearch()
+    return
+  }
   const target = libraryTarget()
   filter.value = target ? '' : new URLSearchParams(location.search).get('q') || ''
   const section = target?.closest('details')
@@ -146,12 +154,13 @@ function remember(openModules) {
   const url = new URL(location.href)
   const target = libraryTarget()
   // A symbol link takes precedence on reload. Drop it when the reader closes its module or edits the search.
-  if (!openModules || target && !target.closest('details').open) {
+  if (!openModules || editTimer || target && !target.closest('details').open) {
     const value = filter.value.trim()
     if (value) url.searchParams.set('q',value)
     else url.searchParams.delete('q')
     if (target) url.hash = ''
   }
+  cancelEdit()
   if (!openModules && !history.state?.openModules && url.href === location.href) return
   const state = {...history.state}
   if (openModules) state.openModules = openModules
@@ -169,11 +178,49 @@ const choices = new MutationObserver(records => {
   saveChoices()
 })
 choices.observe(document.getElementById('modules'),{subtree:true,attributeFilter:['open']})
-function applySearch() {
+// Browsers limit how often a page can rewrite its address. Filter on every
+// edit, then update the address when the reader pauses or leaves the field.
+let editTimer
+function cancelEdit() {
+  clearTimeout(editTimer)
+  editTimer = 0
+}
+function commitEdit() {
+  if (editTimer) remember()
+}
+function applySearch(event) {
   search()
-  remember()
+  if (!event || !filter.value || libraryTarget() || history.state?.openModules) return remember()
+  clearTimeout(editTimer)
+  editTimer = setTimeout(commitEdit,250)
+}
+// A reload or a symbol link can arrive before the pause. Save the edit for
+// this entry. Replacing the address during navigation can cancel the link.
+const edits = new Map()
+const editKey = entry => 'qq.library.edit.'+entry.key
+function leaveEdit(entry) {
+  if (!editTimer || !entry) return
+  cancelEdit()
+  const key = editKey(entry)
+  try { sessionStorage.setItem(key,filter.value) }
+  catch { edits.set(key,filter.value) }
+}
+function takeEdit() {
+  const entry = window.navigation?.currentEntry
+  if (!entry) return
+  const key = editKey(entry)
+  let value = edits.get(key)
+  edits.delete(key)
+  try {
+    value ??= sessionStorage.getItem(key)
+    if (value != null) sessionStorage.removeItem(key)
+  } catch {} // With storage disabled, Back can still return to the same document.
+  return value
 }
 filter.addEventListener('input',applySearch)
+filter.addEventListener('blur',commitEdit)
+filter.addEventListener('keydown',event => { if (event.key === 'Enter' && !event.isComposing) commitEdit() })
+window.addEventListener('pagehide',() => leaveEdit(window.navigation?.currentEntry))
 window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',restore)
 // Back from a source file can leave the reader at the top or at an old fragment.
@@ -203,7 +250,11 @@ window.navigation?.addEventListener('navigate',event => {
   leavingForSource = true
   event.signal.addEventListener('abort',takePosition,{once:true})
 })
-addEventListener('pageshow',event => { if (event.persisted) takePosition() })
+addEventListener('pageshow',event => {
+  if (!event.persisted) return
+  takePosition()
+  if (takeEdit() != null) remember()
+})
 function restorePosition(saved) {
   const row = document.getElementById(saved.id)
   const link = row?.querySelector('dt a')
@@ -225,6 +276,7 @@ const early = modules.filter(m => m.section.open)
 const position = takePosition()
 // A symbol link followed after the last edit supersedes that search.
 if (visit.editedAt !== undefined && (visit.editedAt === location.hash || !libraryTarget())) {
+  takeEdit()
   applySearch()
 } else {
   restore()
