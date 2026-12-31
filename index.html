@@ -67,57 +67,72 @@
         <b>reports.qq</b><a data-panel="Rust" href="benchmarks/?versus=Rust#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-panel="Go" hidden href="benchmarks/?versus=Go#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-panel="Python" hidden href="benchmarks/?versus=Python#reports">Compare code <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
         <button hidden id="copy-report" class="icon" title="Copy full reports.qq" aria-label="Copy full reports.qq"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button>
       </div>
-      <template id="report-code">struct Report: errors, total uint, times Vec&lt;uint&gt;
+      <template id="report-code">struct Report: errors,total uint,times Vec&lt;uint&gt;
 
-Report.pct(p uint) uint: times[(times.len * p - 1) / 100]
+Report.pct(p uint) uint: times[(times.len * p - 1)/100]
 
 Report.print(route str) uses io alloc:
  times.sort()
  puts(f&quot;{route}\t{times.len}\t{errors}\t{total}\t{pct(50)}\t{pct(95)}\t{pct(99)}&quot;)
 
 !main() uses io alloc:
- input = fs.read_buf(arg(1))?
- reports = map.new&lt;str, Report&gt;()
+ input=fs.read_buf(arg(1))?
+ routes=map.new&lt;str,uint&gt;()
+ reports=vec.new&lt;Report&gt;()
  for line in str.lines(input.as_str()):
-  fields = str.split(line, &quot;\t&quot;)
-  r = reports.entry(fields.next() ?? &quot;&quot;)
-  if fields.next_u64()? &gt;= 500: r.errors++
-  r.total += fields.next_u64()?
-  r.times.push(fields.next_u64()?)
+  sep=str.index_of_byte(line,'\t') else fail badint
+  fields=str.split_by(line[sep+1..],'\t')
+  route=line[..sep]
+  status=fields.next_u64()?
+  size=fields.next_u64()?
+  latency=fields.next_u64()?
+  index=*routes.get_or_put(route,reports.len)
+  if index==reports.len: reports.push(Report{})
+  r=&amp;reports[index]
+  if status&gt;=500: r.errors++
+  r.total+=size
+  r.times.push(latency)
 
- rows = reports.into_entries()
- rows.sort_by_key(|a| a.0)
- for route, r in rows.into_iter(): r.print(route)
+ rows=routes.into_entries()
+ rows.sort_by_key(|a|a.0)
+ for route,index in rows.into_iter(): reports[index].print(route)
 </template>
-      <pre tabindex="0"><code><span class="loc" data-line="12"><span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):</span>
-<span class="loc" data-line="13"> fields = <span class="kw">str</span>.<span class="fn">split</span>(line, <span class="str">"\t"</span>)</span>
-<span class="loc" data-line="14"> r = reports.<span class="fn">entry</span>(fields.<span class="fn">next</span>() ?? <span class="str">""</span>)</span>
-<span class="loc" data-line="15"> <span class="kw">if</span> fields.<span class="fn">next_u64</span>()? &gt;= <span class="num">500</span>: r.errors++</span>
-<span class="loc" data-line="16"> r.total += fields.<span class="fn">next_u64</span>()?</span>
-<span class="loc" data-line="17"> r.times.<span class="fn">push</span>(fields.<span class="fn">next_u64</span>()?)</span></code></pre>
+      <pre tabindex="0"><code><span class="loc" data-line="13"><span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):</span>
+<span class="loc" data-line="14"> sep=<span class="kw">str</span>.<span class="fn">index_of_byte</span>(line,<span class="str">'\t'</span>) <span class="kw">else</span> <span class="kw">fail</span> badint</span>
+<span class="loc" data-line="15"> fields=<span class="kw">str</span>.<span class="fn">split_by</span>(line[sep+<span class="num">1</span>..],<span class="str">'\t'</span>)</span>
+<span class="loc" data-line="16"> route=line[..sep]</span>
+<span class="loc" data-line="17"> status=fields.<span class="fn">next_u64</span>()?</span>
+<span class="loc" data-line="18"> size=fields.<span class="fn">next_u64</span>()?</span>
+<span class="loc" data-line="19"> latency=fields.<span class="fn">next_u64</span>()?</span>
+<span class="loc" data-line="20"> index=*routes.<span class="fn">get_or_put</span>(route,reports.len)</span>
+<span class="loc" data-line="21"> <span class="kw">if</span> index==reports.len: reports.<span class="fn">push</span>(Report{})</span>
+<span class="loc" data-line="22"> r=&amp;reports[index]</span>
+<span class="loc" data-line="23"> <span class="kw">if</span> status&gt;=<span class="num">500</span>: r.errors++</span>
+<span class="loc" data-line="24"> r.total+=size</span>
+<span class="loc" data-line="25"> r.times.<span class="fn">push</span>(latency)</span></code></pre>
     </section>
     <section class="compare">
       <h2>One million HTTP log entries</h2>
       <div aria-live="polite" aria-atomic="true"><div data-panel="Rust">
-      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took <strong>42% less time</strong> than Rust with <strong>28% fewer source tokens</strong>. qq used a radix hybrid to sort latencies. Rust used a comparison sort, <code>sort_unstable</code>.</p>
+      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took <strong>24% less time</strong> than Rust with <strong>47% fewer source tokens</strong>. qq used a radix hybrid to sort latencies. Rust used a comparison sort, <code>sort_unstable</code>.</p>
       <div class="pace" role="table" aria-label="Rust and qq on one million HTTP log entries">
         <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
-        <div role="row"><b role="rowheader">Rust</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>96.18 ms</span><span role="cell">296</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:58.03%"></i>55.82 ms</span><span role="cell">212</span></div>
+        <div role="row"><b role="rowheader">Rust</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>69.25 ms</span><span role="cell">549</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:75.80%"></i>52.49 ms</span><span role="cell">289</span></div>
       </div>
     </div><div data-panel="Go" hidden>
-      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took <strong>55% less time</strong> than Go with <strong>44% fewer source tokens</strong>. qq used a radix hybrid to sort latencies. Go used a comparison sort, <code>slices.Sort</code>.</p>
+      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took <strong>58% less time</strong> than Go with <strong>32% fewer source tokens</strong>. qq used a radix hybrid to sort latencies. Go used a comparison sort, <code>slices.Sort</code>.</p>
       <div class="pace" role="table" aria-label="Go and qq on one million HTTP log entries">
         <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
-        <div role="row"><b role="rowheader">Go</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>124.25 ms</span><span role="cell">376</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:44.92%"></i>55.82 ms</span><span role="cell">212</span></div>
+        <div role="row"><b role="rowheader">Go</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>125.75 ms</span><span role="cell">425</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:41.74%"></i>52.49 ms</span><span role="cell">289</span></div>
       </div>
     </div><div data-panel="Python" hidden>
-      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took <strong>90% less time</strong> than Python with <strong>4% fewer source tokens</strong>. qq used a radix hybrid to sort latencies. Python used a comparison sort, <code>list.sort</code>.</p>
+      <p class="result-copy">Both programs reported the same server errors and latency percentiles by route. qq took <strong>90% less time</strong> than Python with <strong>20% more source tokens</strong>. qq used a radix hybrid to sort latencies. Python used a comparison sort, <code>list.sort</code>.</p>
       <div class="pace" role="table" aria-label="Python and qq on one million HTTP log entries">
         <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
-        <div role="row"><b role="rowheader">Python</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>547.61 ms</span><span role="cell">221</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:10.19%"></i>55.82 ms</span><span role="cell">212</span></div>
+        <div role="row"><b role="rowheader">Python</b><span role="cell"><i aria-hidden="true" style="--w:100.00%"></i>506.69 ms</span><span role="cell">241</span></div><div role="row"><b role="rowheader">qq</b><span role="cell"><i aria-hidden="true" style="--w:10.36%"></i>52.49 ms</span><span role="cell">289</span></div>
       </div>
     </div></div>
-      <p class="ver">qq 0.8.19 · Median of 12 runs including file I/O · <a href="benchmarks/">All results <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><br>We counted tokens after formatting qq and used the other program as written.</p>
+      <p class="ver">qq 0.8.24 · Median of 12 runs including file I/O · <a href="benchmarks/">All results <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><br>We counted tokens after formatting qq and used the other program as written.</p>
     </section>
   </section>
   <section class="wrap safety" id="how" hidden role="tabpanel" aria-labelledby="tab-safe">

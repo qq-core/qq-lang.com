@@ -1,4 +1,4 @@
-# qq 0.8.19 benchmarks · 12 runs
+# qq 0.8.24 benchmarks · 12 runs
 
 Each run includes startup, file I/O and exit. For each of these three tasks, all four programs wrote identical output.
 For reports, qq used a radix hybrid to sort the latency samples. Rust, Go and Python used comparison sorts. Rust called sort_unstable, Go called slices.Sort and Python called list.sort.
@@ -6,18 +6,18 @@ For reports, qq used a radix hybrid to sort the latency samples. Rust, Go and Py
 Median run time in ms. Peak memory in KiB from a separate run. The comparison counts o200k_base tokens after qq fmt --pretty for qq and on the original files for the other languages. Full file counts use the original source for all four.
 
 job	program	lines	full_tokens	median_ms	min_ms	max_ms	peak_kib	prod_o200k	test_o200k	qq_pretty_prod_o200k
-reports	qq	21	204	55.82	51.86	58.50	42480	204	0	212
-reports	Rust	40	296	96.18	92.06	99.78	42960	296	0	
-reports	Go	57	376	124.25	118.84	126.68	66000	376	0	
-reports	Python	32	221	547.61	520.76	564.15	54480	221	0	
-stacks	qq	21	193	27.66	25.43	29.15	14684	193	0	204
-stacks	Rust	31	284	29.93	28.94	33.32	14160	284	0	
-stacks	Go	54	338	28.20	25.92	30.57	22800	338	0	
-stacks	Python	19	144	147.44	143.39	154.51	13920	144	0	
-terrain	qq	43	421	5.59	5.34	5.82	3840	421	0	475
-terrain	Rust	58	607	6.36	6.19	6.48	4080	607	0	
-terrain	Go	72	596	6.05	5.79	7.20	4080	596	0	
-terrain	Python	61	479	83.82	82.71	88.19	14160	479	0	
+reports	qq	29	270	52.49	50.88	61.32	42752	270	0	289
+reports	Rust	68	549	69.25	67.60	73.24	43264	549	0	
+reports	Go	65	425	125.75	121.30	141.69	66048	425	0	
+reports	Python	33	241	506.69	496.91	537.24	54528	241	0	
+stacks	qq	21	189	21.50	20.43	22.98	14872	189	0	204
+stacks	Rust	57	524	24.55	23.97	25.33	14592	524	0	
+stacks	Go	73	457	21.27	19.23	24.83	16384	457	0	
+stacks	Python	19	144	125.49	122.98	130.18	13788	144	0	
+terrain	qq	43	418	4.42	4.30	4.68	3840	418	0	475
+terrain	Rust	58	607	5.11	4.85	5.42	4096	607	0	
+terrain	Go	72	596	5.36	4.13	5.72	4096	596	0	
+terrain	Python	61	479	86.92	84.07	94.50	14080	479	0	
 
 15-application comparison. Build turns, model output tokens and production source tokens.
 One run per setup and task. The qq group used the project documentation and qq build --release. Source counts use o200k_base and exclude tests.
