@@ -78,16 +78,34 @@ function docSource(t) {
   return {source,guides,frontmatter,body}
 }
 
-test('the reference and E020 show the specialization limit for each SDK',t => {
+test('the manuals match the SDK’s diagnostics and output checks',t => {
   const {source} = docSource(t)
   const {docs} = require('../src/markdown.cjs')
-  fs.appendFileSync(path.join(source,'SPEC.md'),'\n8,192 specializations in total.\n')
-  fs.appendFileSync(path.join(source,'STABILITY.md'),'\n`E020` allows `64` depth / `8,192` total.\n')
+  fs.appendFileSync(path.join(source,'SPEC.md'),[
+    '', '8,192 specializations in total.',
+    '| Code | Meaning |\n|---|---|\n| `E107`, `E108`, `E109` | Unknown type, symbol or member. |',
+    '`--verify-output` checks supported machine-code output or the structure of a WebAssembly module.',
+    'For `web`, the digest covers `app.wasm`.',
+    'For `qq test --verify-output`, choose a supported direct native target explicitly.'
+  ].join('\n\n'))
+  fs.appendFileSync(path.join(source,'STABILITY.md'),[
+    '', '`E020` allows `64` depth / `8,192` total.',
+    'For `-t web` these fields cover only `app.wasm`.',
+    'You can check executables for Windows, raw code for `riscv32-raw` and WebAssembly for `wasm32`.',
+    'To check a test driver before running it, name a direct target for your operating system and processor.'
+  ].join('\n\n'))
   for (const [version,limit] of [['v0.8.23','8,192'],['v0.8.24','16,384']]) {
     const pages = docs(source,{version},'https://qq-lang.com/',()=>{},false)
     const body = slug => pages.find(page=>page.slug===slug).body
     assert(body('reference').includes(limit+' specializations in total'))
     assert(body('stability').includes('<code>'+limit+'</code> total'))
+    const revised = version==='v0.8.24'
+    assert.equal(body('reference').includes('Unknown enum variant or invalid pattern.'),revised)
+    for (const slug of ['reference','stability']) {
+      assert.equal(body(slug).includes('<code>aarch64-raw</code>'),revised)
+      assert.equal(body(slug).includes('<code>wasm-web</code>'),revised)
+      assert.equal(body(slug).includes('<code>-t wasm32</code> or <code>-t web</code>'),revised)
+    }
   }
 })
 

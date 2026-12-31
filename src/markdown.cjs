@@ -87,6 +87,31 @@ function moduleTiers(table, moduleSizes, origin) {
   return result.join('\n')
 }
 
+// Correct the frozen 0.8.24 manuals against that SDK's compiler and test runner.
+function sdkManual(slug, text) {
+  const raw = "For raw images, use `aarch64-raw` or `riscv32-raw`."
+  const wasm = "With Node.js, you can also use `-t wasm32` or `-t web`."
+  if (slug === "reference") {
+    return text.replace("8,192 specializations in total", "16,384 specializations in total")
+      .replace(/^\| `E107`, `E108`, `E109` \| .* \|$/m, [
+        "| `E107` | Unknown enum variant or invalid pattern. |",
+        "| `E108` | Unknown name, duplicate field in a struct literal or invalid default. Put required parameters first and use constants for defaults. |",
+        "| `E109` | Unknown field or method. Check the receiver type. |"
+      ].join("\n"))
+      .replace("checks supported machine-code output or the structure of a WebAssembly module.",
+        "checks machine code on supported targets. " + raw + " For WebAssembly, qq checks the module structure.")
+      .replace("For `web`, the digest", "For `web` and `wasm-web`, the digest")
+      .replace("choose a supported direct native target explicitly.", "choose a direct native target you can run. " + wasm)
+  }
+  if (slug === "stability") {
+    return text.replace("`64` depth / `8,192` total", "`64` depth / `16,384` total")
+      .replace("For `-t web` these fields", "For `web` and `wasm-web`, these fields")
+      .replace("Windows, raw code for `riscv32-raw` and WebAssembly for", "Windows. " + raw + " You can also check WebAssembly for")
+      .replace("name a direct target for your operating system and processor.", "choose a direct native target you can run. " + wasm)
+  }
+  return text
+}
+
 function docs(repo, sources, origin, save, preview, moduleSizes) {
   const previewNotice = preview
     ? "This preview documents the source used for this build. The published SDK may have different commands."
@@ -186,11 +211,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       },
     })
     let text = fs.readFileSync(path.join(repo, file), "utf8")
-    // The 0.8.24 manuals kept the previous SDK's specialization limit.
-    if (sources.version === "v0.8.24") {
-      if (slug === "reference") text = text.replace("8,192 specializations in total", "16,384 specializations in total")
-      if (slug === "stability") text = text.replace("`64` depth / `8,192` total", "`64` depth / `16,384` total")
-    }
+    if (sources.version === "v0.8.24") text = sdkManual(slug, text)
     if (slug === "examples") {
       // The released examples still describe the old encoder for large strings.
       text = text.replace("Larger inputs use fixed Huffman or stored blocks.", "Larger inputs use dynamic Huffman or stored blocks.")
