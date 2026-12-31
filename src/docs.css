@@ -59,7 +59,8 @@
 .docs article>:is(details,.folds,#modules):nth-last-child(2 of :not(script))~.edition{margin-top:14px;padding-top:0;border-top:0}
 .docs code{font-size:.875em}
 .docs :not(pre)>code{padding:.06em .2em;background:var(--tint);border-radius:3px}
-.docs :is(p,li,td)>:is(code,span:has(>code)),#update-commands span{display:inline-block;max-inline-size:100%}
+.docs :is(p,li,td)>:is(code,span:has(>code)),.docs :not(pre)>code>span{display:inline-block;max-inline-size:100%}
+.docs span:has(>code>span){text-wrap:balance}
 .docs kbd{font-size:.87em;white-space:nowrap;background:var(--tint);border:var(--rule1);border-radius:var(--round);padding:1px 5px}
 .docs blockquote{margin:18px 0;padding:1px 18px;background:var(--tint);border-left:3px solid var(--fill)}
 .docs blockquote p{margin-block:12px}

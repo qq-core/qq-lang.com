@@ -76,7 +76,9 @@ function prose(body) {
     (text,open,tag,code,end) => {
       if (!code) return text
       const path = code.replace(/\/(?=[^/\s])/g,'/<wbr>')
-      const inline = open+tag+path+'</code>'+end
+      // Keep the brackets with the flag when a command wraps.
+      const flags = path.replace(/(^|[\s|])(\[?(?:-\w\|)?--[a-zA-Z][\w-]*(?:\[=[\w-]+\])?\]*)/g,'$1<span>$2</span>')
+      const inline = open+tag+flags+'</code>'+end
       return open || end ? '<span>'+inline+'</span>' : inline
     })
 }

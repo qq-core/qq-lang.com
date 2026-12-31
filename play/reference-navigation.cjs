@@ -70,7 +70,7 @@ async function checkSource(examples) {
       return false
     }
     return blocks.filter(code=>{
-      const box = code.closest('pre,p')
+      const box = code.closest('pre,p,li')
       selection.selectAllChildren(code)
       const text = selection.toString()
       selection.removeAllRanges()
@@ -330,6 +330,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       }
       await page.goto(reference)
       await checkSource(article.locator('pre code'))
+      await checkSource(article.locator('li code').filter({hasText:/^qq (?:check\|c|fmt) \[/}))
       const subsections = await article.locator('h3[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
       await checkTopics(page,article,reference,url('docs'))
       await article.getByRole('link',{name:'counter example',exact:true}).press('Enter')
