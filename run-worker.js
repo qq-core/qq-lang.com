@@ -52,7 +52,11 @@ function boundMemory(bytes, pages = 1024) {
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
-function run({compiler, source, arg}) {
+function run(data) {
+  return execute(data)
+}
+
+function execute({compiler, source, arg}, mode) {
   const output = new Uint8Array(16384)
   const out = [], err = []
   let size = 0
@@ -134,6 +138,7 @@ function run({compiler, source, arg}) {
     {
       const cc = instance(mod, {
         ...io(() => cc.memory),
+        ...(mode && {[mode]: () => 0}),
         file_count() { return inputs.length },
         source(id, p, cap) {
           const src = inputs[id]
@@ -191,7 +196,9 @@ function run({compiler, source, arg}) {
   }
 }
 
-if (typeof self !== 'undefined') self.onmessage = ({data}) => {
-  const result = run(data)
+function reply(data, mode) {
+  const result = execute(data, mode)
   self.postMessage(result, result.bytes ? [result.bytes.buffer] : [])
 }
+
+if (typeof self !== 'undefined') self.onmessage = ({data}) => reply(data)
