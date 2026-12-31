@@ -615,6 +615,8 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Run <code>qq run -t interp lines.qq</code> again. You still see <span><code>1</code>,</span> <code>0</code> and <span><code>2</code>.</span> The reader uses <code>scratch</code> when a line spans reads or has no final newline, like <span><code>bc</code>.</span></p>
 <p>Finish using the view before you change the reader or <span><code>scratch</code>.</span> To keep a line past the next read, use <span><code>read_line</code>.</span></p>
 </details></div>
+<p>Try the same loop on a file. Save three lines in <code>names.txt</code> next to <span><code>lines.qq</code>.</span> Put <code>Ada</code> on the first line, leave the second blank and put <code>Jo</code> on the third.</p>
+<p>Change <code>r=bufio.reader_str("a\n\nbc")</code> to <span><code>r=bufio.reader_stdin()</code>.</span> In Bash, run <span><code>qq run -t interp lines.qq &lt; names.txt</code>.</span> The shell sends the file to the program’s standard input. You see <span><code>3</code>,</span> <code>0</code> and <span><code>2</code>.</span></p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the <a href="guide/#read-a-log">log reader, including <code>main</code></a>, and <a href="guide/#test-an-error">both tests</a> together in <span><code>sample.qq</code>.</span> Before you change <span><code>parse</code>,</span> find its callers.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Check a change to the parser</caption>
