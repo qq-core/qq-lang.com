@@ -86,13 +86,25 @@ function search(open) {
   // A pending search or a restored URL can hide the row the reader tabbed to.
   if (active !== filter && active?.closest('#modules [hidden]')) filter.focus()
 }
-function libraryTarget() {
+function libraryTarget(hash = location.hash) {
   let id
-  try { id = decodeURIComponent(location.hash.slice(1)) }
+  try { id = decodeURIComponent(hash.slice(1)) }
   catch { return null }
   const target = document.getElementById(id)
   return target?.closest('#modules details') ? target : null
 }
+// The same symbol can appear twice in history at different positions.
+// An address bar edit can change the entry without a navigate event.
+const symbolOffsets = new Map()
+window.navigation?.addEventListener('currententrychange',({from,navigationType}) => {
+  if (!from.url || history.scrollRestoration === 'manual') return
+  if (navigationType !== 'push' && navigationType !== 'traverse') return
+  const box = libraryTarget(new URL(from.url).hash)?.getBoundingClientRect()
+  if (!box?.height) return
+  const {id} = from
+  if (!symbolOffsets.has(id)) from.addEventListener('dispose',() => symbolOffsets.delete(id),{once:true})
+  symbolOffsets.set(id,box.top)
+})
 const visit = window.libraryVisit || {}
 function restore(event) {
   const target = libraryTarget()
@@ -109,6 +121,20 @@ function restore(event) {
   // Reload and Back can restore the reader's place before this script runs.
   const navigation = event ? null : performance.getEntriesByType('navigation')[0]?.type
   if (navigation === 'reload' || navigation === 'back_forward') return
+  // The browser can still scroll after popstate. Schedule just once,
+  // even if the URL change also fires hashchange.
+  const top = event && symbolOffsets.get(window.navigation?.currentEntry?.id)
+  if (top !== undefined && window.afterLoad && history.scrollRestoration !== 'manual') {
+    if (event.type === 'popstate') {
+      let y
+      // Sample after native restoration. A later move can come from dragging the scrollbar.
+      requestAnimationFrame(() => { y = scrollY })
+      window.afterLoad(() => {
+        if (y === scrollY) scrollBy(0,Math.round(target.getBoundingClientRect().top - top))
+      },location.href)
+    }
+    return
+  }
   target.scrollIntoView()
   if (navigation === 'navigate') visit.align = () => {
     const {top} = target.getBoundingClientRect()
@@ -135,7 +161,12 @@ function remember(openModules) {
 function saveChoices() {
   remember(modules.filter(m => m.section.open).map(m => m.section.id))
 }
-const choices = new MutationObserver(saveChoices)
+const choices = new MutationObserver(records => {
+  // A fragment can open its own module before Back restores the previous choices.
+  const section = records[0].target
+  if (records.length === 1 && section.open && section.contains(libraryTarget())) return
+  saveChoices()
+})
 choices.observe(document.getElementById('modules'),{subtree:true,attributeFilter:['open']})
 function applySearch() {
   search()
