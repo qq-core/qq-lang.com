@@ -45,8 +45,11 @@ function orderReference(sections) {
 
 function addPreviewNotice(text, notice) {
   if (!notice) return text
-  const heading = /^(?:---\r?\n(?:[^\r\n]*\r?\n)*?---\r?\n(?:\r?\n)*)?#[ \t]+[^\r\n]+(\r?\n)/
-  return text.replace(heading, (prefix, line) => prefix + line + notice + line)
+  const line = text.match(/\r?\n/)?.[0] || "\n"
+  const metadata = text.match(/^---\r?\n(?:[^\r\n]*\r?\n)*?---\r?\n(?:\r?\n)*/)?.[0] || ""
+  const body = text.slice(metadata.length)
+  const title = body.match(/^#[ \t]+[^\r\n]+\r?\n(?:\r?\n)*/)?.[0] || ""
+  return metadata + title + notice + line + line + body.slice(title.length)
 }
 
 // Some releases gave package helpers the tier of the module that uses them.

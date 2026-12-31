@@ -138,6 +138,11 @@ test('the Language Guide renders independently of the downloadable cheatsheet',t
     const tail = releaseText.slice(heading.length)
     assert.equal(preview.saved.get(file),heading+eol+eol+preview.notice+tail,file)
   }
+  // The skill can start with instructions immediately after its metadata.
+  const skill = guides[2], metadata = frontmatter.trimEnd()+'\r\n'
+  fs.writeFileSync(path.join(source,skill),metadata+body)
+  assert.equal(build(true).saved.get(skill),metadata+preview.notice+'\r\n\r\n'+body)
+  assert.equal(build(false).saved.get(skill),metadata+body)
 })
 
 test('the release build requires the tag and a clean checkout',t => {
