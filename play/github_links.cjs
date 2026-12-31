@@ -78,6 +78,19 @@ function docSource(t) {
   return {source,guides,frontmatter,body}
 }
 
+test('the reference and E020 show the specialization limit for each SDK',t => {
+  const {source} = docSource(t)
+  const {docs} = require('../src/markdown.cjs')
+  fs.appendFileSync(path.join(source,'SPEC.md'),'\n8,192 specializations in total.\n')
+  fs.appendFileSync(path.join(source,'STABILITY.md'),'\n`E020` allows `64` depth / `8,192` total.\n')
+  for (const [version,limit] of [['v0.8.23','8,192'],['v0.8.24','16,384']]) {
+    const pages = docs(source,{version},'https://qq-lang.com/',()=>{},false)
+    const body = slug => pages.find(page=>page.slug===slug).body
+    assert(body('reference').includes(limit+' specializations in total'))
+    assert(body('stability').includes('<code>'+limit+'</code> total'))
+  }
+})
+
 test('repository roots link to the pinned tree in HTML and downloaded guides',t => {
   const {source} = docSource(t)
   const {docs} = require('../src/markdown.cjs')

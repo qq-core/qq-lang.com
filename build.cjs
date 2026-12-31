@@ -142,7 +142,7 @@ for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
 }
 assert.equal(read('ai.txt',root).split('\n',1)[0], '# qq '+version+' cheatsheet')
 const sourceLinks = {
-  blob:repo+'/blob/'+revision, tree:repo+'/tree/'+revision,
+  version, blob:repo+'/blob/'+revision, tree:repo+'/tree/'+revision,
   raw:'https://raw.githubusercontent.com/'+repository+'/'+revision
 }
 const logo = mark.replace(/\s*<style>.*?<\/style>/,'').replace('fill="#153d37"','fill="currentColor"')

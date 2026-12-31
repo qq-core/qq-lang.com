@@ -186,6 +186,11 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       },
     })
     let text = fs.readFileSync(path.join(repo, file), "utf8")
+    // The 0.8.24 manuals kept the previous SDK's specialization limit.
+    if (sources.version === "v0.8.24") {
+      if (slug === "reference") text = text.replace("8,192 specializations in total", "16,384 specializations in total")
+      if (slug === "stability") text = text.replace("`64` depth / `8,192` total", "`64` depth / `16,384` total")
+    }
     if (slug === "examples") {
       // The released examples still describe the old encoder for large strings.
       text = text.replace("Larger inputs use fixed Huffman or stored blocks.", "Larger inputs use dynamic Huffman or stored blocks.")
