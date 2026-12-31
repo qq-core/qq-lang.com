@@ -191,7 +191,8 @@ function restorePosition(saved) {
 // Someone can start typing or open a module before this script arrives.
 const early = modules.filter(m => m.section.open)
 const position = takePosition()
-if (visit.editedAt !== undefined) {
+// A symbol link followed after the last edit supersedes that search.
+if (visit.editedAt !== undefined && (visit.editedAt === location.hash || !libraryTarget())) {
   applySearch()
 } else {
   restore()

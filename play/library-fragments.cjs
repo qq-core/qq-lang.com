@@ -145,9 +145,22 @@ async function delayedSearch(browser, url, intent) {
     },query)
     const searching = submitted || intent === 'type' || intent === 'tab'
     const search = submitted || intent === 'offline' ? '?q='+encodeURIComponent(query) : ''
-    const suffix = submitted ? search : search+'#'+id
+    const symbol = intent === 'follow' ? 'bytes.Reader.take' : id
+    const suffix = submitted ? search : search+'#'+symbol
     const waitUntil = searching ? 'commit' : 'domcontentloaded'
     await Promise.all([page.waitForRequest(script),page.goto(url+suffix,{waitUntil})])
+    if (intent === 'follow') {
+      await filter.fill(query)
+      // Follow another symbol before the search script can apply the edit.
+      await page.evaluate(name => { location.hash = name },id)
+      await page.waitForURL(url+'#'+id,{waitUntil:'commit'})
+      release()
+      await settled(page)
+      assert.equal(page.url(),url+'#'+id,'Loading search replaced the newer symbol link')
+      assert.equal(await filter.inputValue(),'')
+      assert(await entryInView(page),'Keep the newly linked symbol in view')
+      return
+    }
     if (intent === 'skip') {
       assert(await page.locator('.skip:focus').count(),'The original symbol link moved focus')
       release()
@@ -264,7 +277,7 @@ module.exports = async (browser, origin) => {
   const hosted = origin+'/library/#'+id
   for (const intent of ['follow','down','up','search']) await delayedRail(browser,hosted,intent)
   for (const route of ['/library/','/offline/library.html']) {
-    for (const intent of ['type','tab','query','query-offline','skip','close','read','offline']) await delayedSearch(browser,origin+route,intent)
+    for (const intent of ['type','tab','follow','query','query-offline','skip','close','read','offline']) await delayedSearch(browser,origin+route,intent)
     for (const intent of ['clear','clear-and-scroll','use-rail']) await delayedRail(browser,origin+route,intent)
   }
   const offline = pathToFileURL(path.join(__dirname,'..','out','library.html')).href+'#'+id
