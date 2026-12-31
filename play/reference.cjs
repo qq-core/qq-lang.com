@@ -42,17 +42,27 @@ test('the library index preserves module notes and links to the defining source'
       rows: ['pub import "std/_codec": next, Scalar:1']
     },
     '_codec.qq': {
-      source: ['/// Read the next scalar.', 'next(cp uint) uint: cp+1', '',
+      source: ['/// Read the next scalar.', 'next(cp uint, _end uint, step uint=_STEP, limit uint=_bounds.MAX) uint req cp <= _END && cp <= _end: cp+step', '',
         'struct Scalar: cp uint', 'Scalar.value() uint: self.cp',
-        'Scalar.is_zero() bool: false', 'other() uint: 0'],
-      rows: ['next(cp uint) uint:2', 'struct Scalar:4', 'Scalar.value() uint:5',
-        'Scalar.is_zero() bool:6', 'other() uint:7']
-    }
+        'Scalar.is_zero() bool: false', 'other() uint: 0', 'const _STEP uint=0x02',
+        'const _END uint=_LARGE - 8', 'const _LARGE uint=9007199254740993', 'import std/_limits as _bounds', 'const _end uint=3'],
+      rows: ['next(cp uint, _end uint, step = _STEP, limit = _bounds.MAX) uint req cp <= _END && cp <= _end:2',
+        'struct Scalar:4', 'Scalar.value() uint:5', 'Scalar.is_zero() bool:6', 'other() uint:7'],
+      consts: [{name:'_STEP',val:'2',line:8}, {name:'_END',val:'_LARGE - 8',line:9},
+        {name:'_LARGE',val:'9007199254740993',line:10}, {name:'_end',val:'3',line:12}],
+      fns: [{name:'next',line:2,params:[{name:'cp'},{name:'_end'},{name:'step',default:'_STEP'},{name:'limit',default:'_bounds.MAX'}],
+        req:['cp <= _END && cp <= _end']}]
+    },
+    '_limits.qq': {source:['const MAX uint=0x2a'], consts:[{name:'MAX',val:'42',line:1}]}
   }
+  files['unicode.qq'].source.push('const _STEP uint=7')
+  files['unicode.qq'].consts = [{name:'_STEP',val:'7'}]
   const rows = {}
+  const declarations = {}
   for (const [file, fixture] of Object.entries(files)) {
     fs.writeFileSync(path.join(std, file), fixture.source.join('\n') + '\n')
     rows['std/' + file] = fixture.rows
+    declarations['std/' + file] = {file:'std/'+file, consts:fixture.consts, fns:fixture.fns}
   }
   const qq = path.join(root, 'qq')
   const script = [
@@ -60,6 +70,12 @@ test('the library index preserves module notes and links to the defining source'
     'const rows = ' + JSON.stringify(rows),
     'if (process.argv[2] === "find") {',
     '  console.log(JSON.stringify([{hits:[{mod:"unicode",name:"next",line:9},{mod:"unicode",name:"Scalar.cp",line:9}]}]))',
+    '  process.exit()',
+    '}',
+    'if (process.argv.includes("--json")) {',
+    '  const declarations = ' + JSON.stringify(declarations),
+    '  if (process.argv.includes("--pub") || !process.argv.includes("--no-deps")) process.exit(1)',
+    '  console.log(JSON.stringify({modules:process.argv.slice(6).map(file => declarations[file])}))',
     '  process.exit()',
     '}',
     'console.log("# dir: std")',
@@ -75,13 +91,15 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(body, /<li><code>valid<\/code> checks <code>cp &lt; 128<\/code>\.<\/li><\/ul><p>See the public signatures below\.<\/p>/)
   assert.match(entry('valid'), /\/std\/unicode\.qq#L13/)
   assert.equal(body.match(/id="unicode\.next"/g)?.length, 1)
-  assert.match(entry('next'), /<code>next\(cp uint\) uint<\/code>/)
-  assert.match(entry('next'), /\/std\/_codec\.qq#L2">source<\/a><\/dt><dd>Read the next scalar\.<\/dd>/)
+  assert.match(entry('next'), /<code>next\(cp uint, _end uint, step = _STEP, limit = _bounds\.MAX\) uint req cp &lt;= _END &amp;&amp; cp &lt;= _end<\/code>/)
+  assert.match(entry('next'), /\/std\/_codec\.qq#L2">source<\/a><\/dt><dd>Read the next scalar\./)
+  assert.match(entry('next'), /<code>step<\/code> defaults to <code>0x02<\/code>\. <code>limit<\/code> defaults to <code>0x2a<\/code>\./)
+  assert.match(entry('next'), /<code>_END<\/code> is <code>9007199254740993 - 8<\/code>\.<\/dd>/)
   assert.match(entry('next'), /data-find="std\/unicode\.qq:9"/)
   assert.match(entry('Scalar'), /data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
   assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L14/)
-  assert.doesNotMatch(body, /id="_(?:codec|bridge|relay)"|id="unicode\.other"/)
+  assert.doesNotMatch(body, /id="_(?:codec|bridge|relay|limits)"|id="unicode\.(?:other|_STEP|MAX)"/)
   assert.match(body, /id="str\.is_utf8".*?\/std\/str\.qq#L2">source<\/a><\/dt><dd>Validate the encoded bytes\.<\/dd>/)
   assert.match(body, /id="str\.Result".*?\/std\/str\.qq#L6">source<\/a><\/dt><dd>A check result\.<\/dd>/)
   assert.match(body, /id="str\.Response".*?\/std\/str\.qq#L10">source<\/a><\/dt><dd>A response\.<\/dd>/)

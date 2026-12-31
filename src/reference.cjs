@@ -13,12 +13,15 @@ function doc(lines, end) {
   return lines.slice(start, end).map(s => s.replace(/^\s*\/\/\/ ?/, '').trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
-function signatures(root, qq, files) {
-  const std = path.resolve(root, 'std')
-  // Text mode renders complete signatures, including error aliases and externs.
-  const text = execFileSync(qq, ['sigs', '--pub', '--no-deps', '--lines', ...files], {
-    cwd: root, env: {...process.env, QQ_STD: std}, encoding: 'utf8'
+function sigs(root, qq, files, mode) {
+  return execFileSync(qq, ['sigs', mode, '--no-deps', '--lines', ...files], {
+    cwd: root, env: {...process.env, QQ_STD: path.resolve(root, 'std')}, encoding: 'utf8'
   })
+}
+
+function signatures(root, qq, files) {
+  // Text mode renders complete signatures, including error aliases and externs.
+  const text = sigs(root, qq, files, '--pub')
   const modules = []
   let lines, module, names
   for (const row of text.trimEnd().split(/\r?\n/)) {
@@ -77,6 +80,83 @@ function signatures(root, qq, files) {
   return modules
 }
 
+// Ordinary imports like std/_http_head need not appear in the public re-export graph.
+function imports(source) {
+  const result = new Map()
+  for (const line of source) {
+    if (!/^\s*import\s/.test(line)) continue
+    for (const item of line.split('//', 1)[0].split(';')) {
+      const match = /^\s*import\s+(?:"(?:std\/|\.\/)?(\w+)(?:\.qq)?"|std\/(\w+))(?:\s+as\s+(\w+))?\s*$/.exec(item)
+      if (!match) continue
+      const name = match[1] || match[2]
+      result.set(match[3] || name, 'std/' + name + '.qq')
+    }
+  }
+  return result
+}
+
+// Keep the compiler's signature intact. Explain private defaults and bounds at their definition.
+function explainConstants(root, qq, modules) {
+  const pending = [], files = new Set(), bindings = new Map(), sources = new Map()
+  function source(file) {
+    if (!sources.has(file)) sources.set(file, fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/))
+    return sources.get(file)
+  }
+  for (const {file, symbols} of modules) {
+    const rows = symbols.filter(s => ['fn', 'method'].includes(s.kind) && /(?:= | req .*)\b_\w+/.test(s.sig))
+    if (!rows.length) continue
+    files.add(file)
+    pending.push(...rows)
+    const names = imports(source(file))
+    bindings.set(file, names)
+    for (const {sig} of rows) {
+      for (const [, name] of sig.matchAll(/\b(_\w+)\./g)) {
+        if (names.has(name)) files.add(names.get(name))
+      }
+    }
+  }
+  if (!pending.length) return
+  const data = JSON.parse(sigs(root, qq, files, '--json'))
+  const declarations = new Map(data.modules.map(m => [m.file, m]))
+  function value(file, key) {
+    const [base, field] = key.split('.')
+    const owner = field ? bindings.get(file).get(base) : file
+    const constants = declarations.get(owner)?.consts || []
+    const item = constants.find(c => c.name === (field || base))
+    if (!item?.val) return
+    // Retain hexadecimal literals such as packed colors. Never round a bound through Number.
+    const line = source(owner)[item.line - 1]
+    const hex = line?.match(/=\s*(0x[\da-f_]+)\b/i)?.[1]
+    if (hex && /^\d+$/.test(item.val) && BigInt(hex.replaceAll('_', '')).toString() === item.val) return hex
+    const expr = item.val.replace(/\b_\w+\b/g, name => {
+      const literal = constants.find(c => c.name === name)?.val
+      return /^\d+$/.test(literal) ? literal : name
+    })
+    if (/^[\d ()+*/%-]+$/.test(expr)) return expr
+  }
+  for (const row of pending) {
+    const module = declarations.get(row.file)
+    const fn = module.fns.find(f => f.name === row.name && f.line === row.line)
+    assert(fn, row.sig)
+    const notes = []
+    for (const p of fn.params || []) {
+      if (!/^_\w+(?:\.\w+)?$/.test(p.default)) continue
+      const n = value(row.file, p.default)
+      if (n) notes.push('`' + p.name + '` defaults to `' + n + '`.')
+    }
+    // A parameter or receiver field can hide a module constant with the same name.
+    const fields = row.kind === 'method' && module.structs?.find(s => s.name === row.name.split('.')[0])?.fields
+    const locals = new Set([...(fn.params || []), ...(fields || [])].map(p => p.name))
+    const bounds = (fn.req || []).filter(r => !/["'`]/.test(r)).join(' ')
+    for (const key of new Set(bounds.match(/(?<![\w.])_\w+(?:\.\w+)?(?![\w.])/g))) {
+      if (locals.has(key.split('.')[0])) continue
+      const n = value(row.file, key)
+      if (n) notes.push('`' + key + '` is `' + n + '`.')
+    }
+    row.doc = [row.doc, ...notes].filter(Boolean).join(' ')
+  }
+}
+
 function exportOwner(modules, file, name) {
   const pending = [file], seen = new Set()
   let owner
@@ -112,6 +192,7 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
     }
     batch = [...next].filter(file => !modules.has(file)).sort()
   }
+  explainConstants(root, qq, modules.values())
   return files.map(file => {
     const {reexports, ...module} = modules.get(file)
     if (!reexports.size) return module
