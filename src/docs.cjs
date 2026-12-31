@@ -84,11 +84,14 @@ function prose(body) {
 }
 
 function linkDiagnostics(body, codes) {
+  // Older editions list the permanent codes in prose instead of a table.
+  let glossary = false
   // Keep the complete message selectable. Only the code is a link.
-  return body.replace(/<a\b[^>]*>[\s\S]*?<\/a>|<pre\b[^>]*>[\s\S]*?<\/pre>|<code>(?:error\[(E\d{3})(?=\]:)|(E\d{3})(?=<\/code>))/g,
-    (text,error,code) => {
+  return body.replace(/<(a|pre|table)\b[^>]*>[\s\S]*?<\/\1>|<h2 id="([^"]+)">|<code>(?:error\[(E\d{3})(?=\]:)|(E\d{3})(?=<\/code>))/g,
+    (text,skip,heading,error,code) => {
+      if (heading) glossary = heading === 'diagnostic-code-permanence-stable-v07'
       const id = error || code
-      if (!codes.has(id)) return text
+      if (glossary || !codes.has(id)) return text
       return text.replace(id,`<a href="reference.html#${id}" aria-label="${id} in the language reference">${id}</a>`)
     })
 }

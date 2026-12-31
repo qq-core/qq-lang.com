@@ -195,6 +195,11 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       text = text.replace("`void T.close()`", "`T.close() void`")
         .replace("Prefix `!fn()`", "Prefix `!read_count()`")
         .replace("`fn<T>(...)`", "`id<T>(...)`")
+      // Older diagnostic tables omit cases covered in the same edition’s stability guide.
+      text = text.replace("| `E105` | Undeclared effect. |",
+        "| `E105` | Undeclared effect, denied dependency capability or protected field write. |")
+        .replace("| `E116` | A type, sign, range, return, cleanup or inference rule was not met. |",
+          "| `E116` | Check types, signs, ranges, return values, cleanup and inference. An enum `match` may be missing a variant or a required `_` arm. |")
     }
     if (slug === "stability") {
       // Older tags list a second, compiler-specific test next to the public test runner.
@@ -273,7 +278,10 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
     if (titles.has(target)) link.href = titles.get(target)
   }
   const result = render.map(page => page())
-  result.push({slug:"guide",notice:previewNotice,diagnostics})
+  result.push({slug:"guide",notice:previewNotice})
+  for (const page of result) {
+    if (["guide","reference","stability"].includes(page.slug)) page.diagnostics = diagnostics
+  }
   return result
 }
 

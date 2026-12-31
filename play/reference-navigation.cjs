@@ -51,6 +51,31 @@ async function checkTopics(page,article,url,docs) {
   await visibleLink(page,'article h3:target')
 }
 
+async function checkDiagnostic(page,article,reference) {
+  const from = page.url()
+  const link = 'article code a[aria-label="E130 in the language reference"]'
+  assert(await page.locator(link).count(),'Link the borrow error in the text to its explanation')
+  const definitions = 'table, pre, #diagnostic-code-permanence-stable-v07 + p + ul'
+  assert.equal(await article.locator(definitions).locator('code a[href*="#E"]').count(),0)
+  await page.evaluate(()=>document.fonts.ready.then(()=>true))
+  const source = page.locator(link).last()
+  await source.focus()
+  await visibleLink(page,link+':focus')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(reference+'#E130')
+  await visibleLink(page,'article td code#E130:target:focus')
+  for (const revisit of [false,true]) {
+    if (revisit) {
+      await page.goForward()
+      await page.waitForURL(reference+'#E130')
+    }
+    await page.goBack()
+    await page.waitForURL(from)
+    await visibleLink(page,link+':focus')
+    assert(await source.evaluate(a=>a===document.activeElement),'Return to the same occurrence')
+  }
+}
+
 async function checkExample(page,article,url) {
   const rule = url('reference')+'#generics-and-compile-time-reflection'
   await page.goto(rule)
@@ -343,6 +368,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         assert.equal(await page.evaluate(()=>scrollY),0,'Opening a chapter scrolled the page')
       }
       await page.goto(reference)
+      await checkDiagnostic(page,article,reference)
       await checkSource(article.locator('pre code'))
       await checkSource(article.locator('li code').filter({hasText:/^qq (?:check\|c|fmt) \[/}))
       const subsections = await article.locator('h3[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
@@ -366,6 +392,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         }
       }
       await page.goto(url('stability'))
+      await checkDiagnostic(page,article,reference)
       await page.evaluate(()=>document.fonts.ready.then(()=>true))
       await checkPunctuation(article)
       await checkTopics(page,article,url('stability'),url('docs'))
