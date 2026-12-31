@@ -69,11 +69,13 @@ function libraryQuery(value) {
   }
   const source = sourceQuery(text)
   if (source) return source
-  // qq doc prints the full path above the signature. Keep partial searches for methods.
-  const path = /^std\/(\w+\.\w+)\.(\w+)$/.exec(text)
+  // qq doc prints a case-sensitive path. Keep prefix search for unfinished names.
+  const path = /^std\/(\w+\.\w+)(?:\.(\w+))?$/.exec(text)
   if (path) {
-    const row = document.getElementById(path[1])
-    if (hasMember(row,path[2])) return {q:text,matches:node=>node===row}
+    const [,name,member] = path
+    let row = document.getElementById(name)
+    if (member && !hasMember(row,member)) row = document.getElementById(name+'.'+member)
+    if (row) return {q:text,matches:node=>node===row}
   }
   const input = text.toLowerCase()
   const anchored = input.startsWith('std/')
