@@ -100,12 +100,12 @@
 }
 @media(max-width:520px){
  .measures .table-scroll :is(th,td){padding:8px 4px}
- .agent-trials .effort :is(thead,tbody){display:block}
- .agent-trials .effort tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
- .agent-trials .effort thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
- .agent-trials .effort tr :is(th,td){text-align:left}
- .agent-trials .effort tbody tr th:first-child{grid-column:1/-1;width:100%;border:0;color:var(--soft);padding:10px 4px 0}
- .agent-trials .effort tbody td{padding-top:4px}
+ .measures .effort :is(thead,tbody){display:block}
+ .measures .effort tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .measures .effort thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+ .measures .effort tr :is(th,td){text-align:left}
+ .measures .effort tbody tr th:first-child{grid-column:1/-1;width:100%;border:0;color:var(--soft);padding:10px 4px 0}
+ .measures .effort tbody td{padding-top:4px}
 }
 @media(max-width:385px){
  .scores{font-size:13px}
