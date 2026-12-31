@@ -76,6 +76,8 @@ module.exports = async function staleGameBuild(page, game, frame) {
   assert.equal(await game.locator('#diagnostic').textContent(),diagnostic)
   assert.equal(await game.locator('#status').textContent(),'Build failed')
   assert(await game.locator('#boot').isVisible(),'Show the rebuild instructions after the previous game stops')
+  const help = game.locator('#diagnostic a')
+  assert.deepEqual(await help.allTextContents(),['E108','E108'])
   const links = game.locator('#diagnostic button')
   assert.deepEqual(await links.allTextContents(),diagnostic.match(/^\w+\.qq:\d+:\d+/gm))
   await links.filter({hasText:'sound.qq:'}).press('Enter')

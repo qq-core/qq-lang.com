@@ -80,18 +80,37 @@ module.exports = async function diagnosticPosition(browser,origin,hosted) {
       const labels = pair.split('\n').map(line=>line.split(': ',1)[0])
       assert.equal(labels.length,2,pair)
       assert.deepEqual(await jump.allTextContents(),labels)
+      const help = page.getByRole('link',{name:'Explain E108 in a new tab'})
+      assert.deepEqual(await help.allTextContents(),['E108','E108'])
+      const [reference] = await Promise.all([page.waitForEvent('popup'),help.first().press('Enter')])
+      try {
+        const target = url===routes[0] ? origin+'/reference/#E108' : new URL('reference.html#E108',url).href
+        await reference.waitForURL(target)
+        await reference.locator('td code#E108:target').waitFor()
+      } finally { await reference.close() }
+      assert.equal(await page.textContent('#out'),pair)
       await page.locator('[data-example=packet]').press('Enter')
       await page.locator('[data-example=links]').press('Enter')
-      assert.equal(await page.textContent('#out'),pair)
+      const selected = await page.evaluate(()=>{
+        const range = document.createRange(), selection = getSelection()
+        range.selectNodeContents(document.getElementById('out'))
+        selection.removeAllRanges()
+        selection.addRange(range)
+        const text = selection.toString()
+        selection.removeAllRanges()
+        return text
+      })
+      assert.equal(selected,await page.evaluate(()=>current.log.value))
+      assert.deepEqual(await help.allTextContents(),['E108','E108'])
       for (const [i,word] of ['miss_first','miss_second'].entries()) {
         await jump.nth(i).press('Enter')
         assert.equal(await source.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),word)
       }
 
       // Even standard error can contain ordinary program text that looks like a location.
-      const failed = await run('main()!bad uses io:\n eputs("main.qq:1:2: example")\n fail bad\n')
-      assert.match(failed,/^main\.qq:1:2: example\nUnhandled qq error /)
-      assert.equal(await jump.count(),0)
+      const failed = await run('main()!bad uses io:\n eputs("main.qq:1:2: error[E108]: example")\n fail bad\n')
+      assert.match(failed,/^main\.qq:1:2: error\[E108\]: example\nUnhandled qq error /)
+      assert.equal(await page.locator('#out button,#out a').count(),0)
       assert.deepEqual(errors,[])
       console.log(`SITE_DIAGNOSTIC_POSITION_OK route=${new URL(url).pathname}`)
     } finally { await page.close() }

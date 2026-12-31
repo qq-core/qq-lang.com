@@ -47,9 +47,13 @@ function selectDiagnostic(source,syntax,row,col,byteColumns,line) {
 // Only locations in editable files can open an editor.
 function diagnosticLinks(value,files,visit,preview) {
   const text = document.createDocumentFragment()
+  // An older tab can load this script without the list of reference entries.
+  const {href,codes} = document.getElementById('out').dataset
+  const reference = new Set(codes?.split(' '))
   let end = 0
-  for (const location of value.matchAll(/^((\w+\.qq):(\d+):(\d+)):/gm)) {
-    const [, label, name, row, col] = location
+  const locations = /^((\w+\.qq):(\d+):(\d+))(?:(: error\[)(E\d{3})(?=\]:)|:)/gm
+  for (const location of value.matchAll(locations)) {
+    const [, label, name, row, col, prefix, code] = location
     if (!files.includes(name)) continue
     if (!end) preview?.(name,row)
     const link = document.createElement('button')
@@ -58,6 +62,15 @@ function diagnosticLinks(value,files,visit,preview) {
     link.onclick = () => visit(name,row,col)
     text.append(value.slice(end,location.index),link)
     end = location.index + label.length
+    if (!reference.has(code)) continue
+    const help = document.createElement('a')
+    help.textContent = code
+    help.href = href+'#'+code
+    help.target = '_blank'
+    help.rel = 'noopener'
+    help.setAttribute('aria-label',help.title='Explain '+code+' in a new tab')
+    text.append(prefix,help)
+    end += prefix.length + code.length
   }
   text.append(value.slice(end))
   return text
