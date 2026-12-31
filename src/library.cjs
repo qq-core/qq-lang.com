@@ -117,7 +117,7 @@ function library(root, qq, source, html) {
     addEventListener('beforeunload',libraryVisit.saveEdit,{signal:pendingLibrary.signal})
   },{signal:pendingLibrary.signal})
 </script>
-<p id="find-help">Paste a path like <code>std/bufio.qq</code> or a <code>qq find</code> result. Search by name across modules with a <code>Signature:</code> line from <code>qq doc</code> or a declaration from <code>qq std bytes</code> or <code>qq doc --compact std/bytes</code>. To narrow the search, include the module as in <code>std/math.PI</code>.</p>
+<p id="find-help">Paste a path like <code>std/bufio.qq</code> or a <code>qq find</code> result. Search across modules with a <code>Signature:</code> line from <code>qq doc</code> or a declaration from <code>qq std bytes</code> or <code>qq doc --compact std/bytes</code>. For an exact match, use <code>std/csv.Reader</code> for the type or <code>std/csv.reader</code> for the function.</p>
 <div id="matches" role="status"></div>
 <p id="task-search" hidden><a href="docs.html#lookup">Search by task with <code>qq find</code></a></p>
 <p id="browse-library">Open a module below or <a href="docs.html#lookup">search from your terminal</a>. Try <code>qq find "read line"</code>.</p>

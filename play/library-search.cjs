@@ -45,7 +45,11 @@ async function inspectTaskSearch(page,route) {
     ['Signature: Allocator.try_alloc(size, align uint) ?bytes',['alloc.Allocator']],
     ['Signature: UdpAddr.port uint',['net.UdpAddr','net_udp.UdpAddr']],
     ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']],
-    [await page.locator('#find-help code').filter({hasText:/\.PI$/}).textContent(),['math.PI']]
+    ['std/math.PI',['math.PI']],
+    [await page.locator('#find-help code').filter({hasText:/\.Reader$/}).textContent(),['csv.Reader']],
+    [await page.locator('#find-help code').filter({hasText:/\.reader$/}).textContent(),['csv.reader']],
+    ['std/bufio.Reader.read_line',['bufio.Reader.read_line']],
+    ['std/bufio.reader.read_li',['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line']]
   ]) {
     await filter.fill(text)
     assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),expected)
