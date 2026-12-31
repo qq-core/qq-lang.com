@@ -1,0 +1,83 @@
+const assert = require('node:assert/strict')
+
+async function inspectTaskSearch(page,route) {
+  const docs = route('docs'), query = 'read line'
+  const results = route('library')+'?'+new URLSearchParams({q:query})
+  await page.goto(docs)
+  const search = page.getByRole('search',{name:'Standard library'}).getByRole('searchbox')
+  await search.fill(query)
+  await search.press('Enter')
+  await page.waitForURL(results)
+  await page.getByRole('status').filter({hasText:'No matching names.'}).waitFor()
+  const help = page.getByRole('link',{name:'Search by task with qq find',exact:true})
+  assert(await help.isVisible(),'An empty name search should link to the task search guide')
+  const filter = page.getByRole('searchbox',{name:'Find a module or function'})
+  await filter.focus()
+  await page.keyboard.press('Tab')
+  assert(await help.evaluate(link=>link===document.activeElement),'Tab from the search box reaches task search')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(docs+'#lookup')
+  await page.locator('details#lookup[open]').getByText('qq find "read line"',{exact:true}).waitFor()
+  await page.goBack()
+  await page.waitForURL(results)
+  await help.waitFor()
+  assert.equal(await filter.inputValue(),query)
+  await inspectBuiltins(page,filter,help)
+  // Two modules can define the same name. A compact listing omits the label and line number.
+  for (const [text,expected] of [
+    ['std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}',['vec.Vec']],
+    ['Reader.take(n) const []byte!short:163',['bytes.Reader.take']],
+    ['struct Vec<T> {len, cap}:12  /// Generic dynamic array with bounds-checked access and deterministic element drops.',['vec.Vec']],
+    ['pub import "std/_http_conn": ReqReader, req_reader:9',['http.ReqReader','http.req_reader']],
+    ['pub import "std/_http_conn": Reader, req_reader:9',['http.req_reader']],
+    ['  const PI=3.14159265358979323846',['math.PI','math_f32.PI']],
+    ['struct Vec<T> {ptr *T, len, cap uint}',['vec.Vec']],
+    ['  Reader.read_line(max_bytes = 1048576) ?Buf!read|toolong uses alloc io [const receiver requires mem]',['bufio.Reader.read_line']],
+    ['Reader.read_li()',['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line']],
+    ['open file:12',[]],
+    ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',['bufio.Reader.read_line']],
+    ['Signature: Vec<T>.push(val T) uses alloc [trust]',['vec.Vec.push']],
+    ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']],
+    [await page.locator('#find-help code').filter({hasText:/\.PI$/}).textContent(),['math.PI']]
+  ]) {
+    await filter.fill(text)
+    assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),expected)
+  }
+  await filter.fill('read_line')
+  await page.locator('[id="bufio.Reader.read_line"]').waitFor()
+  assert(!(await help.isVisible()),'Hide task search help when the name matches')
+  console.log(results+' offers task search help and preserves the query on Back')
+}
+
+async function inspectBuiltins(page,filter,help) {
+  const version = await page.locator('.release > code').textContent()
+  if (/^v0\.8\.(?:\d|1\d|20)$/.test(version)) {
+    await filter.fill('builtin/sizeof')
+    assert(await help.isVisible())
+    return
+  }
+  const builtin = page.locator('#modules [data-builtin]:visible')
+  for (const signature of ['assert(cond bool)','sizeof(T or value) uint','drop_val(ptr *T)']) {
+    const name = signature.split('(',1)[0]
+    for (const query of [name,signature,'builtin/'+name+' '+signature,'Signature: '+signature]) {
+      await filter.fill(query)
+      assert.deepEqual(await builtin.locator('dt').allTextContents(),[signature])
+      assert.match(await builtin.locator('dd').textContent(),/No import is needed\./)
+      assert.match(await page.getByRole('status').textContent(),/^1 compiler built-in(?:, \d+ modules?)?$/)
+      assert(!(await help.isVisible()))
+    }
+  }
+  await filter.fill('builtin/sizeof')
+  await page.reload()
+  assert.equal(await builtin.locator('dt').textContent(),'sizeof(T or value) uint')
+  for (const miss of ['std/sizeof','builtin/puts','builtin/assert sizeof(T or value) uint']) {
+    await filter.fill(miss)
+    assert(await help.isVisible())
+    assert.equal(await builtin.count(),0)
+  }
+  await filter.clear()
+  assert.match(await page.getByRole('status').textContent(),/^\d+ modules$/)
+  assert.equal(await builtin.count(),0)
+}
+
+module.exports = inspectTaskSearch
