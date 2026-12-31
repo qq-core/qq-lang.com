@@ -89,6 +89,8 @@ test('the manuals match the SDK’s diagnostics and output checks',t => {
     '- `qq cost [--json]`',
     '- See the audit. In `std/map.qq`, `std/collections.qq` and `std/owned_map.qq`, use `*_fast()`. See [target limitations](#target-limitations).',
     '### Target limitations',
+    '- **Inline instructions.** The interpreter and WebAssembly trap with `0x1f` on execution.',
+    '- **Interpreter stubs.** An `extern` call traps `0x1f` in the self-hosted interpreter and `0x30` in Stage 0.',
     '- It delegates package operations, single-letter aliases, other tools.',
     '| Code | Cause |\n|---|---|\n| `E107`, `E108`, `E109` | Unknown type, symbol or member. |',
     '`--verify-output` checks supported machine-code output or the structure of a WebAssembly module.',
@@ -112,6 +114,12 @@ test('the manuals match the SDK’s diagnostics and output checks',t => {
     assert(body('stability').includes('<code>'+limit+'</code> total'))
     assert.equal(body('reference').match(/qq dap /g)?.length ?? 0,revised ? 1 : 0)
     assert.equal(body('reference').includes('It delegates package commands'),revised)
+    assert.equal(body('reference').includes('The interpreter and WebAssembly trap'),!revised)
+    assert.equal(body('reference').includes('0x30'),!revised)
+    assert.equal(body('reference').includes('<code>wasm32-wasi</code> build rejects'),revised)
+    assert.equal(body('reference').includes('exits with status 2'),revised)
+    assert.equal(body('reference').includes('<code>qq test -t interp</code> skips that test'),revised)
+    assert.equal(body('reference').includes('<code>qqc test -t interp</code> can skip'),revised)
     assert.equal(body('reference').includes('#diagnostic-code-permanence-stable-v07">all diagnostic codes</a>'),revised)
     for (const name of ['qq pkg-audit','qq profile --compare','collections.str_set_keyed']) {
       assert.equal(body('reference').includes(name),revised,name)

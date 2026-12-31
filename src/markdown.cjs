@@ -138,6 +138,13 @@ function sdkManual(slug, text) {
         "| `E108` | Unknown name, duplicate field in a struct literal or invalid default. Put required parameters first and use constants for defaults. |",
         "| `E109` | Unknown field or method. Check the receiver type. |"
       ].join("\n"))
+      .replace("The interpreter and WebAssembly trap with `0x1f` on execution.",
+        "On `wasm32`, `web` and `wasm-web`, executing `asm_u32` traps with `0x1f`. A `wasm32-wasi` build rejects reachable calls to `asm_u32`.")
+      .replace(/^- \*\*Interpreter stubs\.\*\* .*$/m, [
+        "- **Interpreter.** If execution reaches an `extern` call or `asm_u32`, `qq run -t interp` reports an unsupported operation and exits with status 2. `qq test -t interp` skips that test. A test that takes another branch can still pass.",
+        "- **Bootstrap interpreter.** For an `extern` call, `qqc run -t interp` asks for `-t native` and exits with status 2. `qqc test -t interp` can skip a test even if it never takes the branch with the call. Executing `asm_u32` traps with `0x1f` and fails the test.",
+        "- **Interpreter support.** On supported hosts, `sys_reactor` can create a pair of wake descriptors and shut down the write side of a socket. Other operations return `-3`. Signal installation and retrieval are stubs. The compiler resolves `comptime_error` at compile time."
+      ].join("\n"))
       .replace("checks supported machine-code output or the structure of a WebAssembly module.",
         "checks machine code on supported targets. " + raw + " For WebAssembly, qq checks the module structure.")
       .replace("For `web`, the digest", "For `web` and `wasm-web`, the digest")
