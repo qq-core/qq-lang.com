@@ -70,6 +70,12 @@ function formatListing(code) {
   return `<code class="${shell ? 'language-sh' : 'command'}">${flags}</code>`
 }
 
+// Keep punctuation beside inline code without putting it in the copied snippet.
+function prose(body) {
+  return body.replace(/(\(?)(<code>[^<]+<\/code>)([.,!?)”’:\]]*)/g,
+    (text,open,code,end) => open || end ? '<span>'+text+'</span>' : text)
+}
+
 function render(pages, options) {
   const {headerWithCurrent,footer,version,revision,repo,html,save,clipboard} = options
   const assets = ['docs.css','docs.js','directory.css']
@@ -104,7 +110,7 @@ function render(pages, options) {
 <body>${nav}
 <main class="wrap docs${wide.has(slug)?' wide':''} ${slug}-page${benchmarks?' measures':''}">
 ${navigation(slug,body)}
-<article id="main" tabindex="-1">${body}</article>
+<article id="main" tabindex="-1">${prose(body)}</article>
 </main>${footer}${dialog}<script src="docs.js" async></script>
 </body></html>`)
   }

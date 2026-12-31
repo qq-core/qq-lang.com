@@ -80,6 +80,21 @@ async function checkSource(examples) {
   assert.deepEqual(problems,[],'Keep names and flags on one line and preserve the selected source')
 }
 
+async function checkPunctuation(article) {
+  const endings = await article.locator('li code').evaluateAll(items=>{
+    const range = document.createRange()
+    function character(node,index) {
+      range.setStart(node,index)
+      range.setEnd(node,index+1)
+      return range.getBoundingClientRect()
+    }
+    return items.filter(code=>code.textContent.endsWith('}') && code.nextSibling?.data?.startsWith('.')).map(code=>{
+      return character(code.lastChild,code.lastChild.length-1).bottom>character(code.nextSibling,0).top
+    })
+  })
+  assert(endings.length && endings.every(Boolean),'Keep the period with the closing brace of a JSON object')
+}
+
 async function backToChapters(browser, origin) {
   const page = await browser.newPage({viewport:{width:320,height:480}})
   try {
@@ -335,6 +350,8 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         }
       }
       await page.goto(url('stability'))
+      await page.evaluate(()=>document.fonts.ready.then(()=>true))
+      await checkPunctuation(article)
       await checkTopics(page,article,url('stability'),url('docs'))
       const tests = article.locator('.topics a').filter({hasText:'qq test / qq t / qq d'})
       const target = await article.locator('h3').filter({hasText:'qq test --json'}).getAttribute('id')
