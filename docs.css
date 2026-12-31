@@ -79,7 +79,8 @@
 .docs .scroll-table table{margin:0;font-size:15px;line-height:1.5}
 .docs :is(td,th){white-space:normal;vertical-align:top;text-align:left;padding:10px 12px;min-width:105px;overflow-wrap:normal}
 .docs td code{overflow-wrap:anywhere}
-.reference-page tr:has(code:target){background:var(--tint)}
+.docs tr:has(code:target){background:var(--tint)}
+.stability-page li code:target{outline:2px solid var(--focus)}
 .stability-page td:first-child>code:only-child{white-space:nowrap}
 .docs article summary{width:100%;display:flex;align-items:center;padding:11px 0;gap:12px;font-weight:550;min-height:46px;list-style:none}
 .docs summary::-webkit-details-marker{display:none}

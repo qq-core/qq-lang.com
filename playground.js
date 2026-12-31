@@ -1,4 +1,4 @@
-const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62d416754c70","worker.js":"run-worker.js?v=b3acfafee233","reader.wasm":"reader.wasm?v=e89a1ac32e5f","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=eb17d4938b50"}
+const browserFiles={"compiler.wasm":"compiler-characters.wasm?v=62d416754c70","worker.js":"run-worker.js?v=b3acfafee233","reader.wasm":"reader.wasm?v=e89a1ac32e5f","read-worker.js":"read-worker.js?v=332df72efe7d","dead-shift.js":"dead-shift.js?v=450a1b0f3f5d"}
 const columnSection="qq.character-columns"
 function decodeBytes(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s)
@@ -277,8 +277,9 @@ function selectDiagnostic(source,syntax,row,col,byteColumns,line) {
 function diagnosticLinks(value,files,visit,preview) {
   const text = document.createDocumentFragment()
   // An older tab can load this script without the list of reference entries.
-  const {href,codes} = document.getElementById('out').dataset
+  const {href,codes,stabilityHref,stabilityCodes} = document.getElementById('out').dataset
   const reference = new Set(codes?.split(' '))
+  const stability = new Set(stabilityCodes?.split(' '))
   let end = 0
   const locations = /^((\w+\.qq):(\d+):(\d+))(?:(: error\[)(E\d{3})(?=\]:)|:)/gm
   for (const location of value.matchAll(locations)) {
@@ -291,10 +292,11 @@ function diagnosticLinks(value,files,visit,preview) {
     link.onclick = () => visit(name,row,col)
     text.append(value.slice(end,location.index),link)
     end = location.index + label.length
-    if (!reference.has(code)) continue
+    const page = reference.has(code) ? href : stability.has(code) ? stabilityHref : null
+    if (!page) continue
     const help = document.createElement('a')
     help.textContent = code
-    help.href = href+'#'+code
+    help.href = page+'#'+code
     help.target = '_blank'
     help.rel = 'noopener'
     help.setAttribute('aria-label',help.title='Explain '+code+' in a new tab')
