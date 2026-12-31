@@ -256,6 +256,33 @@ async function backFromSource(browser,origin,home) {
   } finally { await page.close() }
 }
 
+async function typedFragment(page) {
+  const filter = page.locator('#filter')
+  await filter.focus()
+  // Follow a symbol in the same task, before the last search can reach the address bar.
+  const changes = await filter.evaluate((input,{query,id}) => {
+    let count = 0
+    const changed = () => count++
+    navigation.addEventListener('currententrychange',changed)
+    input.value = ''
+    for (const data of query) {
+      input.value += data
+      input.dispatchEvent(new InputEvent('input',{data,bubbles:true,inputType:'insertText'}))
+    }
+    navigation.removeEventListener('currententrychange',changed)
+    location.hash = id
+    return count
+  },{query,id})
+  assert(changes <= 1,'Continuous typing rewrote the history entry '+changes+' times')
+  await entry(page).waitFor({state:'visible'})
+  assert.equal(await filter.inputValue(),'')
+  await page.goBack()
+  await settled(page)
+  assert.equal(await filter.inputValue(),query,'Back lost the last letters of the search')
+  assert.equal(new URL(page.url()).searchParams.get('q'),query)
+  assert(await entry(page,'bytes.Reader.take').isVisible())
+}
+
 async function filteredFragment(page) {
   const filter = page.locator('#filter')
   await filter.fill('std/http.Header')
@@ -319,6 +346,7 @@ module.exports = async (browser, origin) => {
     await settled(page)
     assert.equal(page.url(),next)
     assert(Math.abs(await entryTop(page,other)-second) <= 1,'Forward lost the second position')
+    await typedFragment(page)
     await filteredFragment(page)
   } finally { await page.close() }
   console.log('SITE_LIBRARY_FRAGMENT_OK visible deep links preserve deliberate scroll and search')

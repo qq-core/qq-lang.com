@@ -173,7 +173,7 @@ async function librarySearch(browser, origin) {
   page.on('pageerror',error=>errors.push(error.message))
   const filter = page.locator('#filter')
   const take = 'std/bytes.Reader.take', xml = 'std/xml.normalize_text'
-  const query = () => page.evaluate(()=>new URLSearchParams(location.search).get('q'))
+  const waitForQuery = value => page.waitForURL(url=>url.searchParams.get('q')===value)
   const row = id => page.locator('[id="'+id+'"]')
   try {
     await page.goto(origin+'/docs/')
@@ -183,7 +183,7 @@ async function librarySearch(browser, origin) {
     assert.equal(await row('bytes.Reader.take').isVisible(),true)
     const entries = await page.evaluate(()=>history.length)
     await filter.fill(xml)
-    assert.equal(await query(),xml)
+    await waitForQuery(xml)
     assert.equal(await page.evaluate(()=>history.length),entries)
     await page.reload()
     assert.equal(await filter.inputValue(),xml)
@@ -204,7 +204,7 @@ async function librarySearch(browser, origin) {
     await page.waitForFunction(value=>document.getElementById('filter').value===value,take)
     assert.equal(await row('bytes.Reader.take').isVisible(),true)
     await filter.fill('')
-    assert.equal(await query(),null)
+    await waitForQuery(null)
 
     // A partial search lists the module but leaves the reader to open it.
     const http = page.locator('#http > summary')
@@ -262,7 +262,7 @@ async function librarySearch(browser, origin) {
       ['std/alloc.qq:1 Fixed<T>.data: []T','alloc.Fixed']
     ]) {
       await filter.fill(text)
-      assert.equal(await query(),text)
+      await waitForQuery(text)
       assert.deepEqual(await names(),[id])
       assert(await row(id).isVisible())
     }
@@ -274,7 +274,7 @@ async function librarySearch(browser, origin) {
     assert.equal(await filter.inputValue(),xml)
     await page.goto(pathToFileURL(path.join(__dirname,'..','out','library.html')).href)
     await filter.fill(xml)
-    assert.equal(await query(),xml)
+    await waitForQuery(xml)
     await page.reload()
     assert.equal(await row('xml.normalize_text').isVisible(),true)
     assert.deepEqual(errors,[])
