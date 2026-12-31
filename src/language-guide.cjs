@@ -78,7 +78,11 @@ parse(line str) Sample!Reason:
  ms=str.parse_u64(raw)?
  .{key=key ms=ms}`,
   read: `main() uses io:
- s=parse("db=17") !_: return
+ s=parse("db=17") catch:
+  badline:
+   return puts("missing =")
+  badint:
+   return puts("invalid time")
  print_u(s.ms)`,
   tests: `test "parse a sample":
  s=parse("db=17")?
@@ -252,11 +256,12 @@ ${table('Follow a line through parse','Input','What happens',[
 ])}
 ${exercise('parse-a-number',challenges['parse-a-number'])}
 <p>Now add <code>main</code> below <a href="#read-a-log"><code>parse</code></a> in <code>sample.qq</code>. Start it on a new line at the left margin.</p>
-${listing(examples.read,'Print the time if the line parses')}
-<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly.</p>
-<p>What about <code>"db=1_000"</code>? <a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> accepts underscores, so you see <code>1000</code>. If your log requires digits only, switch to <a href="library.html#str.parse_u64_strict"><code>str.parse_u64_strict</code></a>. It returns <code>badint</code> for <code>1_000</code> and the program prints nothing. Restore <code>str.parse_u64</code> and <code>"db=17"</code>.</p>
+${listing(examples.read,'Print the time or explain what went wrong')}
+<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Replace <code>"db=17"</code> with <code>"bad"</code> and run it again. You see <code>missing =</code>. Try <code>"db=slow"</code>. This time you see <code>invalid time</code>.</p>
+<p>On success, <code>s</code> holds the sample. On error, <code>catch</code> chooses the matching arm. Each arm prints a message and returns from <code>main</code> before we reach <code>print_u</code>.</p>
+<p>What about <code>"db=1_000"</code>? <a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> accepts underscores, so you see <code>1000</code>. If your log requires digits only, switch to <a href="library.html#str.parse_u64_strict"><code>str.parse_u64_strict</code></a>. It returns <code>badint</code> for <code>1_000</code> and you see <code>invalid time</code>. Restore <code>str.parse_u64</code> and <code>"db=17"</code>.</p>
 <h3 id="test-an-error">Test an error</h3>
-<p>How can you tell which error you got? Add these tests below <code>main</code> in <code>sample.qq</code>. Line up each <code>test</code> with <code>main</code>.</p>
+<p>The message can change. To check which error you got, call <code>parse</code> directly. Add these tests below <code>main</code> in <code>sample.qq</code>. Line up each <code>test</code> with <code>main</code>.</p>
 ${listing(examples.tests,'Check both the fields and the reason for a failure')}
 <p>Run <code>qq test -t interp sample.qq</code>. Both tests pass. In the second test, <code>!badline</code> handles just that error. A <code>badint</code> fails the test. A successful parse reaches <code>assert(false)</code>.</p>
 <p>Replace <code>"bad"</code> with <code>"db=slow"</code> in the second test. Run it again and look for <code>err=badint</code>. Put <code>"bad"</code> back before you continue.</p>

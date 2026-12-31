@@ -51,6 +51,20 @@ async function checkTopics(page,article,url,docs) {
   await visibleLink(page,'article h3:target')
 }
 
+async function checkExample(page,article,url) {
+  const rule = url('reference')+'#generics-and-compile-time-reflection'
+  await page.goto(rule)
+  const example = article.locator('h3:target + p a[href$="#generic-functions"]')
+  assert.equal(await example.count(),1,'Link the rule to the generic function in the guide')
+  await example.press('Enter')
+  await page.waitForURL(url('guide')+'#generic-functions')
+  const code = article.locator('h3:target ~ figure.listing pre code').first()
+  assert.equal(await code.textContent(),require('../src/language-guide.cjs').examples.first)
+  await page.goBack()
+  await page.waitForURL(rule)
+  await visibleLink(page,'article h3:target')
+}
+
 async function checkSource(examples) {
   await examples.first().waitFor()
   const problems = await examples.evaluateAll(async blocks=>{
@@ -332,6 +346,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await checkSource(article.locator('pre code'))
       await checkSource(article.locator('li code').filter({hasText:/^qq (?:check\|c|fmt) \[/}))
       const subsections = await article.locator('h3[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
+      if (subsections.includes('generics-and-compile-time-reflection')) await checkExample(page,article,url)
       await checkTopics(page,article,reference,url('docs'))
       await article.getByRole('link',{name:'counter example',exact:true}).press('Enter')
       await page.waitForURL(url('examples')+'#*')

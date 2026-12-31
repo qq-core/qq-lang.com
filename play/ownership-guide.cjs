@@ -229,14 +229,16 @@ try {
   })
   expectOutput('empty slice','first.qq',examples.first.replace('first(names)','first(names[..0])'),'17\nn/a')
   expectChallenge('parse-a-number',challenges['parse-a-number'])
-  for (const [input,failure] of [['bad',null],['db=slow','err=badint'],['db=17','assert failed']]) {
-    expectOutput('read '+input,'sample.qq',reader.replace('db=17',input),input==='db=17'?'17':'')
+  for (const [input,output,failure] of [
+    ['bad','missing =',null],['db=slow','invalid time','err=badint'],['db=17','17','assert failed']
+  ]) {
+    expectOutput('read '+input,'sample.qq',reader.replace('db=17',input),output)
     const source = sample.replace('parse("bad")','parse("'+input+'")')
     expectTests('sample.qq',source,2,failure && ['missing separator',failure])
   }
   const strictReader = reader.replace('parse_u64','parse_u64_strict')
   expectOutput('time with a separator','sample.qq',reader.replace('db=17','db=1_000'),'1000')
-  expectOutput('digits only','sample.qq',strictReader.replace('db=17','db=1_000'),'')
+  expectOutput('digits only','sample.qq',strictReader.replace('db=17','db=1_000'),'invalid time')
   expectTests('sample.qq',strictReader+'\n'+examples.tests.replace('parse("bad")','parse("db=1_000")'),2,['missing separator','err=badint'])
   put('sample.qq',sample)
   const fields = examples.parser+'\n'+borrowedField

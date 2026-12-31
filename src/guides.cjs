@@ -213,9 +213,24 @@ function withTopics(sections,html,label = title => title) {
     return {...section,head:section.head+topics}
   })
 }
+// Keep the runnable examples in the guide, next to the changes readers can try.
+const lessons = new Map([
+  ['modules-and-visibility',['modules','split a program into two files']],
+  ['generics-and-compile-time-reflection',['generic-functions','pass a slice of times and a slice of names to the same function']],
+  ['typed-errors-and-effects',['read-a-log','tell a missing separator from an invalid number']],
+  ['interfaces-and-contracts',['interfaces','print a seat number through an interface']],
+  ['disjoint-mutable-slices',['disjoint-writes','update two parts of an array in one call']]
+])
 function reference({sections},{editors,profile,version,html}) {
   const errors = sections.find(s => s.id === 'typed-errors-and-effects')?.id ?? 'declarations'
-  return article(withTopics(sections,html), {label:'Language reference',
+  const chapters = withTopics(sections,html).map(section => {
+    const lesson = lessons.get(section.id)
+    if (!lesson) return section
+    const [id,task] = lesson
+    const example = `<p>In the guide, <a href="guide.html#${id}">${html(task)}</a>.</p>`
+    return {...section,head:section.head+example}
+  })
+  return article(chapters, {label:'Language reference',
     aliases:oldTitles('qq-language-specification',24)},
     'Run <code>qq --version</code> to check which release you’re using. If you’d like to try a program first, start with the <a href="guide.html">language guide</a>.',
     `Use <a href="#types">Types</a> to check what a value can hold. If you see <code>!badint</code> or <code>uses io</code> in a function signature, look up <a href="#${errors}">typed errors and effects</a>.`,
