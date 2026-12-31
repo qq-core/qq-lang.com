@@ -44,6 +44,9 @@ module.exports = async function homeTabs(page,file,browser,origin) {
     return top>=document.querySelector('.nav').getBoundingClientRect().bottom-.5 && bottom<=innerHeight
   },repeat)
   assert(await visible(false),'The sticky header should leave the linked heading visible')
+  const ownership = page.getByRole('complementary',{name:'Ownership in qq'})
+  assert(await ownership.getByRole('link',{name:'scoped worker'}).isVisible(),
+    'The memory safety tab should keep the note about sharing work')
   await page.addStyleTag({content:`
     .nav .wrap{min-height:130px}
     .switch .sections a,.switch #sample,.switch .match,.switch .match button{font-size:24px}
@@ -59,6 +62,7 @@ module.exports = async function homeTabs(page,file,browser,origin) {
         await page.locator('#shift:not([aria-busy])').waitFor()
       }
       if (view==='speed') await page.keyboard.press('Home')
+      assert.equal(await ownership.isVisible(),view==='speed')
       const fits = await page.locator('.switch').evaluate((bar,view)=>{
         const items = [...bar.querySelectorAll('[role=tab],button,#sample,.match span')].filter(el=>el.offsetWidth)
         const boxes = items.map(el=>el.getBoundingClientRect())

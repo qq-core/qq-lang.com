@@ -82,7 +82,7 @@
 .tabs-home:not(.expanded) .choose,.tabs-home .below a,.expanded .switch,#compare{display:none}
 .tabs-home:not(.expanded) .play{padding:0 0 5px}
 /* In the shared stylesheet this rule can slow library searches in WebKit. */
-.aperture:has(#benchmarks[hidden]) + .ownership,.expanded .wrap.ownership{display:none}
+.aperture:has(#play:not([hidden])) + .ownership,.expanded .wrap.ownership{display:none}
 .aperture .safety{padding:clamp(1px,4svh - 27px,26px) 0 18px}
 .aperture .safety>p{margin:10px 0 20px}
 .aperture:not(.picker-ready) .match{display:none}
