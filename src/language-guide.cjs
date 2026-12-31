@@ -34,6 +34,7 @@ const examples = {
 
 test "at the limit":
  assert(slow(20))
+ assert(!slow(19))
 
 main() uses io:
  if slow(25): puts("slow")`,
@@ -206,10 +207,12 @@ ${listing(examples.limit,'Test the exact point where a request becomes slow')}
 <pre>qq check limit.qq
 qq run -t interp limit.qq
 qq test -t interp limit.qq</pre>
-<p>The first command checks the file. The second starts at <code>main</code> and prints <code>slow</code> because 25 is above the limit. The last runs the test. It passes because 20 counts too.</p>
+<p>The first command checks the file. The second starts at <code>main</code> and prints <code>slow</code> because 25 is above the limit. The last runs the test.</p>
+<p>Each <code>assert</code> expects <code>true</code>. The first checks that 20 counts as slow. The <code>!</code> in the second means “not”, so it checks that 19 doesn’t.</p>
 <p>Change <code>&gt;=</code> to <code>&gt;</code> and run all three again. The file still checks and the program still prints <code>slow</code>. Only the test fails.</p>
 <p><code>assert failed at limit.qq:4</code></p>
-<p>Now <code>slow(20)</code> returns <code>false</code>. Put the equals sign back and run the test again. When you choose a limit, test the value right on it.</p>
+<p>Now <code>slow(20)</code> returns <code>false</code>. Try <code>ms&gt;=19</code> and run the test again. This time line 5 fails because <code>slow(19)</code> returns <code>true</code>.</p>
+<p>Put <code>ms&gt;=20</code> back and run the test. It passes. We’ve checked both the first value that counts and the one just below it.</p>
 <h2 id="names-and-types">Structs and enums</h2>
 <p>A log entry gives us a name and a time. A <code>struct</code> keeps them together. Save this as <code>types.qq</code>.</p>
 ${listing(examples.types,'Read both fields of a sample')}
@@ -236,7 +239,7 @@ ${listing(examples.first,'Read the first item from a slice')}
 <p>Run <code>qq run -t interp first.qq</code>. You see <code>17</code> and <code>db</code>. The call <code>first(times)</code> borrows both numbers in the array. The function checks the length before it reads <code>xs[0]</code>.</p>
 <p>In <code>first&lt;T&gt;</code>, <code>T</code> is a <a href="reference.html#generics-and-compile-time-reflection">type parameter</a>. Read <code>const []T</code> as “a read-only slice of <code>T</code>”. qq infers <code>T</code> from each call. With <code>times</code> the result is <code>?uint</code>. With <code>names</code> it’s <code>?str</code>.</p>
 <p>Try changing <code>xs const []T</code> to <code>xs []T</code>. Run <code>qq check first.qq</code>. You get <code>E114</code> at <code>first(times)</code>. Now the function could change an element, but <code>times</code> is a constant. Put <code>const</code> back.</p>
-<p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run it again. The slice stops before index zero. It’s empty, so <code>first</code> returns <code>none</code>. The caller supplies <code>"n/a"</code> with <code>??</code>.</p>
+<p>Change <code>first(names)</code> to <code>first(names[..0])</code> and run <code>qq run -t interp first.qq</code>. You see <code>17</code> and <code>n/a</code>. The slice stops before index zero. It’s empty, so <code>first</code> returns <code>none</code>. The caller supplies <code>"n/a"</code> with <code>??</code>.</p>
 <h3 id="read-a-log">Read a line from a log</h3>
 <p>Why couldn’t we read the time? Did we miss the <code>=</code>, or did we find something other than a number after it? Save this as <code>sample.qq</code>.</p>
 ${listing(examples.parser,'Turn a line such as db=17 into a Sample')}

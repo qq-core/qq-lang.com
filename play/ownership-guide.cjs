@@ -201,11 +201,12 @@ try {
   assert.equal(ended.status,1,ended.stdout)
   assert.match(ended.stderr,/returned error 'badzstd'/)
   // The output stays the same when only the boundary is wrong.
-  const strict = examples.limit.replace('>=','>')
   expectOutput('limit','limit.qq',examples.limit,'slow')
-  expectTests('limit.qq',examples.limit,1)
-  expectOutput('strict limit','limit.qq',strict,'slow')
-  expectTests('limit.qq',strict,1,['at the limit','assert failed at limit.qq:4'])
+  for (const [comparison,line] of [['>20',4],['>=19',5]]) {
+    const changed = examples.limit.replace('>=20',comparison)
+    expectOutput('limit '+comparison,'limit.qq',changed,'slow')
+    expectTests('limit.qq',changed,1,['at the limit','assert failed at limit.qq:'+line])
+  }
   expectTests('limit.qq',examples.limit,1)
   expectChallenge('size-without-type',challenges['size-without-type'])
   expectChallenge('missing-arm',challenges['missing-arm'])
