@@ -141,12 +141,16 @@ async function copy(text, success) {
   toast = setTimeout(() => notice.textContent = '', 2300)
 }
 
-function afterLoad(adjust) {
+function afterLoad(adjust, destination) {
   const controller = new AbortController()
-  const stop = () => controller.abort()
+  const stop = event => {
+    // A link can fire both events before the next frame.
+    if ((event?.type === 'popstate' || event?.type === 'hashchange') && destination === location.href) return
+    controller.abort()
+  }
   // A late font can move a deep link after the first scroll.
   // Leave the reader in control as soon as they interact or navigate away.
-  for (const type of ['wheel','pointerdown','touchstart','keydown','input','hashchange','popstate','pagehide']) {
+  for (const type of ['wheel','pointerdown','touchstart','keydown','input','click','hashchange','popstate','pagehide']) {
     addEventListener(type,stop,{capture:true,passive:true,signal:controller.signal})
   }
   function align() {
@@ -159,6 +163,17 @@ function afterLoad(adjust) {
   if (document.readyState === 'complete') align()
   else addEventListener('load',align,{once:true,signal:controller.signal})
   return controller.signal
+}
+
+// Dragging the scrollbar need not fire pointerdown. Stop if the page
+// moves without a layout change before the browser's final restoration.
+function watchScroll(heading, signal, cancel) {
+  const y = scrollY, top = heading.getBoundingClientRect().top
+  addEventListener('scroll',() => {
+    if (document.readyState === 'complete' || y === scrollY) return
+    if (y + top === scrollY + heading.getBoundingClientRect().top) cancel()
+  },{signal})
+  return top
 }
 
 const fragmentNavigation = location.hash && performance.getEntriesByType('navigation')[0]?.type
@@ -188,16 +203,10 @@ function restoreReading() {
     if (!heading) return
     // The browser may follow the fragment again before the font arrives.
     // Give that jump the same destination until the reader takes over.
-    const y = scrollY, top = heading.getBoundingClientRect().top
+    const top = watchScroll(heading,signal,() => { moved = true })
     const margin = heading.style.scrollMarginTop
     heading.style.scrollMarginTop = top + 'px'
     signal.addEventListener('abort',() => { heading.style.scrollMarginTop = margin })
-    // Dragging the scrollbar need not fire pointerdown. Stop if the page
-    // moves without a layout change before the browser's final restoration.
-    addEventListener('scroll',() => {
-      if (document.readyState === 'complete' || y === scrollY) return
-      if (y + top === scrollY + heading.getBoundingClientRect().top) moved = true
-    },{signal})
   }),{signal})
 }
 if (fragmentNavigation === 'back_forward') restoreReading()
@@ -206,6 +215,32 @@ addEventListener('pageshow',event => {
   if (event.persisted) restoreReading()
 })
 addEventListener('hashchange',restoreReading)
+
+// A late font can let the browser return to the original fragment after
+// the reader has already followed another link on the page.
+function followHeading(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const link = event.target.closest?.('.docs a[href*="#"]:not([download])')
+  if (!link?.hash || link.target && link.target !== '_self') return
+  const href = link.href
+  let moved = false
+  const heading = () => href === location.href && document.querySelector('article :is(h1,h2,h3,h4):target')
+  const signal = afterLoad(() => {
+    if (moved || document.activeElement !== document.body) return
+    const target = heading()
+    if (!target) return
+    const {top,bottom} = target.getBoundingClientRect()
+    if (top >= innerHeight || bottom <= 0) target.scrollIntoView()
+  },href)
+  requestAnimationFrame(() => {
+    if (signal.aborted || document.readyState === 'complete') return
+    const target = heading()
+    if (!target) return
+    watchScroll(target,signal,() => { moved = true })
+  })
+}
+addEventListener('click',followHeading)
+addEventListener('load',() => removeEventListener('click',followHeading),{once:true})
 
 // Follow the first scroll even when the browser reaches a heading
 // before the menu collapses or the article opens a section.
