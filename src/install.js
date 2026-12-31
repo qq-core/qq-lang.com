@@ -23,16 +23,19 @@
     return ''
   }
   const system = detect()
-  let os
+  let selected
   function show(save = false) {
     if (!save) {
       const params = new URLSearchParams(location.search)
-      os = Object.hasOwn(labels, params.get('os')) ? params.get('os') : system
+      const requested = params.get('os')
+      selected = Object.hasOwn(labels, requested) ? requested : ''
       ci.checked = params.get('mode') === 'ci'
     }
+    // A shared link should carry the reader’s choice even on a matching system.
+    const os = selected || system
     for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.os === os)
     const choice = new URLSearchParams()
-    if (os && os !== system) choice.set('os', os)
+    if (selected) choice.set('os', selected)
     if (ci.checked) choice.set('mode', 'ci')
     if (save) {
       const url = new URL(location.href)
@@ -114,7 +117,7 @@ try {
     setup.scrollIntoView({block:'center'})
   }
   for (const button of buttons) button.onclick = () => {
-    os = button.dataset.os
+    selected = button.dataset.os
     show(true)
   }
   show()

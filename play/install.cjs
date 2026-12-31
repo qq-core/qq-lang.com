@@ -11,12 +11,16 @@ module.exports = async function install(page) {
     assert.equal(await launcher.getAttribute('href'),'https://github.com/qq-core/qq/issues/49')
     assert.match(await launcher.locator('..').textContent(),/DYLD_LIBRARY_PATH.*\.\/bin\/qq.*Apple Silicon SDK/)
   } else assert.equal(await launcher.count(),0)
+  const first = page.locator('#first-program')
+  await page.check('#ci')
+  assert.equal(await first.evaluate(a=>a.search),'?mode=ci','Let a new device detect its own system')
   const mac = page.locator('[data-os=macos]')
-  const system = await mac.getAttribute('aria-pressed') === 'true' ? 'linux' : 'macos'
+  const system = await mac.getAttribute('aria-pressed') === 'true' ? 'macos' : 'linux'
   file.search = 'os=windows&mode=ci&from=guide'
   file.hash = 'updates'
   await page.goto(file.href)
   assert.match(await page.textContent('#commands'),/-Json/)
+  assert.equal(await first.evaluate(a=>a.search),'?os=windows&mode=ci')
   const entries = await page.evaluate(()=>history.length)
   await page.locator('[data-os='+system+']').press('Space')
   const saved = new URL(page.url())
@@ -31,7 +35,7 @@ module.exports = async function install(page) {
   assert.equal(await page.evaluate(()=>window.installPage),true)
   await page.goBack()
   assert.equal(page.url(),saved.href)
-  assert.equal(await page.locator('#first-program').evaluate(a=>a.search),'?os='+system+'&mode=ci')
+  assert.equal(await first.evaluate(a=>a.search),'?os='+system+'&mode=ci')
   const commands = await page.textContent('#commands')
   // A user pasting into fish needs the whole script to reach sh as one argument.
   assert.match(commands,/^sh -c '[^']+'$/)
