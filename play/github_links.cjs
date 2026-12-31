@@ -83,23 +83,39 @@ test('the manuals match the SDK’s diagnostics and output checks',t => {
   const {docs} = require('../src/markdown.cjs')
   fs.appendFileSync(path.join(source,'SPEC.md'),[
     '', '8,192 specializations in total.',
-    '| Code | Meaning |\n|---|---|\n| `E107`, `E108`, `E109` | Unknown type, symbol or member. |',
+    '- `qq lsp` uses stdio.',
+    '- `qq lsp`',
+    '- `qq cost --json std/str.qq` lists functions.',
+    '- `qq cost [--json]`',
+    '- See the audit. In `std/map.qq`, `std/collections.qq` and `std/owned_map.qq`, use `*_fast()`. See [target limitations](#target-limitations).',
+    '### Target limitations',
+    '- It delegates package operations, single-letter aliases, other tools.',
+    '| Code | Cause |\n|---|---|\n| `E107`, `E108`, `E109` | Unknown type, symbol or member. |',
     '`--verify-output` checks supported machine-code output or the structure of a WebAssembly module.',
     'For `web`, the digest covers `app.wasm`.',
     'For `qq test --verify-output`, choose a supported direct native target explicitly.'
   ].join('\n\n'))
   fs.appendFileSync(path.join(source,'STABILITY.md'),[
-    '', '`E020` allows `64` depth / `8,192` total.',
+    '', '## Diagnostic Code Permanence (`Stable v0.7+`)',
+    '`E020` allows `64` depth / `8,192` total.',
     'For `-t web` these fields cover only `app.wasm`.',
     'You can check executables for Windows, raw code for `riscv32-raw` and WebAssembly for `wasm32`.',
     'To check a test driver before running it, name a direct target for your operating system and processor.'
   ].join('\n\n'))
-  for (const [version,limit] of [['v0.8.23','8,192'],['v0.8.24','16,384']]) {
-    const pages = docs(source,{version},'https://qq-lang.com/',()=>{},false)
+  // The source preview can still report the version of the last SDK.
+  for (const [version,preview] of [['v0.8.23',false],['v0.8.24',false],['v0.8.24',true]]) {
+    const pages = docs(source,{version},'https://qq-lang.com/',()=>{},preview)
     const body = slug => pages.find(page=>page.slug===slug).body
+    const revised = version==='v0.8.24' && !preview
+    const limit = revised ? '16,384' : '8,192'
     assert(body('reference').includes(limit+' specializations in total'))
     assert(body('stability').includes('<code>'+limit+'</code> total'))
-    const revised = version==='v0.8.24'
+    assert.equal(body('reference').match(/qq dap /g)?.length ?? 0,revised ? 1 : 0)
+    assert.equal(body('reference').includes('It delegates package commands'),revised)
+    assert.equal(body('reference').includes('#diagnostic-code-permanence-stable-v07">all diagnostic codes</a>'),revised)
+    for (const name of ['qq pkg-audit','qq profile --compare','collections.str_set_keyed']) {
+      assert.equal(body('reference').includes(name),revised,name)
+    }
     assert.equal(body('reference').includes('Unknown enum variant or invalid pattern.'),revised)
     for (const slug of ['reference','stability']) {
       assert.equal(body(slug).includes('<code>aarch64-raw</code>'),revised)

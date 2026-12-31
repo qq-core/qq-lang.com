@@ -87,12 +87,52 @@ function moduleTiers(table, moduleSizes, origin) {
   return result.join('\n')
 }
 
+// The 0.8.24 index omits several commands listed by qq help.
+function sdkCommands(text) {
+  return text.replace("It delegates package operations, single-letter aliases,",
+    "It delegates package commands such as `pkg-audit`, single-letter aliases, `dap`, `profile`,")
+    .replace("- `qq -V|--version|version`", "$&\n- `qq help [COMMAND]`")
+    .replace(/^- `qq lsp`$/m, [
+      "$&",
+      "- `qq dap [--adapter auto|lldb|gdb] [--formatters DIR]`",
+      "- `qq update [--check | --version X.Y.Z] [--json]`",
+      "",
+      "#### Manage dependencies",
+      "",
+      "- `qq add|get SPEC... [--dev] [--dry-run] [--allow-effects LIST] [--json]`",
+      "- `qq add|get SPEC --as NAME [--dev] [--dry-run] [--allow-effects LIST] [--json]`",
+      "- `qq rm NAME [--dev] [--json]`",
+      "- `qq sync [--locked] [--allow-effects LIST] [--json]`",
+      "- `qq vendor [--json]`",
+      "- `qq tidy [--allow-effects LIST] [--json]`",
+      "- `qq list [--json]`",
+      "- `qq info NAME [--json]`",
+      "- `qq why NAME [--json]`",
+      "- `qq pkg-verify [--json]`",
+      "- `qq pkg-audit [--json]`",
+      "- `qq cache [dir|path|ls|clean] [--json]`"
+    ].join("\n"))
+    .replace(/^- `qq cost [^`]+`$/m, [
+      "$&",
+      "- `qq profile [--json] [--save PATH] [--allocations|--folded PATH] FILE.qq [-- args...]`",
+      "- `qq profile --report PATH [--top N] [--focus TEXT] [--folded PATH] [--json]`",
+      "- `qq profile --compare BEFORE AFTER [--top N] [--focus TEXT] [--json]`"
+    ].join("\n"))
+}
+
 // Correct the frozen 0.8.24 manuals against that SDK's compiler and test runner.
 function sdkManual(slug, text) {
   const raw = "For raw images, use `aarch64-raw` or `riscv32-raw`."
   const wasm = "With Node.js, you can also use `-t wasm32` or `-t web`."
   if (slug === "reference") {
-    return text.replace("8,192 specializations in total", "16,384 specializations in total")
+    return sdkCommands(text).replace("8,192 specializations in total", "16,384 specializations in total")
+      .replace(/^\| Code \| Cause \|$/m,
+        "The table covers common diagnostics. See [all diagnostic codes](STABILITY.md#diagnostic-code-permanence-stable-v07) for the full list.\n\n$&")
+      .replace(/ In `std\/map\.qq`, `std\/collections\.qq` .*?( See \[target limitations\].*)$/m, [
+        "$1",
+        "- By default, `Map`, `U64Map`, `StrMap`, `OwnedStrMap` and `StrSet` get their hash seeds from `sys_hash_seed()`. For a fresh seed from the OS, use `map.new_random`, `map.u64_new_random`, `map.str_new_random` or `owned_map.new_random`. These calls can fail with `rand`.",
+        "- For trusted keys, `std/map` offers deterministic hashing with `new_fast`, `u64_new_fast` and `str_new_fast`. To choose the seeds yourself for an `OwnedStrMap` or a `StrSet`, use `owned_map.new_keyed` or `collections.str_set_keyed`."
+      ].join("\n"))
       .replace(/^\| `E107`, `E108`, `E109` \| .* \|$/m, [
         "| `E107` | Unknown enum variant or invalid pattern. |",
         "| `E108` | Unknown name, duplicate field in a struct literal or invalid default. Put required parameters first and use constants for defaults. |",
@@ -211,7 +251,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       },
     })
     let text = fs.readFileSync(path.join(repo, file), "utf8")
-    if (sources.version === "v0.8.24") text = sdkManual(slug, text)
+    if (!preview && sources.version === "v0.8.24") text = sdkManual(slug, text)
     if (slug === "examples") {
       // The released examples still describe the old encoder for large strings.
       text = text.replace("Larger inputs use fixed Huffman or stored blocks.", "Larger inputs use dynamic Huffman or stored blocks.")
