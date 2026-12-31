@@ -226,6 +226,10 @@ try {
     const source = sample.replace('parse("bad")','parse("'+input+'")')
     expectTests('sample.qq',source,2,failure && ['missing separator',failure])
   }
+  const strictReader = reader.replace('parse_u64','parse_u64_strict')
+  expectOutput('time with a separator','sample.qq',reader.replace('db=17','db=1_000'),'1000')
+  expectOutput('digits only','sample.qq',strictReader.replace('db=17','db=1_000'),'')
+  expectTests('sample.qq',strictReader+'\n'+examples.tests.replace('parse("bad")','parse("db=1_000")'),2,['missing separator','err=badint'])
   put('sample.qq',sample)
   const fields = examples.parser+'\n'+borrowedField
   expectOutput('parsed number','fields.qq',fields,repairOutputs['borrowed-field'])

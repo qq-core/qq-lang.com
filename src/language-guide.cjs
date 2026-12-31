@@ -248,7 +248,8 @@ ${table('Follow a line through parse','Input','What happens',[
 ${exercise('parse-a-number',challenges['parse-a-number'])}
 <p>Now add <code>main</code> below <a href="#read-a-log"><code>parse</code></a> in <code>sample.qq</code>. Start it on a new line at the left margin.</p>
 ${listing(examples.read,'Print the time if the line parses')}
-<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly. Put <code>"db=17"</code> back.</p>
+<p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Try <code>"bad"</code> and <code>"db=slow"</code> in place of <code>"db=17"</code>. Both runs print nothing. The <code>!_</code> in <code>main</code> handles either error by returning quietly.</p>
+<p>What about <code>"db=1_000"</code>? <a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> accepts underscores, so you see <code>1000</code>. If your log requires digits only, switch to <a href="library.html#str.parse_u64_strict"><code>str.parse_u64_strict</code></a>. It returns <code>badint</code> for <code>1_000</code> and the program prints nothing. Restore <code>str.parse_u64</code> and <code>"db=17"</code>.</p>
 <h3 id="test-an-error">Test an error</h3>
 <p>How can you tell which error you got? Add these tests below <code>main</code> in <code>sample.qq</code>. Line up each <code>test</code> with <code>main</code>.</p>
 ${listing(examples.tests,'Check both the fields and the reason for a failure')}
