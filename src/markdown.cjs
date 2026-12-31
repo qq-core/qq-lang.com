@@ -115,6 +115,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
     saveText(file, addPreviewNotice(fs.readFileSync(path.join(repo, file), "utf8"), previewNotice))
   }
   const anchors = new Set(), titles = new Map(), fragments = []
+  const diagnostics = new Set()
   const render = Array.from(pages, ([file, slug]) => {
     let title
     const md = new Marked({
@@ -237,6 +238,18 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
         continue
       }
       if (!sections.length) sections.push({head:"",tokens:[]})
+      // Only the first column defines codes. A cause may mention the same code again.
+      if (slug === "reference" && sections.at(-1).id === "diagnostics" && token.type === "table") {
+        for (const [cell] of token.rows) for (const part of cell.tokens) {
+          if (part.type !== "codespan" || !/^E\d{3}$/.test(part.text)) continue
+          const id = part.text
+          if (diagnostics.has(id)) throw new Error("Repeated diagnostic code " + id)
+          anchors.add("reference.html#" + id)
+          diagnostics.add(id)
+          part.type = "html"
+          part.text = `<code id="${id}" tabindex="-1">${id}</code>`
+        }
+      }
       sections.at(-1).tokens.push(token)
     }
     if (slug === "reference") orderReference(sections)
@@ -257,7 +270,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
     if (titles.has(target)) link.href = titles.get(target)
   }
   const result = render.map(page => page())
-  result.push({slug:"guide",notice:previewNotice})
+  result.push({slug:"guide",notice:previewNotice,diagnostics})
   return result
 }
 

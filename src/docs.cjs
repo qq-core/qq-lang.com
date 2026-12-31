@@ -72,12 +72,22 @@ function formatListing(code) {
 
 // Let paths wrap at slashes and keep punctuation out of copied code.
 function prose(body) {
-  return body.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>|(\(?)<code>([^<]+)<\/code>([.,!?)”’:\]]*)/g,
-    (text,open,code,end) => {
+  return body.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>|(\(?)(<code\b[^>]*>)([^<]+)<\/code>([.,!?)”’:\]]*)/g,
+    (text,open,tag,code,end) => {
       if (!code) return text
       const path = code.replace(/\/(?=[^/\s])/g,'/<wbr>')
-      const inline = open+'<code>'+path+'</code>'+end
+      const inline = open+tag+path+'</code>'+end
       return open || end ? '<span>'+inline+'</span>' : inline
+    })
+}
+
+function linkDiagnostics(body, codes) {
+  // Keep the complete message selectable. Only the code is a link.
+  return body.replace(/<a\b[^>]*>[\s\S]*?<\/a>|<pre\b[^>]*>[\s\S]*?<\/pre>|<code>(?:error\[(E\d{3})(?=\]:)|(E\d{3})(?=<\/code>))/g,
+    (text,error,code) => {
+      const id = error || code
+      if (!codes.has(id)) return text
+      return text.replace(id,`<a href="reference.html#${id}" aria-label="${id} in the language reference">${id}</a>`)
     })
 }
 
@@ -107,6 +117,7 @@ function render(pages, options) {
     const styles = directory.has(slug) ? '<link rel="stylesheet" href="directory.css">' :
       benchmarks ? '<link rel="stylesheet" href="benchmarks.css">' : ''
     const dialog = body.includes('class="clip"') || slug === 'install' || slug === 'agents' ? clipboard : ''
+    const text = prose(body)
     save(slug+'.html', `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
@@ -115,7 +126,7 @@ function render(pages, options) {
 <body>${nav}
 <main class="wrap docs${wide.has(slug)?' wide':''} ${slug}-page${benchmarks?' measures':''}">
 ${navigation(slug,body)}
-<article id="main" tabindex="-1">${prose(body)}</article>
+<article id="main" tabindex="-1">${page.diagnostics ? linkDiagnostics(text,page.diagnostics) : text}</article>
 </main>${footer}${dialog}<script src="docs.js" async></script>
 </body></html>`)
   }

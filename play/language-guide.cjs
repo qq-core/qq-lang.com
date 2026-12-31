@@ -338,6 +338,17 @@ async function inspect(browser,origin) {
         assert.equal(await status.textContent(),'Copied code with the '+version)
       }
     }
+    const exercise = article.locator('#live-view')
+    const lookup = exercise.getByRole('link',{name:'E130 in the language reference'})
+    await Promise.all([page.waitForURL(route('reference')+'#E130'),lookup.press('Enter')])
+    const cause = article.locator('tr:has(#E130:target) td:nth-child(2)')
+    assert.match(await cause.textContent(),/invalidat/)
+    assert(await cause.evaluate(cell=>{
+      const {top,bottom,left,right} = cell.getBoundingClientRect()
+      return top>=0 && bottom<=innerHeight && left>=0 && right<=innerWidth
+    }),'Show the cause alongside the code')
+    await page.goBack()
+    await lookup.waitFor()
     await inspectExamples(article)
     await inspectScrolling(page,article)
     const cells = article.getByRole('table').getByRole('rowheader')
