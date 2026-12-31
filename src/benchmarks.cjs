@@ -156,7 +156,8 @@ function forAgents(origin, agents, study) {
   }
   lines.push('', '15-application comparison. Build turns, model output tokens and production source tokens.',
     'One run per setup and task. The qq group used the project documentation and qq build --release. Source counts use o200k_base and exclude tests.',
-    study.applicationScope,...study.text,study.applicationMethod,study.applicationComparison,study.applicationRecords,'',
+    study.applicationScope,...study.text,study.applicationFindings,study.applicationMethod,study.applicationGuide,
+    study.applicationComparison,study.applicationRecords,'',
     agents.text,origin+'benchmarks/#method',origin+'results.json',origin+'trials.json',origin+'apps.zip','')
   return lines.join('\n')
 }
@@ -315,7 +316,7 @@ function applications(repo,read,html) {
     applicationScope:`On ${higher} of ${records.length} tasks, qq sessions produced more model output tokens than Rust sessions. The mean per task was ${gap}% higher for qq. The records omit the model, effort setting, input tokens and elapsed time. We can’t compare total cost or time to a working program.`,
     applicationFindings:`qq used fewer production source tokens than Rust on ${smaller(rust)} tasks, Go on ${smaller(go)} and Blood on ${smaller(blood)}. Rust and Go each took fewer build turns than qq on every task.`,
     applicationMethod:`Rust could use crates on ${crates} tasks. The qq records cover ${revisions} compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.`,
-    guideTurns:median(numbers('qq_guide_build_turns')),
+    applicationGuide:`A second qq group started with the standalone guide and took a median of ${median(numbers('qq_guide_build_turns'))} build turns.`,
     text:[head,...results].map(values=>values.join('\t')),
     applicationTable:'<div class="table-scroll application-results" tabindex="0">'+contents+'</div>',
     applicationCounts:byTask('turns','Build turns')+byTask('output','Model output tokens')+byTask('source','Production source tokens')

@@ -91,9 +91,16 @@ module.exports = async function agentTrials(page, output) {
   assert.deepEqual(await study.locator('tbody th').allTextContents(),languages)
   const records = await study.locator('tr').evaluateAll(rows=>rows.map(row=>
     Array.from(row.cells,c=>c.textContent.replaceAll(',','')).join('\t')))
-  assert(report.includes(records.join('\n')))
+  const applications = report.split('15-application comparison.')[1].split('## Earlier coding agent trials')[0]
+  const findings = await page.getByText('qq used fewer production source tokens').innerText()
+  assert(applications.includes([...records,findings].join('\n')))
   const csv = fs.readFileSync(path.join(__dirname,'../data/paired-application-records.csv'),'utf8')
   const [head,...tasks] = csv.trim().split(/\r?\n/).map(line=>line.split(','))
+  const guide = head.indexOf('qq_guide_build_turns')
+  const turns = tasks.map(row=>Number(row[guide])).sort((a,b)=>a-b)
+  const result = applications.split('\n').find(line=>line.startsWith('A second qq group '))
+  assert(result?.includes('median of '+turns[Math.floor(turns.length/2)]+' build turns'))
+  assert.equal(await page.getByText(result).count(),1)
   const columns = key=>languages.map(lang=>head.indexOf(lang.toLowerCase()+'_'+key))
   for (const [key,measure] of [['build_turns','Build turns'],['output_tokens','Model output tokens'],['source_tokens','Production source tokens']]) {
     const name = measure+' by application'
@@ -116,7 +123,7 @@ module.exports = async function agentTrials(page, output) {
   const [qq,rust] = outputColumns
   const higher = tasks.filter(task=>Number(task[qq])>Number(task[rust])).length
   assert(scope.includes('On '+higher+' of '+tasks.length+' tasks'))
-  assert(scope.includes('input tokens and elapsed time') && report.includes(scope))
+  assert(scope.includes('input tokens and elapsed time') && applications.includes(scope))
   const [,extra] = report.split('### Second qq setup with SKILL.md\n')
   assert(extra)
   for (const [i,arm] of skillRuns.entries()) {
