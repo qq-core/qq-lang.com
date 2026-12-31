@@ -40,6 +40,17 @@ module.exports = async function docsHistory(browser, origin) {
       await page.reload()
       assert.equal(await link.isVisible(),true)
       assert.equal(await page.locator('#write').getAttribute('open'),null)
+      for (const [name,target] of [
+        ['Explain a compiler error','#diagnostics'],
+        ['Find code and check changes','#find-code-and-check-changes']
+      ]) {
+        await page.getByRole('article').getByRole('link',{name,exact:true}).press('Enter')
+        await page.locator(target+':target').waitFor()
+        assert(await page.getByText('qq explain E130',{exact:true}).isVisible())
+        await page.goBack()
+        await page.waitForURL(url)
+        assert(await link.isVisible(),'Back from '+name+' closed the packet guide')
+      }
       async function toggle() {
         await packet.evaluate(node => {
           window.guideToggle = new Promise(resolve => node.addEventListener('toggle',resolve,{once:true}))
