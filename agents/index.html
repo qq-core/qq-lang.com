@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://qq-lang.com/agents/share.png?v=e262c0576ead">
 <meta name="twitter:image:alt" content="qq for coding agents"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>For agents · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=4f048d6c33f6"><link rel="stylesheet" href="directory.css?v=8de57f9893b9"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=5e120343c07f"><link rel="stylesheet" href="directory.css?v=8de57f9893b9"></head>
 <body><a class="skip" href="agents/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -59,9 +59,9 @@
   <a href="benchmarks.txt"><span>Benchmark results</span><code>benchmarks.txt</code></a>
 </div>
 <h2 id="install">Install for agents and CI</h2>
-<p>Use the <a href="install/?mode=ci">noninteractive installer</a>. It pins qq to v0.8.24, prints JSON and leaves <code>PATH</code> alone. Check for exit code <code>0</code> and <code>"ok":true</code>, then use the installed binary directly.</p>
+<p>Use the <a href="install/?mode=ci">noninteractive installer</a>. It pins qq to v0.8.24, prints JSON and leaves <code>PATH</code> alone. Check for exit code <code>0</code> and <span><code>"ok":true</code>,</span> then use the installed binary directly.</p>
 <h2 id="first-task">Try a packet reader</h2>
-<p>Save this as <code>frame.qq</code>. The first two bytes tell the reader how many bytes to take. If the packet ends early, it returns <code>short</code>.</p>
+<p>Save this as <span><code>frame.qq</code>.</span> The first two bytes tell the reader how many bytes to take. If the packet ends early, it returns <span><code>short</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="fn">payload</span>(packet <span class="kw">str</span>) <span class="kw">str</span>!short:
  r=<span class="kw">bytes</span>.<span class="fn">reader</span>(packet)
  n=r.<span class="fn">u16_be</span>()?
@@ -73,12 +73,12 @@
  <span class="fn">assert</span>(<span class="kw">false</span>)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The first packet asks for two bytes. The reader takes <code>ok</code> and leaves <code>!</code> unread. The second packet ends halfway through the length. Ask your agent to test a packet that promises three bytes but contains only two.</p>
-<div class="folds"><details id="short-message"><summary>Check your test</summary><p>Start a new test on its own line at the end of <code>frame.qq</code>. The first test returns as soon as it catches <code>short</code>.</p>
+<div class="folds"><details id="short-message"><summary>Check your test</summary><p>Start a new test on its own line at the end of <span><code>frame.qq</code>.</span> The first test returns as soon as it catches <span><code>short</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"short message"</span>:
  _=<span class="fn">payload</span>(<span class="str">"\x00\x03ok"</span>) <span class="kw">catch</span> short: <span class="kw">return</span>
  <span class="fn">assert</span>(<span class="kw">false</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p><code>u16_be</code> reads 3. Only <code>ok</code> remains, so <code>take_str</code> returns <code>short</code> and the test passes. With <code>\x02</code> in place of <code>\x03</code>, the read would succeed and the assertion would fail.</p></details></div>
-<p>Run these commands in the folder containing <code>frame.qq</code>. If you used the noninteractive installer, replace <code>qq</code> with the path to the installed binary.</p>
+<p><code>u16_be</code> reads 3. Only <code>ok</code> remains, so <code>take_str</code> returns <code>short</code> and the test passes. With <code>\x02</code> in place of <span><code>\x03</code>,</span> the read would succeed and the assertion would fail.</p></details></div>
+<p>Run these commands in the folder containing <span><code>frame.qq</code>.</span> If you used the noninteractive installer, replace <code>qq</code> with the path to the installed binary.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq test <span>-t</span> interp frame.qq
 qq ownership payload <span>--json</span> frame.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p><code>"return_from":["packet"]</code> means the result points into the original packet. The reader doesn’t copy the message.</p>
@@ -86,8 +86,8 @@ qq ownership payload <span>--json</span> frame.qq</code></pre><button aria-label
 <p>Check the file for leaks and unused functions, then run its tests with strict borrow checks.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq check <span>--warn-leaks</span> <span>--dead</span> frame.qq
 qq test <span>-t</span> interp <span>--strict-borrows</span> frame.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>For a project, run <code>qq sync --locked --json</code> in the directory with <code>qq.toml</code> and <code>qq.lock</code>. It checks the lockfile offline, looking in <code>vendor/</code> before the shared cache. See <a href="packages/#sync">reproducible builds</a> and the <a href="benchmarks/#agents">agent trials</a>.</p>
-<script src="prompt.js?v=0bfc67f44173"></script><p class="edition">Source · <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/llms.txt">qq 29579ea</a> · <a href="https://github.com/qq-core/qq/blob/v0.8.24/llms.txt">v0.8.24 release</a></p></article>
+<p>For a project, run <code>qq sync --locked --json</code> in the directory with <code>qq.toml</code> and <span><code>qq.lock</code>.</span> It checks the lockfile offline, looking in <code>vendor/</code> before the shared cache. See <a href="packages/#sync">reproducible builds</a> and the <a href="benchmarks/#agents">agent trials</a>.</p>
+<script src="prompt.js?v=0bfc67f44173"></script></article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="

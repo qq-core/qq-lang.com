@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://qq-lang.com/packages/share.png?v=c7f864cc7df0">
 <meta name="twitter:image:alt" content="Build a qq package"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Packages · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=4f048d6c33f6"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=5e120343c07f"></head>
 <body><a class="skip" href="packages/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -51,7 +51,7 @@
 <article id="main" tabindex="-1"><h1>Use a library in another project</h1>
 <p>Start with <a href="packages/#library">a local library</a> and <a href="packages/#import">use it from a small app</a>. You only need <a href="install/">qq</a> for those steps. You can then <a href="packages/#git">share the library through Git</a> and use the lockfile to <a href="packages/#sync">reproduce the build</a> on another machine.</p>
 <h2 id="library">Make a library</h2>
-<p>Start in an empty directory. The first command creates a library with <code>src/lib.qq</code>. The second creates an app with <code>src/main.qq</code>.</p>
+<p>Start in an empty directory. The first command creates a library with <span><code>src/lib.qq</code>.</span> The second creates an app with <span><code>src/main.qq</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code class="command">qq init <span>--lib</span> units
 qq init demo</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Scripts can use <code>qq init demo --json</code> for the second command. It prints the new directory and whether it’s a library.</p>
@@ -67,75 +67,75 @@ cd ../demo
 qq add ../units <span>--dry-run</span> <span>--json</span>
 qq add ../units</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <h2 id="import">Import the library</h2>
-<p>You’re now in <code>demo</code>. Replace <code>src/main.qq</code> with this program. In <code>units/lib</code>, <code>units</code> names the package and <code>lib</code> names the module in its <code>src</code> directory.</p>
+<p>You’re now in <span><code>demo</code>.</span> Replace <code>src/main.qq</code> with this program. In <span><code>units/lib</code>,</span> <code>units</code> names the package and <code>lib</code> names the module in its <code>src</code> directory.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">import</span> units/lib
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>: <span class="fn">print_u</span>(lib.<span class="fn">kib</span>(<span class="num">2</span>))</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Run <code>qq run -t interp</code>. It prints <code>2048</code>. To see what the library exports, run <code>qq info units --json</code>.</p>
-<p>Each time you run the app, qq reads the library at the path in <code>qq.toml</code>. The hash in <code>qq.lock</code> records the library’s contents when you added it.</p>
-<p>In <a href="editor/">VS Code</a>, Go to Definition on <code>lib.kib</code> opens <code>../units/src/lib.qq</code>.</p>
+<p>Run <span><code>qq run -t interp</code>.</span> It prints <span><code>2048</code>.</span> To see what the library exports, run <span><code>qq info units --json</code>.</span></p>
+<p>Each time you run the app, qq reads the library at the path in <span><code>qq.toml</code>.</span> The hash in <code>qq.lock</code> records the library’s contents when you added it.</p>
+<p>In <a href="editor/">VS Code</a>, Go to Definition on <code>lib.kib</code> opens <span><code>../units/src/lib.qq</code>.</span></p>
 <div class="folds"><details id="local-edits"><summary>Why does the app run when the lockfile check fails?</summary>
-<p>In <code>../units/src/lib.qq</code>, rename <code>kib</code> to <code>kib_to_bytes</code> in the function and its test. Update the call in <code>src/main.qq</code> too. From <code>demo</code>, try both commands.</p>
+<p>In <span><code>../units/src/lib.qq</code>,</span> rename <code>kib</code> to <code>kib_to_bytes</code> in the function and its test. Update the call in <code>src/main.qq</code> too. From <span><code>demo</code>,</span> try both commands.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq run <span>-t</span> interp
 qq sync <span>--locked</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>The app uses your new function and still prints <code>2048</code>. The second command reports <code>drift:units</code> because the library’s contents no longer match the recorded hash.</p>
+<p>The app uses your new function and still prints <span><code>2048</code>.</span> The second command reports <code>drift:units</code> because the library’s contents no longer match the recorded hash.</p>
 <p>Test the library again. If the test passes, return to the app and update its lockfile.</p>
 <div class="clip"><pre tabindex="0"><code class="command">cd ../units
 qq t <span>-t</span> interp
 cd ../demo
 qq add ../units</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>If you keep <code>vendor/units</code> beside the lockfile, <a href="packages/#vendor-drift">update that copy too</a>. Now <code>qq sync --locked</code> passes and <code>qq info units --json</code> lists <code>lib.kib_to_bytes</code>.</p>
+<p>If you keep <code>vendor/units</code> beside the lockfile, <a href="packages/#vendor-drift">update that copy too</a>. Now <code>qq sync --locked</code> passes and <code>qq info units --json</code> lists <span><code>lib.kib_to_bytes</code>.</span></p>
 </details></div>
 <h2 id="permissions">Review dependency permissions</h2>
-<p>The conversion needs no special permissions. A dependency that uses <code>trust</code>, <code>mem</code>, <code>extern</code> or <code>mmio</code> needs a grant in the app’s <code>qq.toml</code>. Even a preview can fail here.</p>
+<p>The conversion needs no special permissions. A dependency that uses <span><code>trust</code>,</span> <span><code>mem</code>,</span> <code>extern</code> or <code>mmio</code> needs a grant in the app’s <span><code>qq.toml</code>.</span> Even a preview can fail here.</p>
 <p>If a later version of <code>units</code> adds a <code>trust</code> block, read the code at the reported location. To allow just that capability, add this to <code>qq.toml</code> in <code>demo</code> and repeat the preview.</p>
 <div class="clip"><pre tabindex="0"><code>[allow-unsafe]
 units = ["trust"]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>What if <code>units</code> calls <a href="guide/#calling-c">C’s <code>abs</code> function</a>? The declaration needs <code>extern</code>, the call needs <code>mem</code> and the block around it needs <code>trust</code>.</p>
-<p>After adding a library, run <code>qq pkg-audit</code> in <code>demo</code>. Look for <code>missing grant</code> even if the command succeeds. The report covers code the app can reach. Review the whole library too. <code>qq add</code> checks files the app never imports.</p>
+<p>What if <code>units</code> calls <a href="guide/#calling-c">C’s <code>abs</code> function</a>? The declaration needs <span><code>extern</code>,</span> the call needs <code>mem</code> and the block around it needs <span><code>trust</code>.</span></p>
+<p>After adding a library, run <code>qq pkg-audit</code> in <span><code>demo</code>.</span> Look for <code>missing grant</code> even if the command succeeds. The report covers code the app can reach. Review the whole library too. <code>qq add</code> checks files the app never imports.</p>
 <p>Each name needs its own grant, including aliases and transitive dependencies. A library can’t grant itself permission. <code>--allow-effects</code> can restrict the result further. See the <a href="reference/#native-inputs-and-dependency-permissions">permission rules</a>.</p>
 <h2 id="git">Share it with Git</h2>
-<p>Put <code>qq.toml</code> and <code>src/</code> at the root of the library repository. Push the tested revision and a tag such as <code>v0.1.0</code>. There’s no separate publishing step.</p>
+<p>Put <code>qq.toml</code> and <code>src/</code> at the root of the library repository. Push the tested revision and a tag such as <span><code>v0.1.0</code>.</span> There’s no separate publishing step.</p>
 <p>In the app, replace <code>OWNER</code> with the account that owns the repository. Preview the tag first.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq add github.com/OWNER/units@v0.1.0 <span>--dry-run</span> <span>--json</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Review the source hash in <code>pkgs[0].sha256</code> and the effects in <code>pkgs[0].uses</code>. For example, <code>state</code> includes mutable globals. Replace <code>COMMIT</code> with the full <code>pkgs[0].commit</code> to pin the code you reviewed, even if the tag moves.</p>
+<p>Review the source hash in <code>pkgs[0].sha256</code> and the effects in <span><code>pkgs[0].uses</code>.</span> For example, <code>state</code> includes mutable globals. Replace <code>COMMIT</code> with the full <code>pkgs[0].commit</code> to pin the code you reviewed, even if the tag moves.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq add github.com/OWNER/units@COMMIT</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>The preview may fill the cache. Only the second command changes your project. The import stays the same. You can also use <code>gitlab.com</code>, <code>codeberg.org</code> or <code>git:URL#REV</code>. Use <code>--as units</code> if the repository has a different name.</p>
+<p>The preview may fill the cache. Only the second command changes your project. The import stays the same. You can also use <span><code>gitlab.com</code>,</span> <code>codeberg.org</code> or <span><code>git:URL#REV</code>.</span> Use <code>--as units</code> if the repository has a different name.</p>
 <h2 id="sync">Reproduce a build</h2>
-<p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. For a Git dependency, the lockfile records the exact commit and the source tree’s SHA-256. For a local dependency, keep the source at the path in <code>qq.toml</code>. In our example, copy <code>units</code> alongside <code>demo</code>.</p>
-<p>Run <code>qq cache dir</code> to find the shared cache. It defaults to <code>~/.qq/pkg</code>. Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
+<p>Commit the app’s <code>qq.toml</code> and <code>qq.lock</code> together. For a Git dependency, the lockfile records the exact commit and the source tree’s SHA-256. For a local dependency, keep the source at the path in <span><code>qq.toml</code>.</span> In our example, copy <code>units</code> alongside <span><code>demo</code>.</span></p>
+<p>Run <code>qq cache dir</code> to find the shared cache. It defaults to <span><code>~/.qq/pkg</code>.</span> Set <code>QQ_CACHE</code> to an absolute path to move it.</p>
 <div tabindex="0" class="scroll-table"><table>
   <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
   <tbody>
     <tr><th scope="row">Restore on a fresh machine</th><td><code>qq sync --json</code></td><td>Restores the cache. For a local path, this can update <code>qq.lock</code> to match the files on disk. Review the diff before committing.</td></tr>
     <tr><th scope="row">Check the lockfile in CI</th><td><code>git diff --exit-code -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
-    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. Keep local <code>path</code> dependencies in place.</td></tr>
-    <tr><th scope="row">Check the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks local sources against the lock. Looks in <code>vendor/NAME</code> first and falls back to the shared cache if that directory is missing. Without either copy, it reports <code>cache_missing</code>.</td></tr>
+    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <span><code>qq.lock</code>.</span> Keep local <code>path</code> dependencies in place.</td></tr>
+    <tr><th scope="row">Check the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks local sources against the lock. Looks in <code>vendor/NAME</code> first and falls back to the shared cache if that directory is missing. Without either copy, it reports <span><code>cache_missing</code>.</span></td></tr>
     <tr><th scope="row">Check package sources and effects</th><td><code>qq pkg-verify --json</code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
-    <tr><th scope="row">Inspect the dependency graph</th><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <code>units</code>.</td></tr>
+    <tr><th scope="row">Inspect the dependency graph</th><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <span><code>units</code>.</span></td></tr>
     <tr><th scope="row">Remove a direct dependency</th><td><code>qq rm units</code></td><td>Removes <code>units</code> from the app.</td></tr>
   </tbody>
 </table></div>
-<div class="folds"><details id="vendor-drift"><summary><span>Why does <code>qq vendor</code> report <code>vendor_drift:units</code>?</span></summary>
+<div class="folds"><details id="vendor-drift"><summary><span>Why does <code>qq vendor</code> report <span><code>vendor_drift:units</code>?</span></span></summary>
 <p>After a <a href="packages/#local-edits">local edit</a>, <code>qq add ../units</code> updates the lockfile. The copy in <code>vendor/units</code> still has the old code. <code>qq vendor</code> checks existing copies and leaves them in place.</p>
-<p>For the standalone app, work in <code>demo</code>. In a <a href="packages/#workspace">workspace</a>, work in its root, even if <code>demo</code> still has its own <code>qq.lock</code>.</p>
-<p>Review the library and lockfile changes. If you meant to update <code>units</code>, move <code>vendor/units</code> outside the project. Then run both commands.</p>
+<p>For the standalone app, work in <span><code>demo</code>.</span> In a <a href="packages/#workspace">workspace</a>, work in its root, even if <code>demo</code> still has its own <span><code>qq.lock</code>.</span></p>
+<p>Review the library and lockfile changes. If you meant to update <span><code>units</code>,</span> move <code>vendor/units</code> outside the project. Then run both commands.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq vendor
 qq sync <span>--locked</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>If <code>qq vendor</code> reports <code>cache_missing</code>, run <code>qq sync --json</code> to fill the cache. Review any lockfile changes and repeat both commands. Before you commit, compare the new copy with the one you saved.</p>
+<p>If <code>qq vendor</code> reports <span><code>cache_missing</code>,</span> run <code>qq sync --json</code> to fill the cache. Review any lockfile changes and repeat both commands. Before you commit, compare the new copy with the one you saved.</p>
 </details></div>
 <h2 id="workspace">Use a workspace</h2>
-<p>A workspace lets you test several packages with one command. Start with the <a href="packages/#library">local example</a> where <code>demo</code> depends on <code>../units</code>. Keep both package manifests. In the directory that contains <code>demo</code> and <code>units</code>, create this <code>qq.toml</code>.</p>
+<p>A workspace lets you test several packages with one command. Start with the <a href="packages/#library">local example</a> where <code>demo</code> depends on <span><code>../units</code>.</span> Keep both package manifests. In the directory that contains <code>demo</code> and <span><code>units</code>,</span> create this <span><code>qq.toml</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code>[workspace]
 members = [&quot;demo&quot;, &quot;units&quot;]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Run both commands from that directory.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq sync
 qq test <span>--workspace</span> <span>-t</span> interp</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>The test runner checks both packages. You’ll see one passing test, <code>two kibibytes</code>. Only the library defines a test.</p>
-<p><code>qq sync</code> writes <code>qq.lock</code> in the workspace root. To see which lockfile changes, rename <code>kib</code> to <code>kib_to_bytes</code> in <code>units/src/lib.qq</code> and <code>demo/src/main.qq</code>, including the test. If you <a href="packages/#local-edits">already made that change</a>, rename it back in both files.</p>
-<p>Run <code>qq add ../units</code> from <code>demo</code>. Only the workspace lockfile changes. The old <code>demo/qq.lock</code> stays the same.</p>
+<p>The test runner checks both packages. You’ll see one passing test, <span><code>two kibibytes</code>.</span> Only the library defines a test.</p>
+<p><code>qq sync</code> writes <code>qq.lock</code> in the workspace root. To see which lockfile changes, rename <code>kib</code> to <code>kib_to_bytes</code> in <code>units/src/lib.qq</code> and <span><code>demo/src/main.qq</code>,</span> including the test. If you <a href="packages/#local-edits">already made that change</a>, rename it back in both files.</p>
+<p>Run <code>qq add ../units</code> from <span><code>demo</code>.</span> Only the workspace lockfile changes. The old <code>demo/qq.lock</code> stays the same.</p>
 <h2 id="native-links">Link native code</h2>
-<p>A package can bundle C files or use an installed library. List the inputs under <code>[link]</code> in <code>qq.toml</code>. qq reads them without running a package build script.</p>
+<p>A package can bundle C files or use an installed library. List the inputs under <code>[link]</code> in <span><code>qq.toml</code>.</span> qq reads them without running a package build script.</p>
 <h3 id="bundle-c">Bundle a C function</h3>
 <p>Let’s read a port number from a C header. On x86-64 Linux with Clang installed, start in a new empty directory outside the workspace.</p>
 <div class="clip"><pre tabindex="0"><code class="command">qq init bridge
@@ -154,19 +154,19 @@ int port(void) {
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  n=<span class="kw">trust</span> { <span class="fn">port</span>() }
  <span class="fn">print_i</span>(n)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Append this section to <code>qq.toml</code>. Both paths start in the directory that contains the manifest.</p>
+<p>Append this section to <span><code>qq.toml</code>.</span> Both paths start in the directory that contains the manifest.</p>
 <div class="clip"><pre tabindex="0"><code>[link]
 c_sources = [&quot;src/bridge.c&quot;]
 include_dirs = [&quot;include&quot;]</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>In <code>bridge</code>, run <code>qq run -t native</code>. It prints <code>8080</code>. Change the number in the header to <code>8081</code> and run the same command again. It prints <code>8081</code>. To keep the executable, use <code>qq build -t native</code>.</p>
-<p>Run <code>qq safety --json src/main.qq</code>. Look for the C file and the header directory under <code>native_link</code>. For a test file such as <code>src/db_test.qq</code>, use <code>qq safety --tests --json src/db_test.qq</code>.</p>
+<p>In <span><code>bridge</code>,</span> run <span><code>qq run -t native</code>.</span> It prints <span><code>8080</code>.</span> Change the number in the header to <code>8081</code> and run the same command again. It prints <span><code>8081</code>.</span> To keep the executable, use <span><code>qq build -t native</code>.</span></p>
+<p>Run <span><code>qq safety --json src/main.qq</code>.</span> Look for the C file and the header directory under <span><code>native_link</code>.</span> For a test file such as <span><code>src/db_test.qq</code>,</span> use <span><code>qq safety --tests --json src/db_test.qq</code>.</span></p>
 <p>A dependency that declares native code needs the app’s <a href="packages/#permissions"><code>extern</code> grant</a>.</p>
 <h3 id="installed-libraries">Use an installed library</h3>
-<p>For the SQLite example, download <strong>Source code</strong> from the <a href="https://github.com/qq-core/qq/releases/tag/v0.8.24">SDK release page</a> and open <code>examples/sqlite/README.md</code>. The example declares <code>pkg_config = ["sqlite3"]</code>.</p>
-<p>If a file in <code>c_sources</code> needs installed headers, install the development files and <code>pkg-config</code> or <code>pkgconf</code>. List the module in <code>pkg_config_headers</code>. To link the library too, list it in <code>pkg_config</code>.</p>
+<p>For the SQLite example, download <strong>Source code</strong> from the <a href="https://github.com/qq-core/qq/releases/tag/v0.8.24">SDK release page</a> and open <span><code>examples/sqlite/README.md</code>.</span> The example declares <span><code>pkg_config = ["sqlite3"]</code>.</span></p>
+<p>If a file in <code>c_sources</code> needs installed headers, install the development files and <code>pkg-config</code> or <span><code>pkgconf</code>.</span> List the module in <span><code>pkg_config_headers</code>.</span> To link the library too, list it in <span><code>pkg_config</code>.</span></p>
 <p>The lockfile covers a dependency’s bundled files. Installed headers and libraries come from the build machine.</p>
 <h2 id="document-a-library">Document a library</h2>
-<p>Give coding agents an index in <code>llms.txt</code> and runnable examples in <code>ai.txt</code>. The <a href="https://github.com/qq-core/qq/blob/1c928108af214f0b3fb219461d4b9ffb588d89ef/docs/ai-txt-spec.md">guide to documenting a qq library</a> shows how to check the examples from a separate app.</p>
+<p>Give coding agents an index in <code>llms.txt</code> and runnable examples in <span><code>ai.txt</code>.</span> The <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/docs/ai-txt-spec.md">guide to documenting a qq library</a> shows how to check the examples from a separate app.</p>
 <p><a href="stability/#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide/#projects-and-dependencies">Projects and dependencies</a> · <a href="agents/">Agent guide</a></p>
 </article>
 </main><footer class="end"><div class="wrap">

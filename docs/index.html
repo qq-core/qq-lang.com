@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://qq-lang.com/docs/share.png?v=27c534a05097">
 <meta name="twitter:image:alt" content="qq documentation"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff">
 <title>Documentation · qq</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=4f048d6c33f6"><link rel="stylesheet" href="directory.css?v=8de57f9893b9"></head>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTYgMTUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjE1MiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJxcSI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgcGF0aCB7IGZpbGw6ICNhMWU4Y2YgfSB9PC9zdHlsZT4KICA8cGF0aCBmaWxsPSIjMTUzZDM3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9IgogICAgTTExMiAwdjI3YTU2IDU2IDAgMCAxIDcyLTIxLjZWMGgzMnYxMzJsLTMyIDIwdi00NS40QTU2IDU2IDAgMCAxIDExMiA4NXY0N2wtMzIgMjB2LTQ1LjRBNTYgNTYgMCAxIDEgODAgNS40VjBaCiAgICBNODIgNDhhMjcgMjcgMCAxIDAgMCAxNmgxN3YxM2wyMS0yMS0yMS0yMXYxM1oKICAgIE0xNjAgMjhhMjggMjggMCAxIDAgMCA1NiAyOCAyOCAwIDEgMCAwLTU2WiIvPgo8L3N2Zz4K" type="image/svg+xml"><script src="site.js?v=7a06739f4fbb"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=5e120343c07f"><link rel="stylesheet" href="directory.css?v=8de57f9893b9"></head>
 <body><a class="skip" href="docs/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -77,10 +77,10 @@
 <div class="folds">
   <details id="write">
     <summary>Write and test a program</summary>
-    <p>Should a request that takes exactly 20 milliseconds count as slow? Save the <a href="guide/#write-and-test-a-program">first program in the language guide</a> as <code>limit.qq</code>.</p>
+    <p>Should a request that takes exactly 20 milliseconds count as slow? Save the <a href="guide/#write-and-test-a-program">first program in the language guide</a> as <span><code>limit.qq</code>.</span></p>
     <div class="clip"><pre tabindex="0"><code class="command">qq run <span>-t</span> interp limit.qq
 qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Change <code>&gt;=</code> to <code>&gt;</code> and run both commands again. The program still prints <code>slow</code> for 25 milliseconds. The test fails because <code>slow(20)</code> now returns <code>false</code>.</p>
+    <p>Change <code>&gt;=</code> to <code>&gt;</code> and run both commands again. The program still prints <code>slow</code> for 25 milliseconds. The test fails because <code>slow(20)</code> now returns <span><code>false</code>.</span></p>
     <p>Put the equals sign back and run the test again. It passes.</p>
   </details>
   <details id="editor-setup">
@@ -94,9 +94,9 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
     <summary>Find a library function</summary>
     <p>Suppose you want to read a file one line at a time. Start with a search that describes the task. Quote the words so <code>qq find</code> receives one query.</p>
     <div class="clip"><pre tabindex="0"><code class="command">qq find <span>"read line"</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Look for <code>Reader.read_line</code> in <code>std/bufio.qq</code>. To see what the method returns, give <code>qq doc</code> the module and method name as one argument.</p>
+    <p>Look for <code>Reader.read_line</code> in <span><code>std/bufio.qq</code>.</span> To see what the method returns, give <code>qq doc</code> the module and method name as one argument.</p>
     <div class="clip"><pre tabindex="0"><code class="command">qq doc <span>std/bufio.Reader.read_line</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <code>alloc</code>.</p>
+    <p>Read the return type in two parts. <code>?str.Buf</code> gives you an owned buffer or <code>none</code> at the end of the file. <code>!read|toolong</code> lists two ways the read can fail. The signature also tells you the effects, <code>io</code> and <span><code>alloc</code>.</span></p>
     <p>Open <a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code> in the standard library</a> to check the default line limit. Then try <a href="guide/#read-lines">reading past a blank line</a>.</p>
     <div tabindex="0" class="scroll-table"><table><caption>Look beyond one result</caption>
       <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
@@ -110,13 +110,13 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
   </details>
   <details id="changes">
     <summary>Read a binary packet</summary>
-    <p><a href="play/?example=packet" target="_blank" rel="noopener">Open the packet reader in a new tab</a>. Replace the contents of the Hex box with <code id="packet-input">0005436f636f6121</code> and press <strong>Run</strong>. You’ll see <code>5 B -&gt; Cocoa</code>. Where did the last byte go?</p>
-    <p>The first two bytes say to read five. <a href="library/#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of those five bytes and leaves the cursor just before <code>21</code>, an exclamation mark.</p>
+    <p><a href="play/?example=packet" target="_blank" rel="noopener">Open the packet reader in a new tab</a>. Replace the contents of the Hex box with <code id="packet-input">0005436f636f6121</code> and press <strong>Run</strong>. You’ll see <span><code>5 B -&gt; Cocoa</code>.</span> Where did the last byte go?</p>
+    <p>The first two bytes say to read five. <a href="library/#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of those five bytes and leaves the cursor just before <span><code>21</code>,</span> an exclamation mark.</p>
     <p>Replace the final line with these two and run it again.</p>
     <div class="clip"><pre tabindex="0"><code id="packet-tail"> tail=r.take_str(1) !short: ""
  puts(f"{body}{tail}")</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Now it prints <code>Cocoa!</code>. The first view still works after you read the next byte.</p>
-    <p>Remove the final <code>21</code> from the Hex box and run it again. You see <code>Cocoa</code>. There’s no byte left after the body, so <code>!short</code> gives <code>tail</code> the empty string.</p>
+    <p>Now it prints <span><code>Cocoa!</code>.</span> The first view still works after you read the next byte.</p>
+    <p>Remove the final <code>21</code> from the Hex box and run it again. You see <span><code>Cocoa</code>.</span> There’s no byte left after the body, so <code>!short</code> gives <code>tail</code> the empty string.</p>
   </details>
   <details id="compression">
     <summary>Read compressed data in chunks</summary>
@@ -129,8 +129,8 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
  reader.<span class="fn">write</span>(wire[<span class="num">4</span>..],&amp;out)?
  reader.<span class="fn">finish</span>(&amp;out)?
  <span class="fn">puts</span>(out)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Save this as <code>compressed.qq</code> and run <code>qq run -t interp compressed.qq</code>. You see <code>cocoa</code>. The <code>5</code> in <a href="library/#zstd.decoder"><code>zstd.decoder(5)</code></a> limits the decoded output to five bytes.</p>
-    <p>Remove the second <code>write</code>, save the file and run it again. The first <code>write</code> succeeds because more bytes can follow. When you call <code>finish</code>, the decoder reports <code>badzstd</code> because the frame is incomplete.</p>
+    <p>Save this as <code>compressed.qq</code> and run <span><code>qq run -t interp compressed.qq</code>.</span> You see <span><code>cocoa</code>.</span> The <code>5</code> in <a href="library/#zstd.decoder"><code>zstd.decoder(5)</code></a> limits the decoded output to five bytes.</p>
+    <p>Remove the second <span><code>write</code>,</span> save the file and run it again. The first <code>write</code> succeeds because more bytes can follow. When you call <span><code>finish</code>,</span> the decoder reports <code>badzstd</code> because the frame is incomplete.</p>
     <p>Use <a href="library/#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
   </details>
   <details id="profile"><summary>Profile a program</summary><p>Where does your program spend CPU time? On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples one run. Choose a program that keeps the CPU busy. Replace <code>app.qq</code> with your entry file. If it takes arguments, put <code>--</code> and the arguments just after the filename.</p>
@@ -140,7 +140,7 @@ qq profile \
   <span>--folded</span> "$out/cpu.folded" \
   app.qq &gt;"$out/report" &amp;&amp;
 cat "$out/cpu.folded"</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Paste the printed lines into the <a href="flame/">flame graph</a>. Each line shows a stack of calls and a sample count. Read the summary with <code>cat "$out/report"</code>. The capture in <code>run.json</code> lets you compare runs.</p>
+<p>Paste the printed lines into the <a href="flame/">flame graph</a>. Each line shows a stack of calls and a sample count. Read the summary with <span><code>cat "$out/report"</code>.</span> The capture in <code>run.json</code> lets you compare runs.</p>
 <p>If your program finishes before the first sample, there’s no capture. Try a larger input.</p>
 <p>The graph accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
 <p>Use ordinary release builds to measure speed. The <a href="https://github.com/qq-core/qq/blob/v0.8.24/bench/qq_profile/README.md">profiling guide</a> shows how to compare runs and count allocation requests.</p></details>
