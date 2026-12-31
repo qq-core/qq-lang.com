@@ -161,9 +161,55 @@ function afterLoad(adjust) {
   return controller.signal
 }
 
+const fragmentNavigation = location.hash && performance.getEntriesByType('navigation')[0]?.type
+// The same scroll offset can land on another paragraph after a resize
+// or a font change. Keep the heading where the reader left it.
+function restoreReading() {
+  if (!history.state?.reading) return
+  const {reading,...state} = history.state
+  history.replaceState(state,'')
+  let moved = false
+  const align = () => {
+    const heading = document.getElementById(reading.id)
+    if (moved || !heading?.matches(':target')) return
+    const {top,height} = heading.getBoundingClientRect()
+    if (!height) return
+    // A shorter window may no longer fit the old position.
+    const bottom = reading.top + height
+    if (bottom <= 0 || bottom > innerHeight) heading.scrollIntoView()
+    else scrollBy(0,Math.round(top - reading.top))
+    return heading
+  }
+  const signal = afterLoad(align)
+  if (document.readyState === 'complete') return
+  document.addEventListener('DOMContentLoaded',() => requestAnimationFrame(() => {
+    if (signal.aborted || document.fonts.status !== 'loading') return
+    const heading = align()
+    if (!heading) return
+    // The browser may follow the fragment again before the font arrives.
+    // Give that jump the same destination until the reader takes over.
+    const y = scrollY, top = heading.getBoundingClientRect().top
+    const margin = heading.style.scrollMarginTop
+    heading.style.scrollMarginTop = top + 'px'
+    signal.addEventListener('abort',() => { heading.style.scrollMarginTop = margin })
+    // Dragging the scrollbar need not fire pointerdown. Stop if the page
+    // moves without a layout change before the browser's final restoration.
+    addEventListener('scroll',() => {
+      if (document.readyState === 'complete' || y === scrollY) return
+      if (y + top === scrollY + heading.getBoundingClientRect().top) moved = true
+    },{signal})
+  }),{signal})
+}
+if (fragmentNavigation === 'back_forward') restoreReading()
+// The page can come from the live cache or share a document with another entry.
+addEventListener('pageshow',event => {
+  if (event.persisted) restoreReading()
+})
+addEventListener('hashchange',restoreReading)
+
 // Follow the first scroll even when the browser reaches a heading
 // before the menu collapses or the article opens a section.
-if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+if (fragmentNavigation === 'navigate') {
   let last, moved = false
   const sample = () => {
     const target = document.querySelector('.docs article :is(h1,h2,h3,h4,.folds details):target,.course :is(.step,h2):target')
