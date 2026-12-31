@@ -43,25 +43,25 @@ Times cover three interleaved runs of each workload. We rebuilt all six qq progr
 
 Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.
 
-Source tokens count whole files with o200k_base, including comments and tests. The agent service reported input and output tokens. Input includes cached tokens. The counts alone do not establish price.
+Source tokens count whole files with o200k_base, including comments and tests. The agent service reports uncached input, cache reads and output separately. Total agent tokens count all three. Token counts alone cannot tell us what a run cost.
 
 Build totals across three tasks · Agent effort
-Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
-qq	41321	3457	18 / 107	140	54	4604167	186835
-Rust	61955	2005	4 / 26	76	7	1567206	170402
-Go	62499	1583	0 / 12	43	3	1032102	168460
-Blood	71624	5818	30 / 158	203	100	10458066	173644
+Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
+qq	41321	3457	18 / 107	140	54	4604167	8416110	186835	13207112
+Rust	61955	2005	4 / 26	76	7	1567206	1755207	170402	3492815
+Go	62499	1583	0 / 12	43	3	1032102	756512	168460	1957074
+Blood	71624	5818	30 / 158	203	100	10458066	11433302	173644	22065012
 
 ### Release verifier
 
 Build and verify a release bundle with HMAC-SHA256. qq 0.8.17 at 059820b. All programs used the standard library only.
 
 Release verifier · Agent effort
-Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
-qq	8709	1208	4 / 46	55	26	1614787	45767
-Rust	19317	859	1 / 8	25	1	475388	55943
-Go	15809	338	0 / 4	12	1	156792	44433
-Blood	19707	1322	8 / 67	79	42	2077746	55242
+Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
+qq	8709	1208	4 / 46	55	26	1614787	2169004	45767	3829558
+Rust	19317	859	1 / 8	25	1	475388	678778	55943	1210109
+Go	15809	338	0 / 4	12	1	156792	241782	44433	443007
+Blood	19707	1322	8 / 67	79	42	2077746	5755530	55242	7888518
 
 Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state.
 
@@ -77,11 +77,11 @@ Blood	168.3	166.3	181.7
 Serve a concurrent job queue over HTTP/1.1. qq 0.8.17 at 059820b. Rust used tokio, bytes, serde, serde_json.
 
 HTTP job queue · Agent effort
-Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
-qq	12483	1214	10 / 42	47	19	1519049	90278
-Rust	18659	612	3 / 7	24	1	462748	63484
-Go	21801	641	0 / 4	15	1	330595	63979
-Blood	24104	2686	9 / 50	54	38	4105710	50215
+Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
+qq	12483	1214	10 / 42	47	19	1519049	4650555	90278	6259882
+Rust	18659	612	3 / 7	24	1	462748	482455	63484	1008687
+Go	21801	641	0 / 4	15	1	330595	346992	63979	741566
+Blood	24104	2686	9 / 50	54	38	4105710	2015029	50215	6170954
 
 Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development.
 
@@ -97,11 +97,11 @@ Blood	49.3	48.2	50.3
 Compile TOML rules, evaluate CSV rows and generate an HTML report. qq 0.8.17 at a4e55e7. Rust used clap, serde, serde_json, thiserror.
 
 CSV rules checker · Agent effort
-Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
-qq	20129	1035	4 / 19	38	9	1470331	50790
-Rust	23979	534	0 / 11	27	5	629070	50975
-Go	24889	604	0 / 4	16	1	544715	60048
-Blood	27813	1810	13 / 41	70	20	4274610	68187
+Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
+qq	20129	1035	4 / 19	38	9	1470331	1596551	50790	3117672
+Rust	23979	534	0 / 11	27	5	629070	593974	50975	1274019
+Go	24889	604	0 / 4	16	1	544715	167738	60048	772501
+Blood	27813	1810	13 / 41	70	20	4274610	3662743	68187	8005540
 
 Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU.
 
@@ -115,11 +115,11 @@ Blood	68.0	67.4	68.3
 ### Second qq setup with SKILL.md
 
 Second qq setup with SKILL.md · Agent effort
-Task	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Input tokens	Output tokens
-Release verifier	10405	671	4 / 23	36	10	1187741	44023
-HTTP job queue	14993	2108	9 / 53	73	12	2226792	65210
-CSV rules checker	23742	1816	3 / 22	45	10	2126320	88824
-Total	49140	4595	16 / 98	154	32	5540853	198057
+Task	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
+Release verifier	10405	671	4 / 23	36	10	1187741	1158418	44023	2390182
+HTTP job queue	14993	2108	9 / 53	73	12	2226792	4193634	65210	6485636
+CSV rules checker	23742	1816	3 / 22	45	10	2126320	1385459	88824	3600603
+Total	49140	4595	16 / 98	154	32	5540853	6737511	198057	12476421
 
 Second qq setup with SKILL.md · Program runtime
 Task	Median (ms)	Min (ms)	Max (ms)
