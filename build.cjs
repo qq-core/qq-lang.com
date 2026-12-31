@@ -371,9 +371,10 @@ async function main() {
   const highlight = require('./src/highlight.js')
   const booking = require('./src/booking.cjs')
   const ticket = booking.render({run,compiler:mod,template,highlight})
-  const codes = [...pages.find(page=>page.slug==='reference').diagnostics].join(' ')
+  const diagnostics = pages.find(page=>page.slug==='reference').diagnostics
+  const codes = page => [...diagnostics].filter(([,slug])=>slug===page).map(([id])=>id).join(' ')
   const playground = home => template('playground.html', {
-    codes,
+    codes:codes('reference'),stability:codes('stability'),
     ...icons,examples:buttons.join(''),first:html(p.source),input:html(p.input),output:html(p.output),
     reading:html(p.views[0].text),
     heading:home?'<h2>Try qq</h2>':'<h1>Try qq</h1>',

@@ -115,7 +115,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
     saveText(file, addPreviewNotice(fs.readFileSync(path.join(repo, file), "utf8"), previewNotice))
   }
   const anchors = new Set(), titles = new Map(), fragments = []
-  const diagnostics = new Set()
+  const diagnostics = new Map()
   const render = Array.from(pages, ([file, slug]) => {
     let title
     const md = new Marked({
@@ -195,6 +195,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       text = text.replace("`void T.close()`", "`T.close() void`")
         .replace("Prefix `!fn()`", "Prefix `!read_count()`")
         .replace("`fn<T>(...)`", "`id<T>(...)`")
+        .replace("Without an enclosing loop they raise E119.", "Without an enclosing loop they raise `E119`.")
       // Older diagnostic tables omit cases covered in the same edition’s stability guide.
       text = text.replace("| `E105` | Undeclared effect. |",
         "| `E105` | Undeclared effect, denied dependency capability or protected field write. |")
@@ -246,14 +247,20 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
         continue
       }
       if (!sections.length) sections.push({head:"",tokens:[]})
-      // Only the first column defines codes. A cause may mention the same code again.
-      if (slug === "reference" && sections.at(-1).id === "diagnostics" && token.type === "table") {
-        for (const [cell] of token.rows) for (const part of cell.tokens) {
+      const section = sections.at(-1).id
+      const glossary = slug === "stability" && section === "diagnostic-code-permanence-stable-v07"
+      if (glossary || (slug === "reference" && section === "diagnostics")) {
+        // Only the first column defines codes. Older editions group them in a list.
+        let entries = []
+        if (token.type === "table") entries = token.rows.map(([cell]) => cell)
+        if (glossary && token.type === "list") entries = token.items.flatMap(item => item.tokens)
+        for (const entry of entries) for (const part of entry.tokens || []) {
           if (part.type !== "codespan" || !/^E\d{3}$/.test(part.text)) continue
           const id = part.text
-          if (diagnostics.has(id)) throw new Error("Repeated diagnostic code " + id)
-          anchors.add("reference.html#" + id)
-          diagnostics.add(id)
+          const anchor = slug + ".html#" + id
+          if (anchors.has(anchor)) throw new Error("Repeated diagnostic code " + id)
+          anchors.add(anchor)
+          if (!glossary || !diagnostics.has(id)) diagnostics.set(id, slug)
           part.type = "html"
           part.text = `<code id="${id}" tabindex="-1">${id}</code>`
         }

@@ -91,8 +91,10 @@ function linkDiagnostics(body, codes) {
     (text,skip,heading,error,code) => {
       if (heading) glossary = heading === 'diagnostic-code-permanence-stable-v07'
       const id = error || code
-      if (glossary || !codes.has(id)) return text
-      return text.replace(id,`<a href="reference.html#${id}" aria-label="${id} in the language reference">${id}</a>`)
+      const page = codes.get(id)
+      if (glossary || !page) return text
+      const label = page === 'reference' ? 'language reference' : 'stability guide'
+      return text.replace(id,`<a href="${page}.html#${id}" aria-label="${id} in the ${label}">${id}</a>`)
     })
 }
 

@@ -76,18 +76,27 @@ module.exports = async function diagnosticPosition(browser,origin,hosted) {
       await position(' missing_name();'+padding,true)
       assert.deepEqual(await follow(),{selected:'missing_name',focused:true,x:0,visible:true})
 
+      async function explanation(code,slug) {
+        const help = page.getByRole('link',{name:'Explain '+code+' in a new tab'})
+        const [tab] = await Promise.all([page.waitForEvent('popup'),help.first().press('Enter')])
+        try {
+          const path = slug+'.html#'+code
+          await tab.waitForURL(url===routes[0] ? origin+'/'+slug+'/#'+code : new URL(path,url).href)
+          await tab.locator('article :is(td,li) code#'+code+':target').waitFor()
+        } finally { await tab.close() }
+        return help
+      }
+      // A parser error is listed only in Stability, in a list or table depending on the edition.
+      const syntax = await run('main() uses io: puts(\n')
+      assert.match(syntax,/error\[E010\]/)
+      await explanation('E010','stability')
+      assert.equal(await page.textContent('#out'),syntax)
       const pair = await run('main() uses io:\n puts("café 🍐"); miss_first()\n miss_second()\n')
       const labels = pair.split('\n').map(line=>line.split(': ',1)[0])
       assert.equal(labels.length,2,pair)
       assert.deepEqual(await jump.allTextContents(),labels)
-      const help = page.getByRole('link',{name:'Explain E108 in a new tab'})
+      const help = await explanation('E108','reference')
       assert.deepEqual(await help.allTextContents(),['E108','E108'])
-      const [reference] = await Promise.all([page.waitForEvent('popup'),help.first().press('Enter')])
-      try {
-        const target = url===routes[0] ? origin+'/reference/#E108' : new URL('reference.html#E108',url).href
-        await reference.waitForURL(target)
-        await reference.locator('td code#E108:target').waitFor()
-      } finally { await reference.close() }
       assert.equal(await page.textContent('#out'),pair)
       await page.locator('[data-example=packet]').press('Enter')
       await page.locator('[data-example=links]').press('Enter')
