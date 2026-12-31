@@ -13,9 +13,11 @@ const titles = Object.assign({}, ...Object.values(chapters), {
 })
 const wide = new Set(['docs','library','benchmarks','examples'])
 const directory = new Set(['docs','examples','editor','guide','agents'])
-const short = {
+// The guide also indexes a few subheadings so readers can find a topic by name.
+const guideLabels = {
   'write-and-test-a-program':'Write and test', 'expressions-and-control-flow':'Control flow',
-  'find-code-and-check-changes':'Inspect changes'
+  'optionals-and-errors':'Optionals', 'generic-functions':'Generics', 'read-a-log':'Typed errors',
+  'concurrency-and-send-sync':'Concurrency', 'find-code-and-check-changes':'Inspect changes'
 }
 
 function rail(cls,title,body,scrollPanel = false) {
@@ -25,10 +27,13 @@ function rail(cls,title,body,scrollPanel = false) {
 }
 
 function pageIndex(slug,body) {
-  const headings = Array.from(body.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g), ([,id,title]) => {
-    const name = short[id] || title.replace(/ \(<code>.*?<\/code>\)$/,'').replace(/<[^>]+>/g,'')
-    return {id,link:`<a href="#${id}">${name}</a>`}
-  })
+  const headings = []
+  for (const [,level,id,title] of body.matchAll(/<h([23]) id="([^"]+)">(.*?)<\/h\1>/g)) {
+    const label = slug==='guide' && guideLabels[id]
+    if (level==='3' && !label) continue
+    const name = label || title.replace(/ \(<code>.*?<\/code>\)$/,'').replace(/<[^>]+>/g,'')
+    headings.push({id,link:`<a href="#${id}">${name}</a>`})
+  }
   const links = rows => rows.map(row=>row.link).join('')
   if (slug === 'reference') {
     const runtime = headings.findIndex(heading=>heading.id==='builtins--runtime')

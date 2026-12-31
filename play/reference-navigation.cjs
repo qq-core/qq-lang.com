@@ -85,6 +85,17 @@ async function checkExample(page,article,url) {
   await page.waitForURL(url('guide')+'#generic-functions')
   const code = article.locator('h3:target ~ figure.listing pre code').first()
   assert.equal(await code.textContent(),require('../src/language-guide.cjs').examples.first)
+  // Reading on from the generic example should leave Generics as soon as parsing starts.
+  for (const [id,label] of [
+    ['generic-functions','Generics'],['read-a-log','Typed errors'],['test-an-error','Typed errors'],
+    ['concurrency-and-send-sync','Concurrency'],['wake-a-poller','Concurrency']
+  ]) {
+    await article.locator('#'+id).evaluate(heading=>heading.scrollIntoView())
+    await page.waitForFunction(label=>{
+      const links = document.querySelectorAll('.contents a[aria-current="location"]')
+      return links.length===1 && links[0].textContent===label
+    },label)
+  }
   await page.goBack()
   await page.waitForURL(rule)
   await visibleLink(page,'article h3:target')
