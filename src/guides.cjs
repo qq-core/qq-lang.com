@@ -219,7 +219,8 @@ const lessons = new Map([
   ['generics-and-compile-time-reflection',['generic-functions','pass a slice of times and a slice of names to the same function']],
   ['typed-errors-and-effects',['read-a-log','tell a missing separator from an invalid number']],
   ['interfaces-and-contracts',['interfaces','print a seat number through an interface']],
-  ['disjoint-mutable-slices',['disjoint-writes','update two parts of an array in one call']]
+  ['disjoint-mutable-slices',['disjoint-writes','update two parts of an array in one call']],
+  ['branches-and-loops',['first-slow-request','find the first slow request and stop the loop']]
 ])
 function reference({sections},{editors,profile,version,html}) {
   const errors = sections.find(s => s.id === 'typed-errors-and-effects')?.id ?? 'declarations'

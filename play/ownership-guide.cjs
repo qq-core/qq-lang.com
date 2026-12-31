@@ -51,6 +51,12 @@ function expectOutput(name,file,source,output,target='interp') {
   assert.equal(success(['run','-t',target,file]).trimEnd(),output,name)
   console.log(name+' passed on '+target)
 }
+function expectBounds(file,source) {
+  success(['check',put(file,source)])
+  const result = call(['run','-t','interp',file])
+  assert.equal(result.status,1,result.stdout)
+  assert.match(result.stderr,/trap 5 \(bounds\)/)
+}
 function expectLines(name,source) {
   expectOutput(name,moduleFiles.lines,source,'1\n0\n2')
   const fromFile = source.replace(lineSource.text,lineSource.stdin)
@@ -220,6 +226,11 @@ try {
   expectOutput('slow variant','pace.qq',examples.pace.replace('pace(17)','pace(20)'),'slow')
   expectOutput('times','times.qq',examples.times,'2')
   expectOutput('steps','times.qq',examples.times.replace(' print_u','  print_u'),'0\n1\n2')
+  const inclusive = examples.index.replace('0..','0..=')
+  expectOutput('first slow request','index.qq',examples.index,'1')
+  expectOutput('early break','index.qq',inclusive,'1')
+  expectBounds('index.qq',inclusive.replace('>=20','>=30'))
+  expectOutput('no slow request','index.qq',examples.index.replace('>=20','>=30'),'')
   expectOutput('limit setting','limit-setting.qq',examples.fallback,'20')
   expectOutput('zero setting','limit-setting.qq',examples.fallback.replace('none','0'),'0')
   expectChallenge('read-only-slice',{
@@ -257,12 +268,7 @@ try {
   })
   for (const [i,sum] of ['0','13','0'].entries()) {
     const split=samples.disjoint.replace('i uint=1','i uint='+i)
-    if (i!==1) {
-      success(['check',put(exampleFile,split)])
-      const empty=call(['run','-t','interp',exampleFile])
-      assert.equal(empty.status,1,empty.stdout)
-      assert.match(empty.stderr,/trap 5 \(bounds\)/)
-    }
+    if (i!==1) expectBounds(exampleFile,split)
     const guarded=split.replace('\n paint(','\n if i>0 && i<cells.len:\n  paint(')
     expectOutput('split at '+i,exampleFile,guarded,sum)
   }

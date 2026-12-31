@@ -58,6 +58,12 @@ main() uses io:
  for ms in times:
   if ms>=20: slow+=1
  print_u(slow)`,
+  index: `main() uses io:
+ times uint[3]=[17,20,25]
+ for i in 0..times.len:
+  if times[i]>=20:
+   print_u(i)
+   break`,
   fallback: `main() uses io:
  limit ?uint=none
  print_u(limit ?? 20)`,
@@ -233,6 +239,13 @@ ${exercise('missing-arm',challenges['missing-arm'])}
 ${listing(examples.times,'Visit each time once')}
 <p>Run <code>qq run -t interp times.qq</code>. The array has three elements. The loop skips the increment for 17 and adds one each for 20 and 25. You get <code>2</code>.</p>
 <p>Look at the indentation. One space puts the loop inside <code>main</code>. A second space puts the <code>if</code> inside the loop. Move <code>print_u(slow)</code> one space to the right and run it again to see the count after each request. You’ll get <code>0</code>, <code>1</code> and <code>2</code>.</p>
+<h3 id="first-slow-request">Find the first slow request</h3>
+<p>Two requests took at least 20 milliseconds. Let’s print the index of the first one. Save this as <code>index.qq</code>.</p>
+${listing(examples.index,'Stop the loop at the first match')}
+<p>Run <code>qq run -t interp index.qq</code>. You see <code>1</code>. Indices start at zero. We skip 17, print the index of 20 and leave the loop with <code>break</code>.</p>
+<p>Change <code>0..times.len</code> to <code>0..=times.len</code> and run it again. You still see <code>1</code>. Now change <code>&gt;=20</code> to <code>&gt;=30</code> and run it once more. Why do you get <code>trap 5 (bounds)</code>?</p>
+<p>This time the loop never reaches <code>break</code>. The range with <code>..=</code> includes <code>times.len</code>, so we try to read <code>times[3]</code>. The last index is <code>2</code>.</p>
+<p>Put <code>0..times.len</code> back and keep the limit at 30. Now the range stops before <code>3</code>. Run it again. No request took that long, so the program prints nothing.</p>
 <h2 id="optionals-and-errors">Optionals and typed errors</h2>
 <p>A missing setting can have a default. A missing time in a <a href="#read-a-log">log line</a> is an error.</p>
 <p>Let’s use 20 as the default limit. What if you set the limit to zero? Save this as <code>limit-setting.qq</code>.</p>
