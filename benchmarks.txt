@@ -27,7 +27,9 @@ qq	25	45289	47637	16520
 Rust	14	45195	39769	18367
 Go	9	45572	51974	21326
 Blood	29	60826	57216	28555
+qq used fewer production source tokens than Rust on 11 tasks, Go on 11 and Blood on 15. Rust and Go each took fewer build turns than qq on every task.
 Rust could use crates on 11 tasks. The qq records cover 15 compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.
+A second qq group started with the standalone guide and took a median of 21 build turns.
 https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/friction.md#building-15-applications
 https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/paired-application-records.csv
 
