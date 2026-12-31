@@ -344,8 +344,16 @@ main()!thread uses alloc sync io panic:
 <td>Compound assignment to an undeclared name.</td>
 </tr>
 <tr>
-<td><span><code id="E107" tabindex="-1">E107</code>,</span> <span><code id="E108" tabindex="-1">E108</code>,</span> <code id="E109" tabindex="-1">E109</code></td>
-<td>Unknown type, symbol or member, or a duplicate field. <code>E108</code> also covers defaults that are nonconstant or that precede a required parameter.</td>
+<td><code id="E107" tabindex="-1">E107</code></td>
+<td>Unknown enum variant or invalid pattern.</td>
+</tr>
+<tr>
+<td><code id="E108" tabindex="-1">E108</code></td>
+<td>Unknown name, duplicate field in a struct literal or invalid default. Put required parameters first and use constants for defaults.</td>
+</tr>
+<tr>
+<td><code id="E109" tabindex="-1">E109</code></td>
+<td>Unknown field or method. Check the receiver type.</td>
 </tr>
 <tr>
 <td><code id="E110" tabindex="-1">E110</code></td>
@@ -659,7 +667,7 @@ main()!thread uses alloc sync io panic:
 <li><strong><code>interp</code></strong> runs the reference interpreter used by <code>qq d</code> and <span><code>qq test <span>--diff</span></code>.</span> CLI runs and tests can access host files, the network and processes. The interpreter checks memory accesses and detects data races <span>(<code>0x25</code>),</span> deadlocks <span>(<code>0x26</code>)</span> and uninitialised reads <span>(<code>0x28</code>).</span> Use <code><span>--interleave[=N]</span></code> to vary thread schedules and <code><span>--strict-borrows</span></code> or <code>QQ_STRICT_BORROWS=1</code> to check pointer aliasing and provenance <span>(<code>0x27</code>).</span></li>
 </ul>
 <h3 id="verifying-output">Verifying output</h3>
-<p><code><span>--verify-output</span></code> checks supported machine-code output or the structure of a WebAssembly module. The Wasm engine still validates the module when it loads it. <code><span>--receipt</span> -</code> prints a JSON record of the output. In the receipt, <code>backend_verified</code> says whether the compiler ran the verifier. For <span><code>web</code>,</span> the digest covers <span><code>app.wasm</code>.</span> For <span><code>qq test <span>--verify-output</span></code>,</span> choose a supported direct native target explicitly. Run documentation tests and tracing separately.</p>
+<p><code><span>--verify-output</span></code> checks machine code on supported targets. For raw images, use <code>aarch64-raw</code> or <span><code>riscv32-raw</code>.</span> For WebAssembly, qq checks the module structure. The Wasm engine still validates the module when it loads it. <code><span>--receipt</span> -</code> prints a JSON record of the output. In the receipt, <code>backend_verified</code> says whether the compiler ran the verifier. For <code>web</code> and <span><code>wasm-web</code>,</span> the digest covers <span><code>app.wasm</code>.</span> For <span><code>qq test <span>--verify-output</span></code>,</span> choose a direct native target you can run. With Node.js, you can also use <code>-t wasm32</code> or <span><code>-t web</code>.</span> Run documentation tests and tracing separately.</p>
 <h3 id="bootstrap-compiler">Bootstrap compiler</h3>
 <ul>
 <li><strong>Stage 0 bootstrap seed <span>(<code>target/<wbr>release/<wbr>qqc</code>):</span></strong> <a href="https://github.com/qq-core/qq/tree/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/src/">Rust 2024 compiler</a> with no external crates. It checks types, effects and ownership. It handles <code>qq-ir</code> <span>(<code>c11</code></span>/<code>native</code> and <span><code>interp</code>),</span> <span><code>ir</code>,</span> <code>check <span>--json</span></code> <span>(<code><span>--jsonl</span></code></span> for a legacy stream), <span><code><span>--fix</span> <span>--dry-run</span> <span>--json</span></code>,</span> <span><code><span>--atomic</span></code>,</span> <span><code>test</code>,</span> <code>init</code> and <span><code>sigs</code>.</span> It delegates package operations, single-letter aliases, <span><code>fmt</code>,</span> <span><code>doc</code>,</span> <span><code>lsp</code>,</span> <span><code>serve</code>,</span> <span><code>verify</code>,</span> <span><code>audit</code>,</span> <span><code>safety</code>,</span> <span><code>cost</code>,</span> <span><code>ownership</code>,</span> <span><code>map</code>,</span> <span><code>sym</code>,</span> <span><code>refs</code>,</span> <span><code>impact</code>,</span> <span><code>context</code>,</span> <span><code>explain</code>,</span> <span><code>find</code>,</span> <span><code>guide</code>,</span> <span><code>std</code>,</span> <span><code>view</code>,</span> <span><code>lint</code>,</span> <span><code>bench</code>,</span> <span><code>doctor</code>,</span> <span><code>refactor</code>,</span> <code>update</code> and all <code>-t aarch64*</code>/<code>wasm32</code>/<code>wasm32-wasi</code>/<code>web</code>/<code>wasm-web</code>/<code>x86_64*</code>/<code>riscv64*</code>/<code>riscv32*</code>/<code>dylib</code>/<code>so</code>/<code>staticlib</code>/<code>dll</code> <code>build</code>/<code>run</code> calls to <code>bin/<wbr>qq</code> via canonicalized <span><code>current_exe()</code>.</span></li>
