@@ -31,14 +31,31 @@ function checkCopy(file, text) {
 }
 
 // Check source files and both finished trees, including files written outside save().
-module.exports = function checkTree(dir, root, qq, source = dir === base) {
+module.exports = function checkTree(dir, root, qq, output) {
+  if (!output) return walk(dir,root,qq)
+  const {previewMessage,checkCheatsheet,cheatsheet,skill} = require('./markdown.cjs')
+  const pages = ['guide','agents'].map(slug=>output.offline ? slug+'.html' : path.join(slug,'index.html'))
+  const guides = new Set([cheatsheet,'llms.txt',path.normalize(skill),...pages])
+  walk(dir,root,qq,(file,text)=>{
+    const name = path.relative(dir,file)
+    const count = text.split('This preview documents ').length-1
+    if (!output.preview && count) throw Error('Preview notice in '+name)
+    if (guides.delete(name) && output.preview) {
+      assert(count===1 && text.includes(previewMessage),'Expected one preview notice in '+name)
+    }
+    if (name===cheatsheet) checkCheatsheet(text)
+  })
+  assert(!guides.size,'Missing guides: '+[...guides].join(', '))
+}
+
+function walk(dir, root, qq, check) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
     const name = entry.name
-    if (source && (dir === base && ignored.has(name) || name === '.DS_Store' || name.startsWith('.env'))) continue
+    if (!check && (dir === base && ignored.has(name) || name === '.DS_Store' || name.startsWith('.env'))) continue
     const file = path.join(dir,name)
     const relative = path.relative(base,file)
     checkCopy(relative,name)
-    if (entry.isDirectory()) checkTree(file,root,qq,source)
+    if (entry.isDirectory()) walk(file,root,qq,check)
     else {
       assert(entry.isFile(), 'Expected a regular file at '+relative)
       if (/\.(?:jpe?g|png|ico|woff2?|gz)$/i.test(name)) continue
@@ -52,7 +69,9 @@ module.exports = function checkTree(dir, root, qq, source = dir === base) {
       const bytes = /\.zip$/i.test(name) ? execFileSync(qq,['run','-t','interp',path.join(__dirname,'archive.qq'),'--',file],{
         env:{...process.env,QQ_STD:path.join(root,'std')},maxBuffer:5*1024*1024
       }) : fs.readFileSync(file)
-      checkCopy(relative,new TextDecoder('utf-8',{fatal:true}).decode(bytes))
+      const text = new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+      checkCopy(relative,text)
+      if (check) check(file,text)
     }
   }
 }

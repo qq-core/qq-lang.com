@@ -433,9 +433,10 @@ async function main() {
   fs.writeFileSync(path.join(site,'.nojekyll'),'')
   const links = checkGitHubLinks(site,root,revision,version) + checkGitHubLinks(out,root,revision,version)
   assert(links > 0, 'No qq GitHub links checked')
-  for (const [dir] of outputs) favicons.check(dir)
-  checkTree(site,root,qq)
-  checkTree(out,root,qq)
+  for (const [dir] of outputs) {
+    favicons.check(dir)
+    checkTree(dir,root,qq,{preview:!releaseBuild,offline:dir===out})
+  }
   replaceOutputs(outputs)
   console.log(version, Object.keys(programs).length,'programs checked in Wasm and three reading styles')
   console.log('Open out/index.html or serve '+path.basename(site)+'/ over HTTP.')

@@ -200,6 +200,39 @@ test('the Language Guide renders independently of the downloadable cheatsheet',t
   assert.equal(build(false).saved.get(skill),metadata+body)
 })
 
+test('agent downloads match the edition before publication',t => {
+  const {source} = docSource(t)
+  const {docs} = require('../src/markdown.cjs')
+  const checkTree = require('../src/public-copy.cjs')
+  const output = path.join(source,'out')
+  fs.mkdirSync(path.join(output,'skills','qq'),{recursive:true})
+  const write = (file,text) => fs.writeFileSync(path.join(output,file),text)
+  const check = preview => checkTree(output,source,null,{preview,offline:true})
+  const render = (preview,version='v0.8.24') => {
+    const pages = docs(source,{version},'https://qq-lang.com/',write,preview)
+    for (const {slug,notice} of pages) if (slug==='guide' || slug==='agents') write(slug+'.html',notice)
+    return fs.readFileSync(path.join(output,'ai.txt'),'utf8')
+  }
+  fs.writeFileSync(path.join(source,'ai.txt'),'# Guide\n\nTry `match s { "ok" => 1, _ => 0 }`.\n')
+  for (const preview of [false,true]) {
+    assert(render(preview).includes('`match s {"ok": 1 _: 0}`'))
+    check(preview)
+  }
+  render(true,'v0.8.25')
+  assert.throws(()=>check(true),/colon for match arms/)
+  const example = render(true)
+  write('ai.txt',example + '\n`match s {"=>": 1 _: 0}`\n')
+  check(true)
+  write('ai.txt',example + '\n```qq\nmatch s:\n "ok" => 1\n```\n')
+  assert.throws(()=>check(true),/colon for match arms/)
+  write('ai.txt',example+example)
+  assert.throws(()=>check(true),/one preview notice/)
+  write('ai.txt',example)
+  assert.throws(()=>check(false),/Preview notice/)
+  fs.unlinkSync(path.join(output,'llms.txt'))
+  assert.throws(()=>check(true),/Missing guides.*llms.txt/)
+})
+
 test('the release build requires the tag and a clean checkout',t => {
   const {source} = fixture(t)
   const release = 'v0.8.21', file = path.join(source,'std','some file.qq')

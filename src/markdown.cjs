@@ -5,6 +5,8 @@ const { Marked, Renderer } = require("marked")
 const highlight = require("./highlight.js")
 
 const cheatsheet = "ai.txt"
+const skill = "skills/qq/SKILL.md"
+const previewMessage = "This preview documents the source used for this build. The published SDK may have different commands."
 const flame = "draw-a-flame-graph-in-the-browser"
 // Earlier editions linked to a whole chapter before the topic had its own heading.
 const topics = new Map([
@@ -180,9 +182,7 @@ function explainGuide(text, constants) {
 
 function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConstants} = {}) {
   const sdk = !preview && sources.version === "v0.8.24"
-  const previewNotice = preview
-    ? "This preview documents the source used for this build. The published SDK may have different commands."
-    : ""
+  const previewNotice = preview ? previewMessage : ""
   const url = (file, hash = "", download = false) => {
     if (file === "." || file === "./") return sources.tree + hash
     const folder = fs.statSync(path.join(repo, file)).isDirectory()
@@ -190,7 +190,6 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
     return base + "/" + file + hash
   }
   // A downloaded guide has no checkout to resolve its relative links.
-  const skill = "skills/qq/SKILL.md"
   function saveText(file, text) {
     const raw = text.replace(/(\[[^\]\n]+\]\()([\w./-]+)(#[^)]*)?\)/g,
       (_, prefix, relative, hash) => {
@@ -205,6 +204,8 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
   }
   for (const file of [skill, cheatsheet]) {
     let text = fs.readFileSync(path.join(repo, file), "utf8")
+    // The tagged cheatsheet still uses the old spelling for match arms.
+    if (file === cheatsheet && sources.version === "v0.8.24") text = text.replace('`match s { "ok" => 1, _ => 0 }`', '`match s {"ok": 1 _: 0}`')
     if (sdk && file === skill && signatureConstants) text = explainGuide(text, signatureConstants)
     saveText(file, addPreviewNotice(text, previewNotice))
   }
@@ -387,4 +388,14 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
   return result
 }
 
-module.exports = { docs }
+// Check the examples readers get, including multiline arms in fenced code.
+function checkCheatsheet(text) {
+  const md = new Marked()
+  md.walkTokens(md.lexer(text), token => {
+    if (token.type !== "codespan" && token.type !== "code") return
+    const code = token.text.replace(/"(?:[^"\\]|\\.)*"|\/\/[^\n]*/g, "")
+    if (/\bmatch\b[^]*=>/.test(code)) throw Error("Use a colon for match arms in " + cheatsheet)
+  })
+}
+
+module.exports = { docs, checkCheatsheet, previewMessage, cheatsheet, skill }
