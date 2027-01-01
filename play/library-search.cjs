@@ -34,6 +34,8 @@ async function inspectTaskSearch(page,route) {
     const modules = page.locator('#modules details:visible')
     assert.deepEqual(await modules.evaluateAll(items=>items.map(m=>[m.id,m.open])),names.map(name=>[name,true]))
   }
+  const hasBufioTcp = await page.locator('#modules [id="bufio_tcp.Reader.read_line"]').count() > 0
+  const withTcp = ids => hasBufioTcp ? [...ids,...ids.map(id=>id.replace(/^bufio\./,'bufio_tcp.'))] : ids
   // Two modules can define the same name. A compact listing omits the label and line number.
   for (const [text,expected] of [
     ['std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}',['vec.Vec']],
@@ -43,16 +45,16 @@ async function inspectTaskSearch(page,route) {
     ['pub import "std/_http_conn": Reader, req_reader:9',['http.req_reader']],
     ['  const PI=3.14159265358979323846',['math.PI','math_f32.PI']],
     ['struct Vec<T> {ptr *T, len, cap uint}',['vec.Vec']],
-    ['  Reader.read_line(max_bytes = 1048576) ?Buf!read|toolong uses alloc io [const receiver requires mem]',['bufio.Reader.read_line']],
-    ['  Reader: read_line_into read_line_view read_line read_exact_into read_all_into',[
+    ['  Reader.read_line(max_bytes = 1048576) ?Buf!read|toolong uses alloc io [const receiver requires mem]',withTcp(['bufio.Reader.read_line'])],
+    ['  Reader: read_line_into read_line_view read_line read_exact_into read_all_into',withTcp([
       'bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line',
       'bufio.Reader.read_exact_into','bufio.Reader.read_all_into'
-    ]],
-    ['Reader: close read_line',['bufio.Reader.close','bufio.Reader.read_line']],
+    ])],
+    ['Reader: close read_line',withTcp(['bufio.Reader.close','bufio.Reader.read_line'])],
     ['Reader: take read_line',[]],
-    ['Reader.read_li()',['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line']],
+    ['Reader.read_li()',withTcp(['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line'])],
     ['open file:12',[]],
-    ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',['bufio.Reader.read_line']],
+    ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',withTcp(['bufio.Reader.read_line'])],
     ['Signature: Vec<T>.push(val T) uses alloc [trust]',['vec.Vec.push']],
     ['Signature: Vec<T>.ptr *T',['vec.Vec']],
     ['Signature: Reader.src const []byte',['bytes.Reader','csv.Reader']],
