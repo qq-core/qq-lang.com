@@ -335,6 +335,15 @@ module.exports = async (browser, origin) => {
   const offline = pathToFileURL(path.join(__dirname,'..','out','library.html')).href+'#'+id
   const page = await browser.newPage({viewport})
   try {
+    const old = 'net.TcpStream.read_once_deadline'
+    await page.goto(offline.replace('#'+id,'#'+old))
+    await settled(page)
+    const row = page.locator('#modules dl>div:has(> dt:target), #modules dl>div:target')
+    const current = await row.getAttribute('id')
+    assert([old,'net.TcpStream.read_into_deadline'].includes(current))
+    assert.equal(await entry(page,old).count(),1)
+    assert(await entryInView(page,current),'The old TCP bookmark reaches the matching declaration')
+    assert.match(await row.locator('dt code').textContent(),/uint!net\|timeout/)
     await page.goto(offline)
     await settled(page)
     assert.equal(page.url(),offline)

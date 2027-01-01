@@ -58,6 +58,9 @@ function library(root, qq, source, html) {
   const positions = findPositions(root,qq,modules)
   const note = str => html(str).replace(/`([^`\n]+)`/g, '<code>$1</code>')
   const sections = modules.map(({name, doc, symbols}) => {
+    // Keep 0.8.24 bookmarks without adding a second result to search.
+    const oldRead = 'TcpStream.read_once_deadline'
+    const moved = name==='net' && !symbols.some(s=>s.name===oldRead)
     const rows = symbols.map(s => {
       const id = name+'.'+s.name
       if (s.constants) signatureConstants.set('std/'+id, s.constants)
@@ -65,7 +68,8 @@ function library(root, qq, source, html) {
       const via = s.via ? ' data-via="'+s.via.join(' ')+'"' : ''
       const extra = positions.get(id)
       const find = extra ? ' data-find="'+[...extra].join(' ')+'"' : ''
-      return `<div id="${id}"${members}><dt><code>${html(s.sig)}</code> <a aria-label="source for ${html(id)}"${via}${find} href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`
+      const anchor = moved && s.name==='TcpStream.read_into_deadline' ? ' id="net.'+oldRead+'"' : ''
+      return `<div id="${id}"${members}><dt${anchor}><code>${html(s.sig)}</code> <a aria-label="source for ${html(id)}"${via}${find} href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`
     })
     return `<details id="${name}"><summary><code>${name}</code> <small>${symbols.length}</small></summary>${doc?moduleNote(doc,note):''}<dl>${rows.join('')}</dl></details>`
   })

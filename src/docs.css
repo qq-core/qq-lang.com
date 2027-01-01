@@ -129,7 +129,7 @@
 #modules summary::after{margin-left:7px}
 #modules dl{margin:0 0 8px}
 #modules dl>div{border-left:3px solid var(--rule);padding:6px 14px;margin:12px 0}
-#modules dl>div:target{border-color:var(--fill);background:var(--tint)}
+#modules dl>div:target,#modules dl>div:has(>dt:target){border-color:var(--fill);background:var(--tint)}
 #modules dt{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
 #modules dt code{min-width:0}
 #modules dt a{font-size:14px;flex-shrink:0}
