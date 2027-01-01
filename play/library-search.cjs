@@ -24,6 +24,9 @@ async function inspectTaskSearch(page,route) {
   assert.equal(await filter.inputValue(),query)
   await inspectBuiltins(page,filter,help)
   for (const [text,names] of [
+    ['qq doc bytes',['bytes']],
+    ['qq doc --compact par',['par']],
+    ['qq doc --all par std/bytes',['bytes','par']],
     ['qq doc --no-deps std/bytes',['bytes']],
     ['qq doc --compact --all std/map std/json',['json','map']]
   ]) {
@@ -65,6 +68,9 @@ async function inspectTaskSearch(page,route) {
     ['qq doc --compact std/bufio.Reader.read_line',['bufio.Reader.read_line']],
     ['qq doc --compact --all std/bufio.Reader.read_line',[]],
     ['qq doc --compact --compact std/fs',[]],
+    ['qq doc bytes.qq',[]],
+    ['qq doc bytes.Reader.take_str',[]],
+    ['qq doc par std/bytes.Reader.take_s',[]],
     ['qq doc std/bytes.Reader.take_str std/fs.write_atomic',['bytes.Reader.take_str','fs.write_atomic']],
     ['qq doc std/bytes.Reader std/bytes.Reader.src',['bytes.Reader']],
     ['qq doc std/csv.reader std/bytes.Reader.take_s',[]],
