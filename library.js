@@ -57,9 +57,10 @@ function libraryQuery(value) {
     const rows = new Set()
     for (const path of args) {
       if (flags.delete(path)) continue
-      const module = /^std\/(\w+)(?:\.qq)?$/.exec(path)?.[1]
-      const row = module ? modules.find(m=>m.section.id===module)?.section
-        : !modulesOnly && (symbolRow(path) || builtins.find(node=>'builtin/'+node.dataset.builtin===path))
+      // Search only the SDK. A bare name can match a whole module, never a local file or a symbol.
+      const name = /^std\/(\w+)(?:\.qq)?$/.exec(path)?.[1] ?? path
+      const row = modules.find(m=>m.section.id===name)?.section
+        || !modulesOnly && (symbolRow(path) || builtins.find(node=>'builtin/'+node.dataset.builtin===path))
       if (!row) return {q:line,matches:()=>false}
       rows.add(row)
     }
