@@ -62,6 +62,9 @@ async function inspectTaskSearch(page,route) {
     ['std/math.PI',['math.PI']],
     [await page.locator('#find-help code').filter({hasText:/Writer\.flush$/}).textContent(),['bufio.Writer.flush']],
     ['qq doc std/csv.Reader',['csv.Reader']],
+    ['qq doc --compact std/bufio.Reader.read_line',['bufio.Reader.read_line']],
+    ['qq doc --compact --all std/bufio.Reader.read_line',[]],
+    ['qq doc --compact --compact std/fs',[]],
     ['qq doc std/bytes.Reader.take_str std/fs.write_atomic',['bytes.Reader.take_str','fs.write_atomic']],
     ['qq doc std/bytes.Reader std/bytes.Reader.src',['bytes.Reader']],
     ['qq doc std/csv.reader std/bytes.Reader.take_s',[]],
@@ -89,7 +92,7 @@ async function inspectBuiltins(page,filter,help) {
   const builtin = page.locator('#modules [data-builtin]:visible')
   for (const signature of ['assert(cond bool)','sizeof(T or value) uint','drop_val(ptr *T)']) {
     const name = signature.split('(',1)[0]
-    for (const query of [name,signature,'builtin/'+name+' '+signature,'Signature: '+signature]) {
+    for (const query of [name,signature,'builtin/'+name+' '+signature,'Signature: '+signature,'qq doc builtin/'+name]) {
       await filter.fill(query)
       assert.deepEqual(await builtin.locator('dt').allTextContents(),[signature])
       assert.match(await builtin.locator('dd').textContent(),/No import is needed\./)
@@ -97,10 +100,14 @@ async function inspectBuiltins(page,filter,help) {
       assert(!(await help.isVisible()))
     }
   }
+  await filter.fill('qq doc builtin/sizeof --compact std/fs.write_atomic builtin/assert builtin/sizeof')
+  assert.equal(await page.getByRole('status').textContent(),'2 compiler built-ins, 1 module')
+  assert.deepEqual(await builtin.locator('dt').allTextContents(),['assert(cond bool)','sizeof(T or value) uint'])
+  assert.deepEqual(await page.locator('#modules details dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),['fs.write_atomic'])
   await filter.fill('builtin/sizeof')
   await page.reload()
   assert.equal(await builtin.locator('dt').textContent(),'sizeof(T or value) uint')
-  for (const miss of ['std/sizeof','builtin/puts','builtin/assert sizeof(T or value) uint']) {
+  for (const miss of ['std/sizeof','builtin/puts','builtin/assert sizeof(T or value) uint','qq doc builtin/sizeof std/fs.write_ato']) {
     await filter.fill(miss)
     assert(await help.isVisible())
     assert.equal(await builtin.count(),0)
