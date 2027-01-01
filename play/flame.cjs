@@ -100,7 +100,7 @@ module.exports = async function flame(browser,origin) {
       if (capture) {
         await page.getByRole('link',{name:'Record stacks',exact:true}).click()
         assert.equal(new URL(page.url()).hash,'#profile')
-        const guide = page.locator('details#profile')
+        const guide = page.locator('details[open]:has(> #profile:focus)')
         const graph = guide.getByRole('link',{name:'flame graph',exact:true})
         await graph.waitFor()
         assert.equal(await graph.evaluate(link=>link.href),url)

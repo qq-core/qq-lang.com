@@ -18,7 +18,7 @@ function sample(sections,id,language) {
 }
 const cmd=text=>`<pre>${text}</pre>`
 const program=text=>`<pre><code>${highlight(text)}</code></pre>`
-const fold=(id,label,body)=>`<details id="${id}"><summary>${label}</summary>${body}</details>`
+const fold=(id,label,body)=>`<details><summary id="${id}">${label}</summary>${body}</details>`
 const previewNotice=(notice,html)=>notice ? `<p>${html(notice)}</p>\n` : ''
 // Keep old title links without adding a new one when a Markdown title changes version.
 function oldTitles(prefix,last,suffix='') {
@@ -223,7 +223,7 @@ function withTopics(sections,html,label = title => title) {
     }
     if (links.length < 2) return section
     const id = 'topics-'+section.id
-    const topics = `<div class="folds topics"><details id="${id}"><summary aria-labelledby="${section.id} ${id}-count"><span id="${id}-count">${links.length} topics</span></summary><ul>${links.join('')}</ul></details></div>`
+    const topics = `<div class="folds topics"><details><summary id="${id}" aria-labelledby="${section.id} ${id}-count"><span id="${id}-count">${links.length} topics</span></summary><ul>${links.join('')}</ul></details></div>`
     return {...section,head:section.head+topics}
   })
 }
@@ -234,6 +234,9 @@ const lessons = new Map([
   ['typed-errors-and-effects',['read-a-log','tell a missing separator from an invalid number']],
   ['interfaces-and-contracts',['interfaces','print a seat number through an interface']],
   ['disjoint-mutable-slices',['disjoint-writes','update two parts of an array in one call']],
+  ['moving-and-sharing-values-across-threads',['sent-view','see why a worker can’t take a borrowed name']],
+  ['diagnostics',['live-view','fix E130 by reading a view before you change its buffer']],
+  ['threads-and-network-operations',['concurrency-and-send-sync','move a name to a worker and get its byte count back']],
   ['branches-and-loops',['first-slow-request','find the first slow request and stop the loop']]
 ])
 function reference({sections},{editors,profile,version,html}) {

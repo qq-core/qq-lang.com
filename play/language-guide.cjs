@@ -15,7 +15,7 @@ async function inspectLookup(page,route) {
   await page.goto(library)
   const borrowed = await page.locator(`[id="${borrowedId}"]`).count()
   await page.goto(docs+'#lookup')
-  const lookup = page.locator('details#lookup')
+  const lookup = page.locator('details:has(> #lookup)')
   const ownedLink = lookup.getByRole('link',{name:'Reader.read_line in the standard library',exact:true})
   await ownedLink.waitFor()
   const lines = lookup.getByRole('link',{name:'reading past a blank line',exact:true})
@@ -38,7 +38,7 @@ async function inspectLookup(page,route) {
   const calls = await page.locator('#read-lines ~ p code').filter({hasText:/^r\.read_line\(/}).allTextContents()
   assert.deepEqual(calls,['r.read_line()','r.read_line(1)','r.read_line()'],
     'After the one-byte trial, restore the call before borrowing the line')
-  const exercise = page.locator('#read-lines ~ .folds > #borrow-a-line')
+  const exercise = page.locator('#read-lines ~ .folds > details:has(> #borrow-a-line)')
   assert.equal(await exercise.count(),borrowed,'Offer the next edit with the loop when the library supports it')
   if (borrowed) {
     await exercise.locator('summary').press('Enter')
@@ -63,20 +63,21 @@ async function inspectOwnership(page,origin,guide) {
   await page.getByRole('tab',{name:'Memory safety'}).press('Enter')
   await page.getByRole('link',{name:'return a borrowed name'}).press('Enter')
   await page.waitForURL(guide+'#returned-view')
-  await page.locator('#returned-view[open]:target').getByText(changes['returned-view'].error,{exact:true}).waitFor()
+  await page.locator('details[open]:has(> #returned-view:target)').getByText(changes['returned-view'].error,{exact:true}).waitFor()
   const intro = page.getByRole('complementary',{name:'Who owns the name?'})
   await intro.getByRole('link',{name:'hand the name to a worker'}).press('Enter')
   await page.waitForURL(guide+'#concurrency-and-send-sync')
   assert.equal(await page.locator('h3:target ~ figure.listing pre code').first().textContent(),samples.concurrency)
   await intro.getByRole('link',{name:'view of the name'}).press('Enter')
   await page.waitForURL(guide+'#sent-view')
-  await page.locator('#sent-view[open]:target').getByText(changes['sent-view'].error,{exact:true}).waitFor()
+  await page.locator('details[open]:has(> #sent-view:target)').getByText(changes['sent-view'].error,{exact:true}).waitFor()
 }
 
 async function inspectExerciseHistory(page,route,topic) {
   const guide = await topic.evaluate(a=>a.href)
   const packages = route('packages')+'#sync'
-  const open = () => page.locator('article .folds details[id][open]').evaluateAll(nodes=>nodes.map(d=>d.id))
+  const open = () => page.locator('article .folds details[open]').evaluateAll(nodes=>
+    nodes.map(d=>d.id||d.querySelector(':scope > summary').id))
   const exercises = await open()
   // Follow a heading so the fragment itself won't reopen an exercise.
   await topic.press('Enter')
@@ -86,15 +87,29 @@ async function inspectExerciseHistory(page,route,topic) {
   assert.deepEqual(await saved.jsonValue(),exercises,'Save open exercises with the heading')
   await page.getByRole('link',{name:'reproduce the build',exact:true}).press('Enter')
   await page.waitForURL(packages)
-  await page.locator('#vendor-drift > summary').press('Enter')
+  await page.locator('#vendor-drift').press('Enter')
   await page.goBack()
   await page.waitForURL(guide)
-  await page.locator('#sent-view > summary').waitFor()
+  await page.locator('#sent-view').waitFor()
   assert.deepEqual(await open(),exercises,'Back restores the open exercises')
   await page.goForward()
   await page.waitForURL(packages)
-  await page.locator('#vendor-drift > summary').waitFor()
+  await page.locator('#vendor-drift').waitFor()
   assert.deepEqual(await open(),['vendor-drift'],'Forward restores the package question')
+}
+
+async function inspectContents(page,article) {
+  const current = id=>page.locator(`.contents a[aria-current="location"][href$="#${id}"]`).waitFor({state:'attached'})
+  const control = 'expressions-and-control-flow'
+  const question = article.locator('#missing-arm')
+  await question.focus()
+  // Keep the question in view while its answer moves the next heading past the index threshold.
+  await article.locator('#'+control).evaluate(heading=>scrollBy(0,heading.getBoundingClientRect().top-150))
+  await current(control)
+  await question.press('Enter')
+  await current('names-and-types')
+  await question.press('Enter')
+  await current(control)
 }
 
 async function inspectScrolling(page,article) {
@@ -148,7 +163,7 @@ async function inspect(browser,origin) {
     await inspectLookup(page,route)
     await page.goto(route('agents')+'#first-task')
     const packet = article.locator('#first-task ~ .clip').first()
-    const extra = article.locator('#short-message')
+    const extra = article.locator('details:has(> #short-message)')
     await extra.locator('summary').press('Enter')
     let frame = ''
     for (const listing of [packet,extra]) {
@@ -169,7 +184,7 @@ async function inspect(browser,origin) {
       await page.waitForFunction(text=>window.copied===text,command)
       assert.equal(await status.textContent(),'Copied '+command)
     }
-    const profile = article.locator('#profile')
+    const profile = article.locator('details:has(> #profile)')
     if (await profile.count()) {
       const copies = profile.getByRole('button',{name:'Copy code'})
       await copies.first().press('Enter')
@@ -191,7 +206,7 @@ async function inspect(browser,origin) {
     assert.equal(await page.getByRole('dialog').getByRole('textbox').inputValue(),find)
     await page.keyboard.press('Escape')
     assert.equal(await status.textContent(),'','Closing manual copy should clear the previous success')
-    const first = article.locator('#write').getByRole('link',{name:/first program/})
+    const first = article.locator('details:has(> #write)').getByRole('link',{name:/first program/})
     await first.press('Enter')
     await page.waitForURL(guide+'#write-and-test-a-program')
     const setup = article.getByRole('link',{name:'install qq',exact:true})
@@ -199,11 +214,32 @@ async function inspect(browser,origin) {
       const {top,bottom} = link.getClientRects()[0]
       return top >= 0 && bottom <= innerHeight
     }),'The first program link skipped the setup instructions')
+    await inspectContents(page,article)
     await page.goBack()
-    for (const [label,fragment] of [['Optionals and typed errors','optionals-and-errors'],['Modules and C calls','modules-and-c']]) {
+    const complete = [examples.parser,examples.read,examples.tests].join('\n')+'\n'
+    for (const [label,fragment] of [
+      ['Find code and check changes','find-code-and-check-changes'],
+      ['Optionals and typed errors','optionals-and-errors'],
+      ['Modules and C calls','modules-and-c']
+    ]) {
       const link = article.getByRole('link',{name:label,exact:true})
       await Promise.all([page.waitForURL(guide+'#'+fragment),link.press('Enter')])
       await article.getByRole('heading',{name:label,exact:true}).and(page.locator(':target')).waitFor()
+      if (fragment==='find-code-and-check-changes') {
+        await article.locator('#projects-and-dependencies ~ p a[href$="#sample-file"]').press('Enter')
+        await page.waitForURL(guide+'#sample-file')
+        const sample = article.locator('#sample-file')
+        assert(await sample.evaluate(el=>el===document.activeElement),'The link should focus the summary so Tab stays in the sample')
+        const file = article.locator('details[open]:has(> #sample-file)')
+        await file.waitFor()
+        await page.keyboard.press('Tab')
+        if (await file.locator('pre:focus').count()) await page.keyboard.press('Tab')
+        assert.equal(await file.locator('button:focus').count(),1)
+        await page.keyboard.press('Enter')
+        assert.equal(await page.evaluate(()=>window.copied),complete,'One copy should include the parser, main and both tests')
+        await page.goBack()
+        await page.waitForURL(guide+'#'+fragment)
+      }
       if (fragment==='optionals-and-errors') {
         async function copyListing(listing) {
           await listing.getByRole('button',{name:'Copy code'}).press('Enter')
@@ -213,13 +249,13 @@ async function inspect(browser,origin) {
         await page.waitForURL(guide+'#read-a-log')
         let sample = await copyListing(article.locator('#read-a-log ~ figure.listing').first())
         await article.getByRole('link',{name:'catch the error',exact:true}).press('Enter')
-        const handler = article.locator('#parse-a-number[open]:target')
+        const handler = article.locator('details[open]:has(> #parse-a-number:target)')
         await handler.waitFor()
         assert.equal(await handler.locator('pre code').last().textContent(),challenges['parse-a-number'].repair)
         const next = article.locator('.folds:has(#parse-a-number) ~ figure.listing')
         sample += await copyListing(next.nth(0))
         sample += await copyListing(next.nth(1))
-        assert.equal(sample,[examples.parser,examples.read,examples.tests].join('\n')+'\n',
+        assert.equal(sample,complete,
           'After the catch exercise the next two listings should finish sample.qq')
         await page.goBack()
         await page.waitForURL(guide+'#read-a-log')
@@ -253,7 +289,7 @@ async function inspect(browser,origin) {
       assert(caption.startsWith('Listing '+(i+1)+'. '),caption)
     }
     assert.equal(await listing.locator('figcaption').count(),sources.length)
-    const fields = section.locator('#borrowed-field')
+    const fields = section.locator('details:has(> #borrowed-field)')
     await fields.locator('summary').press('Enter')
     await fields.getByRole('button',{name:'Copy code'}).press('Enter')
     assert.equal(await page.evaluate(()=>window.copied),borrowedField,'Append this main to the parser in fields.qq')
@@ -273,7 +309,7 @@ async function inspect(browser,origin) {
     await split.waitFor()
     assert.match(await split.getAttribute('aria-labelledby'),/\bslice-desc\b/)
     for (const [id,{source,error,repair,question:title}] of Object.entries({...challenges,...changes})) {
-      const question = article.locator('details#'+id)
+      const question = article.locator('details:has(> #'+id+')')
       assert.equal(await question.count(),1,'Missing or duplicate exercise '+id)
       await question.locator('summary').press('Enter')
       await question.getByText(error,{exact:true}).waitFor()
@@ -291,7 +327,7 @@ async function inspect(browser,origin) {
       ['missing-effect','E105',/effect.*dependenc.*field/i]
     ]
     for (const [id,code,reason] of diagnosticExamples) {
-      const lookup = article.locator('#'+id).getByRole('link',{name:code+' in the language reference'})
+      const lookup = article.locator('details:has(> #'+id+')').getByRole('link',{name:code+' in the language reference'})
       await Promise.all([page.waitForURL(route('reference')+'#'+code),lookup.press('Enter')])
       const cause = article.locator('tr:has(#'+code+':target) td:nth-child(2)')
       assert.match(await cause.textContent(),reason)
@@ -336,9 +372,9 @@ async function inspectComparisons(page,origin) {
   }
   await page.goto(origin+'/benchmarks/')
   await check('#size',['Run time','Source tokens','Peak memory'])
-  await page.locator('#reports > summary').press('Enter')
-  await page.locator('#reports .program-source > summary').press('Enter')
-  await check('#reports .side-by-side',['Rust','Go','Python'])
+  await page.locator('summary#reports').press('Enter')
+  await page.locator('#reports ~ .program-source > summary').press('Enter')
+  await check('#reports ~ .program-source .side-by-side',['Rust','Go','Python'])
   await page.goto(origin+'/editor/')
   await check('.paired',['Python','JavaScript','Go'])
 }
@@ -367,7 +403,7 @@ async function inspectFallbacks(browser,origin) {
       } else assert(await filter.isHidden())
       const help = page.locator('#browse-library')
       assert(await help.getByText('qq find "read line"',{exact:true}).isVisible())
-      await page.locator('#bufio > summary').press('Enter')
+      await page.locator('summary#bufio').press('Enter')
       assert(await page.locator('[id="bufio.Reader.read_line"]').isVisible())
       if (enabled) await page.route(/\/site\.js\b/,route=>route.abort())
       await inspectComparisons(page,origin)
@@ -378,6 +414,14 @@ async function inspectFallbacks(browser,origin) {
 async function inspectTitleLinks(browser,origin) {
   const page = await browser.newPage({javaScriptEnabled:false})
   try {
+    for (const url of [origin+'/guide/',file('guide')]) {
+      await page.goto(url)
+      await page.locator('article a[href$="#parse-a-number"]').press('Enter')
+      await page.waitForURL(url+'#parse-a-number')
+      assert.equal(await page.locator('summary:target:focus').count(),1,'An exercise link should focus its question without scripts')
+      await page.keyboard.press('Enter')
+      await page.locator('details[open] > #parse-a-number').waitFor()
+    }
     const titles = [
       ['guide','concurrency-and-send-sync','language-guide','qq-v089-cheatsheet','qq-v0821-cheatsheet'],
       ['agents','find-apis-and-verify','using-qq-with-an-agent','qq-v089','qq-v0821','qq-v0823','qq-v0824'],

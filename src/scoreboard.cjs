@@ -100,7 +100,7 @@ function scoreboard(data,escape) {
     `<div id="agent-method"><p>${tools}</p>
     <p>${escape(method.runtime).replace('qq build --release','<code>qq build --release</code>')}</p>
     <p>${escape(method.build)}</p></div>`,
-    `<details id="totals"><summary>${buildTotals}</summary>
+    `<details><summary id="totals">${buildTotals}</summary>
     <p>${escape(method.scope)}</p>
     ${builds(totals,buildTotals)}</details>`]
 
@@ -110,7 +110,7 @@ function scoreboard(data,escape) {
     text.push('### '+t.name,'',t.task+' '+setup,'')
     const effort = builds(comparisons[i],t.name)
     text.push(t.workload,'')
-    html.push(`<details id="trial-${t.id}"><summary>${t.name}</summary><p>${escape(t.workload)}</p>
+    html.push(`<details><summary id="trial-${t.id}">${t.name}</summary><p>${escape(t.workload)}</p>
       ${t.id==='http-queue'?'<p>'+escape(method.scope)+'</p>':''}
       <p>${escape(setup)}</p>
       ${effort}
@@ -118,7 +118,7 @@ function scoreboard(data,escape) {
     </details>`)
   })
   text.push('### '+secondSetup,'')
-  html.push(`<details id="skill-runs"><summary><span>${secondSetup.replace('SKILL.md','<code>SKILL.md</code>')}</span></summary>
+  html.push(`<details><summary id="skill-runs"><span>${secondSetup.replace('SKILL.md','<code>SKILL.md</code>')}</span></summary>
     ${builds([...skill,['Total',sum(skill)]],secondSetup,'Task')}
     ${timings(skill,secondSetup,'Task')}
   </details>`)

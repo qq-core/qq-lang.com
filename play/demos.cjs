@@ -200,7 +200,7 @@ async function downloads(page, origin) {
     assert((await page.locator('.paired [data-panel]:visible').textContent()).startsWith(keyword+' fib('))
   }
   await page.locator('article a[href*="examples/#where-did-the-time-go"]').click()
-  await page.waitForSelector('#where-did-the-time-go[open]')
+  await page.waitForSelector('details[open] > #where-did-the-time-go')
 }
 
 async function lessons(lesson, origin) {
@@ -273,7 +273,7 @@ async function lessons(lesson, origin) {
 
   await page.close()
   await lesson.goto(origin+'/docs/')
-  await lesson.click('#changes summary')
+  await lesson.click('summary#changes')
   page = await openEditor('packet')
   const packet = await lesson.textContent('#packet-input')
   const program = await page.inputValue('#source')

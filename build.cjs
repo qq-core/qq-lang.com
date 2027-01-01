@@ -221,6 +221,25 @@ function checkReader(project) {
   }
 }
 
+function readExamples(project) {
+  const programs = {}, problems = []
+  for (const [name, [,label,input,output]] of Object.entries(examples)) {
+    const source = read('src/'+name+'.qq').trimEnd()
+    const views = ['Python','JavaScript','Go'].map((style,i) => {
+      const {text,lines,mixed,paused,sites} = project(source,i+1)
+      if (mixed || paused) {
+        const reason = paused ? text.trim() : 'Part of the example stayed in qq.'
+        problems.push(name+'.qq ('+style+') '+reason)
+        return
+      }
+      return {text:text.trimEnd(),lines,words:readSpans(sites)}
+    })
+    programs[name] = {source,label,input,output,views}
+  }
+  if (problems.length) throw Error('Check the example readings.\n'+problems.join('\n'))
+  return programs
+}
+
 function runtime(compiler, reader, byteColumns, byteCompiler) {
   const columnSection = 'qq.character-columns'
   if (!byteColumns) compiler = markColumns(compiler,columnSection)
@@ -291,6 +310,7 @@ async function main() {
   const reader = buildReader(view,qq,stage)
   const project = await require(path.join(view,'editors/vscode/reading/reader.js')).makeReader(reader)
   checkReader(project)
+  const programs = readExamples(project)
   const outputs = [out,site].map(dir=>[dir,path.join(__dirname,path.basename(dir))])
   for (const [dir,target] of outputs) {
     const existing = fs.lstatSync(target,{throwIfNoEntry:false})
@@ -327,20 +347,14 @@ async function main() {
   showcase.render({page,save,qq,root,html,stage,revision})
   const mod = await WebAssembly.compile(compiler)
   runtime(compiler,reader,diagnosticsUseBytes(mod),byteCompiler)
-  const programs = {}, buttons = []
-  for (const [name, [title,label,input,expected]] of Object.entries(examples)) {
-    const source = read('src/'+name+'.qq').trimEnd()
+  const buttons = []
+  for (const [name, [title]] of Object.entries(examples)) {
+    const {source,input,output} = programs[name]
     const result = run({compiler:mod,source,arg:input ?? undefined})
     assert(result.ok,name+': '+result.stderr)
     // A terminal uses the return value of main as the exit status.
     assert.equal(result.result,null,name+' should print its result')
-    assert.equal(result.stdout,expected+'\n',name)
-    const views = [1,2,3].map(style => {
-      const {text,lines,mixed,paused,sites} = project(source,style)
-      assert(!paused && !mixed, name+' '+style)
-      return {text:text.trimEnd(),lines,words:readSpans(sites)}
-    })
-    programs[name] = {source,label,input,output:expected,views}
+    assert.equal(result.stdout,output+'\n',name)
     buttons.push(`<button data-example="${name}" aria-pressed="${name==='links'}">${title}</button>`)
   }
   save('programs.js','const programs='+JSON.stringify(programs)+'\n')

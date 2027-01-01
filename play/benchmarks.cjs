@@ -27,25 +27,25 @@ module.exports = async function benchmarks(page, origin, output) {
     }))
   }
   await page.locator('.sample-text a:visible').click()
-  await page.waitForSelector('#reports .program-source [data-panel=Python]')
+  await page.waitForSelector('#reports ~ .program-source [data-panel=Python]')
   await page.goBack()
   assert(await page.locator('#benchmarks [data-panel=Python] [role=table]').isVisible())
   await page.goForward()
-  await page.waitForSelector('#reports .program-source [data-panel=Python]')
-  await page.click('#reports [data-show=Go]')
+  await page.waitForSelector('#reports ~ .program-source [data-panel=Python]')
+  await page.click('#reports ~ .program-source [data-show=Go]')
   assert.equal(new URL(page.url()).searchParams.get('versus'),'Python')
   assert.deepEqual(await page.locator('.program-source [aria-pressed=true]').allTextContents(),['Go','Python','Python'])
-  assert.equal(await page.locator('#method a[href*="/tree/"]').getAttribute('href'),
+  assert.equal(await page.locator('details:has(> #method) a[href*="/tree/"]').getAttribute('href'),
     'https://github.com/qq-core/qq/tree/'+snapshot.compiler_revision)
-  const command = (await page.locator('#method pre code').textContent()).split('\n').at(-1)
+  const command = (await page.locator('details:has(> #method) pre code').textContent()).split('\n').at(-1)
   const go = 'GOTOOLCHAIN='+snapshot.versions.Go
   const runner = `python3 -B bench/apps/run.py --runs ${snapshot.method.runs}`
   assert.equal(command,`${go} taskset -c ${snapshot.method.cpu_affinity[0]} ${runner} --rss --json`)
-  const omit = await page.locator('#method .fine code').allTextContents()
+  const omit = await page.locator('details:has(> #method) .fine code').allTextContents()
   const mac = omit.reduce((line,part)=>line.replace(part+' ',''),command)
   assert.equal(mac,`${go} ${runner} --json`)
-  assert.match(await page.locator('#method').textContent(),/qq build --release/)
-  assert.match(await page.locator('#runners a').getAttribute('href'),/\/bench\/apps\/README\.md#separate-runners$/)
+  assert.match(await page.locator('details:has(> #method)').textContent(),/qq build --release/)
+  assert.match(await page.locator('details:has(> #runners) a').getAttribute('href'),/\/bench\/apps\/README\.md#separate-runners$/)
   await require('./benchmark_pilot.cjs')(page)
   for (const [name,measure] of [['Run time',runtime],['Source tokens',tokens],['Peak memory',p=>count(p.peak_kib)]]) {
     await page.click('#programs [data-show="'+name+'"]')
@@ -55,7 +55,7 @@ module.exports = async function benchmarks(page, origin, output) {
       labels.flatMap(lang=>jobs.map(job=>measure(snapshot.tasks[job].programs[lang]))))
   }
   for (const job of jobs) {
-    const section = page.locator('#'+job)
+    const section = page.locator('details:has(> #'+job+')')
     assert.deepEqual(await section.locator('tbody th').allTextContents(),labels)
     assert.equal(await section.locator('circle').count(),labels.length*snapshot.method.runs)
     assert.deepEqual(await section.locator('.side-by-side pre code').allTextContents(),labels.map(lang=>snapshot.sources[job][lang]))
@@ -64,7 +64,7 @@ module.exports = async function benchmarks(page, origin, output) {
   assert.equal(terrainRequests,0)
   // Stop loading just after the map script arrives. The embedded grid should still work.
   await page.evaluate(()=>{
-    const src = new URL(document.getElementById('terrain').dataset.src,document.baseURI).href
+    const src = new URL(document.getElementById('terrain').closest('details').dataset.src,document.baseURI).href
     document.addEventListener('load',function stop(event) {
       if (event.target.src!==src) return
       document.removeEventListener('load',stop,true)

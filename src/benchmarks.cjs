@@ -303,7 +303,7 @@ function applications(repo,read,html) {
   function byTask(key,measure) {
     const label = measure+' by application'
     const values = names.map((name,i)=>row(name,groups.map(g=>count(g[key][i]))))
-    return `<details id="application-${key}"><summary>${label}</summary>
+    return `<details><summary id="application-${key}">${label}</summary>
       <div class="table-scroll application-results effort" tabindex="0">${table(columns,values,label)}</div></details>`
   }
   const [qq,rust,go,blood] = groups

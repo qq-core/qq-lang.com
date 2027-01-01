@@ -57,12 +57,12 @@ module.exports = async function agentTrials(page, output) {
 
   const languages = ['qq','Rust','Go','Blood']
   const primary = trials.map(t=>t.arms.filter(a=>a.id!=='qq_skill'))
-  const totals = page.locator('#totals')
+  const totals = page.locator('details:has(> #totals)')
   await totals.locator('summary').click()
   assert.equal(await totals.locator('p').textContent(),trialMethod.scope)
   await effort(totals,languages,languages.map((_,i)=>sum(primary.map(arms=>arms[i]))),report)
   for (const [i,trial] of trials.entries()) {
-    const section = page.locator('#trial-'+trial.id)
+    const section = page.locator('details:has(> #trial-'+trial.id+')')
     await section.locator('summary').click()
     const context = [trial.workload]
     if (trial.id==='http-queue') context.push(trialMethod.scope)
@@ -74,7 +74,7 @@ module.exports = async function agentTrials(page, output) {
     await effort(section,languages,primary[i],report)
     await checkRuntime(section,languages,primary[i])
   }
-  const skill = page.locator('#skill-runs')
+  const skill = page.locator('details:has(> #skill-runs)')
   const skillRuns = trials.map(t=>t.arms.find(a=>a.id==='qq_skill'))
   const names = trials.map(t=>t.name)
   await skill.locator('summary').click()
@@ -90,7 +90,7 @@ module.exports = async function agentTrials(page, output) {
   const note = await overview.innerText()
   assert(note.includes(sortsNote[1]))
   assert.match(note,/^HTTP logs[.] .*comparison sorts[.] .*parsing the log and writing the report/)
-  const sorts = await page.locator('#reports > p code').allTextContents()
+  const sorts = await page.locator('#reports ~ p code').allTextContents()
   assert.deepEqual(sorts,['sort','Vec<uint>','sort_unstable','slices.Sort','list.sort'])
   for (const sort of sorts.slice(2)) assert(method.includes(sort),'Missing latency sort in benchmarks.txt: '+sort)
   const study = page.getByRole('table',{name:'Results across 15 applications',exact:true})

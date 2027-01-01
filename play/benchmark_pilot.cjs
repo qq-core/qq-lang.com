@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 
 module.exports = async function checkBenchmarkPilot(page) {
-  const pilot = page.locator('#qq-data')
+  const pilot = page.locator('details:has(> #qq-data)')
   await pilot.locator('summary').press('Enter')
   const download = await pilot.locator('a[download]').evaluate(link=>link.href)
   const response = await page.request.get(download)

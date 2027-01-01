@@ -329,19 +329,39 @@ async function checkWords(browser,origin,file = path.join(__dirname,'../out/play
       await place(preset.indexOf('main')+1)
       assert.deepEqual(await words(),['main'],url)
       const tag = preset.indexOf('tag:')+1
-      await place(tag)
-      assert.deepEqual(await words(),['tag','tag'],url)
-      assert(await page.evaluate(() => {
-        const [first,second] = CSS.highlights.get('reading-word')
-        return first.compareBoundaryPoints(Range.START_TO_START,second)!==0
-      }))
-      const edited = await source.evaluate(source => {
-        const end = source.value.length
-        source.setRangeText('\n// keep the caret',end,end,'preserve')
-        source.dispatchEvent(new InputEvent('input'))
-        return [source.selectionStart,CSS.highlights.has('reading-word')]
-      })
-      assert.deepEqual(edited,[tag,false],url)
+      // Reset keeps Go selected. The guard may check a temporary before binding tag.
+      for (const [style,guard] of [[3,'nil'],[2,'null'],[1,'None']]) {
+        if (style!==3) await page.locator('[data-style="'+style+'"]').click()
+        const checkTag = async () => {
+          await place(tag)
+          assert.deepEqual(await words(),style===1?['tag']:['tag','tag'],url)
+          const binding = await page.evaluate(() => {
+            const rows = Array.from(CSS.highlights.get('reading-word'),
+              range=>range.startContainer.parentElement.closest('#reading > .peer'))
+            return rows.every(Boolean) && new Set(rows).size===rows.length
+          })
+          assert(binding,url)
+          const rows = await page.locator('#reading > .peer').allTextContents()
+          assert(rows.some(row=>row.includes('page.next(')) && rows.some(row=>row.includes(guard)),url)
+        }
+        await checkTag()
+        const reading = page.locator('#reading')
+        const original = await reading.textContent()
+        const edited = await source.evaluate(source => {
+          const attribute = source.value.indexOf('"href"')+1
+          source.setRangeText('data-',attribute,attribute,'preserve')
+          source.dispatchEvent(new InputEvent('input'))
+          return [source.selectionStart,CSS.highlights.has('reading-word')]
+        })
+        assert.deepEqual(edited,[tag,false],url)
+        await page.locator('#reading[aria-busy=false]').waitFor()
+        assert((await reading.textContent()).includes('data-href'),url)
+        await checkTag()
+        await page.locator('#reset').click()
+        assert.equal(await source.inputValue(),preset)
+        assert.equal(await reading.textContent(),original,url)
+        assert.equal(await page.locator('[data-style][aria-pressed=true]').getAttribute('data-style'),String(style))
+      }
       assert.deepEqual(errors,[])
     } finally { await page.close() }
   }

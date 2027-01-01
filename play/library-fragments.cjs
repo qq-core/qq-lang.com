@@ -200,16 +200,16 @@ async function delayedSearch(browser, url, intent) {
       } else assert(await page.locator('[id="bytes.Reader.take"]').isVisible())
       return
     }
-    const summary = page.locator('#http > summary')
+    const summary = page.locator('summary#http')
     if (!await entry(page).isVisible()) await summary.press('Enter')
     assert(await sourceLink(page).isVisible(),'Identify the source link before search loads')
     if (intent === 'close' || intent === 'module-close') {
       await summary.press('Enter')
-      if (heading) await page.locator('#bytes > summary').focus()
+      if (heading) await page.locator('summary#bytes').focus()
       release()
       await settled(page)
       assert.equal(new URL(page.url()).hash,'')
-      assert.equal(await page.locator('#http[open]').count(),0)
+      assert.equal(await page.locator('details[open] > #http').count(),0)
     } else {
       await page.addStyleTag({content:'html{overflow-anchor:none}'})
       await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())))
@@ -232,7 +232,7 @@ async function backFromSource(browser,origin,home) {
   try {
     await page.route(url => url.origin !== origin,route => route.fulfill({contentType:'text/html',body:'<title>Source</title>'}))
     await page.goto(url)
-    await page.locator('#http > summary').press('Enter')
+    await page.locator('summary#http').press('Enter')
     await settled(page)
     const link = sourceLink(page)
     await link.evaluate(node => node.scrollIntoView({block:'center'}))
@@ -289,7 +289,7 @@ async function filteredFragment(page) {
   assert(!await entry(page).isVisible())
   const writes = await filter.evaluate((input,value) => {
     const observer = new MutationObserver(() => {})
-    observer.observe(document.querySelector('#http dl'),{subtree:true,attributeFilter:['hidden']})
+    observer.observe(document.querySelector('#http ~ dl'),{subtree:true,attributeFilter:['hidden']})
     input.value = value
     input.dispatchEvent(new Event('input',{bubbles:true}))
     const count = observer.takeRecords().length
@@ -297,13 +297,13 @@ async function filteredFragment(page) {
     return count
   },query)
   assert.equal(writes,0,'Hiding a module should leave its rows alone')
-  await page.locator('#bytes > summary').press('Enter')
+  await page.locator('summary#bytes').press('Enter')
   await page.evaluate(name => { location.hash = name },id)
   await entry(page).waitFor({state:'visible'})
   await page.goBack()
   await settled(page)
   assert.equal(await filter.inputValue(),query)
-  assert(!await page.locator('#bytes').evaluate(section => section.open))
+  assert(!await page.locator('#bytes').evaluate(summary => summary.parentElement.open))
 }
 
 async function reloadSearch(page,origin) {
@@ -344,6 +344,15 @@ module.exports = async (browser, origin) => {
     assert.equal(await entry(page,old).count(),1)
     assert(await entryInView(page,current),'The old TCP bookmark reaches the matching declaration')
     assert.match(await row.locator('dt code').textContent(),/uint!net\|timeout/)
+    for (const url of [hosted,offline]) {
+      await page.goto(url.split('#')[0]+'#http')
+      await settled(page)
+      assert(await page.locator('details[open] > #http:focus').count())
+      await page.keyboard.press('Enter')
+      // The browser can update location before Playwright receives the new URL.
+      assert.equal(await page.evaluate(() => location.hash),'')
+      assert(await page.locator('details:not([open]) > #http:focus').count())
+    }
     await page.goto(offline)
     await settled(page)
     assert.equal(page.url(),offline)
@@ -358,7 +367,7 @@ module.exports = async (browser, origin) => {
     assert(Math.abs(await entryTop(page)-before) <= 1,'Back lost the reading position')
     // Back and Forward between symbols share one document.
     const other = 'bytes.Reader.take'
-    await page.locator('#xml').evaluate(section => { section.open = true })
+    await page.locator('#xml').evaluate(summary => { summary.parentElement.open = true })
     const next = origin+'/library/#'+other
     await page.goto(next)
     await settled(page)
@@ -368,7 +377,7 @@ module.exports = async (browser, origin) => {
     await settled(page)
     assert.equal(page.url(),hosted)
     assert(Math.abs(await entryTop(page)-before) <= 1,'Moving between symbols lost the reading position')
-    assert(await page.locator('#xml[open]').count(),'Back closed a module the reader opened')
+    assert(await page.locator('details[open] > #xml').count(),'Back closed a module the reader opened')
     await page.goForward()
     await settled(page)
     assert.equal(page.url(),next)

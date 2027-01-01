@@ -13,7 +13,7 @@ function listings(html) {
 <figcaption>Listing ${++number}. ${caption}</figcaption></figure>`
   function exercise(id,{question,source,error,why,repair,file=exampleFile,target='interp'}) {
     const command = target==='native' ? shell : text=>`<code>${text}</code>`
-    return `<div class="folds"><details id="${id}" class="exercise"><summary>${question}</summary>
+    return `<div class="folds"><details class="exercise"><summary id="${id}">${question}</summary>
 <p>Save this version as <code>${file}</code> and run ${command(`qq check ${file}`)}.</p>
 <pre><code>${highlight(source)}</code></pre>
 <p>The compiler reports this error.</p>
@@ -216,6 +216,7 @@ function syntaxGuide({listing,exercise},coverage) {
 <p>When is a request slow? Let’s count anything that takes 20 milliseconds or more. Save this as <code>limit.qq</code>.</p>
 ${listing(examples.limit,'Test the exact point where a request becomes slow')}
 <p>Read the first line from left to right. The function <code>slow</code> takes a time <code>ms</code> of type <code>uint</code>, an unsigned integer. It returns a <code>bool</code>, either <code>true</code> or <code>false</code>.</p>
+<p><code>slow</code> just compares two numbers. <code>main</code> calls <code>puts</code> to write to standard output, so it declares <a href="#effects-and-trust"><code>uses io</code></a>.</p>
 <p>Run these commands in the folder where you saved the file.</p>
 <pre>qq check limit.qq
 qq run -t interp limit.qq
@@ -283,8 +284,6 @@ ${listing(examples.tests,'Check both the fields and the reason for a failure')}
 <p><strong>Rule.</strong> Use an optional when a value can be absent. Use an error when the caller needs to know why.</p>`
 }
 
-const parserAndTests = '<a href="#read-a-log">log reader, including <code>main</code></a>, and <a href="#test-an-error">both tests</a>'
-
 const invalidTime = `test "invalid time":
  _=parse("db=slow") !badint:
   return
@@ -293,7 +292,7 @@ const invalidTime = `test "invalid time":
 function coverageExercise({interp,args}) {
   const run = 'qq '+args.join(' ')
   return `
-<div class="folds"><details id="test-coverage"><summary>Which error did the tests miss?</summary>
+<div class="folds"><details><summary id="test-coverage">Which error did the tests miss?</summary>
 <p>${interp ? 'Run' : 'On x86-64 Linux with Clang, run'} this command in the <a href="#projects-and-dependencies"><code>demo</code> project</a>.</p>
 <pre>${interp ? run : shell(run)}</pre>
 <p>In <code>coverage.uncovered</code>, find the entry with <code>"function":"parse"</code> and <code>"error":"badint"</code>. We tested a line without <code>=</code>. What if the separator is there but the time isn’t a number? Append this test to <code>src/main.qq</code>.</p>
@@ -304,7 +303,7 @@ function coverageExercise({interp,args}) {
 
 function borrowLine() {
   return `
-<div class="folds"><details id="borrow-a-line"><summary>Can you borrow each line?</summary>
+<div class="folds"><details><summary id="borrow-a-line">Can you borrow each line?</summary>
 <p>In <a href="#read-lines"><code>${moduleFiles.lines}</code></a>, you only need a line long enough to count its bytes. Try <a href="library.html#bufio.Reader.read_line_view"><code>Reader.read_line_view</code></a>. It gives you a <a href="#views-and-borrowing">borrowed <code>str</code></a>.</p>
 <p>Put <code>${lineView.setup}</code> on the line above <code>while true:</code>, with the same indentation. Replace <code>r.read_line()</code> with <code>${lineView.read}</code>.</p>
 <p>Run <code>qq run -t interp ${moduleFiles.lines}</code> again. You still see <code>1</code>, <code>0</code> and <code>2</code>. The reader uses <code>scratch</code> when a line spans reads or has no final newline, like <code>bc</code>.</p>
@@ -330,6 +329,7 @@ ${listing(modules.distance,'Call the C library’s abs function')}
 <p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
 ${exercise('external-call',challenges['external-call'])}
 <p><strong>Rule.</strong> Before you use <code>trust</code>, check that the declaration matches the C function and that the argument meets its requirements. Keep the block as small as you can.</p>
+<p>To try this with your own code, <a href="packages.html#bundle-c">bundle a C file and a header</a> with your project.</p>
 <h2 id="standard-library">Standard library</h2>
 <p>Where did the <a href="#read-a-log">log parser</a> get the bytes for <code>key</code>? <code>str</code> is part of the standard library and is available here without an import. Open <a href="library.html#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/str.split_once</code> to see that both halves of the pair borrow from the original line.</p>
 ${table('Choose a reader','Task','Function',[
@@ -343,11 +343,16 @@ ${table('Choose a reader','Task','Function',[
 ${listing(modules.lines,'Count the bytes in each line')}
 <p>Run <code>qq run -t interp ${moduleFiles.lines}</code>. You see <code>1</code>, <code>0</code> and <code>2</code>. <a href="library.html#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
+<p>Try removing <code>import std/bufio</code> and run the program again. You get the same three numbers. Without the import, qq looks for <code>bufio.qq</code> beside <code>lines.qq</code> before it checks the standard library. Put the <a href="reference.html#modules-and-visibility">import</a> back to use the standard library even if you add your own <code>bufio.qq</code> later.</p>
 <p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>${hasLineView ? borrowLine() : ''}
 <p>Try the same loop on a file. Save three lines in <code>names.txt</code> next to <code>${moduleFiles.lines}</code>. Put <code>Ada</code> on the first line, leave the second blank and put <code>Jo</code> on the third.</p>
 <p>Change <code>${lineSource.text}</code> to <code>${lineSource.stdin}</code>. In Bash, run ${shell(`qq run -t interp ${moduleFiles.lines} &lt; names.txt`)}. The shell sends the file to the program’s standard input. You see <code>3</code>, <code>0</code> and <code>2</code>.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
-<p>Save the ${parserAndTests} together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
+<p>If you’re starting here, save the code below as <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
+<div class="folds"><details><summary id="sample-file"><span>Complete <code>sample.qq</code></span></summary>
+${listingCode([examples.parser,examples.read,examples.tests].join('\n'))}
+<p>See how the <a href="#read-a-log">log reader</a> works and <a href="#test-an-error">what the tests check</a>.</p>
+</details></div>
 ${table('Check a change to the parser','What you want to know','Command',[
   ['Where is the function used?','<code>qq refs parse sample.qq</code>'],
   ['Which input does the result borrow from?','<code>qq ownership parse --json sample.qq</code>'],
@@ -357,7 +362,7 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>Look for <code>"return_from":["line"]</code> in the ownership report. That’s the connection between the input line and the name in the returned sample.</p>
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
 <p>In your practice folder, run <code>qq init demo</code>. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
-<p>Replace the contents of <code>demo/src/main.qq</code> with the ${parserAndTests}. If you followed along, copy them from <code>sample.qq</code>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>${coverage ? coverageExercise(coverage) : ''}
+<p>Replace the contents of <code>demo/src/main.qq</code> with the code from <a href="#sample-file"><code>sample.qq</code></a>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>${coverage ? coverageExercise(coverage) : ''}
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>.</p>
 <p>Commit <code>qq.toml</code> and <code>qq.lock</code> together. To <a href="packages.html#sync">reproduce the build</a> on another machine, copy <code>demo</code> and <code>units</code> side by side.</p>`
 }

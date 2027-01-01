@@ -20,7 +20,12 @@ const indexLabels = {
     'optionals-and-errors':'Optionals', 'generic-functions':'Generics', 'read-a-log':'Typed errors',
     'concurrency-and-send-sync':'Concurrency', 'find-code-and-check-changes':'Inspect changes'
   },
-  reference:{diagnostics:'Diagnostics', 'command-forms':'Command forms'}
+  reference:{
+    'typed-errors-and-effects':'Errors and effects', 'interfaces-and-contracts':'Interfaces',
+    'ownership-and-cleanup':'Ownership', 'borrowed-views-and-calls':'Borrowed views',
+    'moving-and-sharing-values-across-threads':'Send and Sync', 'memory-access-and-trust':'Memory and trust',
+    diagnostics:'Diagnostics', 'command-forms':'Command forms'
+  }
 }
 
 function rail(cls,title,body,scrollPanel = false) {
@@ -46,6 +51,7 @@ function pageIndex(slug,body) {
   return '<h2>On this page</h2>'+links(headings)
 }
 
+// The same section can be restored during parsing or on Back.
 function pageSections() {
   function sectionId(fold) {
     return fold.id || fold.querySelector(':scope > summary')?.id
@@ -80,14 +86,53 @@ function navigation(slug,body) {
   // Restore the menu before the browser lays out the article or restores the scroll position.
   return `<div class="rails">${browse}${contents}</div>
 <script>
-  {
-    const state = history.state
-    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
-    for (const rail of document.querySelectorAll('.rail')) {
-      rail.name = 'docs'
-      if (rail.classList.contains(menu)) rail.open = true
+  // Before the whole article arrives, record only the choices already made.
+  // A new link can still open its target unless the reader closed it.
+  window.docVisit = (() => {
+    const {rails, menuName, openMenu, sectionId, restoreSections} = (${pageSections})()
+    function saveChoices(sectionChoices) {
+      const state = {...history.state, sectionChoices, menu:openMenu()}
+      if (state.menu !== 'chapters') delete state.chapter
+      history.replaceState(state, '')
     }
-  }
+    const pendingSections = new MutationObserver(records => {
+      const changes = {}
+      for (const {target} of records) {
+        if (!target.matches('article .folds details')) continue
+        const id = sectionId(target)
+        if (id) changes[id] = target.open
+      }
+      if (Object.keys(changes).length || openMenu() !== history.state?.menu) {
+        saveChoices({...history.state?.sectionChoices, ...changes})
+      }
+    })
+    function startVisit({state}) {
+      const folds = [...document.querySelectorAll('article .folds details')].filter(sectionId)
+      if (!state?.sectionChoices && !state?.openSections) {
+        const choices = {}
+        for (const fold of folds) if (fold.open) choices[sectionId(fold)] = true
+        saveChoices(choices)
+        return folds
+      }
+      const menu = state.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state.menu
+      for (const rail of rails) rail.open = menuName(rail) === menu
+      restoreSections(state,folds)
+      // Restoring a visit is not a new choice.
+      pendingSections.takeRecords()
+      return folds
+    }
+    for (const rail of rails) rail.name = 'docs'
+    startVisit(history)
+    addEventListener('popstate',startVisit)
+    pendingSections.observe(document.querySelector('main.docs'), {subtree:true,attributeFilter:['open']})
+    return {
+      startVisit,
+      stop() {
+        pendingSections.disconnect()
+        removeEventListener('popstate',startVisit)
+      }
+    }
+  })()
 </script>`
 }
 
@@ -170,6 +215,10 @@ ${favicons.links}
 <main class="wrap docs${wide.has(slug)?' wide':''} ${slug}-page${benchmarks?' measures':''}">
 ${navigation(slug,body)}
 <article id="main" tabindex="-1">${page.diagnostics ? linkDiagnostics(text,page.diagnostics) : text}</article>
+<script>
+  // Open saved sections before the browser returns to a spot in the article.
+  docVisit.disclosures = docVisit.startVisit(history)
+</script>
 </main>${footer}${dialog}<script src="docs.js" async></script>
 </body></html>`)
   }

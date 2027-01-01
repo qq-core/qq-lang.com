@@ -47,7 +47,7 @@ async function checkTopics(page,article,url,docs) {
   await page.goto(docs)
   await page.goBack()
   await page.waitForURL(target)
-  assert(await article.locator('#topics-'+longest[0]+'[open]').count(),'Lost the open topic list on Back')
+  assert(await article.locator('details[open] > #topics-'+longest[0]).count(),'Lost the open topic list on Back')
   await visibleLink(page,'article h3:target')
 }
 
@@ -77,6 +77,15 @@ async function checkDiagnostic(page,article,reference) {
 }
 
 async function checkExample(page,article,url) {
+  for (const [topic,id] of [['diagnostics','live-view'],['moving-and-sharing-values-across-threads','sent-view']]) {
+    await page.goto(url('reference')+'#'+topic)
+    await article.locator(`h3:target + p a[href$="#${id}"]`).press('Enter')
+    await page.waitForURL(url('guide')+'#'+id)
+    const {source,error,repair} = require('../src/ownership-guide.cjs').changes[id]
+    const exercise = article.locator('details[open]').filter({hasText:error})
+    assert.deepEqual(await exercise.locator('pre code').allTextContents(),[source,repair])
+  }
+
   const rule = url('reference')+'#generics-and-compile-time-reflection'
   await page.goto(rule)
   const example = article.locator('h3:target + p a[href$="#generic-functions"]')
@@ -338,7 +347,7 @@ async function lateIndex(browser, origin, distance, topics=false) {
     release()
     await page.waitForLoadState()
     const after = await position(target,true)
-    if (!distance) await visibleLink(page,'article h2:target, article details:target[open] > summary')
+    if (!distance) await visibleLink(page,'article h2:target, article details[open] > summary:target')
     else if (topics) assert.equal(after.y,before.y,'Loading the font moved the reader')
     else assert(Math.abs(after.top-before.top)<=1,'Loading the indexes moved the reader')
   } finally {
@@ -398,25 +407,26 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await article.getByRole('link',{name:'typed errors and effects',exact:true}).press('Enter')
       await page.waitForURL(reference+errors)
       await article.locator(errors+':target').waitFor()
-      const headings = await article.locator('h2[id],h3#diagnostics,h3#command-forms').evaluateAll(nodes=>nodes.map(node=>node.id))
+      const shortcuts = [['typed-errors-and-effects','Errors and effects'],['interfaces-and-contracts','Interfaces'],
+        ['ownership-and-cleanup','Ownership'],['borrowed-views-and-calls','Borrowed views'],
+        ['moving-and-sharing-values-across-threads','Send and Sync'],['memory-access-and-trust','Memory and trust'],
+        ['diagnostics','Diagnostics'],['command-forms','Command forms']
+      ]
+      const outline = ['h2[id]',...shortcuts.map(([id])=>'h3#'+id)].join(',')
+      const headings = await article.locator(outline).evaluateAll(nodes=>nodes.map(node=>node.id))
       assert.deepEqual(headings.filter(id=>sections.includes(id)),sections,'Reference section order')
       const rail = page.locator('details.contents')
       if (await rail.getAttribute('open')===null) await rail.locator('summary').press('Enter')
       const contents = rail.getByRole('navigation',{name:'On this page'})
       const topics = contents.getByRole('link')
-      await topics.first().waitFor({timeout:5000})
-      const links = await topics.evaluateAll(nodes=>nodes.map(node=>node.hash.slice(1)))
-      assert.deepEqual(links,headings,'The contents rail follows the article')
-      const groups = await contents.locator('section').evaluateAll(nodes=>nodes.map(n=>({
-        title:n.querySelector('h2').textContent,
-        links:[...n.querySelectorAll('a')].map(a=>a.hash.slice(1))
-      })))
-      assert.equal(groups[0]?.title,'Language')
-      assert.deepEqual(groups[0].links.filter(id=>sections.includes(id)),sections.slice(0,4))
-      assert.equal(groups[1]?.title,'Runtime and tools')
-      assert.deepEqual(groups[1].links.filter(id=>sections.includes(id)),sections.slice(4))
-      assert.equal(groups.length,2)
-      for (const [id,label] of [['diagnostics','Diagnostics'],['command-forms','Command forms']]) {
+      assert.equal(await topics.count(),headings.length)
+      const groups = await contents.locator('section').evaluateAll(nodes=>nodes.map(n=>[
+        n.querySelector('h2').textContent,...Array.from(n.querySelectorAll('a'),a=>a.hash.slice(1))
+      ]))
+      const runtime = headings.indexOf('builtins--runtime')
+      assert.deepEqual(groups,[['Language',...headings.slice(0,runtime)],
+        ['Runtime and tools',...headings.slice(runtime)]],'The contents follow the article in each group')
+      for (const [id,label] of shortcuts) {
         if (!headings.includes(id)) continue
         await contents.getByRole('link',{name:label,exact:true}).press('Enter')
         await page.waitForURL(reference+'#'+id)
@@ -449,7 +459,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await article.getByRole('link',{name:'counter example',exact:true}).press('Enter')
       await page.waitForURL(url('examples')+'#*')
       assert.equal(page.url(),url('examples')+'#counter')
-      await article.locator('#counter:target[open] a[href$="/web_counter.qq"]').waitFor()
+      await article.locator('details[open]:has(> #counter:target:focus) a[href$="/web_counter.qq"]').waitFor()
       const setup = article.locator('#local + p')
       const preview = fs.existsSync(path.join(root,'out','.preview'))
       if (preview) {
@@ -480,9 +490,9 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
         assert.equal(await link.evaluate(a=>a.href),reference+'#'+(subsections.includes(topic) ? topic : chapter))
       }
       await page.goto(url('benchmarks')+'#method')
-      await checkSource(article.locator('#method pre code'))
+      await checkSource(article.locator('details[open]:has(> #method) pre code'))
       await page.goto(url('editor')+'#extension-test')
-      await checkSource(article.locator('#extension-test pre code'))
+      await checkSource(article.locator('details[open]:has(> #extension-test) pre code'))
       await checkSource(article.locator('p code').filter({hasText:'~/.local/share/zed/extensions/installed/qq'}))
     } finally { await page.close() }
   }

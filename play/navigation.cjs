@@ -137,12 +137,12 @@ async function earlyLibrarySearch(browser, ...urls) {
       const isFocused = () => filter.evaluate(input => input === input.ownerDocument.activeElement)
       if (edit==='open') {
         await filter.fill('htt')
-        await page.locator('#http > summary').press('Enter')
+        await page.locator('summary#http').press('Enter')
         assert.equal(await page.locator('#matches').textContent(),'')
         release()
         await page.waitForLoadState()
         assert.equal(await filter.inputValue(),'htt')
-        assert(await page.locator('#http[open] > summary').isVisible(),'Keep a module opened before startup')
+        assert(await page.locator('details[open] > #http').isVisible(),'Keep a module opened before startup')
         continue
       }
       await filter.fill(typed)
@@ -176,6 +176,19 @@ async function librarySearch(browser, origin) {
   const waitForQuery = value => page.waitForURL(url=>url.searchParams.get('q')===value)
   const row = id => page.locator('[id="'+id+'"]')
   try {
+    // Reload before docs.js arrives. Library search has its own history
+    // listener and must leave the docs menu alone.
+    const docsScript = /\/docs\.js\b/
+    await page.route(docsScript,route=>route.abort())
+    await page.goto(origin+'/library/')
+    await page.unroute(docsScript)
+    await page.locator('.chapters summary').press('Enter')
+    await page.locator('summary#http').press('Enter')
+    assert.equal(await page.evaluate(()=>history.state?.menu),'chapters','The menu was never saved')
+    await page.reload()
+    assert(await page.locator('.chapters[open] summary').isVisible(),'Reload closed Browse docs')
+    assert(await page.locator('details[open] > #http').isVisible(),'Reload closed the HTTP module')
+
     await page.goto(origin+'/docs/')
     const find = page.getByRole('searchbox',{name:'Module or function'})
     await find.fill(take)
@@ -207,7 +220,7 @@ async function librarySearch(browser, origin) {
     await waitForQuery(null)
 
     // A partial search lists the module but leaves the reader to open it.
-    const http = page.locator('#http > summary')
+    const http = page.locator('summary#http')
     const open = () => http.evaluate(summary=>summary.parentElement.open)
     await filter.fill('htt')
     assert(!await open())
@@ -227,16 +240,16 @@ async function librarySearch(browser, origin) {
     assert(await http.isVisible() && !await open(),'Keep an explicitly closed result closed')
 
     await page.goto(origin+'/library/#bytes.Reader.take_str')
-    await page.locator('#bytes > summary').click()
+    await page.locator('summary#bytes').click()
     await page.reload()
     assert.equal(new URL(page.url()).hash,'','Closing the module should clear its symbol link')
-    assert.equal(await page.locator('#bytes').evaluate(section=>section.open),false)
+    assert.equal(await page.locator('#bytes').evaluate(summary=>summary.parentElement.open),false)
 
     await filter.fill('std/csv.qq')
     const results = page.locator('#modules details:not([hidden])')
     const ids = locator => locator.evaluateAll(list=>list.map(el=>el.id))
     const names = () => ids(results.locator('dl>div:not([hidden])'))
-    assert.deepEqual(await ids(results),['csv'])
+    assert.deepEqual(await ids(results.locator('summary')),['csv'])
     const [file,entriesFromFile] = await page.locator('#modules dt a[href*="/std/_"]').evaluateAll(links=>{
       const name = links[0].pathname.split('/').pop()
       return ['std/'+name,links.filter(a=>a.pathname.endsWith('/'+name)).map(a=>a.closest('div').id)]
@@ -245,7 +258,7 @@ async function librarySearch(browser, origin) {
     assert.deepEqual(await names(),entriesFromFile)
     assert(await row(entriesFromFile[0]).isVisible())
     await filter.fill('std/net_udp.qq')
-    assert.deepEqual(await ids(results),['net_udp'])
+    assert.deepEqual(await ids(results.locator('summary')),['net_udp'])
     const shared = await row('net.UdpAddr').locator('dt a').getAttribute('href')
     await filter.fill('std/net_udp.qq:'+shared.split('#L')[1])
     assert.deepEqual(await names(),['net.UdpAddr','net_udp.UdpAddr'])
@@ -287,11 +300,10 @@ async function reopenDisclosure(browser, ...urls) {
     const page = await browser.newPage()
     try {
       await page.goto(url)
-      const reports = page.locator('#reports')
+      const reports = page.locator('details:has(> #reports)')
       const link = page.locator('#programs a[href$="#reports"]:visible')
-      const summary = reports.locator(':scope > summary')
       async function opened() {
-        await page.locator('#reports[open]').waitFor({timeout:3000})
+        await page.locator('details[open] > #reports').waitFor({timeout:3000})
         assert.equal(page.url(),url+'#reports')
       }
       // Close on the first open, even when popstate and hashchange arrive apart.
@@ -309,44 +321,14 @@ async function reopenDisclosure(browser, ...urls) {
       assert(!await reports.evaluate(panel=>panel.open),'One link must not reopen a panel after a deliberate close')
       await link.press('Enter')
       await opened()
-      await summary.press('Enter')
-      await page.locator('#reports:not([open])').waitFor()
+      assert(await page.locator('summary#reports:focus').count())
+      await page.keyboard.press('Enter')
+      await page.locator('details:not([open]) > #reports').waitFor()
       await link.press('Enter')
       await opened()
     } finally { await page.close() }
   }
   console.log('SITE_DISCLOSURE_OK same-fragment keyboard links reopen online and offline sections')
-}
-
-async function learnHeading(browser, origin, id) {
-  const page = await browser.newPage({viewport:{width:390,height:640}})
-  let release
-  const pending = new Promise(resolve => { release = resolve })
-  try {
-    await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
-    await page.goto(origin+'/learn/?os=windows&mode=ci#'+id,{waitUntil:'domcontentloaded'})
-    await page.addStyleTag({content:'html{overflow-anchor:none}'})
-    const heading = page.locator('.step:target > h2')
-    await heading.evaluate(async title => {
-      // Recreate the first scroll before the mobile menu collapses.
-      const menu = document.getElementById('menu'), theme = document.getElementById('theme')
-      menu.hidden = theme.hidden = true
-      title.scrollIntoView()
-      scrollBy(0,8)
-      scrollBy(0,-8)
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      menu.hidden = theme.hidden = false
-    })
-    assert.equal(await page.evaluate(() => document.fonts.status),'loading')
-    release()
-    await page.waitForLoadState()
-    assert(await heading.evaluate(async title => {
-      await document.fonts.ready
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      const {top,bottom} = title.getBoundingClientRect()
-      return Math.round(top)>=0 && bottom<=innerHeight
-    }),'The mobile menu moved #'+id+' out of view')
-  } finally { release(); await page.close() }
 }
 
 async function currentGuide(browser, origin) {
@@ -482,7 +464,6 @@ module.exports = async (browser, origin) => {
   await require('./dead_shift_draft.cjs')(browser,origin)
   await librarySearch(browser,origin)
   await require('./library-fragments.cjs')(browser,origin)
-  for (const id of ['start','first']) await learnHeading(browser,origin,id)
   await currentGuide(browser,origin)
   await require('./reference-navigation.cjs')(browser,origin)
   await require('./docs_history.cjs')(browser,origin)

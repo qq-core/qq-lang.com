@@ -17,7 +17,8 @@ async function inspectTaskSearch(page,route) {
   assert(await help.evaluate(link=>link===document.activeElement),'Tab from the search box reaches task search')
   await page.keyboard.press('Enter')
   await page.waitForURL(docs+'#lookup')
-  await page.locator('details#lookup[open]').getByText('qq find "read line"',{exact:true}).waitFor()
+  await page.locator('summary#lookup:focus').waitFor()
+  await page.locator('details[open]:has(> #lookup:target)').getByText('qq find "read line"',{exact:true}).waitFor()
   await page.goBack()
   await page.waitForURL(results)
   await help.waitFor()
@@ -32,7 +33,7 @@ async function inspectTaskSearch(page,route) {
   ]) {
     await filter.fill(text)
     const modules = page.locator('#modules details:visible')
-    assert.deepEqual(await modules.evaluateAll(items=>items.map(m=>[m.id,m.open])),names.map(name=>[name,true]))
+    assert.deepEqual(await modules.evaluateAll(items=>items.map(m=>[m.querySelector('summary').id,m.open])),names.map(name=>[name,true]))
   }
   const hasBufioTcp = await page.locator('#modules [id="bufio_tcp.Reader.read_line"]').count() > 0
   const withTcp = ids => hasBufioTcp ? [...ids,...ids.map(id=>id.replace(/^bufio\./,'bufio_tcp.'))] : ids

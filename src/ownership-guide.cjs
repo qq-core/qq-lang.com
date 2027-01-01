@@ -193,7 +193,7 @@ ${program(samples.borrowing,'Read a name before you change it')}
 <p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check ${exampleFile}</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 ${tryChange('live-view')}
 <p>A function can return a view when the caller keeps the bytes alive. The <a href="#read-a-log">log parser</a> does this with the <code>key</code> field of a <code>Sample</code>.</p>
-<div class="folds"><details id="borrowed-field"><summary>Which field still needs the original line?</summary>
+<div class="folds"><details><summary id="borrowed-field">Which field still needs the original line?</summary>
 <p>Copy the first listing in <a href="#read-a-log">Read a line from a log</a> into <code>fields.qq</code>. Add this <code>main</code> below <code>parse</code>.</p>
 <pre><code>${highlight(borrowedField)}</code></pre>
 <p>Run <code>qq run -t interp fields.qq</code>. You see <code>db</code>, <code>17</code> and <code>db=170</code>. Why is the time still <code>17</code>? <code>parse</code> already turned the digits into a number. Reading <code>s.ms</code> doesn’t touch the line.</p>
@@ -206,7 +206,7 @@ ${title(1)}
 <p>Now let’s give the buffer to a function. The parameter type is <code>str.Buf</code>, so calling <code>show</code> moves the buffer into the function.</p>
 ${program(samples.move,'Hand the buffer to the printer')}
 <p>It prints <code>Cocoa</code>. When <code>show</code> returns, qq frees the buffer. That cleanup is why <code>show</code> declares <code>alloc</code>.</p>
-<div class="folds"><details id="cleanup-effect"><summary><span>Which call needs <code>alloc</code>?</span></summary>
+<div class="folds"><details><summary id="cleanup-effect"><span>Which call needs <code>alloc</code>?</span></summary>
 <p>In <a href="#move-and-cleanup">the program above</a>, remove <code>alloc</code> from <code>show</code>. Leave <code>main</code> as it is. Save <code>${exampleFile}</code> and preview a fix.</p>
 <pre>qq check --fix --dry-run ${exampleFile}</pre>
 <p>Inside <code>show</code> you wrote just <code>puts(s)</code>. Read the note under <code>E105</code>. It points to <code>str.Buf.close</code>, the call qq makes to free the buffer.</p>

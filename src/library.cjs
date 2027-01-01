@@ -71,9 +71,9 @@ function library(root, qq, source, html) {
       const anchor = moved && s.name==='TcpStream.read_into_deadline' ? ' id="net.'+oldRead+'"' : ''
       return `<div id="${id}"${members}><dt${anchor}><code>${html(s.sig)}</code> <a aria-label="source for ${html(id)}"${via}${find} href="${source}/${s.file}#L${s.line}">source</a></dt>${s.doc?'<dd>'+note(s.doc)+'</dd>':''}</div>`
     })
-    return `<details id="${name}"><summary><code>${name}</code> <small>${symbols.length}</small></summary>${doc?moduleNote(doc,note):''}<dl>${rows.join('')}</dl></details>`
+    return `<details><summary id="${name}"><code>${name}</code> <small>${symbols.length}</small></summary>${doc?moduleNote(doc,note):''}<dl>${rows.join('')}</dl></details>`
   })
-  const body = `<h1>Standard library</h1><p>This page follows the compiler source. Run <code>qq std</code> to list modules in your installed version. Use <code>qq std bytes</code> for signatures and notes or <code>qq doc --compact std/bytes</code> for a quick overview.</p>
+  const body = `<h1>Standard library</h1><p>Your version may differ. Run <code>qq std</code> to list modules or <code>qq std bytes</code> for signatures and notes.</p>
 <script>
   // A reader can press Home before search loads, even on the way back from a source file.
   window.libraryVisit = {signal:window.afterLoad?.(() => libraryVisit.align?.())}
@@ -123,7 +123,7 @@ function library(root, qq, source, html) {
     addEventListener('beforeunload',libraryVisit.saveEdit,{signal:pendingLibrary.signal})
   },{signal:pendingLibrary.signal})
 </script>
-<p id="find-help">Paste a path like <code>std/bufio.qq</code>, a <code>qq find</code> result or a command like <code>qq doc std/bufio.Writer.flush</code>. Search across modules with a <code>Signature:</code> line from <code>qq doc</code> or a declaration from <code>qq std bytes</code>. From <code>qq doc --compact std/bufio</code>, try a declaration or the whole <code>Reader:</code> line. For an exact match, use <code>std/csv.Reader</code> for the type or <code>std/csv.reader</code> for the function.</p>
+<p id="find-help">Paste a path, a <code>qq find</code> result or <code>qq doc std/bufio.Writer.flush</code>. Search across modules with a signature or a <code>Reader:</code> line from <code>qq doc --compact std/bufio</code>. Case matters for exact matches. <code>std/csv.Reader</code> is a type and <code>std/csv.reader</code> is a function.</p>
 <div id="matches" role="status"></div>
 <p id="task-search" hidden><a href="docs.html#lookup">Search by task with <code>qq find</code></a></p>
 <p id="browse-library">Open a module below or <a href="docs.html#lookup">search from your terminal</a>. Try <code>qq find "read line"</code>.</p>

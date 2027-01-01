@@ -33,7 +33,7 @@ function examples(page,{repo,revision,version,gameRepo,html}) {
     const i=web.indexOf(id)
     const [label,href,src]=samples[i]||[title]
     const links=href?`<p><a href="${href}">Open demo</a> · <a href="${git}examples/${src}">Source ${external}</a></p>`:''
-    return `<details id="${id}"><summary>${label}</summary>${links}${body}</details>`
+    return `<details><summary id="${id}">${label}</summary>${links}${body}</details>`
   }).join('\n')+'</div>'
  }
  return `<div class="doc-top"><h1 id="examples">Examples</h1><a href="play.html" class="text-link">Playground ${arrow}</a></div>

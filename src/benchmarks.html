@@ -10,18 +10,18 @@
 <p class="fine">Source tokens count production code with <code>o200k_base</code>. We ran <code>qq fmt --pretty</code> on qq and used the other files as written. The source panels show the original files.</p>
 <h2 id="programs-and-source">Programs and source</h2>
 <div class="folds">
-  <details id="reports" class="workload">
-    <summary>HTTP logs<small>1,000,000 requests</small></summary>
+  <details class="workload">
+    <summary id="reports">HTTP logs<small>1,000,000 requests</small></summary>
     <p>Count server errors and bytes sent per route and calculate latency percentiles for one million valid, synthetic requests. qq called <code>sort</code> on a <code>Vec&lt;uint&gt;</code>. <!--sortCalls--></p>
     <!--reports-->
   </details>
-  <details id="stacks" class="workload">
-    <summary>Stack profiles<small>200,000 samples</small></summary>
+  <details class="workload">
+    <summary id="stacks">Stack profiles<small>200,000 samples</small></summary>
     <p>Combine matching call stacks and count how often each one appears.</p>
     <!--stacks-->
   </details>
-  <details id="terrain" class="workload" data-src="terrain.js">
-    <summary>Terrain routing<small><!--cells--> cells</small></summary>
+  <details class="workload" data-src="terrain.js">
+    <summary id="terrain">Terrain routing<small><!--cells--> cells</small></summary>
     <figure id="map">
       <canvas id="terrain-map" width="<!--width-->" height="<!--height-->" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
       <figcaption>
@@ -32,8 +32,8 @@
     </figure>
     <!--terrain-->
   </details>
-  <details id="method">
-    <summary>Run locally</summary>
+  <details>
+    <summary id="method">Run locally</summary>
     <p>Unpack the <a href="apps.zip" download>source ZIP</a> and install the dependencies in its README. Set <code>QQ_BIN</code> to the compiler built from <a href="<!--checkout-->"><!--version--> at <!--revision--></a>.</p>
     <pre tabindex="0">export QQ_BIN=/path/to/qq/bin/qq
 <!--command--></pre>
@@ -41,15 +41,15 @@
     <p>The qq row uses <code>qq build --release</code> with the default Linux target. We report the median of <!--runs--> runs after one warmup. Peak memory comes from a separate run.</p>
     <p>The three jobs above match the reference byte for byte in every language. The raw samples also include HTML extraction, where the runner checks the decoded JSON.</p>
   </details>
-  <details id="runners">
-    <summary>More programs to try</summary>
+  <details>
+    <summary id="runners">More programs to try</summary>
     <p><a href="<!--runners-->">qq-data, qq-rg, qq-http, qq-gzip and qq-hash</a> have their own runners. Run them from the linked source checkout.</p>
   </details>
 </div>
 <h2 id="other-programs">Other programs</h2>
 <div class="folds">
-  <details id="qq-data">
-    <summary>qq-data<small>Streaming CSV and JSON</small></summary>
+  <details>
+    <summary id="qq-data">qq-data<small>Streaming CSV and JSON</small></summary>
     <p>All six programs passed <!--controlsCount--> shared checks. They read <!--inputRows--> synthetic records (<!--streamBytes--> MiB), counted <!--invalidRows--> malformed rows and applied a TOML policy. Every timed run wrote identical JSON and HTML.</p>
     <p>These times include parsing and validation. qq used its standard parsers. It read CSV integers with <a href="<!--streamingReader-->#L75-L91"><code>next_u64</code></a>. For JSON, <a href="<!--streamingReader-->#L103-L152"><code>next_span_with_u64</code></a> returned byte ranges for each key and value. For fields such as <code>latency_ms</code>, it also returned the number.</p>
     <p>Rust used <code>csv-core</code> and <code>serde_json</code>. C used a custom CSV reader and parsed JSON in place with <code>yyjson</code>. <a href="<!--streamingMethods-->">Compare all six implementations</a>.</p>

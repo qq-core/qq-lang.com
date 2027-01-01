@@ -5,8 +5,8 @@
 <h2 id="scan">Scan the HTML</h2>
 <pre><code><!--sample--></code></pre>
 <p>The playground passes the HTML as the first argument. <code>arg(1)</code> reads it and <a href="library.html#html.parse"><code>html.parse</code></a> lets you scan it without making a copy.</p>
-<div class="folds"><details id="terminal">
-  <summary>Run the same program in a terminal</summary>
+<div class="folds"><details>
+  <summary id="terminal">Run the same program in a terminal</summary>
   <p><a href="install.html">Install qq</a> and save the program as <code>links.qq</code>. In Bash, put the HTML after <code>--</code>. The single quotes keep it together as one argument.</p>
   <pre><code id="links-command">qq run -t interp links.qq -- '<!--sampleInput-->'</code></pre>
   <p>You’ll see <code><!--sampleOutput--></code>. Try leaving off <code>--</code> and the HTML. Now <code>arg(1)</code> returns an empty string, so the program prints nothing.</p>
