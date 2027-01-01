@@ -176,7 +176,14 @@ qq profile \
 cat "$out/cpu.folded"`)}
 <p>Paste the printed lines into the <a href="flame.html">flame graph</a>. Each line shows a stack of calls and a sample count. Read the summary with <code>cat "$out/report"</code>. The capture in <code>run.json</code> lets you compare runs.</p>
 <p>If your program finishes before the first sample, there’s no capture. Try a larger input.</p>
-<p>The graph accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. Use <code>--focus</code> to narrow an export. It does not shorten a stack over the depth limit.</p>
+<p>The graph accepts up to 128 KiB of folded input, 512 distinct frames and 32 frames per stack. If the file is too large, filter the saved capture in the same shell. Replace <code>parse</code> with a function name from your report.</p>
+${cmd(String.raw`view=$(mktemp -d) &amp;&amp;
+qq profile --report "$out/run.json" \
+  --focus parse \
+  --folded "$view/cpu.folded" &gt;/dev/null &amp;&amp;
+cat "$view/cpu.folded"`)}
+<p>Paste the new lines into the graph. If 50 of 100 samples match, the graph uses those 50 as its total. The report still uses all 100.</p>
+<p><code>--focus</code> keeps whole stacks that match, so it won’t shorten a stack over the depth limit. An empty file means no sampled stack matched.</p>
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 

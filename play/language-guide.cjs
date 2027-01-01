@@ -171,9 +171,20 @@ async function inspect(browser,origin) {
     }
     const profile = article.locator('#profile')
     if (await profile.count()) {
-      await profile.getByRole('button',{name:'Copy code'}).press('Enter')
-      assert.match(await page.evaluate(()=>window.copied),/\$\(mktemp -d\) &&\nqq profile /,
+      const copies = profile.getByRole('button',{name:'Copy code'})
+      await copies.first().press('Enter')
+      const capture = await page.evaluate(()=>window.copied)
+      assert.match(capture,/\$\(mktemp -d\) &&\nqq profile /,
         'Only start profiling if the temporary directory was created')
+      const saved = capture.match(/--save "([^"]+)"/)
+      assert(saved,'Keep a capture to filter')
+      await copies.last().press('Enter')
+      const filter = await page.evaluate(()=>window.copied)
+      assert(filter.startsWith(`view=$(mktemp -d) &&\nqq profile --report "${saved[1]}"`),
+        'Use the same capture and a fresh file for each filter')
+      assert(filter.includes('--focus parse'))
+      assert.match(filter,/--folded "(\$view\/[^"]+)" >\/dev\/null &&\ncat "\1"/,
+        'Print only the filtered stacks for the graph')
     }
     await page.evaluate(()=>{delete navigator.clipboard.writeText})
     await article.getByRole('button',{name:'Copy '+find,exact:true}).press('Enter')
