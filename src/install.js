@@ -1,17 +1,14 @@
 (() => {
   const setup = document.querySelector('.setup')
-  const {version} = setup.dataset
-  const buttons = [...setup.querySelectorAll('[data-os]')]
+  const buttons = document.querySelectorAll('.setup [data-os]')
   const ci = document.getElementById('ci')
   const code = document.getElementById('commands')
   const snippets = [...document.querySelectorAll('#starter,#update-commands code')].map(el => [el, el.firstChild.data])
   const agentLink = document.getElementById('agent-install')
   const base = document.querySelector('base')
-  const guide = new URL(base ? 'install/' : 'install.html', document.baseURI)
-  const links = [...document.links].filter(a => a.origin === guide.origin && a.pathname === guide.pathname)
+  const pages = ['install','learn','guide'].map(name => new URL(name+(base ? '/' : '.html'), document.baseURI).pathname)
+  const links = [...document.links].filter(a => a.origin === location.origin && pages.includes(a.pathname))
   const guideCommand = document.getElementById('guide-command')
-  const firstProgram = document.getElementById('first-program')
-  const onGuide = location.pathname === guide.pathname || location.pathname === guide.pathname+'index.html'
   const platform = (navigator.userAgentData?.platform || navigator.platform).toLowerCase()
   const mobile = /Android|iPad|iPhone|iPod/.test(navigator.userAgent) || (platform.startsWith('mac') && navigator.maxTouchPoints > 1)
   const labels = {macos:'macOS · Apple Silicon',linux:'Linux · x86-64 or ARM64',windows:'Windows x64 · PowerShell'}
@@ -23,20 +20,37 @@
     return ''
   }
   const system = detect()
+  const unix = '~/.qq/bin/qq'
+  function command(text, compiler) {
+    return text.replace(/^qq /gm, () => compiler+' ')
+  }
+  function guideCommands(compiler) {
+    if (compiler === 'qq') return
+    // Only the command text changes. Keep flag spans, links and word breaks.
+    for (const block of document.querySelectorAll('article code.command,article code.language-sh,article :not(pre)>code')) {
+      if (!block.textContent.startsWith('qq ')) continue
+      const path = block.classList.contains('language-sh') ? unix : compiler
+      for (const node of block.childNodes) {
+        if (node.nodeType === Node.TEXT_NODE) node.data = command(node.data, path)
+      }
+    }
+  }
   let selected
   function show(save = false) {
+    let usePath
     if (!save) {
       const params = new URLSearchParams(location.search)
       const requested = params.get('os')
       selected = Object.hasOwn(labels, requested) ? requested : ''
-      ci.checked = params.get('mode') === 'ci'
-    }
+      usePath = params.get('mode') === 'ci'
+      if (ci) ci.checked = usePath
+    } else usePath = ci.checked
     // A shared link should carry the reader’s choice even on a matching system.
     const os = selected || system
     for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.os === os)
     const choice = new URLSearchParams()
     if (selected) choice.set('os', selected)
-    if (ci.checked) choice.set('mode', 'ci')
+    if (usePath) choice.set('mode', 'ci')
     if (save) {
       const url = new URL(location.href)
       for (const key of ['os','mode']) {
@@ -47,19 +61,21 @@
     }
     // Section links stay in this document. Other pages need only the install choices.
     for (const link of links) {
-      if (onGuide && link.hash) link.href = new URL(link.hash,location.href)
-      else link.search = choice
+      if (link.hash && (location.pathname === link.pathname || location.pathname === link.pathname+'index.html')) {
+        if (setup) link.href = new URL(link.hash,location.href)
+      } else if (link.search || choice.size) link.search = choice
     }
-    if (firstProgram) firstProgram.search = choice
     if (agentLink) {
       choice.set('mode','ci')
       agentLink.search = choice
     }
+    const win = os === 'windows'
+    const installed = win ? '& "$HOME\\.qq\\bin\\qq.exe"' : unix
+    const compiler = usePath && os ? installed : 'qq'
+    if (!setup) return guideCommands(compiler)
+    const {version} = setup.dataset
     setup.querySelector('.shell').hidden = !os
     setup.querySelector('[role=status]').textContent = labels[os] || ''
-    const win = os === 'windows'
-    const installed = win ? '& "$HOME\\.qq\\bin\\qq.exe"' : '~/.qq/bin/qq'
-    const compiler = ci.checked && os ? installed : 'qq'
     if (guideCommand) {
       guideCommand.parentElement.hidden = compiler === 'qq'
       guideCommand.textContent = compiler
@@ -69,8 +85,8 @@
     }
     for (const [block, text] of snippets) {
       const container = block.closest('.shell,#update-commands')
-      container.hidden = ci.checked && !os
-      block.firstChild.data = text.replace(/^qq /gm, () => compiler+' ').replace(/^cd /m, win ? 'Set-Location ' : 'cd ')
+      container.hidden = usePath && !os
+      block.firstChild.data = command(text, compiler).replace(/^cd /m, win ? 'Set-Location ' : 'cd ')
     }
     const note = document.getElementById('setup-note')
     if (!os) {
@@ -82,7 +98,7 @@
 $file = "$env:TEMP\\$([guid]::NewGuid()).ps1"
 try {
   Invoke-WebRequest $url -UseBasicParsing -OutFile $file -ErrorAction Stop
-  & $file -Version ${version} ${ci.checked ? '-Json' : '-ModifyPath'}
+  & $file -Version ${version} ${usePath ? '-Json' : '-ModifyPath'}
 } finally {
   Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue
 }`
@@ -91,7 +107,7 @@ try {
   cleanup() { rm -f "$file"; }
   trap cleanup EXIT
   curl -qfsS https://qq-lang.com/install.sh -o "$file" &&
-    sh "$file" --version ${version} ${ci.checked ? '--json' : '--modify-path'}
+    sh "$file" --version ${version} ${usePath ? '--json' : '--modify-path'}
 '`
     code.replaceChildren(...commands.split(/(\s+)/).map(word => {
       // Keep flags, PowerShell commands and the installer URL together when they fit.
@@ -102,15 +118,16 @@ try {
     }))
     const run = document.createElement('code')
     run.textContent = compiler + ' --version'
-    const instruction = ci.checked ? 'Returns JSON and leaves PATH alone. Run ' :
+    const instruction = usePath ? 'Returns JSON and leaves PATH alone. Run ' :
       (win ? 'Adds qq to your user PATH.' : 'Updates your shell profile if supported.') + ' Open a new terminal and run '
     note.replaceChildren(instruction, run, '.')
-    if (!ci.checked && !win) {
+    if (!usePath && !win) {
       const path = document.createElement('code')
       path.textContent = installed
       note.append(' If your shell can’t find qq, use ', path, ' in place of qq.')
     }
   }
+  if (!setup) return show()
   ci.onchange = () => show(true)
   addEventListener('pageshow', event => { if (event.persisted) show() })
   addEventListener('popstate', () => show())

@@ -195,7 +195,8 @@ function guide({notice},{html,coverage,hasLineView}) {
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}${syntaxGuide(render,coverage)}
 ${ownershipGuide(render)}
-${toolsGuide(render,coverage,hasLineView)}`
+${toolsGuide(render,coverage,hasLineView)}
+<script src="install.js" defer></script>`
 }
 
 function article([first,...sections],{label,aliases},...intro) {

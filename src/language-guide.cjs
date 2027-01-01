@@ -1,6 +1,7 @@
 const highlight = require('./highlight.js')
 
 const exampleFile = 'app.qq'
+const shell = command=>`<code class="language-sh">${command}</code>`
 
 // Keep the final newline when readers paste successive listings into one file.
 const listingCode = source=>`<pre><code>${highlight(source)}</code>
@@ -11,14 +12,15 @@ function listings(html) {
   const listing = (source,caption)=>`<figure class="listing">${listingCode(source)}
 <figcaption>Listing ${++number}. ${caption}</figcaption></figure>`
   function exercise(id,{question,source,error,why,repair,file=exampleFile,target='interp'}) {
+    const command = target==='native' ? shell : text=>`<code>${text}</code>`
     return `<div class="folds"><details id="${id}" class="exercise"><summary>${question}</summary>
-<p>Save this version as <code>${file}</code> and run <code>qq check ${file}</code>.</p>
+<p>Save this version as <code>${file}</code> and run ${command(`qq check ${file}`)}.</p>
 <pre><code>${highlight(source)}</code></pre>
 <p>The compiler reports this error.</p>
 <p><code>${html(error)}</code></p>
 <p>${why}</p>
 <pre><code>${highlight(repair)}</code></pre>
-<p>Save the fix and run <code>qq run -t ${target} ${file}</code>.</p></details></div>`
+<p>Save the fix and run ${command(`qq run -t ${target} ${file}`)}.</p></details></div>`
   }
   return {listing,exercise}
 }
@@ -289,10 +291,11 @@ const invalidTime = `test "invalid time":
  assert(false)`
 
 function coverageExercise({interp,args}) {
+  const run = 'qq '+args.join(' ')
   return `
 <div class="folds"><details id="test-coverage"><summary>Which error did the tests miss?</summary>
 <p>${interp ? 'Run' : 'On x86-64 Linux with Clang, run'} this command in the <a href="#projects-and-dependencies"><code>demo</code> project</a>.</p>
-<pre>qq ${args.join(' ')}</pre>
+<pre>${interp ? run : shell(run)}</pre>
 <p>In <code>coverage.uncovered</code>, find the entry with <code>"function":"parse"</code> and <code>"error":"badint"</code>. We tested a line without <code>=</code>. What if the separator is there but the time isn’t a number? Append this test to <code>src/main.qq</code>.</p>
 <pre><code>${highlight(invalidTime)}</code></pre>
 <p>Run the command again. All three tests pass. The remaining entries in <code>coverage.uncovered</code> are all in <code>main</code>. Our tests call <code>parse</code> directly, so they never run <code>main</code>.</p>
@@ -322,7 +325,7 @@ ${listing(modules.main,'Use the timing module from main.qq')}
 <p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>${moduleFiles.distance}</code> in your practice folder.</p>
 ${listing(modules.distance,'Call the C library’s abs function')}
 <p>Run this command in the same folder.</p>
-<pre>qq run -t native ${moduleFiles.distance}</pre>
+<pre>${shell(`qq run -t native ${moduleFiles.distance}`)}</pre>
 <p>The program prints <code>17</code>. We use <code>-t native</code> because the interpreter can’t run this C call.</p>
 <p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
 ${exercise('external-call',challenges['external-call'])}
@@ -342,7 +345,7 @@ ${listing(modules.lines,'Count the bytes in each line')}
 <p>If the read fails, <code>?</code> returns the error from <code>main</code>. Otherwise, <code>read_line</code> gives you a buffer or <code>none</code>. The buffer goes into <code>s</code>. Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
 <p>Change <code>r.read_line()</code> to <code>r.read_line(1)</code> and run it again. You see <code>1</code> and <code>0</code>, then <code>toolong</code>. The last line needs two bytes. Put <code>r.read_line()</code> back to read all three lines.</p>${hasLineView ? borrowLine() : ''}
 <p>Try the same loop on a file. Save three lines in <code>names.txt</code> next to <code>${moduleFiles.lines}</code>. Put <code>Ada</code> on the first line, leave the second blank and put <code>Jo</code> on the third.</p>
-<p>Change <code>${lineSource.text}</code> to <code>${lineSource.stdin}</code>. In Bash, run <code>qq run -t interp ${moduleFiles.lines} &lt; names.txt</code>. The shell sends the file to the program’s standard input. You see <code>3</code>, <code>0</code> and <code>2</code>.</p>
+<p>Change <code>${lineSource.text}</code> to <code>${lineSource.stdin}</code>. In Bash, run ${shell(`qq run -t interp ${moduleFiles.lines} &lt; names.txt`)}. The shell sends the file to the program’s standard input. You see <code>3</code>, <code>0</code> and <code>2</code>.</p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the ${parserAndTests} together in <code>sample.qq</code>. Before you change <code>parse</code>, find its callers.</p>
 ${table('Check a change to the parser','What you want to know','Command',[
