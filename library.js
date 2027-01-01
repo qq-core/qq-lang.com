@@ -48,14 +48,18 @@ function symbolRow(path) {
 }
 function libraryQuery(value) {
   const line = value.trim()
-  // The compact listing suggests whole commands, sometimes with two names.
-  const command = /^qq\s+doc\s+(?:(--compact(?:\s+--all)?|--all|--no-deps)\s+)?(.+)$/.exec(line)
+  // A single command can mix modules, symbols and compiler built-ins.
+  const command = /^qq\s+doc\s+(.+)$/.exec(line)
   if (command) {
-    const [,flags,paths] = command
+    const args = command[1].split(/\s+/)
+    const flags = new Set(args.includes('--no-deps') ? ['--no-deps'] : ['--compact','--all'])
+    const modulesOnly = flags.has('--no-deps') || args.includes('--all')
     const rows = new Set()
-    for (const path of paths.split(/\s+/)) {
-      const module = /^std\/(\w+)$/.exec(path)?.[1]
-      const row = module ? modules.find(m=>m.section.id===module)?.section : !flags && symbolRow(path)
+    for (const path of args) {
+      if (flags.delete(path)) continue
+      const module = /^std\/(\w+)(?:\.qq)?$/.exec(path)?.[1]
+      const row = module ? modules.find(m=>m.section.id===module)?.section
+        : !modulesOnly && (symbolRow(path) || builtins.find(node=>'builtin/'+node.dataset.builtin===path))
       if (!row) return {q:line,matches:()=>false}
       rows.add(row)
     }
@@ -115,8 +119,11 @@ function libraryQuery(value) {
 function search(open) {
   const active = document.activeElement
   const {q,matches,builtin,exact} = libraryQuery(filter.value)
-  const result = builtins.find(row=>row.dataset.builtin===builtin)
-  for (const row of builtins) row.hidden = row!==result
+  let found = 0
+  for (const row of builtins) {
+    row.hidden = exact ? !matches(row) : row.dataset.builtin!==builtin
+    if (!row.hidden) found++
+  }
   let shown = 0
   for (const {section,entries} of modules) {
     const all = matches(section,section.id)
@@ -137,7 +144,7 @@ function search(open) {
   // Ignore the changes made by the filter itself.
   choices.takeRecords()
   const counts = []
-  if (result) counts.push('1 compiler built-in')
+  if (found) counts.push(found+(found===1?' compiler built-in':' compiler built-ins'))
   if (shown) counts.push(shown+(shown===1?' module':' modules'))
   document.getElementById('matches').textContent = counts.join(', ') || 'No matching names.'
   if (taskSearch) taskSearch.hidden = counts.length > 0
