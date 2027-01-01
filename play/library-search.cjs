@@ -33,6 +33,12 @@ async function inspectTaskSearch(page,route) {
     ['  const PI=3.14159265358979323846',['math.PI','math_f32.PI']],
     ['struct Vec<T> {ptr *T, len, cap uint}',['vec.Vec']],
     ['  Reader.read_line(max_bytes = 1048576) ?Buf!read|toolong uses alloc io [const receiver requires mem]',['bufio.Reader.read_line']],
+    ['  Reader: read_line_into read_line_view read_line read_exact_into read_all_into',[
+      'bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line',
+      'bufio.Reader.read_exact_into','bufio.Reader.read_all_into'
+    ]],
+    ['Reader: close read_line',['bufio.Reader.close','bufio.Reader.read_line']],
+    ['Reader: take read_line',[]],
     ['Reader.read_li()',['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line']],
     ['open file:12',[]],
     ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',['bufio.Reader.read_line']],

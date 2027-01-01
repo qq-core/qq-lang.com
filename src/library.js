@@ -67,6 +67,20 @@ function libraryQuery(value) {
     const query = declarationQuery(doc ? text.slice('Signature: '.length) : text)
     if (query) return {...query,builtin:doc ? query.q : undefined}
   }
+  // qq doc --compact groups methods by type. A Reader in another module
+  // can have some of the same methods. Keep the whole group together.
+  const group = /^(\w+):\s+(\w+(?:\s+\w+)*)$/.exec(line)
+  if (group) {
+    const methods = group[2].split(/\s+/)
+    const rows = new Set()
+    for (const {section} of modules) {
+      const prefix = section.id+'.'+group[1]+'.'
+      if (methods.every(name=>document.getElementById(prefix+name))) {
+        for (const name of methods) rows.add(prefix+name)
+      }
+    }
+    return {q:line,matches:node=>rows.has(node.id)}
+  }
   const source = sourceQuery(text)
   if (source) return source
   // qq doc prints a case-sensitive path. Keep prefix search for unfinished names.
