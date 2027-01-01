@@ -60,6 +60,8 @@ std/net  listen(host str, port uint) TcpListener!net uses net  connect(host str,
 std/http  serve_listen(host str, port uint) Server!net uses net  Server.accept_conn() Conn!net uses net  Conn.read_req(max_body uint, idle_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, read_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, raw_query bool = false, ready uint = 0, max_head uint = _http_head.MAX_BYTES, head_on_limit ?*bool = none) Req!badhttp|eof|limit|net|timeout uses alloc io net  Conn.write_resp(status uint, ct, body str, keep bool, timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS)!net uses alloc io net  Req.path() str  Req.body() str
 ```
 
+`_SHA256_MAX_BYTES` is `0x1fff_ffff_ffff_ffff`. `_http_head.MAX_BYTES` is `65536`.
+
 ## Examples
 
 ```qq
