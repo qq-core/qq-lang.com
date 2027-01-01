@@ -188,9 +188,6 @@ body.expanded{overflow:hidden}
 /* Ferry ticket and borrow checker */
 .safety{padding:32px 0 36px;container-type:inline-size;overflow-wrap:anywhere}
 .safety>p{margin:8px 0 18px;font-size:17px;text-wrap:pretty;max-width:90ch}
-.safety>.ownership{margin-block:6px;padding-block:6px;max-width:90ch;text-wrap:pretty}
-.memory-page .safety>.ownership{font-size:17px;margin-block:16px;padding-block:12px}
-.safety>.ownership p+p{margin-top:6px}
 .safety p code,.verdict code{font-size:.92em}
 .safety .pad{container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr))}
 .safety :is(a,button,pre){scroll-margin-block:calc(var(--nav,0px) + 7px) 7px}
@@ -415,7 +412,7 @@ body.expanded{overflow:hidden}
 @media(min-width:761px){
   .trail{
     --art:clamp(290px,31.875vw,510px);
-    height:clamp(218px,100svh - clamp(446px,55svh,495px),max(328px,var(--art)));
+    height:clamp(218px,100svh - clamp(468px,55svh,495px),max(328px,var(--art)));
     padding:0;container-type:size
   }
   .trail::after{
@@ -446,8 +443,6 @@ body.expanded{overflow:hidden}
 #sample{white-space:normal;text-overflow:ellipsis;border:var(--rule1);border-radius:var(--round);min-height:36px;font-size:15px;max-width:100%;color:var(--heading);background-color:var(--paper)}
 .tabs-home:not(.expanded) .choose,.tabs-home .below a,.expanded .switch,#compare{display:none}
 .tabs-home:not(.expanded) .play{padding:0 0 5px}
-/* In the shared stylesheet this rule can slow library searches in WebKit. */
-.aperture:has(#play:not([hidden])) + .ownership,.expanded .wrap.ownership{display:none}
 .aperture .safety{padding:clamp(1px,4svh - 27px,26px) 0 18px}
 .aperture .safety>p{margin:10px 0 20px}
 .aperture:not(.picker-ready) .match{display:none}
@@ -469,7 +464,7 @@ body.expanded{overflow:hidden}
 }
 @media(max-width:760px){
   .switch{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border:0;margin-bottom:12px}
-  .sections{flex-grow:1;margin:0;border-bottom:var(--rule1);justify-content:space-between;column-gap:7px}
+  .sections{flex-grow:1;margin:0;border-bottom:var(--rule1);justify-content:space-between;column-gap:5px}
   .sections a{min-height:46px;padding-block:10px;font-size:clamp(12.5px,3.8vw,16px)}
   .switch .match .styles{margin-inline-start:auto;gap:26px}
   .aperture .safety{padding:0 0 20px}
