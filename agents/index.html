@@ -44,14 +44,74 @@
 <main class="wrap docs agents-page">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/" aria-current="page">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents"><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="agents/#more">Files for your agent</a><a href="agents/#install">Install for agents and CI</a><a href="agents/#first-task">Try a packet reader</a><a href="agents/#find-apis-and-verify">Review a change</a></div></details></div>
 <script>
-  {
-    const state = history.state
-    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
-    for (const rail of document.querySelectorAll('.rail')) {
-      rail.name = 'docs'
-      if (rail.classList.contains(menu)) rail.open = true
-    }
+  // Before the whole article arrives, record only the choices already made.
+  // A new link can still open its target unless the reader closed it.
+  window.docVisit = (() => {
+    const {rails, menuName, openMenu, sectionId, restoreSections} = (function pageSections() {
+  function sectionId(fold) {
+    return fold.id || fold.querySelector(':scope > summary')?.id
   }
+  const rails = [...document.querySelectorAll('.rail')]
+  function menuName(rail) {
+    return rail.classList.contains('chapters') ? 'chapters' : 'contents'
+  }
+  function openMenu() {
+    const rail = rails.find(r => r.open && !r.classList.contains('column'))
+    return rail ? menuName(rail) : null
+  }
+  function savedChoice(state, disclosure) {
+    const id = sectionId(disclosure)
+    return state?.sectionChoices?.[id] ?? state?.openSections?.includes(id)
+  }
+  function restoreSections(state, disclosures) {
+    if (!state?.openSections && !state?.sectionChoices) return
+    for (const fold of disclosures) fold.open = savedChoice(state,fold) ?? false
+  }
+  return {rails, menuName, openMenu, sectionId, savedChoice, restoreSections}
+})()
+    function saveChoices(sectionChoices) {
+      const state = {...history.state, sectionChoices, menu:openMenu()}
+      if (state.menu !== 'chapters') delete state.chapter
+      history.replaceState(state, '')
+    }
+    const pendingSections = new MutationObserver(records => {
+      const changes = {}
+      for (const {target} of records) {
+        if (!target.matches('article .folds details')) continue
+        const id = sectionId(target)
+        if (id) changes[id] = target.open
+      }
+      if (Object.keys(changes).length || openMenu() !== history.state?.menu) {
+        saveChoices({...history.state?.sectionChoices, ...changes})
+      }
+    })
+    function startVisit({state}) {
+      const folds = [...document.querySelectorAll('article .folds details')].filter(sectionId)
+      if (!state?.sectionChoices && !state?.openSections) {
+        const choices = {}
+        for (const fold of folds) if (fold.open) choices[sectionId(fold)] = true
+        saveChoices(choices)
+        return folds
+      }
+      const menu = state.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state.menu
+      for (const rail of rails) rail.open = menuName(rail) === menu
+      restoreSections(state,folds)
+      // Restoring a visit is not a new choice.
+      pendingSections.takeRecords()
+      return folds
+    }
+    for (const rail of rails) rail.name = 'docs'
+    startVisit(history)
+    addEventListener('popstate',startVisit)
+    pendingSections.observe(document.querySelector('main.docs'), {subtree:true,attributeFilter:['open']})
+    return {
+      startVisit,
+      stop() {
+        pendingSections.disconnect()
+        removeEventListener('popstate',startVisit)
+      }
+    }
+  })()
 </script>
 <article id="main" tabindex="-1"><h1 id="using-qq-with-an-agent"><span id="qq-v089"></span><span id="qq-v0810"></span><span id="qq-v0811"></span><span id="qq-v0812"></span><span id="qq-v0813"></span><span id="qq-v0814"></span><span id="qq-v0815"></span><span id="qq-v0816"></span><span id="qq-v0817"></span><span id="qq-v0818"></span><span id="qq-v0819"></span><span id="qq-v0820"></span><span id="qq-v0821"></span><span id="qq-v0822"></span><span id="qq-v0823"></span><span id="qq-v0824"></span>Using qq with an agent</h1>
 <p>Try qq on a small part of your project. Give your agent the same tests you already use.</p>
@@ -78,7 +138,7 @@
  <span class="fn">assert</span>(<span class="kw">false</span>)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The first packet asks for two bytes. The reader takes <code>ok</code> and leaves <code>!</code> unread. The second packet ends halfway through the length. Ask your agent to test a packet that promises three bytes but contains only two.</p>
-<div class="folds"><details id="short-message"><summary>Check your test</summary><p>Start a new test on its own line at the end of <span><code>frame.qq</code>.</span> The first test returns as soon as it catches <span><code>short</code>.</span></p>
+<div class="folds"><details><summary id="short-message">Check your test</summary><p>Start a new test on its own line at the end of <span><code>frame.qq</code>.</span> The first test returns as soon as it catches <span><code>short</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">test</span> <span class="str">"short message"</span>:
  _=<span class="fn">payload</span>(<span class="str">"\x00\x03ok"</span>) <span class="kw">catch</span> short: <span class="kw">return</span>
  <span class="fn">assert</span>(<span class="kw">false</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
@@ -93,6 +153,10 @@ qq ownership payload <span>--json</span> frame.qq</code></pre><button aria-label
 qq test <span>-t</span> interp <span>--strict-borrows</span> frame.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>For a project, run <code>qq sync <span>--locked</span> <span>--json</span></code> in the directory with <code>qq.toml</code> and <span><code>qq.lock</code>.</span> It checks the lockfile offline, looking in <code>vendor/</code> before the shared cache. See <a href="packages/#sync">reproducible builds</a> and the <a href="benchmarks/#agents">agent trials</a>.</p>
 <script src="prompt.js?v=0bfc67f44173"></script></article>
+<script>
+  // Open saved sections before the browser returns to a spot in the article.
+  docVisit.disclosures = docVisit.startVisit(history)
+</script>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="

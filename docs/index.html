@@ -44,14 +44,74 @@
 <main class="wrap docs wide docs-page">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/" aria-current="page">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details></div>
 <script>
-  {
-    const state = history.state
-    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
-    for (const rail of document.querySelectorAll('.rail')) {
-      rail.name = 'docs'
-      if (rail.classList.contains(menu)) rail.open = true
-    }
+  // Before the whole article arrives, record only the choices already made.
+  // A new link can still open its target unless the reader closed it.
+  window.docVisit = (() => {
+    const {rails, menuName, openMenu, sectionId, restoreSections} = (function pageSections() {
+  function sectionId(fold) {
+    return fold.id || fold.querySelector(':scope > summary')?.id
   }
+  const rails = [...document.querySelectorAll('.rail')]
+  function menuName(rail) {
+    return rail.classList.contains('chapters') ? 'chapters' : 'contents'
+  }
+  function openMenu() {
+    const rail = rails.find(r => r.open && !r.classList.contains('column'))
+    return rail ? menuName(rail) : null
+  }
+  function savedChoice(state, disclosure) {
+    const id = sectionId(disclosure)
+    return state?.sectionChoices?.[id] ?? state?.openSections?.includes(id)
+  }
+  function restoreSections(state, disclosures) {
+    if (!state?.openSections && !state?.sectionChoices) return
+    for (const fold of disclosures) fold.open = savedChoice(state,fold) ?? false
+  }
+  return {rails, menuName, openMenu, sectionId, savedChoice, restoreSections}
+})()
+    function saveChoices(sectionChoices) {
+      const state = {...history.state, sectionChoices, menu:openMenu()}
+      if (state.menu !== 'chapters') delete state.chapter
+      history.replaceState(state, '')
+    }
+    const pendingSections = new MutationObserver(records => {
+      const changes = {}
+      for (const {target} of records) {
+        if (!target.matches('article .folds details')) continue
+        const id = sectionId(target)
+        if (id) changes[id] = target.open
+      }
+      if (Object.keys(changes).length || openMenu() !== history.state?.menu) {
+        saveChoices({...history.state?.sectionChoices, ...changes})
+      }
+    })
+    function startVisit({state}) {
+      const folds = [...document.querySelectorAll('article .folds details')].filter(sectionId)
+      if (!state?.sectionChoices && !state?.openSections) {
+        const choices = {}
+        for (const fold of folds) if (fold.open) choices[sectionId(fold)] = true
+        saveChoices(choices)
+        return folds
+      }
+      const menu = state.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state.menu
+      for (const rail of rails) rail.open = menuName(rail) === menu
+      restoreSections(state,folds)
+      // Restoring a visit is not a new choice.
+      pendingSections.takeRecords()
+      return folds
+    }
+    for (const rail of rails) rail.name = 'docs'
+    startVisit(history)
+    addEventListener('popstate',startVisit)
+    pendingSections.observe(document.querySelector('main.docs'), {subtree:true,attributeFilter:['open']})
+    return {
+      startVisit,
+      stop() {
+        pendingSections.disconnect()
+        removeEventListener('popstate',startVisit)
+      }
+    }
+  })()
 </script>
 <article id="main" tabindex="-1"><div class="doc-top"><h1>Documentation</h1><a class="text-link" href="learn/">Get started <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
 <form role="search" aria-label="Standard library" action="library/">
@@ -80,24 +140,24 @@
 </div>
 <h2>Guides</h2>
 <div class="folds">
-  <details id="write">
-    <summary>Write and test a program</summary>
+  <details>
+    <summary id="write">Write and test a program</summary>
     <p>Should a request that takes exactly 20 milliseconds count as slow? Save the <a href="guide/#write-and-test-a-program">first program in the language guide</a> as <span><code>limit.qq</code>.</span></p>
     <div class="clip"><pre tabindex="0"><code class="command">qq run <span>-t</span> interp limit.qq
 qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Change <code>&gt;=</code> to <code>&gt;</code> and run both commands again. The program still prints <code>slow</code> for 25 milliseconds. The test fails because <code>slow(20)</code> now returns <span><code>false</code>.</span></p>
     <p>Put the equals sign back and run the test again. It passes.</p>
   </details>
-  <details id="editor-setup">
-    <summary>Set up your editor</summary>
+  <details>
+    <summary id="editor-setup">Set up your editor</summary>
     <p>Install the <a href="editor/#install">VS Code extension</a> for diagnostics and navigation. Use the <a href="editor/#tree-sitter">Tree-sitter grammar</a> for syntax highlighting in other editors.</p>
     <p>Get the source packages for <a href="editor/#zed">Zed</a>, <a href="editor/#neovim">Neovim</a> and <a href="editor/#sublime-text">Sublime Text</a>.</p>
     <p>Use the same VSIX in <a href="editor/#cursor-and-windsurf">Cursor or Windsurf</a>.</p>
     <p><a href="editor/#vscode-debug">Debug a file or test in VS Code</a> on Linux.</p>
   </details>
-  <details id="lookup">
-    <summary>Find a library function</summary>
-    <p>Suppose you want to read a file one line at a time. Start with a search that describes the task. Quote the words so <code>qq find</code> receives one query.</p>
+  <details>
+    <summary id="lookup">Find a library function</summary>
+    <p>Suppose you want to read a file one line at a time. Try <span><code>qq find read</code>.</span> You get the first 20 matches and a count of the rest. Add <code>line</code> to narrow the search.</p>
     <div class="clip"><pre tabindex="0"><code class="command">qq find <span>"read line"</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
     <p>Look for <code>Reader.read_line</code> in <span><code>std/<wbr>bufio.qq</code>.</span> To see what the method returns, give <code>qq doc</code> the module and method name as one argument.</p>
     <div class="clip"><pre tabindex="0"><code class="command">qq doc <span>std/bufio.Reader.read_line</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
@@ -106,15 +166,15 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
     <div tabindex="0" class="scroll-table"><table><caption>Look beyond one result</caption>
       <thead><tr><th scope="col">What you need</th><th scope="col">Command</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Search without the 20-result limit</th><td><code>qq find <span>--all</span> "read line"</code></td></tr>
+        <tr><th scope="row">See every match for <code>read</code></th><td><code>qq find <span>--all</span> read</code></td></tr>
         <tr><th scope="row">Skim a module</th><td><code>qq doc <span>--compact</span> std/<wbr>bufio</code></td></tr>
         <tr><th scope="row">Include every public signature in the module listing</th><td><code>qq doc <span>--compact</span> <span>--all</span> std/<wbr>bufio</code></td></tr>
         <tr><th scope="row">Look up two symbols in one command</th><td><code>qq doc std/<wbr>bytes.Reader.take_str std/<wbr>fs.write_atomic</code></td></tr>
       </tbody>
     </table></div>
   </details>
-  <details id="changes">
-    <summary>Read a binary packet</summary>
+  <details>
+    <summary id="changes">Read a binary packet</summary>
     <p><a href="play/?example=packet" target="_blank" rel="noopener">Open the packet reader in a new tab</a>. Replace the contents of the Hex box with <code id="packet-input">0005436f636f6121</code> and press <strong>Run</strong>. You’ll see <span><code>5 B -&gt; Cocoa</code>.</span> Where did the last byte go?</p>
     <p>The first two bytes say to read five. <a href="library/#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of those five bytes and leaves the cursor just before <span><code>21</code>,</span> an exclamation mark.</p>
     <p>Replace the final line with these two and run it again.</p>
@@ -123,8 +183,8 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
     <p>Now it prints <span><code>Cocoa!</code>.</span> The first view still works after you read the next byte.</p>
     <p>Remove the final <code>21</code> from the Hex box and run it again. You see <span><code>Cocoa</code>.</span> There’s no byte left after the body, so <code>!short</code> gives <code>tail</code> the empty string.</p>
   </details>
-  <details id="compression">
-    <summary>Read compressed data in chunks</summary>
+  <details>
+    <summary id="compression">Read compressed data in chunks</summary>
     <p>What if a Zstandard frame arrives in two pieces? Give the first four bytes to the decoder, then pass it the rest.</p>
     <div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
  wire=zstd.<span class="fn">compress</span>(<span class="str">"cocoa"</span>)
@@ -138,7 +198,7 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
     <p>Remove the second <span><code>write</code>,</span> save the file and run it again. The first <code>write</code> succeeds because more bytes can follow. When you call <span><code>finish</code>,</span> the decoder reports <code>badzstd</code> because the frame is incomplete.</p>
     <p>Use <a href="library/#deflate.inflater"><code>deflate.inflater</code></a> for zlib streams. Pass <code>raw=true</code> for raw DEFLATE.</p>
   </details>
-  <details id="profile"><summary>Profile a program</summary><p>Where does your program spend CPU time? On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples one run. Choose a program that keeps the CPU busy. Replace <code>app.qq</code> with your entry file. If it takes arguments, put <code>--</code> and the arguments just after the filename.</p>
+  <details><summary id="profile">Profile a program</summary><p>Where does your program spend CPU time? On x86-64 or ARM64 Linux, <code>qq profile</code> builds an optimised executable and samples one run. Choose a program that keeps the CPU busy. Replace <code>app.qq</code> with your entry file. If it takes arguments, put <code>--</code> and the arguments just after the filename.</p>
 <div class="clip"><pre tabindex="0"><code class="command">out=$(mktemp <span>-d</span>) &amp;&amp;
 qq profile \
   <span>--save</span> "$out/run.json" \
@@ -156,13 +216,13 @@ cat "$view/cpu.folded"</code></pre><button aria-label="Copy code" title="Copy co
 <p>Paste the new lines into the graph. If 50 of 100 samples match, the graph uses those 50 as its total. The report still uses all 100.</p>
 <p><code><span>--focus</span></code> keeps whole stacks that match, so it won’t shorten a stack over the depth limit. An empty file means no sampled stack matched.</p>
 <p>Use ordinary release builds to measure speed. The <a href="https://github.com/qq-core/qq/blob/v0.8.25/bench/qq_profile/README.md">profiling guide</a> shows how to compare runs and count allocation requests.</p></details>
-  <details id="choose">
-    <summary>Try qq on a project</summary>
+  <details>
+    <summary id="choose">Try qq on a project</summary>
     <p>Pick one small part of your project with a good test. Ask <a href="agents/">your agent</a> to port it to qq. Run the same test on both versions.</p>
     <p>Check <a href="stability/#standard-library-module-status">which APIs are stable</a>. For a larger comparison, see the <a href="benchmarks/">benchmarks and source</a>.</p>
   </details>
-  <details id="source">
-    <summary>Build the compiler</summary>
+  <details>
+    <summary id="source">Build the compiler</summary>
     <p>The first compiler is written in Rust. It builds the compiler written in qq, which can then build itself.</p>
     <p>Start with the <a href="contributing/#build-and-test">build instructions</a>. Keep the compiler and <code>std/</code> from the same checkout.</p>
   </details>
@@ -176,6 +236,10 @@ cat "$view/cpu.folded"</code></pre><button aria-label="Copy code" title="Copy co
 </div>
 <p>The <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/.github/SECURITY.md">security policy</a> explains how to report a problem privately.</p>
 </article>
+<script>
+  // Open saved sections before the browser returns to a spot in the article.
+  docVisit.disclosures = docVisit.startVisit(history)
+</script>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="

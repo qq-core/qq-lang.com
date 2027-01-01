@@ -44,14 +44,74 @@
 <main class="wrap docs contributing-page">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/" aria-current="page">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents"><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="contributing/#find-the-code">Find the code</a><a href="contributing/#build-and-test">Build and test</a><a href="contributing/#try-the-examples">Try the examples</a><a href="contributing/#integrate-with-qq">Integrate with qq</a><a href="contributing/#propose-a-change">Propose a change</a></div></details></div>
 <script>
-  {
-    const state = history.state
-    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
-    for (const rail of document.querySelectorAll('.rail')) {
-      rail.name = 'docs'
-      if (rail.classList.contains(menu)) rail.open = true
-    }
+  // Before the whole article arrives, record only the choices already made.
+  // A new link can still open its target unless the reader closed it.
+  window.docVisit = (() => {
+    const {rails, menuName, openMenu, sectionId, restoreSections} = (function pageSections() {
+  function sectionId(fold) {
+    return fold.id || fold.querySelector(':scope > summary')?.id
   }
+  const rails = [...document.querySelectorAll('.rail')]
+  function menuName(rail) {
+    return rail.classList.contains('chapters') ? 'chapters' : 'contents'
+  }
+  function openMenu() {
+    const rail = rails.find(r => r.open && !r.classList.contains('column'))
+    return rail ? menuName(rail) : null
+  }
+  function savedChoice(state, disclosure) {
+    const id = sectionId(disclosure)
+    return state?.sectionChoices?.[id] ?? state?.openSections?.includes(id)
+  }
+  function restoreSections(state, disclosures) {
+    if (!state?.openSections && !state?.sectionChoices) return
+    for (const fold of disclosures) fold.open = savedChoice(state,fold) ?? false
+  }
+  return {rails, menuName, openMenu, sectionId, savedChoice, restoreSections}
+})()
+    function saveChoices(sectionChoices) {
+      const state = {...history.state, sectionChoices, menu:openMenu()}
+      if (state.menu !== 'chapters') delete state.chapter
+      history.replaceState(state, '')
+    }
+    const pendingSections = new MutationObserver(records => {
+      const changes = {}
+      for (const {target} of records) {
+        if (!target.matches('article .folds details')) continue
+        const id = sectionId(target)
+        if (id) changes[id] = target.open
+      }
+      if (Object.keys(changes).length || openMenu() !== history.state?.menu) {
+        saveChoices({...history.state?.sectionChoices, ...changes})
+      }
+    })
+    function startVisit({state}) {
+      const folds = [...document.querySelectorAll('article .folds details')].filter(sectionId)
+      if (!state?.sectionChoices && !state?.openSections) {
+        const choices = {}
+        for (const fold of folds) if (fold.open) choices[sectionId(fold)] = true
+        saveChoices(choices)
+        return folds
+      }
+      const menu = state.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state.menu
+      for (const rail of rails) rail.open = menuName(rail) === menu
+      restoreSections(state,folds)
+      // Restoring a visit is not a new choice.
+      pendingSections.takeRecords()
+      return folds
+    }
+    for (const rail of rails) rail.name = 'docs'
+    startVisit(history)
+    addEventListener('popstate',startVisit)
+    pendingSections.observe(document.querySelector('main.docs'), {subtree:true,attributeFilter:['open']})
+    return {
+      startVisit,
+      stop() {
+        pendingSections.disconnect()
+        removeEventListener('popstate',startVisit)
+      }
+    }
+  })()
 </script>
 <article id="main" tabindex="-1"><h1 id="working-on-qq">Build qq from source</h1>
 <p>Start with a Rust toolchain that supports the 2024 edition. The bootstrap compiler has no external Rust dependencies. Install Clang for C builds. To write a program, you can <a href="install/">install qq</a> directly.</p>
@@ -169,6 +229,10 @@ printf &#39;c\nx decode <span>-b</span> 512\nownership decode\nimpact decode <sp
 </ul>
 <p>The optional token comparison in <code>bench/<wbr>suite.py</code> uses Node and <span><code>js-tiktoken</code>.</span> Install it in <code>node_modules/</code> or set <code>QQ_TIKTOKEN_PATH</code> to the package directory.</p>
 <p><a href="https://github.com/qq-core/qq-lang.com/tree/main/brand">qq logos and illustrations</a></p></article>
+<script>
+  // Open saved sections before the browser returns to a spot in the article.
+  docVisit.disclosures = docVisit.startVisit(history)
+</script>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="

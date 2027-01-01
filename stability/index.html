@@ -44,14 +44,74 @@
 <main class="wrap docs stability-page">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/" aria-current="page">What’s stable</a><a href="benchmarks/">Benchmarks</a></section></div></details><details class="rail contents"><summary>On this page <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="On this page"><h2>On this page</h2><a href="stability/#stability-tiers">Stability tiers</a><a href="stability/#standard-library-module-status">Library modules</a><a href="stability/#debug-information-and-traps-evolving">Debug information and traps</a><a href="stability/#exit-code-contract-stable-v07">Exit codes</a><a href="stability/#cli-json-envelopes">JSON responses</a><a href="stability/#persistent-qq-serve-protocol-stable-v07">Query protocol</a><a href="stability/#editor-refactoring-evolving">Editor refactoring</a><a href="stability/#diagnostic-code-permanence-stable-v07">Diagnostic codes</a><a href="stability/#cli-preset-permanence-stable-v07">CLI presets</a><a href="stability/#reserved-vs-contextual-keywords-stable-v07">Keywords</a><a href="stability/#reproducible-build-contract-stable-v07">Reproducible builds</a><a href="stability/#language--standard-library-evolution-policy">Version policy</a></div></details></div>
 <script>
-  {
-    const state = history.state
-    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
-    for (const rail of document.querySelectorAll('.rail')) {
-      rail.name = 'docs'
-      if (rail.classList.contains(menu)) rail.open = true
-    }
+  // Before the whole article arrives, record only the choices already made.
+  // A new link can still open its target unless the reader closed it.
+  window.docVisit = (() => {
+    const {rails, menuName, openMenu, sectionId, restoreSections} = (function pageSections() {
+  function sectionId(fold) {
+    return fold.id || fold.querySelector(':scope > summary')?.id
   }
+  const rails = [...document.querySelectorAll('.rail')]
+  function menuName(rail) {
+    return rail.classList.contains('chapters') ? 'chapters' : 'contents'
+  }
+  function openMenu() {
+    const rail = rails.find(r => r.open && !r.classList.contains('column'))
+    return rail ? menuName(rail) : null
+  }
+  function savedChoice(state, disclosure) {
+    const id = sectionId(disclosure)
+    return state?.sectionChoices?.[id] ?? state?.openSections?.includes(id)
+  }
+  function restoreSections(state, disclosures) {
+    if (!state?.openSections && !state?.sectionChoices) return
+    for (const fold of disclosures) fold.open = savedChoice(state,fold) ?? false
+  }
+  return {rails, menuName, openMenu, sectionId, savedChoice, restoreSections}
+})()
+    function saveChoices(sectionChoices) {
+      const state = {...history.state, sectionChoices, menu:openMenu()}
+      if (state.menu !== 'chapters') delete state.chapter
+      history.replaceState(state, '')
+    }
+    const pendingSections = new MutationObserver(records => {
+      const changes = {}
+      for (const {target} of records) {
+        if (!target.matches('article .folds details')) continue
+        const id = sectionId(target)
+        if (id) changes[id] = target.open
+      }
+      if (Object.keys(changes).length || openMenu() !== history.state?.menu) {
+        saveChoices({...history.state?.sectionChoices, ...changes})
+      }
+    })
+    function startVisit({state}) {
+      const folds = [...document.querySelectorAll('article .folds details')].filter(sectionId)
+      if (!state?.sectionChoices && !state?.openSections) {
+        const choices = {}
+        for (const fold of folds) if (fold.open) choices[sectionId(fold)] = true
+        saveChoices(choices)
+        return folds
+      }
+      const menu = state.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state.menu
+      for (const rail of rails) rail.open = menuName(rail) === menu
+      restoreSections(state,folds)
+      // Restoring a visit is not a new choice.
+      pendingSections.takeRecords()
+      return folds
+    }
+    for (const rail of rails) rail.name = 'docs'
+    startVisit(history)
+    addEventListener('popstate',startVisit)
+    pendingSections.observe(document.querySelector('main.docs'), {subtree:true,attributeFilter:['open']})
+    return {
+      startVisit,
+      stop() {
+        pendingSections.disconnect()
+        removeEventListener('popstate',startVisit)
+      }
+    }
+  })()
 </script>
 <article id="main" tabindex="-1"><h1 id="qq-stability--machine-interface-contract">What’s stable in qq</h1>
 <p>Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.</p>
@@ -360,7 +420,7 @@
 <p>With <span><code>qq run</code>,</span> an integer returned by <code>main</code> sets the program’s exit status. A status of <code>2</code> alone doesn’t tell you whether the command line was wrong.</p>
 <p>Save <code>main() int: 2</code> as <code>status.qq</code> and run <span><code>qq run -t interp status.qq</code>.</span> The program prints nothing and exits with status <span><code>2</code>.</span> Replace the line with <code>main() uses io: print_u(2)</code> and run it again. This time it prints <code>2</code> and exits with status <span><code>0</code>.</span></p>
 <h2 id="cli-json-envelopes">JSON responses</h2>
-<div class="folds topics"><details id="topics-cli-json-envelopes"><summary aria-labelledby="cli-json-envelopes topics-cli-json-envelopes-count"><span id="topics-cli-json-envelopes-count">17 topics</span></summary><ul><li><a href="stability/#qq-c---json-qq-check---json-qqc-check---json--legacy-qqc-check---jsonl-stable-v07----jsonl-evolving">qq c / qq check / qqc check</a></li><li><a href="stability/#qq-explain-e130---json-evolving">qq explain</a></li><li><a href="stability/#qq-safety---json-stable-v07">qq safety</a></li><li><a href="stability/#qq-audit---json-evolving">qq audit</a></li><li><a href="stability/#qq-cost---json-stable-v07">qq cost</a></li><li><a href="stability/#qq-impact-name---tests---count---json-stable-v07">qq impact</a></li><li><a href="stability/#qq-ownership-name---full---json-evolving">qq ownership</a></li><li><a href="stability/#qq-find---all-terms---json-evolving">qq find</a></li><li><a href="stability/#qq-lint---fix---json-evolving">qq lint</a></li><li><a href="stability/#qq-sigs---json--qq-s---json-stable-v07">qq sigs / qq s</a></li><li><a href="stability/#typed-error-payloads-evolving">Typed error payloads</a></li><li><a href="stability/#qq-map---json--qq-m---json-stable-v07">qq map / qq m</a></li><li><a href="stability/#qq-verify---json--qq-v---json-stable-v07">qq verify / qq v</a></li><li><a href="stability/#build-receipts">Build receipts</a></li><li><a href="stability/#qq-test---json--qq-t---json--qq-d---json-stable-v07">qq test / qq t / qq d</a></li><li><a href="stability/#qq-update---json-evolving">qq update</a></li><li><a href="stability/#package-manager-json-commands-evolving">Package Manager JSON Commands</a></li></ul></details></div><p>The schemas below apply to <code>qq</code> unless they explicitly name Stage 0. For example, <code>qqc sigs <span>--json</span></code> labels function effects <code>effects</code> where <code>qq</code> uses <span><code>uses</code>,</span> and <code>qqc test <span>--jsonl</span></code> retains the Stage 0 stream of one object per case followed by a summary.</p>
+<div class="folds topics"><details><summary id="topics-cli-json-envelopes" aria-labelledby="cli-json-envelopes topics-cli-json-envelopes-count"><span id="topics-cli-json-envelopes-count">17 topics</span></summary><ul><li><a href="stability/#qq-c---json-qq-check---json-qqc-check---json--legacy-qqc-check---jsonl-stable-v07----jsonl-evolving">qq c / qq check / qqc check</a></li><li><a href="stability/#qq-explain-e130---json-evolving">qq explain</a></li><li><a href="stability/#qq-safety---json-stable-v07">qq safety</a></li><li><a href="stability/#qq-audit---json-evolving">qq audit</a></li><li><a href="stability/#qq-cost---json-stable-v07">qq cost</a></li><li><a href="stability/#qq-impact-name---tests---count---json-stable-v07">qq impact</a></li><li><a href="stability/#qq-ownership-name---full---json-evolving">qq ownership</a></li><li><a href="stability/#qq-find---all-terms---json-evolving">qq find</a></li><li><a href="stability/#qq-lint---fix---json-evolving">qq lint</a></li><li><a href="stability/#qq-sigs---json--qq-s---json-stable-v07">qq sigs / qq s</a></li><li><a href="stability/#typed-error-payloads-evolving">Typed error payloads</a></li><li><a href="stability/#qq-map---json--qq-m---json-stable-v07">qq map / qq m</a></li><li><a href="stability/#qq-verify---json--qq-v---json-stable-v07">qq verify / qq v</a></li><li><a href="stability/#build-receipts">Build receipts</a></li><li><a href="stability/#qq-test---json--qq-t---json--qq-d---json-stable-v07">qq test / qq t / qq d</a></li><li><a href="stability/#qq-update---json-evolving">qq update</a></li><li><a href="stability/#package-manager-json-commands-evolving">Package Manager JSON Commands</a></li></ul></details></div><p>The schemas below apply to <code>qq</code> unless they explicitly name Stage 0. For example, <code>qqc sigs <span>--json</span></code> labels function effects <code>effects</code> where <code>qq</code> uses <span><code>uses</code>,</span> and <code>qqc test <span>--jsonl</span></code> retains the Stage 0 stream of one object per case followed by a summary.</p>
 <p>With <span><code><span>--json</span></code>,</span> <span><code>sigs</code>,</span> <span><code>map</code>,</span> <span><code>verify</code>,</span> <span><code>sym</code>,</span> <span><code>refs</code>,</span> <code>context</code> and their presets report load and parse errors with the <code>qq c <span>--json</span></code> envelope <code>{&quot;ok&quot;:false,&quot;errors&quot;:[...]}</code> and exit 1. Type errors use the same envelope when the command runs the checker. If verification completes but disproves an obligation, it still exits 1 and returns the verification report.</p>
 <p><span><code>sym</code>,</span> <code>refs</code> and <code>context</code> can answer queries when type checking fails. <code>sym <span>--json</span></code> returns one object for a single declaration and an array for multiple declarations. The <code>sym</code> field of <code>context <span>--json</span></code> follows the same rule. SDK file names in these results use <span><code>std/<wbr>&lt;module&gt;.qq</code>.</span> If the requested symbol is absent, <code>sym</code> and <code>context</code> with <code><span>--json</span></code> return <code>{&quot;ok&quot;:false,&quot;err&quot;:str,&quot;query&quot;:str}</code> and exit 1. A reference search with no matches succeeds with <code>[]</code> or <code>0</code> under <span><code><span>--count</span></code>.</span></p>
 <p>Consumers MUST tolerate additive fields on every JSON object, treat human-readable <code>msg</code> and <code>err</code> strings as display text, and route logic by boolean <span><code>ok</code>,</span> diagnostic <span><code>code</code>,</span> and documented keys. All <code>line</code> and <code>col</code> fields are 1-based. Each byte range <code>p: [start, end]</code> uses half-open UTF-8 byte offsets <code>[start, end)</code> into the unmodified source file.</p>
@@ -879,6 +939,10 @@ Counter.<span class="fn">close</span>() <span class="kw">uses</span> <span class
 <li><strong>Post-1.0 <span>(<code>1.x.y</code>,</span> planned):</strong> Semantic versioning applies to the language syntax, <code>std/</code> public APIs, CLI flags, and machine JSON schemas. Deprecating any <code>Stable</code> CLI flag, JSON key, or <code>std/</code> signature requires at least two minor releases with deprecation warnings before removal. Protocol framing or breaking wire changes to <code>qq serve</code> or <code><span>--json</span></code> envelopes will require explicit version negotiation before activation.</li>
 </ul>
 </article>
+<script>
+  // Open saved sections before the browser returns to a spot in the article.
+  docVisit.disclosures = docVisit.startVisit(history)
+</script>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="

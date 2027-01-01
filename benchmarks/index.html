@@ -44,14 +44,74 @@
 <main class="wrap docs wide benchmarks-page measures">
 <div class="rails"><details class="rail chapters"><summary>Browse docs <svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div role="navigation" aria-label="Browse docs" tabindex="-1"><section><h2>Getting started</h2><a href="docs/">Overview</a><a href="install/">Installation</a><a href="editor/">Editors</a><a href="agents/">For agents</a></section><section><h2>Guides</h2><a href="guide/">Language guide</a><a href="tour/">Extract links</a><a href="examples/">Examples</a><a href="packages/">Packages</a><a href="contributing/">Build from source</a></section><section><h2>Reference</h2><a href="library/">Standard library</a><a href="reference/">Language reference</a><a href="stability/">What’s stable</a><a href="benchmarks/" aria-current="page">Benchmarks</a></section></div></details></div>
 <script>
-  {
-    const state = history.state
-    const menu = state?.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state?.menu
-    for (const rail of document.querySelectorAll('.rail')) {
-      rail.name = 'docs'
-      if (rail.classList.contains(menu)) rail.open = true
-    }
+  // Before the whole article arrives, record only the choices already made.
+  // A new link can still open its target unless the reader closed it.
+  window.docVisit = (() => {
+    const {rails, menuName, openMenu, sectionId, restoreSections} = (function pageSections() {
+  function sectionId(fold) {
+    return fold.id || fold.querySelector(':scope > summary')?.id
   }
+  const rails = [...document.querySelectorAll('.rail')]
+  function menuName(rail) {
+    return rail.classList.contains('chapters') ? 'chapters' : 'contents'
+  }
+  function openMenu() {
+    const rail = rails.find(r => r.open && !r.classList.contains('column'))
+    return rail ? menuName(rail) : null
+  }
+  function savedChoice(state, disclosure) {
+    const id = sectionId(disclosure)
+    return state?.sectionChoices?.[id] ?? state?.openSections?.includes(id)
+  }
+  function restoreSections(state, disclosures) {
+    if (!state?.openSections && !state?.sectionChoices) return
+    for (const fold of disclosures) fold.open = savedChoice(state,fold) ?? false
+  }
+  return {rails, menuName, openMenu, sectionId, savedChoice, restoreSections}
+})()
+    function saveChoices(sectionChoices) {
+      const state = {...history.state, sectionChoices, menu:openMenu()}
+      if (state.menu !== 'chapters') delete state.chapter
+      history.replaceState(state, '')
+    }
+    const pendingSections = new MutationObserver(records => {
+      const changes = {}
+      for (const {target} of records) {
+        if (!target.matches('article .folds details')) continue
+        const id = sectionId(target)
+        if (id) changes[id] = target.open
+      }
+      if (Object.keys(changes).length || openMenu() !== history.state?.menu) {
+        saveChoices({...history.state?.sectionChoices, ...changes})
+      }
+    })
+    function startVisit({state}) {
+      const folds = [...document.querySelectorAll('article .folds details')].filter(sectionId)
+      if (!state?.sectionChoices && !state?.openSections) {
+        const choices = {}
+        for (const fold of folds) if (fold.open) choices[sectionId(fold)] = true
+        saveChoices(choices)
+        return folds
+      }
+      const menu = state.chapter && matchMedia('(max-width: 790px)').matches ? 'chapters' : state.menu
+      for (const rail of rails) rail.open = menuName(rail) === menu
+      restoreSections(state,folds)
+      // Restoring a visit is not a new choice.
+      pendingSections.takeRecords()
+      return folds
+    }
+    for (const rail of rails) rail.name = 'docs'
+    startVisit(history)
+    addEventListener('popstate',startVisit)
+    pendingSections.observe(document.querySelector('main.docs'), {subtree:true,attributeFilter:['open']})
+    return {
+      startVisit,
+      stop() {
+        pendingSections.disconnect()
+        removeEventListener('popstate',startVisit)
+      }
+    }
+  })()
 </script>
 <article id="main" tabindex="-1"><div class="doc-top"><h1>Benchmarks</h1><a class="text-link" href="apps.zip" download><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Source ZIP</a></div>
 <p>We measured <a href="https://github.com/qq-core/qq/tree/29579eaa6a43a61d38444a42eeb9cc9ce65aa766">qq 0.8.24</a> on 2026-12-31. Each run includes startup, file I/O and exit. For each of these three tasks, all four programs wrote identical output.</p>
@@ -71,8 +131,8 @@
 <p class="fine">Source tokens count production code with <span><code>o200k_base</code>.</span> We ran <code>qq fmt <span>--pretty</span></code> on qq and used the other files as written. The source panels show the original files.</p>
 <h2 id="programs-and-source">Programs and source</h2>
 <div class="folds">
-  <details id="reports" class="workload">
-    <summary>HTTP logs<small>1,000,000 requests</small></summary>
+  <details class="workload">
+    <summary id="reports">HTTP logs<small>1,000,000 requests</small></summary>
     <p>Count server errors and bytes sent per route and calculate latency percentiles for one million valid, synthetic requests. qq called <code>sort</code> on a <span><code>Vec&lt;uint&gt;</code>.</span> Rust called <span><code>sort_unstable</code>,</span> Go called <code>slices.Sort</code> and Python called <span><code>list.sort</code>.</span></p>
     <div class="table-scroll" tabindex="0"><table aria-label="HTTP logs"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>52.49</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.770%" height="6" y="7"/><circle cx="9.690%" cy="10" r="2.6"/><circle cx="9.574%" cy="10" r="2.6"/><circle cx="9.588%" cy="10" r="2.6"/><circle cx="9.485%" cy="10" r="2.6"/><circle cx="10.080%" cy="10" r="2.6"/><circle cx="9.521%" cy="10" r="2.6"/><circle cx="11.413%" cy="10" r="2.6"/><circle cx="9.471%" cy="10" r="2.6"/><circle cx="9.926%" cy="10" r="2.6"/><circle cx="10.345%" cy="10" r="2.6"/><circle cx="9.849%" cy="10" r="2.6"/><circle cx="10.118%" cy="10" r="2.6"/></svg></td><td>50.88–61.32</td><td>42,752</td><td>289</td></tr><tr><th scope="row">Rust</th><td><b>69.25</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.889%" height="6" y="7"/><circle cx="13.140%" cy="10" r="2.6"/><circle cx="12.804%" cy="10" r="2.6"/><circle cx="12.870%" cy="10" r="2.6"/><circle cx="13.264%" cy="10" r="2.6"/><circle cx="12.722%" cy="10" r="2.6"/><circle cx="12.584%" cy="10" r="2.6"/><circle cx="12.784%" cy="10" r="2.6"/><circle cx="12.908%" cy="10" r="2.6"/><circle cx="13.269%" cy="10" r="2.6"/><circle cx="13.632%" cy="10" r="2.6"/><circle cx="13.391%" cy="10" r="2.6"/><circle cx="12.732%" cy="10" r="2.6"/></svg></td><td>67.60–73.24</td><td>43,264</td><td>549</td></tr><tr><th scope="row">Go</th><td><b>125.75</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="23.406%" height="6" y="7"/><circle cx="23.199%" cy="10" r="2.6"/><circle cx="23.161%" cy="10" r="2.6"/><circle cx="24.041%" cy="10" r="2.6"/><circle cx="22.578%" cy="10" r="2.6"/><circle cx="23.523%" cy="10" r="2.6"/><circle cx="22.968%" cy="10" r="2.6"/><circle cx="26.374%" cy="10" r="2.6"/><circle cx="23.289%" cy="10" r="2.6"/><circle cx="23.956%" cy="10" r="2.6"/><circle cx="24.156%" cy="10" r="2.6"/><circle cx="23.929%" cy="10" r="2.6"/><circle cx="23.184%" cy="10" r="2.6"/></svg></td><td>121.30–141.69</td><td>66,048</td><td>425</td></tr><tr><th scope="row">Python</th><td><b>506.69</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="94.314%" height="6" y="7"/><circle cx="92.612%" cy="10" r="2.6"/><circle cx="96.397%" cy="10" r="2.6"/><circle cx="92.945%" cy="10" r="2.6"/><circle cx="93.923%" cy="10" r="2.6"/><circle cx="92.494%" cy="10" r="2.6"/><circle cx="92.713%" cy="10" r="2.6"/><circle cx="92.671%" cy="10" r="2.6"/><circle cx="94.706%" cy="10" r="2.6"/><circle cx="96.570%" cy="10" r="2.6"/><circle cx="97.046%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="97.091%" cy="10" r="2.6"/></svg></td><td>496.91–537.24</td><td>54,528</td><td>241</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
     <p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/apps/reports/reports.qq">See the current qq version</a></p>
@@ -277,8 +337,8 @@
     </div>
   </details>
   </details>
-  <details id="stacks" class="workload">
-    <summary>Stack profiles<small>200,000 samples</small></summary>
+  <details class="workload">
+    <summary id="stacks">Stack profiles<small>200,000 samples</small></summary>
     <p>Combine matching call stacks and count how often each one appears.</p>
     <div class="table-scroll" tabindex="0"><table aria-label="Stacks"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>21.50</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.517%" height="6" y="7"/><circle cx="17.165%" cy="10" r="2.6"/><circle cx="16.347%" cy="10" r="2.6"/><circle cx="17.049%" cy="10" r="2.6"/><circle cx="16.645%" cy="10" r="2.6"/><circle cx="16.475%" cy="10" r="2.6"/><circle cx="16.558%" cy="10" r="2.6"/><circle cx="17.276%" cy="10" r="2.6"/><circle cx="16.180%" cy="10" r="2.6"/><circle cx="17.656%" cy="10" r="2.6"/><circle cx="15.913%" cy="10" r="2.6"/><circle cx="15.696%" cy="10" r="2.6"/><circle cx="16.120%" cy="10" r="2.6"/></svg></td><td>20.43–22.98</td><td>14,872</td><td>204</td></tr><tr><th scope="row">Rust</th><td><b>24.55</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="18.859%" height="6" y="7"/><circle cx="19.018%" cy="10" r="2.6"/><circle cx="19.326%" cy="10" r="2.6"/><circle cx="18.604%" cy="10" r="2.6"/><circle cx="19.455%" cy="10" r="2.6"/><circle cx="19.269%" cy="10" r="2.6"/><circle cx="19.215%" cy="10" r="2.6"/><circle cx="19.003%" cy="10" r="2.6"/><circle cx="18.451%" cy="10" r="2.6"/><circle cx="18.417%" cy="10" r="2.6"/><circle cx="18.715%" cy="10" r="2.6"/><circle cx="18.495%" cy="10" r="2.6"/><circle cx="18.481%" cy="10" r="2.6"/></svg></td><td>23.97–25.33</td><td>14,592</td><td>524</td></tr><tr><th scope="row">Go</th><td><b>21.27</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.342%" height="6" y="7"/><circle cx="16.883%" cy="10" r="2.6"/><circle cx="15.811%" cy="10" r="2.6"/><circle cx="17.180%" cy="10" r="2.6"/><circle cx="16.348%" cy="10" r="2.6"/><circle cx="16.337%" cy="10" r="2.6"/><circle cx="16.017%" cy="10" r="2.6"/><circle cx="19.074%" cy="10" r="2.6"/><circle cx="16.063%" cy="10" r="2.6"/><circle cx="18.095%" cy="10" r="2.6"/><circle cx="16.564%" cy="10" r="2.6"/><circle cx="14.773%" cy="10" r="2.6"/><circle cx="16.004%" cy="10" r="2.6"/></svg></td><td>19.23–24.83</td><td>16,384</td><td>457</td></tr><tr><th scope="row">Python</th><td><b>125.49</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="96.401%" height="6" y="7"/><circle cx="99.886%" cy="10" r="2.6"/><circle cx="95.978%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="99.060%" cy="10" r="2.6"/><circle cx="96.379%" cy="10" r="2.6"/><circle cx="97.138%" cy="10" r="2.6"/><circle cx="97.575%" cy="10" r="2.6"/><circle cx="96.423%" cy="10" r="2.6"/><circle cx="94.563%" cy="10" r="2.6"/><circle cx="95.087%" cy="10" r="2.6"/><circle cx="94.469%" cy="10" r="2.6"/><circle cx="95.304%" cy="10" r="2.6"/></svg></td><td>122.98–130.18</td><td>13,788</td><td>144</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
     <p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/apps/stacks/stacks.qq">See the current qq version</a></p>
@@ -458,8 +518,8 @@
     </div>
   </details>
   </details>
-  <details id="terrain" class="workload" data-src="terrain.js?v=f50784e14f57">
-    <summary>Terrain routing<small>393,216 cells</small></summary>
+  <details class="workload" data-src="terrain.js?v=f50784e14f57">
+    <summary id="terrain">Terrain routing<small>393,216 cells</small></summary>
     <figure id="map">
       <canvas id="terrain-map" width="768" height="512" tabindex="0" aria-label="Route from the top left. Click or use the arrow keys to move the destination." hidden></canvas>
       <figcaption>
@@ -710,8 +770,8 @@
     </div>
   </details>
   </details>
-  <details id="method">
-    <summary>Run locally</summary>
+  <details>
+    <summary id="method">Run locally</summary>
     <p>Unpack the <a href="apps.zip" download>source ZIP</a> and install the dependencies in its README. Set <code>QQ_BIN</code> to the compiler built from <a href="https://github.com/qq-core/qq/tree/29579eaa6a43a61d38444a42eeb9cc9ce65aa766">qq 0.8.24 at 29579ea</a>.</p>
     <div class="clip"><pre tabindex="0"><code class="command">export QQ_BIN=/path/to/qq/bin/qq
 GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/apps/run.py <span>--runs</span> 12 <span>--rss</span> <span>--json</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
@@ -719,15 +779,15 @@ GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/ap
     <p>The qq row uses <code>qq build <span>--release</span></code> with the default Linux target. We report the median of 12 runs after one warmup. Peak memory comes from a separate run.</p>
     <p>The three jobs above match the reference byte for byte in every language. The raw samples also include HTML extraction, where the runner checks the decoded JSON.</p>
   </details>
-  <details id="runners">
-    <summary>More programs to try</summary>
+  <details>
+    <summary id="runners">More programs to try</summary>
     <p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/apps/README.md#separate-runners">qq-data, qq-rg, qq-http, qq-gzip and qq-hash</a> have their own runners. Run them from the linked source checkout.</p>
   </details>
 </div>
 <h2 id="other-programs">Other programs</h2>
 <div class="folds">
-  <details id="qq-data">
-    <summary>qq-data<small>Streaming CSV and JSON</small></summary>
+  <details>
+    <summary id="qq-data">qq-data<small>Streaming CSV and JSON</small></summary>
     <p>All six programs passed 30 shared checks. They read 7,000,000 synthetic records (547.20 MiB), counted 32,927 malformed rows and applied a TOML policy. Every timed run wrote identical JSON and HTML.</p>
     <p>These times include parsing and validation. qq used its standard parsers. It read CSV integers with <a href="https://github.com/qq-core/qq/blob/d3f06a0ce5b467498e909a1daaaa01b53416da64/bench/apps/data/data.qq#L75-L91"><code>next_u64</code></a>. For JSON, <a href="https://github.com/qq-core/qq/blob/d3f06a0ce5b467498e909a1daaaa01b53416da64/bench/apps/data/data.qq#L103-L152"><code>next_span_with_u64</code></a> returned byte ranges for each key and value. For fields such as <span><code>latency_ms</code>,</span> it also returned the number.</p>
     <p>Rust used <code>csv-core</code> and <span><code>serde_json</code>.</span> C used a custom CSV reader and parsed JSON in place with <span><code>yyjson</code>.</span> <a href="https://github.com/qq-core/qq/blob/d3f06a0ce5b467498e909a1daaaa01b53416da64/bench/apps/data/README.md#comparison">Compare all six implementations</a>.</p>
@@ -745,9 +805,9 @@ GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/ap
 <div class="table-scroll application-results" tabindex="0"><table aria-label="Results across 15 applications"><thead><tr><th scope="col">Language</th><th scope="col">Median build turns</th><th scope="col">Median output tokens</th><th scope="col">Mean output tokens</th><th scope="col">Median source tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td>25</td><td>45,289</td><td>47,637</td><td>16,520</td></tr><tr><th scope="row">Rust</th><td>14</td><td>45,195</td><td>39,769</td><td>18,367</td></tr><tr><th scope="row">Go</th><td>9</td><td>45,572</td><td>51,974</td><td>21,326</td></tr><tr><th scope="row">Blood</th><td>29</td><td>60,826</td><td>57,216</td><td>28,555</td></tr></tbody></table></div>
 <p>qq used fewer production source tokens than Rust on 11 tasks, Go on 11 and Blood on 15. Rust and Go each took fewer build turns than qq on every task.</p>
 <p>Model output tokens come from the session records. Production source counts use <code>o200k_base</code> and exclude tests. Rust could use crates on 11 tasks. The qq records cover 15 compiler revisions marked 0.8.20. The checks matched results on the cases they covered. Some compressed files differed in size.</p>
-<div class="folds"><details id="application-turns"><summary>Build turns by application</summary>
-      <div class="table-scroll application-results effort" tabindex="0"><table aria-label="Build turns by application"><thead><tr><th scope="col">Application</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Versioned file bundles</th><td>23</td><td>12</td><td>9</td><td>29</td></tr><tr><th scope="row">Job scheduling service</th><td>25</td><td>12</td><td>7</td><td>44</td></tr><tr><th scope="row">Text patch and merge</th><td>17</td><td>8</td><td>8</td><td>29</td></tr><tr><th scope="row">Log normalisation</th><td>25</td><td>14</td><td>7</td><td>31</td></tr><tr><th scope="row">Feature flag service</th><td>35</td><td>9</td><td>10</td><td>78</td></tr><tr><th scope="row">Sorted key-value tables</th><td>23</td><td>12</td><td>10</td><td>37</td></tr><tr><th scope="row">Test result archives</th><td>27</td><td>15</td><td>6</td><td>29</td></tr><tr><th scope="row">Module dependency graphs</th><td>23</td><td>10</td><td>8</td><td>27</td></tr><tr><th scope="row">Lease coordination service</th><td>30</td><td>17</td><td>10</td><td>41</td></tr><tr><th scope="row">URL log reporting</th><td>26</td><td>14</td><td>11</td><td>16</td></tr><tr><th scope="row">Packet rules</th><td>30</td><td>14</td><td>11</td><td>22</td></tr><tr><th scope="row">Database migration bundles</th><td>24</td><td>12</td><td>7</td><td>34</td></tr><tr><th scope="row">Alert service</th><td>28</td><td>19</td><td>9</td><td>34</td></tr><tr><th scope="row">Metric rule evaluator</th><td>28</td><td>14</td><td>8</td><td>28</td></tr><tr><th scope="row">Software bill of materials</th><td>25</td><td>16</td><td>11</td><td>28</td></tr></tbody></table></div></details><details id="application-output"><summary>Model output tokens by application</summary>
-      <div class="table-scroll application-results effort" tabindex="0"><table aria-label="Model output tokens by application"><thead><tr><th scope="col">Application</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Versioned file bundles</th><td>32,063</td><td>3,702</td><td>34,136</td><td>15,330</td></tr><tr><th scope="row">Job scheduling service</th><td>51,091</td><td>37,852</td><td>18,178</td><td>67,957</td></tr><tr><th scope="row">Text patch and merge</th><td>50,836</td><td>8,280</td><td>81,993</td><td>46,377</td></tr><tr><th scope="row">Log normalisation</th><td>32,120</td><td>32,437</td><td>42,480</td><td>71,022</td></tr><tr><th scope="row">Feature flag service</th><td>43,397</td><td>37,047</td><td>45,572</td><td>88,328</td></tr><tr><th scope="row">Sorted key-value tables</th><td>39,824</td><td>56,150</td><td>36,434</td><td>38,038</td></tr><tr><th scope="row">Test result archives</th><td>28,128</td><td>45,195</td><td>44,419</td><td>24,947</td></tr><tr><th scope="row">Module dependency graphs</th><td>53,308</td><td>9,004</td><td>38,507</td><td>60,826</td></tr><tr><th scope="row">Lease coordination service</th><td>53,899</td><td>45,973</td><td>43,740</td><td>78,926</td></tr><tr><th scope="row">URL log reporting</th><td>51,619</td><td>53,395</td><td>86,218</td><td>50,278</td></tr><tr><th scope="row">Packet rules</th><td>45,289</td><td>57,994</td><td>59,889</td><td>62,198</td></tr><tr><th scope="row">Database migration bundles</th><td>38,712</td><td>35,900</td><td>46,932</td><td>57,976</td></tr><tr><th scope="row">Alert service</th><td>44,788</td><td>47,096</td><td>76,393</td><td>67,841</td></tr><tr><th scope="row">Metric rule evaluator</th><td>83,769</td><td>74,074</td><td>66,072</td><td>77,027</td></tr><tr><th scope="row">Software bill of materials</th><td>65,718</td><td>52,432</td><td>58,647</td><td>51,172</td></tr></tbody></table></div></details><details id="application-source"><summary>Production source tokens by application</summary>
+<div class="folds"><details><summary id="application-turns">Build turns by application</summary>
+      <div class="table-scroll application-results effort" tabindex="0"><table aria-label="Build turns by application"><thead><tr><th scope="col">Application</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Versioned file bundles</th><td>23</td><td>12</td><td>9</td><td>29</td></tr><tr><th scope="row">Job scheduling service</th><td>25</td><td>12</td><td>7</td><td>44</td></tr><tr><th scope="row">Text patch and merge</th><td>17</td><td>8</td><td>8</td><td>29</td></tr><tr><th scope="row">Log normalisation</th><td>25</td><td>14</td><td>7</td><td>31</td></tr><tr><th scope="row">Feature flag service</th><td>35</td><td>9</td><td>10</td><td>78</td></tr><tr><th scope="row">Sorted key-value tables</th><td>23</td><td>12</td><td>10</td><td>37</td></tr><tr><th scope="row">Test result archives</th><td>27</td><td>15</td><td>6</td><td>29</td></tr><tr><th scope="row">Module dependency graphs</th><td>23</td><td>10</td><td>8</td><td>27</td></tr><tr><th scope="row">Lease coordination service</th><td>30</td><td>17</td><td>10</td><td>41</td></tr><tr><th scope="row">URL log reporting</th><td>26</td><td>14</td><td>11</td><td>16</td></tr><tr><th scope="row">Packet rules</th><td>30</td><td>14</td><td>11</td><td>22</td></tr><tr><th scope="row">Database migration bundles</th><td>24</td><td>12</td><td>7</td><td>34</td></tr><tr><th scope="row">Alert service</th><td>28</td><td>19</td><td>9</td><td>34</td></tr><tr><th scope="row">Metric rule evaluator</th><td>28</td><td>14</td><td>8</td><td>28</td></tr><tr><th scope="row">Software bill of materials</th><td>25</td><td>16</td><td>11</td><td>28</td></tr></tbody></table></div></details><details><summary id="application-output">Model output tokens by application</summary>
+      <div class="table-scroll application-results effort" tabindex="0"><table aria-label="Model output tokens by application"><thead><tr><th scope="col">Application</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Versioned file bundles</th><td>32,063</td><td>3,702</td><td>34,136</td><td>15,330</td></tr><tr><th scope="row">Job scheduling service</th><td>51,091</td><td>37,852</td><td>18,178</td><td>67,957</td></tr><tr><th scope="row">Text patch and merge</th><td>50,836</td><td>8,280</td><td>81,993</td><td>46,377</td></tr><tr><th scope="row">Log normalisation</th><td>32,120</td><td>32,437</td><td>42,480</td><td>71,022</td></tr><tr><th scope="row">Feature flag service</th><td>43,397</td><td>37,047</td><td>45,572</td><td>88,328</td></tr><tr><th scope="row">Sorted key-value tables</th><td>39,824</td><td>56,150</td><td>36,434</td><td>38,038</td></tr><tr><th scope="row">Test result archives</th><td>28,128</td><td>45,195</td><td>44,419</td><td>24,947</td></tr><tr><th scope="row">Module dependency graphs</th><td>53,308</td><td>9,004</td><td>38,507</td><td>60,826</td></tr><tr><th scope="row">Lease coordination service</th><td>53,899</td><td>45,973</td><td>43,740</td><td>78,926</td></tr><tr><th scope="row">URL log reporting</th><td>51,619</td><td>53,395</td><td>86,218</td><td>50,278</td></tr><tr><th scope="row">Packet rules</th><td>45,289</td><td>57,994</td><td>59,889</td><td>62,198</td></tr><tr><th scope="row">Database migration bundles</th><td>38,712</td><td>35,900</td><td>46,932</td><td>57,976</td></tr><tr><th scope="row">Alert service</th><td>44,788</td><td>47,096</td><td>76,393</td><td>67,841</td></tr><tr><th scope="row">Metric rule evaluator</th><td>83,769</td><td>74,074</td><td>66,072</td><td>77,027</td></tr><tr><th scope="row">Software bill of materials</th><td>65,718</td><td>52,432</td><td>58,647</td><td>51,172</td></tr></tbody></table></div></details><details><summary id="application-source">Production source tokens by application</summary>
       <div class="table-scroll application-results effort" tabindex="0"><table aria-label="Production source tokens by application"><thead><tr><th scope="col">Application</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Versioned file bundles</th><td>13,463</td><td>12,561</td><td>15,378</td><td>19,375</td></tr><tr><th scope="row">Job scheduling service</th><td>16,367</td><td>18,392</td><td>21,845</td><td>29,133</td></tr><tr><th scope="row">Text patch and merge</th><td>15,502</td><td>15,691</td><td>15,335</td><td>20,879</td></tr><tr><th scope="row">Log normalisation</th><td>11,642</td><td>14,410</td><td>18,498</td><td>30,969</td></tr><tr><th scope="row">Feature flag service</th><td>20,792</td><td>18,367</td><td>20,009</td><td>28,555</td></tr><tr><th scope="row">Sorted key-value tables</th><td>16,520</td><td>23,768</td><td>16,922</td><td>21,779</td></tr><tr><th scope="row">Test result archives</th><td>13,946</td><td>16,457</td><td>22,221</td><td>22,371</td></tr><tr><th scope="row">Module dependency graphs</th><td>17,354</td><td>16,685</td><td>17,065</td><td>26,075</td></tr><tr><th scope="row">Lease coordination service</th><td>14,741</td><td>17,544</td><td>17,742</td><td>27,018</td></tr><tr><th scope="row">URL log reporting</th><td>17,543</td><td>19,053</td><td>28,741</td><td>31,838</td></tr><tr><th scope="row">Packet rules</th><td>26,343</td><td>31,576</td><td>29,597</td><td>32,557</td></tr><tr><th scope="row">Database migration bundles</th><td>14,010</td><td>16,003</td><td>21,326</td><td>25,339</td></tr><tr><th scope="row">Alert service</th><td>18,721</td><td>21,329</td><td>30,943</td><td>36,340</td></tr><tr><th scope="row">Metric rule evaluator</th><td>37,565</td><td>37,631</td><td>37,541</td><td>39,073</td></tr><tr><th scope="row">Software bill of materials</th><td>22,763</td><td>22,462</td><td>28,947</td><td>34,557</td></tr></tbody></table></div></details></div>
 <p class="fine">A second qq group started with the standalone guide and took a median of 21 build turns. <a href="https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/friction.md#building-15-applications">Read the methodology</a> or <a href="https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/paired-application-records.csv">see the original counts (CSV)</a>.</p>
 <h3>Earlier coding agent trials</h3>
@@ -756,11 +816,11 @@ GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/ap
 <div id="agent-method"><p>The trials used qq v0.8.17 and Blood v0.0.22 (22a8a91f). The records omit the Rust and Go versions, the agent model and effort settings.</p>
     <p>Times cover three interleaved runs of each workload. We rebuilt all six qq programs with <code>qq build <span>--release</span></code> using their original compilers and standard libraries. Each executable matched the one measured, byte for byte. The reports omit the processor model, full build flags and warmup policy. Only the CSV rules checker report specifies CPU pinning.</p>
     <p>Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.</p></div>
-<details id="totals"><summary>Build totals across three tasks</summary>
+<details><summary id="totals">Build totals across three tasks</summary>
     <p>The time to build the Blood job queue includes a reported 760-second stall.</p>
     <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
     <thead><tr><th scope="col">Measure</th><th scope="col">qq</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">Source tokens</th><td>41,321</td><td>61,955</td><td>62,499</td><td>71,624</td></tr><tr><th scope="row">Elapsed time (s)</th><td>3,457</td><td>2,005</td><td>1,583</td><td>5,818</td></tr><tr><th scope="row">Failed / total commands</th><td>18 / 107</td><td>4 / 26</td><td>0 / 12</td><td>30 / 158</td></tr><tr><th scope="row">Turns</th><td>140</td><td>76</td><td>43</td><td>203</td></tr><tr><th scope="row">Turns before coding</th><td>54</td><td>7</td><td>3</td><td>100</td></tr><tr><th scope="row">Uncached input tokens</th><td>4,604,167</td><td>1,567,206</td><td>1,032,102</td><td>10,458,066</td></tr><tr><th scope="row">Cache read tokens</th><td>8,416,110</td><td>1,755,207</td><td>756,512</td><td>11,433,302</td></tr><tr><th scope="row">Output tokens</th><td>186,835</td><td>170,402</td><td>168,460</td><td>173,644</td></tr><tr><th scope="row">Total agent tokens</th><td>13,207,112</td><td>3,492,815</td><td>1,957,074</td><td>22,065,012</td></tr></tbody></table></div></details>
-<details id="trial-release-verifier"><summary>Release verifier</summary><p>Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state.</p>
+<details><summary id="trial-release-verifier">Release verifier</summary><p>Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state.</p>
       
       <p>qq 0.8.17 at 059820b. All programs used the standard library only.</p>
       <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
@@ -768,7 +828,7 @@ GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/ap
       <div class="table-scroll" tabindex="0"><table><caption>Program runtime</caption>
     <thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>255.6</td><td>250.9</td><td>265.0</td></tr><tr><th scope="row">Rust</th><td>914.9</td><td>902.5</td><td>930.7</td></tr><tr><th scope="row">Go</th><td>247.3</td><td>212.0</td><td>264.0</td></tr><tr><th scope="row">Blood</th><td>168.3</td><td>166.3</td><td>181.7</td></tr></tbody></table></div>
     </details>
-<details id="trial-http-queue"><summary>HTTP job queue</summary><p>Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development.</p>
+<details><summary id="trial-http-queue">HTTP job queue</summary><p>Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development.</p>
       <p>The time to build the Blood job queue includes a reported 760-second stall.</p>
       <p>qq 0.8.17 at 059820b. Rust used tokio, bytes, serde, serde_json.</p>
       <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
@@ -776,7 +836,7 @@ GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/ap
       <div class="table-scroll" tabindex="0"><table><caption>Program runtime</caption>
     <thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>55.6</td><td>51.8</td><td>60.6</td></tr><tr><th scope="row">Rust</th><td>42.9</td><td>42.3</td><td>45.8</td></tr><tr><th scope="row">Go</th><td>42.2</td><td>30.8</td><td>45.5</td></tr><tr><th scope="row">Blood</th><td>49.3</td><td>48.2</td><td>50.3</td></tr></tbody></table></div>
     </details>
-<details id="trial-csv-rules"><summary>CSV rules checker</summary><p>Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU.</p>
+<details><summary id="trial-csv-rules">CSV rules checker</summary><p>Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU.</p>
       
       <p>qq 0.8.17 at a4e55e7. Rust used clap, serde, serde_json, thiserror.</p>
       <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
@@ -784,7 +844,7 @@ GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/ap
       <div class="table-scroll" tabindex="0"><table><caption>Program runtime</caption>
     <thead><tr><th scope="col">Program</th><th scope="col">Median (ms)</th><th scope="col">Min (ms)</th><th scope="col">Max (ms)</th></tr></thead><tbody><tr><th scope="row">qq</th><td>62.6</td><td>59.5</td><td>66.6</td></tr><tr><th scope="row">Rust</th><td>74.7</td><td>73.9</td><td>75.1</td></tr><tr><th scope="row">Go</th><td>77.3</td><td>77.2</td><td>79.1</td></tr><tr><th scope="row">Blood</th><td>68.0</td><td>67.4</td><td>68.3</td></tr></tbody></table></div>
     </details>
-<details id="skill-runs"><summary><span>Second qq setup with <code>SKILL.md</code></span></summary>
+<details><summary id="skill-runs"><span>Second qq setup with <code>SKILL.md</code></span></summary>
     <div class="table-scroll" tabindex="0"><table class="effort"><caption>Agent effort</caption>
     <thead><tr><th scope="col">Measure</th><th scope="col">Release verifier</th><th scope="col">HTTP job queue</th><th scope="col">CSV rules checker</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Source tokens</th><td>10,405</td><td>14,993</td><td>23,742</td><td>49,140</td></tr><tr><th scope="row">Elapsed time (s)</th><td>671</td><td>2,108</td><td>1,816</td><td>4,595</td></tr><tr><th scope="row">Failed / total commands</th><td>4 / 23</td><td>9 / 53</td><td>3 / 22</td><td>16 / 98</td></tr><tr><th scope="row">Turns</th><td>36</td><td>73</td><td>45</td><td>154</td></tr><tr><th scope="row">Turns before coding</th><td>10</td><td>12</td><td>10</td><td>32</td></tr><tr><th scope="row">Uncached input tokens</th><td>1,187,741</td><td>2,226,792</td><td>2,126,320</td><td>5,540,853</td></tr><tr><th scope="row">Cache read tokens</th><td>1,158,418</td><td>4,193,634</td><td>1,385,459</td><td>6,737,511</td></tr><tr><th scope="row">Output tokens</th><td>44,023</td><td>65,210</td><td>88,824</td><td>198,057</td></tr><tr><th scope="row">Total agent tokens</th><td>2,390,182</td><td>6,485,636</td><td>3,600,603</td><td>12,476,421</td></tr></tbody></table></div>
     <div class="table-scroll" tabindex="0"><table><caption>Program runtime</caption>
@@ -793,6 +853,10 @@ GOTOOLCHAIN=go1.27.5 taskset <span>-c</span> 14 python3 <span>-B</span> bench/ap
 <p>Source tokens count whole files with <span><code>o200k_base</code>,</span> including comments and tests. The agent service reports uncached input, cache reads and output separately. Total agent tokens count all three. Token counts alone cannot tell us what a run cost.</p></div>
 <div class="bench-links"><a href="results.json" download>Raw samples</a><a href="trials.json" download>Earlier trial data</a><a href="benchmarks.txt">Plain text</a></div>
 </article>
+<script>
+  // Open saved sections before the browser returns to a spot in the article.
+  docVisit.disclosures = docVisit.startVisit(history)
+</script>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
