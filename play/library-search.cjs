@@ -51,6 +51,7 @@ async function inspectTaskSearch(page,route) {
       'bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line',
       'bufio.Reader.read_exact_into','bufio.Reader.read_all_into'
     ])],
+    [await page.locator('#find-help code').filter({hasText:/^Reader\.eof\(/}).textContent(),withTcp(['bufio.Reader.eof'])],
     ['Reader: close read_line',withTcp(['bufio.Reader.close','bufio.Reader.read_line'])],
     ['Reader: take read_line',[]],
     ['TcpStream: read_once_deadline read_into_deadline',[]],
