@@ -1,3 +1,10 @@
+if(typeof module!=='undefined')module.exports=sourceLines
+
+// Keep newlines for copying. A final newline doesn't start another row.
+function sourceLines(markup) {
+  const lines = markup.split('\n')
+  return lines.map((line,i) => line || i < lines.length - 1 ? '<span>'+line+'</span>' : '').join('\n')
+}
 (()=>{
  const printer=el('printer'),action=el('ticket-action'),label=action.querySelector('span')
  const panel=printer.closest('.pad'),finding=el('finding'),diagnostic=el('diagnostic')
@@ -33,7 +40,7 @@
    return
   }
   state=v
-  printer.innerHTML=highlight(source).split('\n').map(l=>'<span>'+l+'</span>').join('\n')
+  printer.innerHTML=sourceLines(highlight(source))
   const path=v.line?'rejected':next
   panel.dataset.result=path
   for(const flow of document.querySelectorAll('.flow[data-path]'))flow.hidden=flow.dataset.path!==path

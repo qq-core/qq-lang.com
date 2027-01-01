@@ -1,3 +1,17 @@
+/* Hang wrapped lines under the code. Keep the numbers out of copied text. */
+.listing{display:block;white-space:pre-wrap;overflow-wrap:anywhere;counter-reset:line;--rail-width:calc(3ch + 28px)}
+.listing>span{display:inline-block;width:100%;vertical-align:top;padding-inline:calc(var(--rail-width) + 2ch) 14px;text-indent:-2ch;counter-increment:line}
+.listing>span::before{
+ content:counter(line);content:counter(line) / "";display:inline-block;box-sizing:border-box;
+ width:var(--rail-width);margin-left:calc(-1 * var(--rail-width));padding-right:16px;
+ text-indent:0;text-align:right;color:var(--soft);user-select:none
+}
+@media(max-width:540px){
+ .listing{--rail-width:calc(3ch + 19px)}
+ .listing>span{padding-right:8px}
+ .listing>span::before{padding-right:11px}
+}
+
 .measures #programs{margin-top:16px}
 .measures .styles{min-height:44px;font-size:16px}
 .measures .styles button{border:0;text-underline-offset:.27em;line-height:1.35}
@@ -65,7 +79,7 @@
 .measures .side-by-side .file-size{display:flex;align-items:center;min-height:44px;padding-right:44px;margin:0}
 .side-by-side .clip{margin:0 0 12px;position:relative}
 .measures .side-by-side .clip button{position:absolute;bottom:100%;right:0;margin:0;height:44px;width:44px}
-.measures .side-by-side pre{height:clamp(280px,58vh,540px);padding:14px;font-size:13px;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.measures .side-by-side pre{height:clamp(280px,58vh,540px);padding:13px 0;font:13px/1.56 var(--mono);tab-size:2}
 .agent-trials table{table-layout:fixed}
 .agent-trials .effort{table-layout:auto;min-width:40ch}
 .agent-trials caption{text-align:left;padding-block:6px 10px;font-weight:550}

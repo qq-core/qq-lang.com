@@ -124,14 +124,27 @@ button.pin span:before{content:"";position:absolute;inset:-6px -4px -20px}
  .stats{justify-content:space-between;gap:4px;margin:0}
  .stats,#altitude{font-size:12px}
  .map-tools{top:5px;right:5px}
- .map-tools button{height:min(38px,18svh)}
+ .map-tools button{height:clamp(31px,(100svh - 132px)/6,38px)}
  .compass{top:6px;left:6px}
  #guide{bottom:6px;left:6px;font-size:12px}
 }
 
+/* Hang wrapped lines under the code. Keep the numbers out of copied text. */
+.listing{display:block;white-space:pre-wrap;overflow-wrap:anywhere;counter-reset:line;--rail-width:calc(3ch + 28px)}
+.listing>span{display:inline-block;width:100%;vertical-align:top;padding-inline:calc(var(--rail-width) + 2ch) 14px;text-indent:-2ch;counter-increment:line}
+.listing>span::before{
+ content:counter(line);content:counter(line) / "";display:inline-block;box-sizing:border-box;
+ width:var(--rail-width);margin-left:calc(-1 * var(--rail-width));padding-right:16px;
+ text-indent:0;text-align:right;color:var(--soft);user-select:none
+}
+@media(max-width:540px){
+ .listing{--rail-width:calc(3ch + 19px)}
+ .listing>span{padding-right:8px}
+ .listing>span::before{padding-right:11px}
+}
+
 .under,.filebar,.under a,#source summary,#source button{display:flex;align-items:center;gap:8px}
-.under,.filebar{justify-content:space-between}
-.under{margin:18px 0;gap:12px 40px;color:var(--soft)}
+.under{justify-content:space-between;margin:18px 0;gap:12px 40px;color:var(--soft)}
 .under p{max-width:85ch;text-wrap:pretty}
 .under a,#source summary,#source button{color:var(--accent);font-weight:550;min-height:44px;text-decoration:none}
 .under a:hover,#source button:hover{text-decoration:underline}
@@ -142,10 +155,14 @@ button.pin span:before{content:"";position:absolute;inset:-6px -4px -20px}
 #source[open] summary svg:last-child{transform:rotate(180deg)}
 #source summary:hover{color:var(--heading)}
 .filebar{padding:4px 16px 4px 8px;background:var(--tint);border:var(--rule1);border-radius:var(--round) var(--round) 0 0}
-.filebar select{font:15px var(--mono);max-width:68%;min-height:40px;padding-inline:5px 14px;background:var(--tint);border:none}
-#source pre{font:15px/1.55 var(--mono);max-height:68svh;overflow:auto;tab-size:2;border:var(--rule1);border-top:none;padding:16px;margin-bottom:24px}
+.filebar select{font:15px var(--mono);min-width:0;min-height:40px;padding-inline:5px;background:var(--tint);border:none}
+#line-count{color:var(--soft);font-size:14px;white-space:nowrap}
+#copy-file{margin-left:auto}
+#source pre{font:15px/1.56 var(--mono);max-height:68svh;overflow:auto;tab-size:2;border:var(--rule1);border-top:none;padding:13px 0;margin-bottom:24px}
 @media(max-width:720px){
  .under{flex-direction:column;align-items:start;gap:4px;font-size:15px;margin-block:15px 3px}
+ .filebar{padding-inline:6px 10px}
+ .filebar select{font-size:16px}
  #source pre{font-size:14px}
  .intro a{font-size:14px;white-space:nowrap;gap:2px}
 }

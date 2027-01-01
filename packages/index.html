@@ -21,7 +21,7 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="./site.webmanifest">
-<script src="site.js?v=f3fd5ec87a6d"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=223fc7b147a6"></head>
+<script src="site.js?v=f3fd5ec87a6d"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=837a93e891a7"></head>
 <body><a class="skip" href="packages/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -120,7 +120,7 @@ qq sync <span>--locked</span> <span>--json</span></code></pre><button aria-label
   <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
   <tbody>
     <tr><th scope="row">Check the lockfile in CI</th><td><code>git diff <span>--exit-code</span> -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
-    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <span><code>qq.lock</code>.</span> For this example, <a href="reference/#reproducible-and-offline-builds">copy <code>../<wbr>units</code> too</a>.</td></tr>
+    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <span><code>qq.lock</code>.</span> If you leave <code>../<wbr>units</code> behind, the app and <code>qq sync <span>--locked</span></code> can use the <a href="reference/#reproducible-and-offline-builds">pinned copy in <code>vendor/<wbr>units</code></a>. Plain <code>qq sync</code> still needs <span><code>../<wbr>units</code>.</span></td></tr>
     <tr><th scope="row">Check the lockfile offline</th><td><code>qq sync <span>--locked</span> <span>--json</span></code></td><td>Checks local files against the lock. Looks in <code>vendor/<wbr>NAME</code> first, then the shared cache if that folder is missing. The cache alone can’t replace <span><code>../<wbr>units</code>.</span></td></tr>
     <tr><th scope="row">Check package sources and effects</th><td><code>qq pkg-verify <span>--json</span></code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
     <tr><th scope="row">Inspect the dependency graph</th><td><code>qq list <span>--json</span></code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <span><code>units</code>.</span></td></tr>

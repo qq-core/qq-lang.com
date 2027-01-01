@@ -60,20 +60,21 @@ body:has(.instrument.wide){overflow:hidden}
 .finishes i{width:17px;height:17px;border-radius:100%;background:linear-gradient(135deg,#ffc089 0%,#ec583c 40%,#5a78f7 65%,#66d9fb)}
 #glow i{background:linear-gradient(135deg,#56f4c2 22%,#9368ff 60%,#ff7ac4)}
 #sumi i{background:linear-gradient(135deg,#f3e7d2 30%,#eebe55 55%,#20212e 72%);box-shadow:0 0 0 1px #ffffff42}
+#opal i{background:linear-gradient(135deg,#66edc9 12%,#779bff 35%,#f0c1ff 56%,#fff5cf 68%,#5f52ae 84%)}
 .dials{flex:1;gap:clamp(12px,2vw,28px)}
 .dials label{flex:1;gap:12px;font-size:14px;font-weight:500;min-width:0}
 .dials input{flex:1;min-width:68px;width:100%;height:34px;margin:0;cursor:pointer}
 .actions svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #pause{min-width:68px}
 @media(min-width:761px){.instrument .stage{min-height:min(44vw,526px)}}
-@media(max-width:921px){
+@media(max-width:1000px){
   .instrument .bar{gap:6px 12px}
   .dials{order:1;flex-basis:100%}
 }
-@media(max-width:560px){
+@media(max-width:675px){
   .instrument .bar{gap:3px}
   .finishes,.actions{justify-content:space-between;width:100%}
-  .finishes button{flex:1}
+  .instrument .finishes button{flex:1;padding-inline:0;gap:4px}
   .dials{order:0;gap:16px;padding:3px 6px}
   .dials label{gap:6px}
   #gesture,#keys{left:10px;bottom:10px;font-size:12px;max-width:calc(100% - 20px)}
@@ -94,9 +95,22 @@ body:has(.instrument.wide){overflow:hidden}
   #gesture,#keys{left:10px;bottom:8px;max-width:calc(100% - 20px);font-size:12px}
 }
 
+/* Hang wrapped lines under the code. Keep the numbers out of copied text. */
+.listing{display:block;white-space:pre-wrap;overflow-wrap:anywhere;counter-reset:line;--rail-width:calc(3ch + 28px)}
+.listing>span{display:inline-block;width:100%;vertical-align:top;padding-inline:calc(var(--rail-width) + 2ch) 14px;text-indent:-2ch;counter-increment:line}
+.listing>span::before{
+ content:counter(line);content:counter(line) / "";display:inline-block;box-sizing:border-box;
+ width:var(--rail-width);margin-left:calc(-1 * var(--rail-width));padding-right:16px;
+ text-indent:0;text-align:right;color:var(--soft);user-select:none
+}
+@media(max-width:540px){
+ .listing{--rail-width:calc(3ch + 19px)}
+ .listing>span{padding-right:8px}
+ .listing>span::before{padding-right:11px}
+}
+
 .under,.filebar,.under a,#source summary,#source button{display:flex;align-items:center;gap:8px}
-.under,.filebar{justify-content:space-between}
-.under{margin:18px 0;gap:12px 40px;color:var(--soft)}
+.under{justify-content:space-between;margin:18px 0;gap:12px 40px;color:var(--soft)}
 .under p{max-width:85ch;text-wrap:pretty}
 .under a,#source summary,#source button{color:var(--accent);font-weight:550;min-height:44px;text-decoration:none}
 .under a:hover,#source button:hover{text-decoration:underline}
@@ -107,10 +121,14 @@ body:has(.instrument.wide){overflow:hidden}
 #source[open] summary svg:last-child{transform:rotate(180deg)}
 #source summary:hover{color:var(--heading)}
 .filebar{padding:4px 16px 4px 8px;background:var(--tint);border:var(--rule1);border-radius:var(--round) var(--round) 0 0}
-.filebar select{font:15px var(--mono);max-width:68%;min-height:40px;padding-inline:5px 14px;background:var(--tint);border:none}
-#source pre{font:15px/1.55 var(--mono);max-height:68svh;overflow:auto;tab-size:2;border:var(--rule1);border-top:none;padding:16px;margin-bottom:24px}
+.filebar select{font:15px var(--mono);min-width:0;min-height:40px;padding-inline:5px;background:var(--tint);border:none}
+#line-count{color:var(--soft);font-size:14px;white-space:nowrap}
+#copy-file{margin-left:auto}
+#source pre{font:15px/1.56 var(--mono);max-height:68svh;overflow:auto;tab-size:2;border:var(--rule1);border-top:none;padding:13px 0;margin-bottom:24px}
 @media(max-width:720px){
  .under{flex-direction:column;align-items:start;gap:4px;font-size:15px;margin-block:15px 3px}
+ .filebar{padding-inline:6px 10px}
+ .filebar select{font-size:16px}
  #source pre{font-size:14px}
  .intro a{font-size:14px;white-space:nowrap;gap:2px}
 }

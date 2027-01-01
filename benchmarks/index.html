@@ -21,7 +21,7 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="./site.webmanifest">
-<script src="site.js?v=f3fd5ec87a6d"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=223fc7b147a6"><link rel="stylesheet" href="benchmarks.css?v=076d1153e739"></head>
+<script src="site.js?v=f3fd5ec87a6d"></script><link rel="stylesheet" href="site.css?v=41093b8c5236"><link rel="stylesheet" href="docs.css?v=837a93e891a7"><link rel="stylesheet" href="benchmarks.css?v=57d9c1fc9297"></head>
 <body><a class="skip" href="benchmarks/#main">Skip to content</a><header class="nav">
   <div class="wrap">
     <a class="brand" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
@@ -78,202 +78,202 @@
     <div class="table-scroll" tabindex="0"><table aria-label="HTTP logs"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>52.49</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="9.770%" height="6" y="7"/><circle cx="9.690%" cy="10" r="2.6"/><circle cx="9.574%" cy="10" r="2.6"/><circle cx="9.588%" cy="10" r="2.6"/><circle cx="9.485%" cy="10" r="2.6"/><circle cx="10.080%" cy="10" r="2.6"/><circle cx="9.521%" cy="10" r="2.6"/><circle cx="11.413%" cy="10" r="2.6"/><circle cx="9.471%" cy="10" r="2.6"/><circle cx="9.926%" cy="10" r="2.6"/><circle cx="10.345%" cy="10" r="2.6"/><circle cx="9.849%" cy="10" r="2.6"/><circle cx="10.118%" cy="10" r="2.6"/></svg></td><td>50.88–61.32</td><td>42,752</td><td>289</td></tr><tr><th scope="row">Rust</th><td><b>69.25</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="12.889%" height="6" y="7"/><circle cx="13.140%" cy="10" r="2.6"/><circle cx="12.804%" cy="10" r="2.6"/><circle cx="12.870%" cy="10" r="2.6"/><circle cx="13.264%" cy="10" r="2.6"/><circle cx="12.722%" cy="10" r="2.6"/><circle cx="12.584%" cy="10" r="2.6"/><circle cx="12.784%" cy="10" r="2.6"/><circle cx="12.908%" cy="10" r="2.6"/><circle cx="13.269%" cy="10" r="2.6"/><circle cx="13.632%" cy="10" r="2.6"/><circle cx="13.391%" cy="10" r="2.6"/><circle cx="12.732%" cy="10" r="2.6"/></svg></td><td>67.60–73.24</td><td>43,264</td><td>549</td></tr><tr><th scope="row">Go</th><td><b>125.75</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="23.406%" height="6" y="7"/><circle cx="23.199%" cy="10" r="2.6"/><circle cx="23.161%" cy="10" r="2.6"/><circle cx="24.041%" cy="10" r="2.6"/><circle cx="22.578%" cy="10" r="2.6"/><circle cx="23.523%" cy="10" r="2.6"/><circle cx="22.968%" cy="10" r="2.6"/><circle cx="26.374%" cy="10" r="2.6"/><circle cx="23.289%" cy="10" r="2.6"/><circle cx="23.956%" cy="10" r="2.6"/><circle cx="24.156%" cy="10" r="2.6"/><circle cx="23.929%" cy="10" r="2.6"/><circle cx="23.184%" cy="10" r="2.6"/></svg></td><td>121.30–141.69</td><td>66,048</td><td>425</td></tr><tr><th scope="row">Python</th><td><b>506.69</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="94.314%" height="6" y="7"/><circle cx="92.612%" cy="10" r="2.6"/><circle cx="96.397%" cy="10" r="2.6"/><circle cx="92.945%" cy="10" r="2.6"/><circle cx="93.923%" cy="10" r="2.6"/><circle cx="92.494%" cy="10" r="2.6"/><circle cx="92.713%" cy="10" r="2.6"/><circle cx="92.671%" cy="10" r="2.6"/><circle cx="94.706%" cy="10" r="2.6"/><circle cx="96.570%" cy="10" r="2.6"/><circle cx="97.046%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="97.091%" cy="10" r="2.6"/></svg></td><td>496.91–537.24</td><td>54,528</td><td>241</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
     <p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/apps/reports/reports.qq">See the current qq version</a></p>
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">29 lines · 270 tokens as shown · 289 after formatting</p><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Report: errors,total <span class="kw">uint</span>,times <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;
-
-Report.<span class="fn">pct</span>(p <span class="kw">uint</span>) <span class="kw">uint</span>: times[(times.len * p - <span class="num">1</span>)/<span class="num">100</span>]
-
-Report.<span class="fn">print</span>(route <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
- times.<span class="fn">sort</span>()
- <span class="fn">puts</span>(<span class="str">f"{route}\t{times.len}\t{errors}\t{total}\t{pct(50)}\t{pct(95)}\t{pct(99)}"</span>)
-
-!<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
- input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?
- routes=map.new&lt;<span class="kw">str</span>,<span class="kw">uint</span>&gt;()
- reports=vec.new&lt;Report&gt;()
- <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):
-  sep=<span class="kw">str</span>.<span class="fn">index_of_byte</span>(line,<span class="str">'\t'</span>) <span class="kw">else</span> <span class="kw">fail</span> badint
-  fields=<span class="kw">str</span>.<span class="fn">split_by</span>(line[sep+<span class="num">1</span>..],<span class="str">'\t'</span>)
-  route=line[..sep]
-  status=fields.<span class="fn">next_u64</span>()?
-  size=fields.<span class="fn">next_u64</span>()?
-  latency=fields.<span class="fn">next_u64</span>()?
-  index=*routes.<span class="fn">get_or_put</span>(route,reports.len)
-  <span class="kw">if</span> index==reports.len: reports.<span class="fn">push</span>(Report{})
-  r=&amp;reports[index]
-  <span class="kw">if</span> status&gt;=<span class="num">500</span>: r.errors++
-  r.total+=size
-  r.times.<span class="fn">push</span>(latency)
-
- rows=routes.<span class="fn">into_entries</span>()
- rows.<span class="fn">sort_by_key</span>(|a|a.<span class="num">0</span>)
- <span class="kw">for</span> route,index <span class="kw">in</span> rows.<span class="fn">into_iter</span>(): reports[index].<span class="fn">print</span>(route)
+      <div><div class="code-name">qq</div><p class="file-size">29 lines · 270 tokens as shown · 289 after formatting</p><div class="clip"><pre tabindex="0"><code class="listing"><span><span class="kw">struct</span> Report: errors,total <span class="kw">uint</span>,times <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;</span>
+<span></span>
+<span>Report.<span class="fn">pct</span>(p <span class="kw">uint</span>) <span class="kw">uint</span>: times[(times.len * p - <span class="num">1</span>)/<span class="num">100</span>]</span>
+<span></span>
+<span>Report.<span class="fn">print</span>(route <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:</span>
+<span> times.<span class="fn">sort</span>()</span>
+<span> <span class="fn">puts</span>(<span class="str">f"{route}\t{times.len}\t{errors}\t{total}\t{pct(50)}\t{pct(95)}\t{pct(99)}"</span>)</span>
+<span></span>
+<span>!<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:</span>
+<span> input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?</span>
+<span> routes=map.new&lt;<span class="kw">str</span>,<span class="kw">uint</span>&gt;()</span>
+<span> reports=vec.new&lt;Report&gt;()</span>
+<span> <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):</span>
+<span>  sep=<span class="kw">str</span>.<span class="fn">index_of_byte</span>(line,<span class="str">'\t'</span>) <span class="kw">else</span> <span class="kw">fail</span> badint</span>
+<span>  fields=<span class="kw">str</span>.<span class="fn">split_by</span>(line[sep+<span class="num">1</span>..],<span class="str">'\t'</span>)</span>
+<span>  route=line[..sep]</span>
+<span>  status=fields.<span class="fn">next_u64</span>()?</span>
+<span>  size=fields.<span class="fn">next_u64</span>()?</span>
+<span>  latency=fields.<span class="fn">next_u64</span>()?</span>
+<span>  index=*routes.<span class="fn">get_or_put</span>(route,reports.len)</span>
+<span>  <span class="kw">if</span> index==reports.len: reports.<span class="fn">push</span>(Report{})</span>
+<span>  r=&amp;reports[index]</span>
+<span>  <span class="kw">if</span> status&gt;=<span class="num">500</span>: r.errors++</span>
+<span>  r.total+=size</span>
+<span>  r.times.<span class="fn">push</span>(latency)</span>
+<span></span>
+<span> rows=routes.<span class="fn">into_entries</span>()</span>
+<span> rows.<span class="fn">sort_by_key</span>(|a|a.<span class="num">0</span>)</span>
+<span> <span class="kw">for</span> route,index <span class="kw">in</span> rows.<span class="fn">into_iter</span>(): reports[index].<span class="fn">print</span>(route)</span>
 </code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div>
-      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><div class="panel-name code-name">Rust</div><p class="file-size">68 lines · 549 tokens as shown</p><div class="clip"><pre tabindex="0"><code>use std::io::{self, Write};
-use std::{collections::HashMap, env, fs};
-
-#[derive(Default)]
-struct Report {
-    errors: u64,
-    total: u64,
-    times: Vec&lt;u64&gt;,
-}
-
-fn number(field: &amp;[u8]) -&gt; u64 {
-    let digits = field.strip_prefix(b&quot;+&quot;).unwrap_or(field);
-    assert!(!digits.is_empty(), &quot;missing number&quot;);
-    // At most 19 decimal digits always fit in a u64.
-    let check_overflow = digits.len() &gt;= 20;
-    digits.iter().fold(0_u64, |value, &amp;byte| {
-        let digit = u64::from(byte.wrapping_sub(b'0'));
-        assert!(digit &lt; 10, &quot;invalid decimal digit&quot;);
-        if check_overflow {
-            value
-                .checked_mul(10)
-                .and_then(|value| value.checked_add(digit))
-                .expect(&quot;integer overflow&quot;)
-        } else {
-            value * 10 + digit
-        }
-    })
-}
-
-fn main() -&gt; io::Result&lt;()&gt; {
-    let input = fs::read(env::args_os().nth(1).unwrap())?;
-    let mut reports = HashMap::&lt;&amp;[u8], Report&gt;::new();
-    for line in input.split_inclusive(|&amp;byte| byte == b'\n') {
-        let line = line
-            .strip_suffix(b&quot;\r\n&quot;)
-            .or_else(|| line.strip_suffix(b&quot;\n&quot;))
-            .unwrap_or(line);
-        let mut fields = line.split(|&amp;byte| byte == b'\t');
-        let route = fields.next().unwrap();
-        let mut next_number = || number(fields.next().unwrap());
-        let report = reports.entry(route).or_default();
-        if next_number() &gt;= 500 {
-            report.errors += 1;
-        }
-        report.total += next_number();
-        report.times.push(next_number());
-    }
-
-    let mut rows: Vec&lt;_&gt; = reports.into_iter().collect();
-    rows.sort_unstable_by_key(|(route, _)| *route);
-    let mut out = io::stdout().lock();
-    for (route, mut report) in rows {
-        report.times.sort_unstable();
-        let n = report.times.len();
-        let percentile = |p: usize| report.times[(n * p - 1) / 100];
-        out.write_all(route)?;
-        writeln!(
-            out,
-            &quot;\t{n}\t{}\t{}\t{}\t{}\t{}&quot;,
-            report.errors,
-            report.total,
-            percentile(50),
-            percentile(95),
-            percentile(99)
-        )?;
-    }
-    out.flush()
-}
-</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go"><div class="panel-name code-name">Go</div><p class="file-size">65 lines · 425 tokens as shown</p><div class="clip"><pre tabindex="0"><code>package main
-
-import (
-	&quot;bytes&quot;
-	&quot;fmt&quot;
-	&quot;maps&quot;
-	&quot;os&quot;
-	&quot;slices&quot;
-	&quot;strconv&quot;
-)
-
-type report struct {
-	errors, total uint64
-	times         []uint64
-}
-
-func number(field []byte) uint64 {
-	n, err := strconv.ParseUint(string(field), 10, 64)
-	if err != nil {
-		panic(err)
-	}
-	return n
-}
-
-func collectReports(input []byte) map[string]*report {
-	reports := make(map[string]*report)
-	tab := []byte{'\t'}
-	for len(input) &gt; 0 {
-		route, rest, _ := bytes.Cut(input, tab)
-		status, rest, _ := bytes.Cut(rest, tab)
-		size, rest, _ := bytes.Cut(rest, tab)
-		latency, rest, terminated := bytes.Cut(rest, []byte{'\n'})
-		input = rest
-		if terminated {
-			latency = bytes.TrimSuffix(latency, []byte{'\r'})
-		}
-		r := reports[string(route)]
-		if r == nil {
-			r = &amp;report{}
-			reports[string(route)] = r
-		}
-		if number(status) &gt;= 500 {
-			r.errors++
-		}
-		r.total += number(size)
-		r.times = append(r.times, number(latency))
-	}
-	return reports
-}
-
-func main() {
-	input, err := os.ReadFile(os.Args[1])
-	if err != nil {
-		panic(err)
-	}
-	reports := collectReports(input)
-	for _, route := range slices.Sorted(maps.Keys(reports)) {
-		r := reports[route]
-		slices.Sort(r.times)
-		n := len(r.times)
-		percentile := func(p int) uint64 { return r.times[(n*p-1)/100] }
-		fmt.Printf(&quot;%s\t%d\t%d\t%d\t%d\t%d\t%d\n&quot;,
-			route, n, r.errors, r.total, percentile(50), percentile(95), percentile(99))
-	}
-}
-</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python"><div class="panel-name code-name">Python</div><p class="file-size">33 lines · 241 tokens as shown</p><div class="clip"><pre tabindex="0"><code>import sys
-from collections import defaultdict
-from dataclasses import dataclass, field
-
-
-@dataclass
-class Report:
-    errors: int = 0
-    total: int = 0
-    times: list[int] = field(default_factory=list)
-
-
-def main():
-    reports = defaultdict(Report)
-    with open(sys.argv[1], &quot;rb&quot;) as data:
-        for line in data:
-            route, status, size, latency = line.split(b&quot;\t&quot;)
-            report = reports[route]
-            if int(status) &gt;= 500:
-                report.errors += 1
-            report.total += int(size)
-            report.times.append(int(latency))
-
-    out = sys.stdout.buffer
-    for route, report in sorted(reports.items()):
-        report.times.sort()
-        n = len(report.times)
-        ranks = [report.times[(n * p - 1) // 100] for p in (50, 95, 99)]
-        out.write(b&quot;%s\t%d\t%d\t%d\t%d\t%d\t%d\n&quot; % (route, n, report.errors, report.total, *ranks))
-
-
-if __name__ == &quot;__main__&quot;:
-    main()
+      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><div class="panel-name code-name">Rust</div><p class="file-size">68 lines · 549 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>use std::io::{self, Write};</span>
+<span>use std::{collections::HashMap, env, fs};</span>
+<span></span>
+<span>#[derive(Default)]</span>
+<span>struct Report {</span>
+<span>    errors: u64,</span>
+<span>    total: u64,</span>
+<span>    times: Vec&lt;u64&gt;,</span>
+<span>}</span>
+<span></span>
+<span>fn number(field: &amp;[u8]) -&gt; u64 {</span>
+<span>    let digits = field.strip_prefix(b&quot;+&quot;).unwrap_or(field);</span>
+<span>    assert!(!digits.is_empty(), &quot;missing number&quot;);</span>
+<span>    // At most 19 decimal digits always fit in a u64.</span>
+<span>    let check_overflow = digits.len() &gt;= 20;</span>
+<span>    digits.iter().fold(0_u64, |value, &amp;byte| {</span>
+<span>        let digit = u64::from(byte.wrapping_sub(b'0'));</span>
+<span>        assert!(digit &lt; 10, &quot;invalid decimal digit&quot;);</span>
+<span>        if check_overflow {</span>
+<span>            value</span>
+<span>                .checked_mul(10)</span>
+<span>                .and_then(|value| value.checked_add(digit))</span>
+<span>                .expect(&quot;integer overflow&quot;)</span>
+<span>        } else {</span>
+<span>            value * 10 + digit</span>
+<span>        }</span>
+<span>    })</span>
+<span>}</span>
+<span></span>
+<span>fn main() -&gt; io::Result&lt;()&gt; {</span>
+<span>    let input = fs::read(env::args_os().nth(1).unwrap())?;</span>
+<span>    let mut reports = HashMap::&lt;&amp;[u8], Report&gt;::new();</span>
+<span>    for line in input.split_inclusive(|&amp;byte| byte == b'\n') {</span>
+<span>        let line = line</span>
+<span>            .strip_suffix(b&quot;\r\n&quot;)</span>
+<span>            .or_else(|| line.strip_suffix(b&quot;\n&quot;))</span>
+<span>            .unwrap_or(line);</span>
+<span>        let mut fields = line.split(|&amp;byte| byte == b'\t');</span>
+<span>        let route = fields.next().unwrap();</span>
+<span>        let mut next_number = || number(fields.next().unwrap());</span>
+<span>        let report = reports.entry(route).or_default();</span>
+<span>        if next_number() &gt;= 500 {</span>
+<span>            report.errors += 1;</span>
+<span>        }</span>
+<span>        report.total += next_number();</span>
+<span>        report.times.push(next_number());</span>
+<span>    }</span>
+<span></span>
+<span>    let mut rows: Vec&lt;_&gt; = reports.into_iter().collect();</span>
+<span>    rows.sort_unstable_by_key(|(route, _)| *route);</span>
+<span>    let mut out = io::stdout().lock();</span>
+<span>    for (route, mut report) in rows {</span>
+<span>        report.times.sort_unstable();</span>
+<span>        let n = report.times.len();</span>
+<span>        let percentile = |p: usize| report.times[(n * p - 1) / 100];</span>
+<span>        out.write_all(route)?;</span>
+<span>        writeln!(</span>
+<span>            out,</span>
+<span>            &quot;\t{n}\t{}\t{}\t{}\t{}\t{}&quot;,</span>
+<span>            report.errors,</span>
+<span>            report.total,</span>
+<span>            percentile(50),</span>
+<span>            percentile(95),</span>
+<span>            percentile(99)</span>
+<span>        )?;</span>
+<span>    }</span>
+<span>    out.flush()</span>
+<span>}</span>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go"><div class="panel-name code-name">Go</div><p class="file-size">65 lines · 425 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>package main</span>
+<span></span>
+<span>import (</span>
+<span>	&quot;bytes&quot;</span>
+<span>	&quot;fmt&quot;</span>
+<span>	&quot;maps&quot;</span>
+<span>	&quot;os&quot;</span>
+<span>	&quot;slices&quot;</span>
+<span>	&quot;strconv&quot;</span>
+<span>)</span>
+<span></span>
+<span>type report struct {</span>
+<span>	errors, total uint64</span>
+<span>	times         []uint64</span>
+<span>}</span>
+<span></span>
+<span>func number(field []byte) uint64 {</span>
+<span>	n, err := strconv.ParseUint(string(field), 10, 64)</span>
+<span>	if err != nil {</span>
+<span>		panic(err)</span>
+<span>	}</span>
+<span>	return n</span>
+<span>}</span>
+<span></span>
+<span>func collectReports(input []byte) map[string]*report {</span>
+<span>	reports := make(map[string]*report)</span>
+<span>	tab := []byte{'\t'}</span>
+<span>	for len(input) &gt; 0 {</span>
+<span>		route, rest, _ := bytes.Cut(input, tab)</span>
+<span>		status, rest, _ := bytes.Cut(rest, tab)</span>
+<span>		size, rest, _ := bytes.Cut(rest, tab)</span>
+<span>		latency, rest, terminated := bytes.Cut(rest, []byte{'\n'})</span>
+<span>		input = rest</span>
+<span>		if terminated {</span>
+<span>			latency = bytes.TrimSuffix(latency, []byte{'\r'})</span>
+<span>		}</span>
+<span>		r := reports[string(route)]</span>
+<span>		if r == nil {</span>
+<span>			r = &amp;report{}</span>
+<span>			reports[string(route)] = r</span>
+<span>		}</span>
+<span>		if number(status) &gt;= 500 {</span>
+<span>			r.errors++</span>
+<span>		}</span>
+<span>		r.total += number(size)</span>
+<span>		r.times = append(r.times, number(latency))</span>
+<span>	}</span>
+<span>	return reports</span>
+<span>}</span>
+<span></span>
+<span>func main() {</span>
+<span>	input, err := os.ReadFile(os.Args[1])</span>
+<span>	if err != nil {</span>
+<span>		panic(err)</span>
+<span>	}</span>
+<span>	reports := collectReports(input)</span>
+<span>	for _, route := range slices.Sorted(maps.Keys(reports)) {</span>
+<span>		r := reports[route]</span>
+<span>		slices.Sort(r.times)</span>
+<span>		n := len(r.times)</span>
+<span>		percentile := func(p int) uint64 { return r.times[(n*p-1)/100] }</span>
+<span>		fmt.Printf(&quot;%s\t%d\t%d\t%d\t%d\t%d\t%d\n&quot;,</span>
+<span>			route, n, r.errors, r.total, percentile(50), percentile(95), percentile(99))</span>
+<span>	}</span>
+<span>}</span>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python"><div class="panel-name code-name">Python</div><p class="file-size">33 lines · 241 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>import sys</span>
+<span>from collections import defaultdict</span>
+<span>from dataclasses import dataclass, field</span>
+<span></span>
+<span></span>
+<span>@dataclass</span>
+<span>class Report:</span>
+<span>    errors: int = 0</span>
+<span>    total: int = 0</span>
+<span>    times: list[int] = field(default_factory=list)</span>
+<span></span>
+<span></span>
+<span>def main():</span>
+<span>    reports = defaultdict(Report)</span>
+<span>    with open(sys.argv[1], &quot;rb&quot;) as data:</span>
+<span>        for line in data:</span>
+<span>            route, status, size, latency = line.split(b&quot;\t&quot;)</span>
+<span>            report = reports[route]</span>
+<span>            if int(status) &gt;= 500:</span>
+<span>                report.errors += 1</span>
+<span>            report.total += int(size)</span>
+<span>            report.times.append(int(latency))</span>
+<span></span>
+<span>    out = sys.stdout.buffer</span>
+<span>    for route, report in sorted(reports.items()):</span>
+<span>        report.times.sort()</span>
+<span>        n = len(report.times)</span>
+<span>        ranks = [report.times[(n * p - 1) // 100] for p in (50, 95, 99)]</span>
+<span>        out.write(b&quot;%s\t%d\t%d\t%d\t%d\t%d\t%d\n&quot; % (route, n, report.errors, report.total, *ranks))</span>
+<span></span>
+<span></span>
+<span>if __name__ == &quot;__main__&quot;:</span>
+<span>    main()</span>
 </code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div></div>
     </div>
   </details>
@@ -284,177 +284,177 @@ if __name__ == &quot;__main__&quot;:
     <div class="table-scroll" tabindex="0"><table aria-label="Stacks"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>21.50</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.517%" height="6" y="7"/><circle cx="17.165%" cy="10" r="2.6"/><circle cx="16.347%" cy="10" r="2.6"/><circle cx="17.049%" cy="10" r="2.6"/><circle cx="16.645%" cy="10" r="2.6"/><circle cx="16.475%" cy="10" r="2.6"/><circle cx="16.558%" cy="10" r="2.6"/><circle cx="17.276%" cy="10" r="2.6"/><circle cx="16.180%" cy="10" r="2.6"/><circle cx="17.656%" cy="10" r="2.6"/><circle cx="15.913%" cy="10" r="2.6"/><circle cx="15.696%" cy="10" r="2.6"/><circle cx="16.120%" cy="10" r="2.6"/></svg></td><td>20.43–22.98</td><td>14,872</td><td>204</td></tr><tr><th scope="row">Rust</th><td><b>24.55</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="18.859%" height="6" y="7"/><circle cx="19.018%" cy="10" r="2.6"/><circle cx="19.326%" cy="10" r="2.6"/><circle cx="18.604%" cy="10" r="2.6"/><circle cx="19.455%" cy="10" r="2.6"/><circle cx="19.269%" cy="10" r="2.6"/><circle cx="19.215%" cy="10" r="2.6"/><circle cx="19.003%" cy="10" r="2.6"/><circle cx="18.451%" cy="10" r="2.6"/><circle cx="18.417%" cy="10" r="2.6"/><circle cx="18.715%" cy="10" r="2.6"/><circle cx="18.495%" cy="10" r="2.6"/><circle cx="18.481%" cy="10" r="2.6"/></svg></td><td>23.97–25.33</td><td>14,592</td><td>524</td></tr><tr><th scope="row">Go</th><td><b>21.27</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="16.342%" height="6" y="7"/><circle cx="16.883%" cy="10" r="2.6"/><circle cx="15.811%" cy="10" r="2.6"/><circle cx="17.180%" cy="10" r="2.6"/><circle cx="16.348%" cy="10" r="2.6"/><circle cx="16.337%" cy="10" r="2.6"/><circle cx="16.017%" cy="10" r="2.6"/><circle cx="19.074%" cy="10" r="2.6"/><circle cx="16.063%" cy="10" r="2.6"/><circle cx="18.095%" cy="10" r="2.6"/><circle cx="16.564%" cy="10" r="2.6"/><circle cx="14.773%" cy="10" r="2.6"/><circle cx="16.004%" cy="10" r="2.6"/></svg></td><td>19.23–24.83</td><td>16,384</td><td>457</td></tr><tr><th scope="row">Python</th><td><b>125.49</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="96.401%" height="6" y="7"/><circle cx="99.886%" cy="10" r="2.6"/><circle cx="95.978%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/><circle cx="99.060%" cy="10" r="2.6"/><circle cx="96.379%" cy="10" r="2.6"/><circle cx="97.138%" cy="10" r="2.6"/><circle cx="97.575%" cy="10" r="2.6"/><circle cx="96.423%" cy="10" r="2.6"/><circle cx="94.563%" cy="10" r="2.6"/><circle cx="95.087%" cy="10" r="2.6"/><circle cx="94.469%" cy="10" r="2.6"/><circle cx="95.304%" cy="10" r="2.6"/></svg></td><td>122.98–130.18</td><td>13,788</td><td>144</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
     <p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/apps/stacks/stacks.qq">See the current qq version</a></p>
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">21 lines · 189 tokens as shown · 204 after formatting</p><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>()!open|read|badint <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
- input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?
- own=map.new&lt;<span class="kw">str</span>,<span class="kw">uint</span>&gt;()
- <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):
-  path,raw=<span class="kw">str</span>.<span class="fn">rsplit_once</span>(line,<span class="str">" "</span>) <span class="kw">else</span> <span class="kw">fail</span> badint
-  *own.<span class="fn">entry</span>(path)+=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw)?
-
- <span class="com">// Expand each distinct stack once, regardless of how often it was sampled.</span>
- total=own.<span class="fn">clone</span>()
- <span class="kw">for</span> stack,samples <span class="kw">in</span> own.<span class="fn">iter</span>():
-  path=stack
-  <span class="kw">while</span> pos=<span class="kw">str</span>.<span class="fn">last_index_of_byte</span>(path,<span class="str">';'</span>):
-   path=path[..pos]
-   *total.<span class="fn">entry</span>(path)+=samples
-
- rows=total.<span class="fn">into_entries</span>()
- rows.<span class="fn">sort_by_key</span>(|a|a.<span class="num">0</span>)
- out=<span class="kw">Buf</span>{}
- <span class="kw">for</span> path,samples <span class="kw">in</span> rows.<span class="fn">into_iter</span>():
-  out.<span class="fn">push</span>(<span class="str">f"{path}\t{samples}\t{own.get(path) ?? 0}\n"</span>)
- <span class="kw">io</span>.<span class="fn">print</span>(out.<span class="fn">as_str</span>())
+      <div><div class="code-name">qq</div><p class="file-size">21 lines · 189 tokens as shown · 204 after formatting</p><div class="clip"><pre tabindex="0"><code class="listing"><span><span class="fn">main</span>()!open|read|badint <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:</span>
+<span> input=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>))?</span>
+<span> own=map.new&lt;<span class="kw">str</span>,<span class="kw">uint</span>&gt;()</span>
+<span> <span class="kw">for</span> line <span class="kw">in</span> <span class="kw">str</span>.<span class="fn">lines</span>(input.<span class="fn">as_str</span>()):</span>
+<span>  path,raw=<span class="kw">str</span>.<span class="fn">rsplit_once</span>(line,<span class="str">" "</span>) <span class="kw">else</span> <span class="kw">fail</span> badint</span>
+<span>  *own.<span class="fn">entry</span>(path)+=<span class="kw">str</span>.<span class="fn">parse_u64</span>(raw)?</span>
+<span></span>
+<span> <span class="com">// Expand each distinct stack once, regardless of how often it was sampled.</span></span>
+<span> total=own.<span class="fn">clone</span>()</span>
+<span> <span class="kw">for</span> stack,samples <span class="kw">in</span> own.<span class="fn">iter</span>():</span>
+<span>  path=stack</span>
+<span>  <span class="kw">while</span> pos=<span class="kw">str</span>.<span class="fn">last_index_of_byte</span>(path,<span class="str">';'</span>):</span>
+<span>   path=path[..pos]</span>
+<span>   *total.<span class="fn">entry</span>(path)+=samples</span>
+<span></span>
+<span> rows=total.<span class="fn">into_entries</span>()</span>
+<span> rows.<span class="fn">sort_by_key</span>(|a|a.<span class="num">0</span>)</span>
+<span> out=<span class="kw">Buf</span>{}</span>
+<span> <span class="kw">for</span> path,samples <span class="kw">in</span> rows.<span class="fn">into_iter</span>():</span>
+<span>  out.<span class="fn">push</span>(<span class="str">f"{path}\t{samples}\t{own.get(path) ?? 0}\n"</span>)</span>
+<span> <span class="kw">io</span>.<span class="fn">print</span>(out.<span class="fn">as_str</span>())</span>
 </code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div>
-      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><div class="panel-name code-name">Rust</div><p class="file-size">57 lines · 524 tokens as shown</p><div class="clip"><pre tabindex="0"><code>use std::collections::HashMap;
-use std::io::{self, BufWriter, Write};
-use std::{env, fs};
-
-fn number(field: &amp;[u8]) -&gt; u64 {
-    let digits = field.strip_prefix(b&quot;+&quot;).unwrap_or(field);
-    assert!(!digits.is_empty(), &quot;missing number&quot;);
-    // At most 19 decimal digits always fit in a u64.
-    let check_overflow = digits.len() &gt;= 20;
-    digits.iter().fold(0_u64, |value, &amp;byte| {
-        let digit = u64::from(byte.wrapping_sub(b'0'));
-        assert!(digit &lt; 10, &quot;invalid decimal digit&quot;);
-        if check_overflow {
-            value
-                .checked_mul(10)
-                .and_then(|value| value.checked_add(digit))
-                .expect(&quot;integer overflow&quot;)
-        } else {
-            value * 10 + digit
-        }
-    })
-}
-
-fn main() -&gt; io::Result&lt;()&gt; {
-    let input = fs::read(env::args_os().nth(1).unwrap())?;
-    let mut own = HashMap::&lt;&amp;[u8], u64&gt;::new();
-    for line in input.split_inclusive(|&amp;byte| byte == b'\n') {
-        let line = line
-            .strip_suffix(b&quot;\r\n&quot;)
-            .or_else(|| line.strip_suffix(b&quot;\n&quot;))
-            .unwrap_or(line);
-        let mut fields = line.rsplitn(2, |&amp;byte| byte == b' ');
-        let count = number(fields.next().unwrap());
-        let path = fields.next().unwrap();
-        *own.entry(path).or_default() += count;
-    }
-
-    // Expand each distinct stack once, regardless of how often it was sampled.
-    let mut total = own.clone();
-    for (&amp;stack, &amp;samples) in &amp;own {
-        let mut path = stack;
-        while let Some(end) = path.iter().rposition(|&amp;byte| byte == b';') {
-            path = &amp;path[..end];
-            *total.entry(path).or_default() += samples;
-        }
-    }
-
-    let mut rows: Vec&lt;_&gt; = total.into_iter().collect();
-    rows.sort_unstable();
-    let mut out = BufWriter::new(io::stdout().lock());
-    for (path, samples) in rows {
-        let local = own.get(path).copied().unwrap_or_default();
-        out.write_all(path)?;
-        writeln!(out, &quot;\t{samples}\t{local}&quot;)?;
-    }
-    out.flush()
-}
-</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go"><div class="panel-name code-name">Go</div><p class="file-size">73 lines · 457 tokens as shown</p><div class="clip"><pre tabindex="0"><code>package main
-
-import (
-	&quot;bufio&quot;
-	&quot;io&quot;
-	&quot;maps&quot;
-	&quot;os&quot;
-	&quot;slices&quot;
-	&quot;strconv&quot;
-	&quot;strings&quot;
-)
-
-func readText(path string) string {
-	file, err := os.Open(path)
-	if err != nil {
-		panic(err)
-	}
-	defer file.Close()
-
-	var text strings.Builder
-	if info, err := file.Stat(); err == nil {
-		if size := int(info.Size()); size &gt; 0 &amp;&amp; int64(size) == info.Size() {
-			text.Grow(size)
-		}
-	}
-	if _, err := io.Copy(&amp;text, file); err != nil {
-		panic(err)
-	}
-	return text.String()
-}
-
-func main() {
-	data := readText(os.Args[1])
-	own := make(map[string]uint64)
-	for line := range strings.Lines(data) {
-		if n := len(line); line[n-1] == '\n' {
-			line = strings.TrimSuffix(line[:n-1], &quot;\r&quot;)
-		}
-		i := strings.LastIndexByte(line, ' ')
-		if i &lt; 0 {
-			panic(&quot;missing sample count&quot;)
-		}
-		n, err := strconv.ParseUint(line[i+1:], 10, 64)
-		if err != nil {
-			panic(err)
-		}
-		own[line[:i]] += n
-	}
-
-	// Expand each distinct stack once, regardless of how often it was sampled.
-	total := maps.Clone(own)
-	for path, n := range own {
-		for {
-			i := strings.LastIndexByte(path, ';')
-			if i &lt; 0 {
-				break
-			}
-			path = path[:i]
-			total[path] += n
-		}
-	}
-
-	out := bufio.NewWriter(os.Stdout)
-	for _, path := range slices.Sorted(maps.Keys(total)) {
-		row := append(out.AvailableBuffer(), path...)
-		row = strconv.AppendUint(append(row, '\t'), total[path], 10)
-		row = strconv.AppendUint(append(row, '\t'), own[path], 10)
-		out.Write(append(row, '\n'))
-	}
-	if err := out.Flush(); err != nil {
-		panic(err)
-	}
-}
-</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python"><div class="panel-name code-name">Python</div><p class="file-size">19 lines · 144 tokens as shown</p><div class="clip"><pre tabindex="0"><code>import sys
-from collections import Counter
-
-own = Counter()
-with open(sys.argv[1], &quot;rb&quot;) as profile:
-    for line in profile:
-        path, count = line.rsplit(b&quot; &quot;, 1)
-        own[path] += int(count)
-
-# Expand each distinct stack once, regardless of how often it was sampled.
-total = own.copy()
-for path, samples in own.items():
-    while (end := path.rfind(b&quot;;&quot;)) &gt;= 0:
-        path = path[:end]
-        total[path] += samples
-
-sys.stdout.buffer.writelines(
-    b&quot;%s\t%d\t%d\n&quot; % (path, total[path], own[path]) for path in sorted(total)
-)
+      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><div class="panel-name code-name">Rust</div><p class="file-size">57 lines · 524 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>use std::collections::HashMap;</span>
+<span>use std::io::{self, BufWriter, Write};</span>
+<span>use std::{env, fs};</span>
+<span></span>
+<span>fn number(field: &amp;[u8]) -&gt; u64 {</span>
+<span>    let digits = field.strip_prefix(b&quot;+&quot;).unwrap_or(field);</span>
+<span>    assert!(!digits.is_empty(), &quot;missing number&quot;);</span>
+<span>    // At most 19 decimal digits always fit in a u64.</span>
+<span>    let check_overflow = digits.len() &gt;= 20;</span>
+<span>    digits.iter().fold(0_u64, |value, &amp;byte| {</span>
+<span>        let digit = u64::from(byte.wrapping_sub(b'0'));</span>
+<span>        assert!(digit &lt; 10, &quot;invalid decimal digit&quot;);</span>
+<span>        if check_overflow {</span>
+<span>            value</span>
+<span>                .checked_mul(10)</span>
+<span>                .and_then(|value| value.checked_add(digit))</span>
+<span>                .expect(&quot;integer overflow&quot;)</span>
+<span>        } else {</span>
+<span>            value * 10 + digit</span>
+<span>        }</span>
+<span>    })</span>
+<span>}</span>
+<span></span>
+<span>fn main() -&gt; io::Result&lt;()&gt; {</span>
+<span>    let input = fs::read(env::args_os().nth(1).unwrap())?;</span>
+<span>    let mut own = HashMap::&lt;&amp;[u8], u64&gt;::new();</span>
+<span>    for line in input.split_inclusive(|&amp;byte| byte == b'\n') {</span>
+<span>        let line = line</span>
+<span>            .strip_suffix(b&quot;\r\n&quot;)</span>
+<span>            .or_else(|| line.strip_suffix(b&quot;\n&quot;))</span>
+<span>            .unwrap_or(line);</span>
+<span>        let mut fields = line.rsplitn(2, |&amp;byte| byte == b' ');</span>
+<span>        let count = number(fields.next().unwrap());</span>
+<span>        let path = fields.next().unwrap();</span>
+<span>        *own.entry(path).or_default() += count;</span>
+<span>    }</span>
+<span></span>
+<span>    // Expand each distinct stack once, regardless of how often it was sampled.</span>
+<span>    let mut total = own.clone();</span>
+<span>    for (&amp;stack, &amp;samples) in &amp;own {</span>
+<span>        let mut path = stack;</span>
+<span>        while let Some(end) = path.iter().rposition(|&amp;byte| byte == b';') {</span>
+<span>            path = &amp;path[..end];</span>
+<span>            *total.entry(path).or_default() += samples;</span>
+<span>        }</span>
+<span>    }</span>
+<span></span>
+<span>    let mut rows: Vec&lt;_&gt; = total.into_iter().collect();</span>
+<span>    rows.sort_unstable();</span>
+<span>    let mut out = BufWriter::new(io::stdout().lock());</span>
+<span>    for (path, samples) in rows {</span>
+<span>        let local = own.get(path).copied().unwrap_or_default();</span>
+<span>        out.write_all(path)?;</span>
+<span>        writeln!(out, &quot;\t{samples}\t{local}&quot;)?;</span>
+<span>    }</span>
+<span>    out.flush()</span>
+<span>}</span>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go"><div class="panel-name code-name">Go</div><p class="file-size">73 lines · 457 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>package main</span>
+<span></span>
+<span>import (</span>
+<span>	&quot;bufio&quot;</span>
+<span>	&quot;io&quot;</span>
+<span>	&quot;maps&quot;</span>
+<span>	&quot;os&quot;</span>
+<span>	&quot;slices&quot;</span>
+<span>	&quot;strconv&quot;</span>
+<span>	&quot;strings&quot;</span>
+<span>)</span>
+<span></span>
+<span>func readText(path string) string {</span>
+<span>	file, err := os.Open(path)</span>
+<span>	if err != nil {</span>
+<span>		panic(err)</span>
+<span>	}</span>
+<span>	defer file.Close()</span>
+<span></span>
+<span>	var text strings.Builder</span>
+<span>	if info, err := file.Stat(); err == nil {</span>
+<span>		if size := int(info.Size()); size &gt; 0 &amp;&amp; int64(size) == info.Size() {</span>
+<span>			text.Grow(size)</span>
+<span>		}</span>
+<span>	}</span>
+<span>	if _, err := io.Copy(&amp;text, file); err != nil {</span>
+<span>		panic(err)</span>
+<span>	}</span>
+<span>	return text.String()</span>
+<span>}</span>
+<span></span>
+<span>func main() {</span>
+<span>	data := readText(os.Args[1])</span>
+<span>	own := make(map[string]uint64)</span>
+<span>	for line := range strings.Lines(data) {</span>
+<span>		if n := len(line); line[n-1] == '\n' {</span>
+<span>			line = strings.TrimSuffix(line[:n-1], &quot;\r&quot;)</span>
+<span>		}</span>
+<span>		i := strings.LastIndexByte(line, ' ')</span>
+<span>		if i &lt; 0 {</span>
+<span>			panic(&quot;missing sample count&quot;)</span>
+<span>		}</span>
+<span>		n, err := strconv.ParseUint(line[i+1:], 10, 64)</span>
+<span>		if err != nil {</span>
+<span>			panic(err)</span>
+<span>		}</span>
+<span>		own[line[:i]] += n</span>
+<span>	}</span>
+<span></span>
+<span>	// Expand each distinct stack once, regardless of how often it was sampled.</span>
+<span>	total := maps.Clone(own)</span>
+<span>	for path, n := range own {</span>
+<span>		for {</span>
+<span>			i := strings.LastIndexByte(path, ';')</span>
+<span>			if i &lt; 0 {</span>
+<span>				break</span>
+<span>			}</span>
+<span>			path = path[:i]</span>
+<span>			total[path] += n</span>
+<span>		}</span>
+<span>	}</span>
+<span></span>
+<span>	out := bufio.NewWriter(os.Stdout)</span>
+<span>	for _, path := range slices.Sorted(maps.Keys(total)) {</span>
+<span>		row := append(out.AvailableBuffer(), path...)</span>
+<span>		row = strconv.AppendUint(append(row, '\t'), total[path], 10)</span>
+<span>		row = strconv.AppendUint(append(row, '\t'), own[path], 10)</span>
+<span>		out.Write(append(row, '\n'))</span>
+<span>	}</span>
+<span>	if err := out.Flush(); err != nil {</span>
+<span>		panic(err)</span>
+<span>	}</span>
+<span>}</span>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python"><div class="panel-name code-name">Python</div><p class="file-size">19 lines · 144 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>import sys</span>
+<span>from collections import Counter</span>
+<span></span>
+<span>own = Counter()</span>
+<span>with open(sys.argv[1], &quot;rb&quot;) as profile:</span>
+<span>    for line in profile:</span>
+<span>        path, count = line.rsplit(b&quot; &quot;, 1)</span>
+<span>        own[path] += int(count)</span>
+<span></span>
+<span># Expand each distinct stack once, regardless of how often it was sampled.</span>
+<span>total = own.copy()</span>
+<span>for path, samples in own.items():</span>
+<span>    while (end := path.rfind(b&quot;;&quot;)) &gt;= 0:</span>
+<span>        path = path[:end]</span>
+<span>        total[path] += samples</span>
+<span></span>
+<span>sys.stdout.buffer.writelines(</span>
+<span>    b&quot;%s\t%d\t%d\n&quot; % (path, total[path], own[path]) for path in sorted(total)</span>
+<span>)</span>
 </code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div></div>
     </div>
   </details>
@@ -472,241 +472,241 @@ sys.stdout.buffer.writelines(
     <div class="table-scroll" tabindex="0"><table aria-label="Terrain"><thead><tr><th scope="col">Language</th><th scope="col">Median (ms)</th><th scope="col">12 runs</th><th scope="col">Range (ms)</th><th scope="col">Peak KiB</th><th scope="col">Tokens</th></tr></thead><tbody><tr><th scope="row">qq</th><td><b>4.42</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="4.679%" height="6" y="7"/><circle cx="4.674%" cy="10" r="2.6"/><circle cx="4.552%" cy="10" r="2.6"/><circle cx="4.592%" cy="10" r="2.6"/><circle cx="4.748%" cy="10" r="2.6"/><circle cx="4.594%" cy="10" r="2.6"/><circle cx="4.608%" cy="10" r="2.6"/><circle cx="4.685%" cy="10" r="2.6"/><circle cx="4.633%" cy="10" r="2.6"/><circle cx="4.956%" cy="10" r="2.6"/><circle cx="4.787%" cy="10" r="2.6"/><circle cx="4.695%" cy="10" r="2.6"/><circle cx="4.866%" cy="10" r="2.6"/></svg></td><td>4.30–4.68</td><td>3,840</td><td>475</td></tr><tr><th scope="row">Rust</th><td><b>5.11</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="5.410%" height="6" y="7"/><circle cx="5.131%" cy="10" r="2.6"/><circle cx="5.486%" cy="10" r="2.6"/><circle cx="5.168%" cy="10" r="2.6"/><circle cx="5.197%" cy="10" r="2.6"/><circle cx="5.607%" cy="10" r="2.6"/><circle cx="5.218%" cy="10" r="2.6"/><circle cx="5.454%" cy="10" r="2.6"/><circle cx="5.306%" cy="10" r="2.6"/><circle cx="5.369%" cy="10" r="2.6"/><circle cx="5.558%" cy="10" r="2.6"/><circle cx="5.740%" cy="10" r="2.6"/><circle cx="5.452%" cy="10" r="2.6"/></svg></td><td>4.85–5.42</td><td>4,096</td><td>607</td></tr><tr><th scope="row">Go</th><td><b>5.36</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="5.672%" height="6" y="7"/><circle cx="6.051%" cy="10" r="2.6"/><circle cx="5.596%" cy="10" r="2.6"/><circle cx="5.948%" cy="10" r="2.6"/><circle cx="4.374%" cy="10" r="2.6"/><circle cx="5.596%" cy="10" r="2.6"/><circle cx="5.671%" cy="10" r="2.6"/><circle cx="5.875%" cy="10" r="2.6"/><circle cx="5.673%" cy="10" r="2.6"/><circle cx="4.772%" cy="10" r="2.6"/><circle cx="6.025%" cy="10" r="2.6"/><circle cx="4.507%" cy="10" r="2.6"/><circle cx="5.735%" cy="10" r="2.6"/></svg></td><td>4.13–5.72</td><td>4,096</td><td>596</td></tr><tr><th scope="row">Python</th><td><b>86.92</b></td><td><svg class="trials" width="100%" height="20" aria-hidden="true"><rect width="91.979%" height="6" y="7"/><circle cx="90.434%" cy="10" r="2.6"/><circle cx="89.704%" cy="10" r="2.6"/><circle cx="88.964%" cy="10" r="2.6"/><circle cx="90.495%" cy="10" r="2.6"/><circle cx="92.012%" cy="10" r="2.6"/><circle cx="91.945%" cy="10" r="2.6"/><circle cx="91.761%" cy="10" r="2.6"/><circle cx="93.693%" cy="10" r="2.6"/><circle cx="98.374%" cy="10" r="2.6"/><circle cx="98.234%" cy="10" r="2.6"/><circle cx="98.006%" cy="10" r="2.6"/><circle cx="100.000%" cy="10" r="2.6"/></svg></td><td>84.07–94.50</td><td>14,080</td><td>479</td></tr></tbody></table></div><details class="program-source"><summary>Compare source code</summary>
     
     <div class="side-by-side">
-      <div><div class="code-name">qq</div><p class="file-size">43 lines · 418 tokens as shown · 475 after formatting</p><div class="clip"><pre tabindex="0"><code><span class="com">// The pending costs lie between the current cost and current + 9.</span>
-<span class="fn">distances</span>(grid <span class="kw">bytes</span>,stride <span class="kw">uint</span>) <span class="kw">Vec</span>&lt;<span class="kw">word</span>&gt; <span class="kw">uses</span> <span class="kw">alloc</span>:
- cost=vec.filled&lt;<span class="kw">word</span>&gt;(grid.len,<span class="num">0xffff_ffff</span>)
- buckets <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;[<span class="num">10</span>]
- start=stride+<span class="num">1</span>
- cost[start]=<span class="num">0</span>
- grid[start]=<span class="num">0</span>
- buckets[<span class="num">0</span>].<span class="fn">push</span>(start)
- distance=<span class="num">0</span>
- pending=<span class="num">1</span>
- <span class="kw">while</span> pending&gt;<span class="num">0</span>:
-  slot=distance%<span class="num">10</span>
-  <span class="kw">while</span> cell=buckets[slot].<span class="fn">pop</span>():
-   pending--
-   <span class="kw">for</span> next <span class="kw">in</span> [cell-<span class="num">1</span>,cell+<span class="num">1</span>,cell-stride,cell+stride]:
-    weight=grid[next]
-    <span class="kw">if</span> weight==<span class="num">0</span>: <span class="kw">continue</span>
-    <span class="com">// Every way into this cell costs the same, so first discovery is final.</span>
-    grid[next]=<span class="num">0</span>
-    candidate=distance+weight
-    cost[next]=candidate <span class="kw">as</span> <span class="kw">word</span>
-    buckets[candidate%<span class="num">10</span>].<span class="fn">push</span>(next)
-    pending++
-  distance++
- cost
-
-<span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:
- file=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span>
- data=file.<span class="fn">as_str</span>()
- width=<span class="kw">bytes</span>.<span class="fn">read_u32_le</span>(data,<span class="num">0</span>)
- height=<span class="kw">bytes</span>.<span class="fn">read_u32_le</span>(data,<span class="num">4</span>)
- <span class="kw">if</span> !(<span class="num">1</span>&lt;=width&lt;=<span class="num">2048</span>&amp;&amp;<span class="num">1</span>&lt;=height&lt;=<span class="num">2048</span>)||data.len!=<span class="num">8</span>+width*height: <span class="kw">return</span> <span class="num">1</span>
- <span class="com">// A blocked border keeps row ends from connecting.</span>
- stride=width+<span class="num">2</span>
- grid=vec.zeros&lt;<span class="kw">byte</span>&gt;(stride*(height+<span class="num">2</span>))
- <span class="kw">for</span> y..height:
-  src=<span class="num">8</span>+y*width
-  dst=(y+<span class="num">1</span>)*stride+<span class="num">1</span>
-  <span class="kw">for</span> x..width: grid[dst+x]=data[src+x]
- cost=<span class="fn">distances</span>(grid[..],stride)
- <span class="com">// Pack rows in place. Every destination starts before its source.</span>
- <span class="kw">for</span> y..height: <span class="kw">mem</span>.<span class="fn">copy_within</span>(cost[..],y*width,(y+<span class="num">1</span>)*stride+<span class="num">1</span>,width)
- <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,<span class="kw">bytes</span>.<span class="fn">u32_le_view</span>(cost[..width*height])): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span>
+      <div><div class="code-name">qq</div><p class="file-size">43 lines · 418 tokens as shown · 475 after formatting</p><div class="clip"><pre tabindex="0"><code class="listing"><span><span class="com">// The pending costs lie between the current cost and current + 9.</span></span>
+<span><span class="fn">distances</span>(grid <span class="kw">bytes</span>,stride <span class="kw">uint</span>) <span class="kw">Vec</span>&lt;<span class="kw">word</span>&gt; <span class="kw">uses</span> <span class="kw">alloc</span>:</span>
+<span> cost=vec.filled&lt;<span class="kw">word</span>&gt;(grid.len,<span class="num">0xffff_ffff</span>)</span>
+<span> buckets <span class="kw">Vec</span>&lt;<span class="kw">uint</span>&gt;[<span class="num">10</span>]</span>
+<span> start=stride+<span class="num">1</span></span>
+<span> cost[start]=<span class="num">0</span></span>
+<span> grid[start]=<span class="num">0</span></span>
+<span> buckets[<span class="num">0</span>].<span class="fn">push</span>(start)</span>
+<span> distance=<span class="num">0</span></span>
+<span> pending=<span class="num">1</span></span>
+<span> <span class="kw">while</span> pending&gt;<span class="num">0</span>:</span>
+<span>  slot=distance%<span class="num">10</span></span>
+<span>  <span class="kw">while</span> cell=buckets[slot].<span class="fn">pop</span>():</span>
+<span>   pending--</span>
+<span>   <span class="kw">for</span> next <span class="kw">in</span> [cell-<span class="num">1</span>,cell+<span class="num">1</span>,cell-stride,cell+stride]:</span>
+<span>    weight=grid[next]</span>
+<span>    <span class="kw">if</span> weight==<span class="num">0</span>: <span class="kw">continue</span></span>
+<span>    <span class="com">// Every way into this cell costs the same, so first discovery is final.</span></span>
+<span>    grid[next]=<span class="num">0</span></span>
+<span>    candidate=distance+weight</span>
+<span>    cost[next]=candidate <span class="kw">as</span> <span class="kw">word</span></span>
+<span>    buckets[candidate%<span class="num">10</span>].<span class="fn">push</span>(next)</span>
+<span>    pending++</span>
+<span>  distance++</span>
+<span> cost</span>
+<span></span>
+<span><span class="fn">main</span>() <span class="kw">int</span> <span class="kw">uses</span> <span class="kw">io</span> <span class="kw">alloc</span>:</span>
+<span> file=fs.<span class="fn">read_buf</span>(<span class="fn">arg</span>(<span class="num">1</span>)) !_: <span class="kw">return</span> <span class="num">1</span></span>
+<span> data=file.<span class="fn">as_str</span>()</span>
+<span> width=<span class="kw">bytes</span>.<span class="fn">read_u32_le</span>(data,<span class="num">0</span>)</span>
+<span> height=<span class="kw">bytes</span>.<span class="fn">read_u32_le</span>(data,<span class="num">4</span>)</span>
+<span> <span class="kw">if</span> !(<span class="num">1</span>&lt;=width&lt;=<span class="num">2048</span>&amp;&amp;<span class="num">1</span>&lt;=height&lt;=<span class="num">2048</span>)||data.len!=<span class="num">8</span>+width*height: <span class="kw">return</span> <span class="num">1</span></span>
+<span> <span class="com">// A blocked border keeps row ends from connecting.</span></span>
+<span> stride=width+<span class="num">2</span></span>
+<span> grid=vec.zeros&lt;<span class="kw">byte</span>&gt;(stride*(height+<span class="num">2</span>))</span>
+<span> <span class="kw">for</span> y..height:</span>
+<span>  src=<span class="num">8</span>+y*width</span>
+<span>  dst=(y+<span class="num">1</span>)*stride+<span class="num">1</span></span>
+<span>  <span class="kw">for</span> x..width: grid[dst+x]=data[src+x]</span>
+<span> cost=<span class="fn">distances</span>(grid[..],stride)</span>
+<span> <span class="com">// Pack rows in place. Every destination starts before its source.</span></span>
+<span> <span class="kw">for</span> y..height: <span class="kw">mem</span>.<span class="fn">copy_within</span>(cost[..],y*width,(y+<span class="num">1</span>)*stride+<span class="num">1</span>,width)</span>
+<span> <span class="kw">if</span> <span class="kw">io</span>.<span class="fn">write_all_fd</span>(<span class="num">1</span>,<span class="kw">bytes</span>.<span class="fn">u32_le_view</span>(cost[..width*height])): <span class="num">0</span> <span class="kw">else</span>: <span class="num">1</span></span>
 </code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div>
-      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><div class="panel-name code-name">Rust</div><p class="file-size">58 lines · 607 tokens as shown</p><div class="clip"><pre tabindex="0"><code>use std::io::{self, Write};
-use std::{env, fs};
-
-// The pending costs lie between the current cost and current + 9.
-fn distances(grid: &amp;mut [u8], stride: usize) -&gt; Vec&lt;[u8; 4]&gt; {
-    let mut cost = vec![u32::MAX.to_le_bytes(); grid.len()];
-    let mut buckets = [const { Vec::new() }; 10];
-    let start = stride + 1;
-    cost[start] = [0; 4];
-    grid[start] = 0;
-    buckets[0].push(start);
-    let mut distance = 0;
-    let mut pending = 1;
-    while pending &gt; 0 {
-        let slot = distance % 10;
-        while let Some(cell) = buckets[slot].pop() {
-            pending -= 1;
-            for next in [cell - 1, cell + 1, cell - stride, cell + stride] {
-                let weight = grid[next];
-                if weight == 0 {
-                    continue;
-                }
-                // Every way into this cell costs the same, so first discovery is final.
-                grid[next] = 0;
-                let candidate = distance + usize::from(weight);
-                cost[next] = (candidate as u32).to_le_bytes();
-                buckets[candidate % 10].push(next);
-                pending += 1;
-            }
-        }
-        distance += 1;
-    }
-    cost
-}
-
-fn main() -&gt; io::Result&lt;()&gt; {
-    let data = fs::read(env::args_os().nth(1).expect(&quot;expected a terrain file&quot;))?;
-    let width = u32::from_le_bytes(data[..4].try_into().unwrap()) as usize;
-    let height = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;
-    assert!((1..=2048).contains(&amp;width) &amp;&amp; (1..=2048).contains(&amp;height));
-    assert_eq!(data.len(), 8 + width * height);
-
-    // A blocked border keeps row ends from connecting.
-    let stride = width + 2;
-    let mut grid = vec![0; stride * (height + 2)];
-    for (y, row) in data[8..].chunks_exact(width).enumerate() {
-        let dst = (y + 1) * stride + 1;
-        grid[dst..dst + width].copy_from_slice(row);
-    }
-    let mut cost = distances(&amp;mut grid, stride);
-    // Pack rows in place. Every destination starts before its source.
-    for y in 0..height {
-        let row = (y + 1) * stride + 1;
-        cost.copy_within(row..row + width, y * width);
-    }
-    let output = cost[..width * height].as_flattened();
-    io::stdout().lock().write_all(output)
-}
-</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go"><div class="panel-name code-name">Go</div><p class="file-size">72 lines · 596 tokens as shown</p><div class="clip"><pre tabindex="0"><code>package main
-
-import (
-	&quot;bytes&quot;
-	&quot;encoding/binary&quot;
-	&quot;os&quot;
-)
-
-// The pending costs lie between the current cost and current + 9.
-func distances(grid []byte, stride int) []byte {
-	cost := bytes.Repeat([]byte{0xff}, 4*len(grid))
-	var buckets [10][]int
-	start := stride + 1
-	binary.LittleEndian.PutUint32(cost[4*start:], 0)
-	grid[start] = 0
-	buckets[0] = append(buckets[0], start)
-	pending := 1
-	for distance := 0; pending &gt; 0; distance++ {
-		slot := distance % 10
-		for len(buckets[slot]) &gt; 0 {
-			last := len(buckets[slot]) - 1
-			cell := buckets[slot][last]
-			buckets[slot] = buckets[slot][:last]
-			pending--
-			for _, next := range [...]int{cell - 1, cell + 1, cell - stride, cell + stride} {
-				weight := grid[next]
-				if weight == 0 {
-					continue
-				}
-				// Every way into this cell costs the same, so first discovery is final.
-				grid[next] = 0
-				candidate := distance + int(weight)
-				binary.LittleEndian.PutUint32(cost[4*next:], uint32(candidate))
-				dst := candidate % 10
-				buckets[dst] = append(buckets[dst], next)
-				pending++
-			}
-		}
-	}
-	return cost
-}
-
-func main() {
-	data, err := os.ReadFile(os.Args[1])
-	if err != nil {
-		panic(err)
-	}
-	width := int(binary.LittleEndian.Uint32(data))
-	height := int(binary.LittleEndian.Uint32(data[4:]))
-	if width &lt; 1 || width &gt; 2048 || height &lt; 1 || height &gt; 2048 || len(data) != 8+width*height {
-		panic(&quot;invalid terrain size&quot;)
-	}
-
-	// A blocked border keeps row ends from connecting.
-	stride := width + 2
-	grid := make([]byte, stride*(height+2))
-	for y := range height {
-		src := 8 + y*width
-		dst := (y+1)*stride + 1
-		copy(grid[dst:dst+width], data[src:src+width])
-	}
-	cost := distances(grid, stride)
-	// Pack rows in place. Every destination starts before its source.
-	output := cost[:0]
-	for y := range height {
-		row := (y+1)*stride + 1
-		output = append(output, cost[4*row:4*(row+width)]...)
-	}
-	if _, err := os.Stdout.Write(output); err != nil {
-		panic(err)
-	}
-}
-</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python"><div class="panel-name code-name">Python</div><p class="file-size">61 lines · 479 tokens as shown</p><div class="clip"><pre tabindex="0"><code>import struct
-import sys
-from array import array
-
-
-def distances(grid, stride):
-    &quot;&quot;&quot;The pending costs lie between the current cost and current + 9.&quot;&quot;&quot;
-    cost = array(&quot;I&quot;, [0xFFFFFFFF]) * len(grid)
-    buckets = [[] for _ in range(10)]
-    start = stride + 1
-    cost[start] = 0
-    grid[start] = 0
-    buckets[0].append(start)
-    distance = 0
-    pending = 1
-    while pending:
-        bucket = buckets[distance % 10]
-        while bucket:
-            cell = bucket.pop()
-            pending -= 1
-            for neighbor in (cell - 1, cell + 1, cell - stride, cell + stride):
-                weight = grid[neighbor]
-                if not weight:
-                    continue
-                # Every way into this cell costs the same, so first discovery is final.
-                grid[neighbor] = 0
-                candidate = distance + weight
-                cost[neighbor] = candidate
-                buckets[candidate % 10].append(neighbor)
-                pending += 1
-        distance += 1
-    return cost
-
-
-def main():
-    with open(sys.argv[1], &quot;rb&quot;) as terrain:
-        data = terrain.read()
-    width, height = struct.unpack_from(&quot;&lt;II&quot;, data)
-    if not (1 &lt;= width &lt;= 2048 and 1 &lt;= height &lt;= 2048 and len(data) == 8 + width * height):
-        raise ValueError(&quot;invalid terrain size&quot;)
-
-    # A blocked border keeps row ends from connecting.
-    stride = width + 2
-    grid = bytearray(stride * (height + 2))
-    for y in range(height):
-        src = 8 + y * width
-        dst = (y + 1) * stride + 1
-        grid[dst:dst + width] = data[src:src + width]
-
-    cost = distances(grid, stride)
-    output = array(&quot;I&quot;)
-    for y in range(height):
-        row = (y + 1) * stride + 1
-        output.extend(cost[row:row + width])
-    if sys.byteorder != &quot;little&quot;:
-        output.byteswap()
-    sys.stdout.buffer.write(output)
-
-
-if __name__ == &quot;__main__&quot;:
-    main()
+      <div data-picker="versus"><div class="styles" role="group" aria-label="Compare qq with"><button data-show="Rust" aria-pressed="true">Rust</button><button data-show="Go" aria-pressed="false">Go</button><button data-show="Python" aria-pressed="false">Python</button></div><div data-panel="Rust"><div class="panel-name code-name">Rust</div><p class="file-size">58 lines · 607 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>use std::io::{self, Write};</span>
+<span>use std::{env, fs};</span>
+<span></span>
+<span>// The pending costs lie between the current cost and current + 9.</span>
+<span>fn distances(grid: &amp;mut [u8], stride: usize) -&gt; Vec&lt;[u8; 4]&gt; {</span>
+<span>    let mut cost = vec![u32::MAX.to_le_bytes(); grid.len()];</span>
+<span>    let mut buckets = [const { Vec::new() }; 10];</span>
+<span>    let start = stride + 1;</span>
+<span>    cost[start] = [0; 4];</span>
+<span>    grid[start] = 0;</span>
+<span>    buckets[0].push(start);</span>
+<span>    let mut distance = 0;</span>
+<span>    let mut pending = 1;</span>
+<span>    while pending &gt; 0 {</span>
+<span>        let slot = distance % 10;</span>
+<span>        while let Some(cell) = buckets[slot].pop() {</span>
+<span>            pending -= 1;</span>
+<span>            for next in [cell - 1, cell + 1, cell - stride, cell + stride] {</span>
+<span>                let weight = grid[next];</span>
+<span>                if weight == 0 {</span>
+<span>                    continue;</span>
+<span>                }</span>
+<span>                // Every way into this cell costs the same, so first discovery is final.</span>
+<span>                grid[next] = 0;</span>
+<span>                let candidate = distance + usize::from(weight);</span>
+<span>                cost[next] = (candidate as u32).to_le_bytes();</span>
+<span>                buckets[candidate % 10].push(next);</span>
+<span>                pending += 1;</span>
+<span>            }</span>
+<span>        }</span>
+<span>        distance += 1;</span>
+<span>    }</span>
+<span>    cost</span>
+<span>}</span>
+<span></span>
+<span>fn main() -&gt; io::Result&lt;()&gt; {</span>
+<span>    let data = fs::read(env::args_os().nth(1).expect(&quot;expected a terrain file&quot;))?;</span>
+<span>    let width = u32::from_le_bytes(data[..4].try_into().unwrap()) as usize;</span>
+<span>    let height = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;</span>
+<span>    assert!((1..=2048).contains(&amp;width) &amp;&amp; (1..=2048).contains(&amp;height));</span>
+<span>    assert_eq!(data.len(), 8 + width * height);</span>
+<span></span>
+<span>    // A blocked border keeps row ends from connecting.</span>
+<span>    let stride = width + 2;</span>
+<span>    let mut grid = vec![0; stride * (height + 2)];</span>
+<span>    for (y, row) in data[8..].chunks_exact(width).enumerate() {</span>
+<span>        let dst = (y + 1) * stride + 1;</span>
+<span>        grid[dst..dst + width].copy_from_slice(row);</span>
+<span>    }</span>
+<span>    let mut cost = distances(&amp;mut grid, stride);</span>
+<span>    // Pack rows in place. Every destination starts before its source.</span>
+<span>    for y in 0..height {</span>
+<span>        let row = (y + 1) * stride + 1;</span>
+<span>        cost.copy_within(row..row + width, y * width);</span>
+<span>    }</span>
+<span>    let output = cost[..width * height].as_flattened();</span>
+<span>    io::stdout().lock().write_all(output)</span>
+<span>}</span>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Go"><div class="panel-name code-name">Go</div><p class="file-size">72 lines · 596 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>package main</span>
+<span></span>
+<span>import (</span>
+<span>	&quot;bytes&quot;</span>
+<span>	&quot;encoding/binary&quot;</span>
+<span>	&quot;os&quot;</span>
+<span>)</span>
+<span></span>
+<span>// The pending costs lie between the current cost and current + 9.</span>
+<span>func distances(grid []byte, stride int) []byte {</span>
+<span>	cost := bytes.Repeat([]byte{0xff}, 4*len(grid))</span>
+<span>	var buckets [10][]int</span>
+<span>	start := stride + 1</span>
+<span>	binary.LittleEndian.PutUint32(cost[4*start:], 0)</span>
+<span>	grid[start] = 0</span>
+<span>	buckets[0] = append(buckets[0], start)</span>
+<span>	pending := 1</span>
+<span>	for distance := 0; pending &gt; 0; distance++ {</span>
+<span>		slot := distance % 10</span>
+<span>		for len(buckets[slot]) &gt; 0 {</span>
+<span>			last := len(buckets[slot]) - 1</span>
+<span>			cell := buckets[slot][last]</span>
+<span>			buckets[slot] = buckets[slot][:last]</span>
+<span>			pending--</span>
+<span>			for _, next := range [...]int{cell - 1, cell + 1, cell - stride, cell + stride} {</span>
+<span>				weight := grid[next]</span>
+<span>				if weight == 0 {</span>
+<span>					continue</span>
+<span>				}</span>
+<span>				// Every way into this cell costs the same, so first discovery is final.</span>
+<span>				grid[next] = 0</span>
+<span>				candidate := distance + int(weight)</span>
+<span>				binary.LittleEndian.PutUint32(cost[4*next:], uint32(candidate))</span>
+<span>				dst := candidate % 10</span>
+<span>				buckets[dst] = append(buckets[dst], next)</span>
+<span>				pending++</span>
+<span>			}</span>
+<span>		}</span>
+<span>	}</span>
+<span>	return cost</span>
+<span>}</span>
+<span></span>
+<span>func main() {</span>
+<span>	data, err := os.ReadFile(os.Args[1])</span>
+<span>	if err != nil {</span>
+<span>		panic(err)</span>
+<span>	}</span>
+<span>	width := int(binary.LittleEndian.Uint32(data))</span>
+<span>	height := int(binary.LittleEndian.Uint32(data[4:]))</span>
+<span>	if width &lt; 1 || width &gt; 2048 || height &lt; 1 || height &gt; 2048 || len(data) != 8+width*height {</span>
+<span>		panic(&quot;invalid terrain size&quot;)</span>
+<span>	}</span>
+<span></span>
+<span>	// A blocked border keeps row ends from connecting.</span>
+<span>	stride := width + 2</span>
+<span>	grid := make([]byte, stride*(height+2))</span>
+<span>	for y := range height {</span>
+<span>		src := 8 + y*width</span>
+<span>		dst := (y+1)*stride + 1</span>
+<span>		copy(grid[dst:dst+width], data[src:src+width])</span>
+<span>	}</span>
+<span>	cost := distances(grid, stride)</span>
+<span>	// Pack rows in place. Every destination starts before its source.</span>
+<span>	output := cost[:0]</span>
+<span>	for y := range height {</span>
+<span>		row := (y+1)*stride + 1</span>
+<span>		output = append(output, cost[4*row:4*(row+width)]...)</span>
+<span>	}</span>
+<span>	if _, err := os.Stdout.Write(output); err != nil {</span>
+<span>		panic(err)</span>
+<span>	}</span>
+<span>}</span>
+</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div><div data-panel="Python"><div class="panel-name code-name">Python</div><p class="file-size">61 lines · 479 tokens as shown</p><div class="clip"><pre tabindex="0"><code class="listing"><span>import struct</span>
+<span>import sys</span>
+<span>from array import array</span>
+<span></span>
+<span></span>
+<span>def distances(grid, stride):</span>
+<span>    &quot;&quot;&quot;The pending costs lie between the current cost and current + 9.&quot;&quot;&quot;</span>
+<span>    cost = array(&quot;I&quot;, [0xFFFFFFFF]) * len(grid)</span>
+<span>    buckets = [[] for _ in range(10)]</span>
+<span>    start = stride + 1</span>
+<span>    cost[start] = 0</span>
+<span>    grid[start] = 0</span>
+<span>    buckets[0].append(start)</span>
+<span>    distance = 0</span>
+<span>    pending = 1</span>
+<span>    while pending:</span>
+<span>        bucket = buckets[distance % 10]</span>
+<span>        while bucket:</span>
+<span>            cell = bucket.pop()</span>
+<span>            pending -= 1</span>
+<span>            for neighbor in (cell - 1, cell + 1, cell - stride, cell + stride):</span>
+<span>                weight = grid[neighbor]</span>
+<span>                if not weight:</span>
+<span>                    continue</span>
+<span>                # Every way into this cell costs the same, so first discovery is final.</span>
+<span>                grid[neighbor] = 0</span>
+<span>                candidate = distance + weight</span>
+<span>                cost[neighbor] = candidate</span>
+<span>                buckets[candidate % 10].append(neighbor)</span>
+<span>                pending += 1</span>
+<span>        distance += 1</span>
+<span>    return cost</span>
+<span></span>
+<span></span>
+<span>def main():</span>
+<span>    with open(sys.argv[1], &quot;rb&quot;) as terrain:</span>
+<span>        data = terrain.read()</span>
+<span>    width, height = struct.unpack_from(&quot;&lt;II&quot;, data)</span>
+<span>    if not (1 &lt;= width &lt;= 2048 and 1 &lt;= height &lt;= 2048 and len(data) == 8 + width * height):</span>
+<span>        raise ValueError(&quot;invalid terrain size&quot;)</span>
+<span></span>
+<span>    # A blocked border keeps row ends from connecting.</span>
+<span>    stride = width + 2</span>
+<span>    grid = bytearray(stride * (height + 2))</span>
+<span>    for y in range(height):</span>
+<span>        src = 8 + y * width</span>
+<span>        dst = (y + 1) * stride + 1</span>
+<span>        grid[dst:dst + width] = data[src:src + width]</span>
+<span></span>
+<span>    cost = distances(grid, stride)</span>
+<span>    output = array(&quot;I&quot;)</span>
+<span>    for y in range(height):</span>
+<span>        row = (y + 1) * stride + 1</span>
+<span>        output.extend(cost[row:row + width])</span>
+<span>    if sys.byteorder != &quot;little&quot;:</span>
+<span>        output.byteswap()</span>
+<span>    sys.stdout.buffer.write(output)</span>
+<span></span>
+<span></span>
+<span>if __name__ == &quot;__main__&quot;:</span>
+<span>    main()</span>
 </code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div></div></div>
     </div>
   </details>
