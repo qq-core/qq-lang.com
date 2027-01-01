@@ -183,7 +183,9 @@ run</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg cla
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="folds">
 <details id="server"><summary>The language server won’t start</summary><p>Check <strong>Output → qq</strong>. Set <code>qq.executablePath</code> to the absolute path of the compiler in User Settings, then run <strong>qq: Restart Language Server</strong>. For a source build, keep the matching <code>std/</code> beside <span><code>bin/</code>.</span></p></details>
-<details id="reader"><summary>The reading pane stopped updating</summary><p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p><p>To compare a saved file with <code>HEAD</code> in a terminal, run <span><code>qq view <span>--style</span> go <span>--diff</span> examples/<wbr>frames.qq</code>.</span> Use <code>python</code> or <code>js</code> for the other views.</p></details>
+<details id="reader"><summary>The reading pane stopped updating</summary><p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p>
+<p>Open a terminal in <code>examples/<wbr>latency</code> in the qq checkout. Run <code>qq view <span>--style</span> go report.qq</code> to read the saved file. Try <code>python</code> or <code>js</code> for the other views.</p>
+<p>Save your <a href="editor/#try-it">comment edit</a> and run <span><code>qq view <span>--style</span> go <span>--diff</span> report.qq</code>.</span> This compares the Go views of the saved file and the version in <span><code>HEAD</code>.</span> If they match, it prints nothing.</p></details>
 </div>
 <h2 id="development">Extension development</h2><div class="folds">
 <details id="build-from-source"><summary>Build from source</summary><p>For a released compiler, check out the <a href="https://github.com/qq-core/qq/tree/29579eaa6a43a61d38444a42eeb9cc9ce65aa766">qq source</a> at the tag matching <span><code>qq <span>--version</span></code>.</span></p>
