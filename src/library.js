@@ -1,8 +1,11 @@
 const filter = document.getElementById('filter')
 const taskSearch = document.getElementById('task-search')
 const builtins = [...document.querySelectorAll('#modules [data-builtin]')]
+function moduleId(section) {
+  return section.id || section.querySelector(':scope > summary').id
+}
 const modules = [...document.querySelectorAll('#modules details')].map(section => ({
-  section,
+  section, id:moduleId(section),
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
 }))
 const declarationPrefix = /^(?:@zero_valid )?(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/
@@ -28,7 +31,7 @@ function sourceQuery(text) {
   if (!file) return
   const [,module,line,signature] = file
   // A file can supply public declarations without having a module of its own.
-  if (!line && modules.some(m=>m.section.id===module)) return {q:module,matches:node=>node.id===module}
+  if (!line && modules.some(m=>m.id===module)) return {q:module,matches:(_,name)=>name===module}
   if (!signature) {
     const links = document.querySelectorAll(line
       ? '#modules dt a[href$="/std/'+module+'.qq#L'+line+'"], #modules a[data-find~="'+text+'"]'
@@ -59,7 +62,7 @@ function libraryQuery(value) {
       if (flags.delete(path)) continue
       // Search only the SDK. A bare name can match a whole module, never a local file or a symbol.
       const name = /^std\/(\w+)(?:\.qq)?$/.exec(path)?.[1] ?? path
-      const row = modules.find(m=>m.section.id===name)?.section
+      const row = modules.find(m=>m.id===name)?.section
         || !modulesOnly && (symbolRow(path) || builtins.find(node=>'builtin/'+node.dataset.builtin===path))
       if (!row) return {q:line,matches:()=>false}
       rows.add(row)
@@ -87,7 +90,7 @@ function libraryQuery(value) {
   const std = callable && /:\d+(?: +\/\/\/.*)?$/.test(line)
   // qq doc --compact drops both the label and the line number. Keep a
   // partial or module-qualified search if no declaration has this name.
-  const compact = callable && line.includes(')') && modules.some(({section})=>document.getElementById(section.id+'.'+text))
+  const compact = callable && line.includes(')') && modules.some(({id})=>document.getElementById(id+'.'+text))
   if (doc || std || compact || declarationPrefix.test(text)) {
     const query = declarationQuery(doc ? text.slice('Signature: '.length) : text)
     if (query) return {...query,builtin:doc ? query.q : undefined}
@@ -98,8 +101,8 @@ function libraryQuery(value) {
   if (group) {
     const methods = group[2].split(/\s+/)
     const rows = new Set()
-    for (const {section} of modules) {
-      const prefix = section.id+'.'+group[1]+'.'
+    for (const {id} of modules) {
+      const prefix = id+'.'+group[1]+'.'
       if (methods.every(name=>document.getElementById(prefix+name))) {
         for (const name of methods) rows.add(prefix+name)
       }
@@ -126,12 +129,12 @@ function search(open) {
     if (!row.hidden) found++
   }
   let shown = 0
-  for (const {section,entries} of modules) {
-    const all = matches(section,section.id)
+  for (const {section,id,entries} of modules) {
+    const all = matches(section,id)
     // A hidden module hides every row. Refresh its rows when it matches again.
     const hidden = !all && !entries.some(([row,name])=>matches(row,name))
     if (section.hidden !== hidden) section.hidden = hidden
-    section.open = !hidden && (open ? open.has(section.id) : !!q && (exact || !all || q===section.id))
+    section.open = !hidden && (open ? open.has(id) : !!q && (exact || !all || q===id))
     if (hidden) continue
     shown++
     let count = 0
@@ -187,11 +190,11 @@ function restore(event) {
   const section = target?.closest('details')
   // A symbol link opens its module in the browser. A module link can leave it closed.
   const used = !event && (visit.signal?.aborted || document.activeElement !== document.body)
-  const closed = visit.closed === section || target !== section && used
+  const closed = visit.closed === section || used && target?.matches('dl > div')
   if (!event && section && !section.open && closed) saveChoices()
   const saved = history.state?.openModules
   const reading = !event && section?.open && scrollY
-  const open = Array.isArray(saved) ? new Set(saved) : section && new Set([section.id])
+  const open = Array.isArray(saved) ? new Set(saved) : section && new Set([moduleId(section)])
   search(open)
   if (!section?.open || reading || used) return
   // Reload and Back can restore the reader's place before this script runs.
@@ -237,7 +240,7 @@ function remember(openModules) {
 }
 // A reload can start before the browser dispatches a toggle event.
 function saveChoices() {
-  remember(modules.filter(m => m.section.open).map(m => m.section.id))
+  remember(modules.filter(m => m.section.open).map(m => m.id))
 }
 const choices = new MutationObserver(records => {
   // A fragment can open its own module before Back restores the previous choices.

@@ -28,15 +28,7 @@ const narrow=matchMedia('(max-width: 790px)')
 function chapterPanel(rail){
   return narrow.matches?rail.querySelector('[role="navigation"]'):rail
 }
-const rails=[...document.querySelectorAll('.rail')]
-function menuName(rail){
-  return rail.classList.contains('chapters')?'chapters':'contents'
-}
-// On small screens either menu adds to the article’s scroll offset.
-function openMenu(){
-  const rail=rails.find(r=>r.open&&!r.classList.contains('column'))
-  return rail?menuName(rail):null
-}
+const {rails, menuName, openMenu, sectionId, savedChoice, restoreSections} = pageSections()
 for (const rail of rails) {
   const name=menuName(rail)
   const chapters=name==='chapters'
@@ -96,33 +88,26 @@ function showIndexes(){
 addEventListener('load',showIndexes)
 addEventListener('resize',()=>requestAnimationFrame(showIndexes))
 const closedSection='article details:not([open])'
-// Back can recreate the document after its live copy leaves the browser cache.
-const disclosures = [...document.querySelectorAll('article .folds details[id]')]
-const savedSections = history.state?.openSections
-function restoreSections(saved, keepOpen = false) {
-  if (!Array.isArray(saved)) return false
-  const open = new Set(saved)
-  for (const disclosure of disclosures) {
-    if (!keepOpen || !disclosure.open) disclosure.open = open.has(disclosure.id)
-  }
-  return true
-}
-// The script can arrive after someone opens a guide. Keep that guide open.
-restoreSections(savedSections,true)
-revealSection(savedSections)
+// Older pages have no early section observer. Keep any section the reader opened.
+const disclosures = window.docVisit?.disclosures ?? [...document.querySelectorAll('article .folds details')].filter(sectionId)
+if (window.docVisit) docVisit.stop()
+else restoreSections(history.state,disclosures.filter(fold=>!fold.open))
+revealSection(history.state)
 if (disclosures.length || rails.length) {
   function rememberSections() {
     const earlier = history.state?.openSections
     // A fresh link opens its exercise at hashchange. A menu change before
     // then must not save the exercise as one the reader chose to close.
-    if (!earlier && sectionTarget()?.closest(closedSection)) return
-    const openSections = disclosures.filter(disclosure => disclosure.open).map(disclosure => disclosure.id)
+    if (!earlier && sectionTarget(history.state)) return
+    const openSections = disclosures.filter(disclosure => disclosure.open).map(sectionId)
     const menu = openMenu()
     // Save an empty list too. Back to a closed page differs from a new link.
     const closed = history.state?.chapter && !document.querySelector('.chapters[open]')
-    if (!closed && history.state?.menu === menu && earlier?.length === openSections.length &&
+    if (!closed && !history.state?.sectionChoices && history.state?.menu === menu &&
+        earlier?.length === openSections.length &&
         openSections.every((id,i) => earlier[i] === id)) return
     const state = {...history.state, openSections, menu}
+    delete state.sectionChoices
     if (closed) delete state.chapter
     history.replaceState(state, '')
   }
@@ -132,11 +117,16 @@ if (disclosures.length || rails.length) {
   for (const disclosure of [...disclosures,...rails]) changes.observe(disclosure,{attributeFilter:['open']})
   // On Back or Forward restore that entry before recording any changes.
   addEventListener('popstate',event=>{
-    if(!restoreSections(event.state?.openSections))rememberSections()
+    restoreSections(event.state,disclosures)
+    rememberSections()
   })
   addEventListener('hashchange',event=>{
     if(event.newURL!==location.href)return
-    revealSection(history.state?.openSections)
+    // Closing a menu can move the focused question before hashchange,
+    // even if the answer was already open.
+    const question=document.querySelector('article .folds summary:target:focus')
+    if(question&&!inViewport(question))question.scrollIntoView()
+    revealSection(history.state)
     rememberSections()
   })
   rememberSections()
@@ -145,21 +135,32 @@ function fragmentId(hash){
   try{return decodeURIComponent(hash.slice(1))}
   catch{return hash.slice(1)}
 }
-function sectionTarget(){
+function sectionTarget(state){
   const target=document.getElementById(fragmentId(location.hash))
-  if(target&&!target.closest('#modules'))return target
-}
-function revealSection(saved){
-  const target=sectionTarget()
-  let fold=target?.closest(closedSection)
-  if(!fold)return
+  if(!target||target.closest('#modules'))return
+  const fold=target.closest(closedSection)
   // Back and Reload can restore a link to an exercise the reader closed.
-  if(Array.isArray(saved)&&disclosures.includes(fold)&&!saved.includes(fold.id))return
+  if(!fold||disclosures.includes(fold)&&savedChoice(state,fold)===false)return
+  return {target,fold}
+}
+function revealSection(state){
+  const link=sectionTarget(state)
+  if(!link)return
+  const {target}=link
+  let {fold}=link
+  // The browser already followed a visible link. The reader may have
+  // scrolled on before this script arrived.
+  const hidden=!target.getClientRects().length
+  const section=fold
+  const bottom=section.getBoundingClientRect().bottom
   while(fold){
     fold.open=true
     fold=fold.parentElement.closest(closedSection)
   }
-  target.scrollIntoView()
+  if(hidden)target.scrollIntoView()
+  // If the section opened above the reader, keep the text below it in place.
+  // A browser with scroll anchoring may have already made this adjustment.
+  else if(bottom<=0)scrollBy(0,Math.round(section.getBoundingClientRect().bottom-bottom))
 }
 // Back can restore the scroll position but leave Tab at the diagnostic.
 // A code can appear more than once in the same article.
@@ -261,7 +262,7 @@ if(document.querySelector('.clip')){
 }
 
 // The terrain map is only used inside its benchmark panel.
-const terrain=document.getElementById('terrain')
+const terrain=document.getElementById('terrain')?.closest('details')
 if(terrain?.dataset.src && window.DecompressionStream){
   function loadTerrain(){
     if(!terrain.open)return
@@ -296,5 +297,6 @@ if(sections.length){
   addEventListener('scroll',markSection,{passive:true})
   addEventListener('hashchange',markSection)
   addEventListener('resize',markSection)
-  addEventListener('load',markSection)
+  // An exercise can move the next heading without scrolling the page.
+  new ResizeObserver(markSection).observe(document.querySelector('article'))
 }

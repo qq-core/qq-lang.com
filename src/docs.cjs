@@ -46,6 +46,29 @@ function pageIndex(slug,body) {
   return '<h2>On this page</h2>'+links(headings)
 }
 
+function pageSections() {
+  function sectionId(fold) {
+    return fold.id || fold.querySelector(':scope > summary')?.id
+  }
+  const rails = [...document.querySelectorAll('.rail')]
+  function menuName(rail) {
+    return rail.classList.contains('chapters') ? 'chapters' : 'contents'
+  }
+  function openMenu() {
+    const rail = rails.find(r => r.open && !r.classList.contains('column'))
+    return rail ? menuName(rail) : null
+  }
+  function savedChoice(state, disclosure) {
+    const id = sectionId(disclosure)
+    return state?.sectionChoices?.[id] ?? state?.openSections?.includes(id)
+  }
+  function restoreSections(state, disclosures) {
+    if (!state?.openSections && !state?.sectionChoices) return
+    for (const fold of disclosures) fold.open = savedChoice(state,fold) ?? false
+  }
+  return {rails, menuName, openMenu, sectionId, savedChoice, restoreSections}
+}
+
 function navigation(slug,body) {
   const groups = Object.entries(chapters).map(([label,links]) => {
     const pages = Object.entries(links).map(([key,title]) =>
@@ -109,7 +132,10 @@ function linkDiagnostics(body, codes) {
 
 function render(pages, options) {
   const {headerWithCurrent,footer,version,revision,repo,html,save,clipboard} = options
-  const assets = ['docs.css','docs.js','directory.css']
+  // A tab opened before publication can still request the latest docs.js.
+  const client = fs.readFileSync(__dirname+'/docs.js','utf8')
+  save('docs.js',`(() => {\n${pageSections}\n${client}\n})()\n`)
+  const assets = ['docs.css','directory.css']
   for (const asset of assets) save(asset, fs.readFileSync(__dirname+'/'+asset))
   for (const page of pages) {
     const {file,slug} = page
