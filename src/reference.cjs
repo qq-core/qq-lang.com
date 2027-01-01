@@ -158,9 +158,14 @@ function explainConstants(root, qq, modules) {
     const fn = module.fns.find(f => f.name === row.name && f.line === row.line)
     assert(fn, row.sig)
     const notes = []
+    function resolve(name) {
+      const literal = value(row.file, name)
+      if (literal) (row.constants ??= new Map()).set(name, literal)
+      return literal
+    }
     for (const p of fn.params || []) {
       if (!/^_\w+(?:\.\w+)?$/.test(p.default)) continue
-      const n = value(row.file, p.default)
+      const n = resolve(p.default)
       if (n) notes.push('`' + p.name + '` defaults to `' + n + '`.')
     }
     // A parameter or receiver field can hide a module constant with the same name.
@@ -169,7 +174,7 @@ function explainConstants(root, qq, modules) {
     const bounds = (fn.req || []).filter(r => !/["'`]/.test(r)).join(' ')
     for (const key of new Set(bounds.match(/(?<![\w.])_\w+(?:\.\w+)?(?![\w.])/g))) {
       if (locals.has(key.split('.')[0])) continue
-      const n = value(row.file, key)
+      const n = resolve(key)
       if (n) notes.push('`' + key + '` is `' + n + '`.')
     }
     row.doc = [row.doc, ...notes].filter(Boolean).join(' ')

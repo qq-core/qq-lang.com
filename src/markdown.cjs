@@ -159,7 +159,27 @@ function sdkManual(slug, text) {
   return text
 }
 
-function docs(repo, sources, origin, save, preview, moduleSizes) {
+// Keep the compiler's signature block intact so sync_guide.py can still compare it byte for byte.
+function explainGuide(text, constants) {
+  return text.replace(/^<!-- qq guide std -->(\r?\n)```text\1([\s\S]*?)\1```$/m, (block, eol, body) => {
+    const notes = new Set()
+    for (const row of body.split(eol)) {
+      const [path, ...signatures] = row.split("  ")
+      for (const sig of signatures) {
+        const name = sig.split(/[<(]/, 1)[0]
+        const values = constants.get(path + "." + name)
+        if (!values) continue
+        for (const key of sig.match(/[\w.]+/g) || []) {
+          if (values.has(key)) notes.add("`" + key + "` is `" + values.get(key) + "`.")
+        }
+      }
+    }
+    return notes.size ? block + eol + eol + [...notes].join(" ") : block
+  })
+}
+
+function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConstants} = {}) {
+  const sdk = !preview && sources.version === "v0.8.24"
   const previewNotice = preview
     ? "This preview documents the source used for this build. The published SDK may have different commands."
     : ""
@@ -184,7 +204,9 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
     save(file, raw)
   }
   for (const file of [skill, cheatsheet]) {
-    saveText(file, addPreviewNotice(fs.readFileSync(path.join(repo, file), "utf8"), previewNotice))
+    let text = fs.readFileSync(path.join(repo, file), "utf8")
+    if (sdk && file === skill && signatureConstants) text = explainGuide(text, signatureConstants)
+    saveText(file, addPreviewNotice(text, previewNotice))
   }
   const anchors = new Set(), titles = new Map(), fragments = []
   const diagnostics = new Map()
@@ -258,7 +280,7 @@ function docs(repo, sources, origin, save, preview, moduleSizes) {
       },
     })
     let text = fs.readFileSync(path.join(repo, file), "utf8")
-    if (!preview && sources.version === "v0.8.24") text = sdkManual(slug, text)
+    if (sdk) text = sdkManual(slug, text)
     if (slug === "examples") {
       // The released examples still describe the old encoder for large strings.
       text = text.replace("Larger inputs use fixed Huffman or stored blocks.", "Larger inputs use dynamic Huffman or stored blocks.")

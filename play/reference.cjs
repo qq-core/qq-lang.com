@@ -93,7 +93,8 @@ test('the library index preserves module notes and links to the defining source'
   fs.writeFileSync(qq, script, {mode:0o755})
 
   const html = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-  const {body,moduleSizes} = library(root, qq, 'https://example.test/source', html)
+  const index = library(root, qq, 'https://example.test/source', html)
+  const {body} = index
   const entry = name => (body.split('<div id="unicode.' + name + '"')[1] || '').split('</div>', 1)[0]
   assert.match(body, /<p>Unicode scalar operations\.<\/p><p>Read and check a value\.<\/p><ul>/)
   assert.match(body, /<li><code>next<\/code> reads a scalar\.\s+It advances by one value\.<\/li>/)
@@ -123,17 +124,30 @@ test('the library index preserves module notes and links to the defining source'
     fs.mkdirSync(path.dirname(path.join(root,file)), {recursive:true})
     fs.writeFileSync(path.join(root,file), '# Guide\n')
   }
-  const render = sizes => docs(root,{},'https://example.test/',()=>{},false,sizes).find(p=>p.slug==='stability').body
+  const render = library => docs(root,{},'https://example.test/',()=>{},false,library).find(p=>p.slug==='stability').body
   const tiers = (rows, keywords=[]) => {
     const note = 'These tiers describe API stability, not implementation-audit completion. Passing an implementation audit does not freeze an API. Files whose names start with `_` are internal.'
     const table = [note, '', '| Tier | Modules | Verification baseline |', '| --- | --- | --- |', ...rows]
     fs.writeFileSync(path.join(root,'STABILITY.md'), [...table, '', ...keywords].join('\r\n'))
-    return render(moduleSizes)
+    return render(index)
   }
   const publicRow = '| `Evolving` | `str`, `runes`, `unicode` | Tests |'
   const helperRow = '| `Internal` | `tables` | Package helpers with no public declarations. Check a file with `qq sigs --pub --no-deps std/tables.qq`. |'
   const oldRow = '| `Evolving` | `str`, `tables`, `runes`, `unicode` | Tests |'
   const old = tiers([oldRow])
+  const skill = 'skills/qq/SKILL.md'
+  const guide = ['<!-- qq guide std -->', '```text',
+    'std/unicode  next(cp uint, _end uint, step uint = _STEP, limit uint = _bounds.MAX) uint req cp <= _END && cp <= _end',
+    '```'].join('\r\n')
+  const tail = '\r\n\r\n## Examples\r\n'
+  const note = '`_STEP` is `0x02`. `_bounds.MAX` is `0x2a`. `_END` is `9007199254740993 - 8`.'
+  fs.writeFileSync(path.join(root,skill), guide+tail)
+  for (const [version,preview] of [['v0.8.24',false],['v0.8.24',true],['v0.8.25',false]]) {
+    const saved = new Map()
+    docs(root,{version},'https://example.test/',(file,text)=>saved.set(file,text),preview,index)
+    const extra = !preview && version==='v0.8.24' ? '\r\n\r\n'+note : ''
+    assert(saved.get(skill).endsWith(guide+extra+tail),saved.get(skill))
+  }
   // Standalone Markdown rendering has no compiler inventory.
   const plain = render()
   assert.match(plain, /<code>str<\/code>, <code>tables<\/code>, <code>runes<\/code>/)

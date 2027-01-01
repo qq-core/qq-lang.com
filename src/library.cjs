@@ -52,6 +52,7 @@ function findPositions(root, qq, modules) {
 
 function library(root, qq, source, html) {
   const files = reference(root, qq)
+  const signatureConstants = new Map()
   const moduleSizes = new Map(files.map(m => [m.name, m.symbols.length]))
   const modules = files.filter(m => m.symbols.length)
   const positions = findPositions(root,qq,modules)
@@ -59,6 +60,7 @@ function library(root, qq, source, html) {
   const sections = modules.map(({name, doc, symbols}) => {
     const rows = symbols.map(s => {
       const id = name+'.'+s.name
+      if (s.constants) signatureConstants.set('std/'+id, s.constants)
       const members = s.members ? ' data-members="'+s.members.join(' ')+'"' : ''
       const via = s.via ? ' data-via="'+s.via.join(' ')+'"' : ''
       const extra = positions.get(id)
@@ -135,6 +137,6 @@ function library(root, qq, source, html) {
   } else field.closest('label').style.visibility = 'hidden'
 "></script>`
   const hasSymbol = (module, name) => modules.some(m => m.name === module && m.symbols.some(s => s.name === name))
-  return {slug:'library', title:'Standard library', body, toc:[], hasSymbol, moduleSizes}
+  return {slug:'library', title:'Standard library', body, toc:[], hasSymbol, moduleSizes, signatureConstants}
 }
 module.exports = {library}

@@ -302,7 +302,7 @@ async function main() {
   if (!releaseBuild) fs.writeFileSync(path.join(out,'.preview'),'')
   // Source line numbers belong to the checkout that supplied the signatures.
   const libraryPage = require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html)
-  const pages = docs(root, sourceLinks, origin, save, !releaseBuild, libraryPage.moduleSizes)
+  const pages = docs(root, sourceLinks, origin, save, !releaseBuild, libraryPage)
   for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','ticket.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
   save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))
   fs.copyFileSync(path.join(__dirname,'brand/share.png'), path.join(site,'share.png'))
