@@ -13,9 +13,9 @@ function report(scores, html) {
   const {qq,...others} = scores
   const source = sources.reports.qq
   const lines = source.split('\n')
-  const start = lines.findIndex(line=>line.includes('for line in str.lines('))
+  const start = lines.findIndex(line=>line.includes('routes.get_or_put('))
   const end = lines.findIndex(line=>line.includes('r.times.push('))
-  assert(start >= 0 && end > start, 'Select the report loop from the measured source')
+  assert(start >= 0 && end > start, 'Select the route update from the measured source')
   const indent = lines[start].length - lines[start].trimStart().length
   const excerpt = lines.slice(start,end+1).map((text,i)=>
     `<span class="loc" data-line="${start+i+1}">${highlight(text.slice(indent))}</span>`).join('\n')
@@ -29,7 +29,7 @@ function report(scores, html) {
     const limit = Math.max(other.ms,qq.ms)
     const row = (name,{ms,tokens})=>`<div role="row"><b role="rowheader">${name}</b><span role="cell"><i aria-hidden="true" style="--w:${(100*ms/limit).toFixed(2)}%"></i>${ms.toFixed(2)} ms</span><span role="cell">${tokens}</span></div>`
     return `<div ${attr}>
-      <p class="result-copy">Both programs read the same log and wrote identical reports. qq sorted latencies with ${qq.sort}. ${lang} used a comparison sort, <code>${other.sort}</code>. For the whole report, qq took ${time} with ${tokens}.</p>
+      <p class="result-copy">qq produced the same per-route report in ${time} with ${tokens}. qq sorted latencies with ${qq.sort}. ${lang} used a comparison sort, <code>${other.sort}</code>.</p>
       <div class="pace" role="table" aria-label="${lang} and qq on one million HTTP log entries">
         <div role="row" class="pace-head"><span role="columnheader" aria-label="Language. Lower is better for both measures">Lower is better</span><span role="columnheader">Run time</span><span role="columnheader">Source tokens</span></div>
         ${row(lang,other)}${row('qq',qq)}

@@ -1,8 +1,5 @@
 <section class="wrap safety" id="how" <!--panel-->>
 <<!--heading--> id="memory">Who gets seat 1A?</<!--heading-->>
-<aside class="ownership" aria-label="Borrowing a booking">
-  <p><code>&amp;seat</code> borrows the booking. You don’t write a lifetime annotation. <a href="guide.html#ownership-and-effects">Can a worker borrow the name?</a></p>
-  <!--tradeoffs--></aside>
 <p>If Pip takes Cocoa’s seat, can the printer still use the name it borrowed?</p>
 <div class="pad" data-result="keep">
 <div class="ticket-code">
@@ -29,12 +26,12 @@
 <pre id="ferry-log" hidden></pre>
 </div>
 <div class="borrow">
-  <div class="reason">
-    <<!--subheading--> id="graph-title">How qq checks memory</<!--subheading-->>
-    <p>qq checks each path from <code>&amp;seat</code> to the last read through <code>name</code>.</p>
-    <p>Suppose Pip takes the seat. If that branch returns before <code>*name</code>, only Cocoa’s branch reaches the read. The borrow is still valid there.</p>
-    <p>See <a href="guide.html#move-and-cleanup">Move and cleanup</a> to follow a buffer when you hand it to another function.</p>
-  </div>
+  <aside class="reason" aria-label="Ownership in qq">
+    <<!--subheading--> id="graph-title">How qq checks the borrow</<!--subheading-->>
+    <p><code>&amp;seat</code> lets the printer read the name without copying it. The compiler traces every path from that borrow to the last use of <code>*name</code>.</p>
+    <p>If any of those paths changes <code>seat</code>, qq rejects the program. A branch that returns before the read can safely change it.</p>
+    <p>Can you <a href="guide.html#returned-view">return a borrowed name</a> or <a href="guide.html#concurrency-and-send-sync">send it to a worker</a>?</p>
+  </aside>
   <div class="trace">
     <!--diagrams-->
     <p id="route-note">You can change <code>seat</code> before <code>&amp;seat</code> or after <code>*name</code>. A change between them would invalidate the borrow.</p>

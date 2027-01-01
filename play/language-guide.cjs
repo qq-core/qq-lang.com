@@ -60,8 +60,8 @@ async function inspectLookup(page,route) {
 
 async function inspectOwnership(page,origin,guide) {
   await page.goto(origin ? origin+'/' : file('index'))
-  const home = page.getByRole('complementary',{name:'Ownership in qq'})
-  await home.getByRole('link',{name:'return the buffer'}).press('Enter')
+  await page.getByRole('tab',{name:'Memory safety'}).press('Enter')
+  await page.getByRole('link',{name:'return a borrowed name'}).press('Enter')
   await page.waitForURL(guide+'#returned-view')
   await page.locator('#returned-view[open]:target').getByText(changes['returned-view'].error,{exact:true}).waitFor()
   const intro = page.getByRole('complementary',{name:'Who owns the name?'})
