@@ -23,6 +23,14 @@ async function inspectTaskSearch(page,route) {
   await help.waitFor()
   assert.equal(await filter.inputValue(),query)
   await inspectBuiltins(page,filter,help)
+  for (const [text,names] of [
+    ['qq doc --no-deps std/bytes',['bytes']],
+    ['qq doc --compact --all std/map std/json',['json','map']]
+  ]) {
+    await filter.fill(text)
+    const modules = page.locator('#modules details:visible')
+    assert.deepEqual(await modules.evaluateAll(items=>items.map(m=>[m.id,m.open])),names.map(name=>[name,true]))
+  }
   // Two modules can define the same name. A compact listing omits the label and line number.
   for (const [text,expected] of [
     ['std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}',['vec.Vec']],
@@ -52,6 +60,11 @@ async function inspectTaskSearch(page,route) {
     ['Signature: UdpAddr.port uint',['net.UdpAddr','net_udp.UdpAddr']],
     ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']],
     ['std/math.PI',['math.PI']],
+    [await page.locator('#find-help code').filter({hasText:/Writer\.flush$/}).textContent(),['bufio.Writer.flush']],
+    ['qq doc std/csv.Reader',['csv.Reader']],
+    ['qq doc std/bytes.Reader.take_str std/fs.write_atomic',['bytes.Reader.take_str','fs.write_atomic']],
+    ['qq doc std/bytes.Reader std/bytes.Reader.src',['bytes.Reader']],
+    ['qq doc std/csv.reader std/bytes.Reader.take_s',[]],
     [await page.locator('#find-help code').filter({hasText:/\.Reader$/}).textContent(),['csv.Reader']],
     [await page.locator('#find-help code').filter({hasText:/\.reader$/}).textContent(),['csv.reader']],
     ['std/bufio.Reader.read_line',['bufio.Reader.read_line']],
