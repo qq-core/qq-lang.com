@@ -1,6 +1,7 @@
 <div class="doc-top"><h1>Benchmarks</h1><a class="text-link" href="apps.zip" download><!--download--> Source ZIP</a></div>
 <p>We measured <a href="<!--checkout-->"><!--version--></a> on <!--date-->. <!--runScope--></p>
 <div id="programs">
+  <p>For HTTP logs, <!--latencySorts--></p>
   <div class="score" id="size" data-picker="metric">
     <!--controls-->
     <div class="scores" aria-live="polite"><!--overview--></div>
@@ -11,7 +12,7 @@
 <div class="folds">
   <details id="reports" class="workload">
     <summary>HTTP logs<small>1,000,000 requests</small></summary>
-    <p>Count server errors and bytes sent per route and calculate latency percentiles for one million valid, synthetic requests. <!--latencySorts--> The times cover the whole program.</p>
+    <p>Count server errors and bytes sent per route and calculate latency percentiles for one million valid, synthetic requests. qq called <code>sort</code> on a <code>Vec&lt;uint&gt;</code>. <!--sortCalls--> The times cover the whole program.</p>
     <!--reports-->
   </details>
   <details id="stacks" class="workload">

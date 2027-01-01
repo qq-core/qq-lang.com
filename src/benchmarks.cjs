@@ -136,15 +136,17 @@ function times(key) {
 const runScope = 'Each run includes startup, file I/O and exit. For each of these three tasks, all four programs wrote identical output.'
 const sorts = {qq:'a radix hybrid',Rust:'sort_unstable',Go:'slices.Sort',Python:'list.sort'}
 
-function latencySorts(code) {
-  return `qq used ${sorts.qq} to sort the latency samples. Rust, Go and Python used comparison sorts. Rust called ${code(sorts.Rust)}, Go called ${code(sorts.Go)} and Python called ${code(sorts.Python)}.`
+const latencySorts = `qq used ${sorts.qq} to sort the latency samples. Rust, Go and Python used comparison sorts.`
+
+function sortCalls(code) {
+  return `Rust called ${code(sorts.Rust)}, Go called ${code(sorts.Go)} and Python called ${code(sorts.Python)}.`
 }
 
 function forAgents(origin, agents, study) {
   const lines = [
     `# ${snapshot.versions.qq} benchmarks · ${method.runs} runs`,'',
     runScope,
-    `For reports, ${latencySorts(name=>name)}`,'',
+    `For reports, ${latencySorts} ${sortCalls(name=>name)}`,'',
     'Median run time in ms. Peak memory in KiB from a separate run. The comparison counts o200k_base tokens after qq fmt --pretty for qq and on the original files for the other languages. Full file counts use the original source for all four.','',
     'job\tprogram\tlines\tfull_tokens\tmedian_ms\tmin_ms\tmax_ms\tpeak_kib\tprod_o200k\ttest_o200k\tqq_pretty_prod_o200k'
   ]
@@ -349,7 +351,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   const affinity = `taskset -c ${cpu}`
   const command = `GOTOOLCHAIN=${snapshot.versions.Go} ${affinity} python3 -B bench/apps/run.py --runs ${method.runs} --rss --json`
   const body = template('benchmarks.html',{
-    runScope,latencySorts:latencySorts(name=>`<code>${name}</code>`),
+    runScope,latencySorts,sortCalls:sortCalls(name=>`<code>${name}</code>`),
     download,controls:controls('Compare programs by',metrics.map(([label])=>label)),overview:overview(),
     ...streamingPilot({save,read,repo,html}),
     ...programs,date:html(method.date),width,height,cells:count(width*height),runs:method.runs,

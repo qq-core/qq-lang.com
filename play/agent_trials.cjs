@@ -84,9 +84,14 @@ module.exports = async function agentTrials(page, output) {
   const method = report.split('\njob\t',1)[0]
   assert.match(method,/three tasks.*identical output/)
   assert.match(method,/For reports, .*radix hybrid.*comparison sorts/)
+  const overview = page.locator('#programs > p')
+  assert(await overview.isVisible())
+  const note = await overview.innerText()
+  assert.match(note,/^For HTTP logs, .*radix hybrid.*comparison sorts[.]$/)
+  assert(method.includes(note.replace('For HTTP logs,','For reports,')))
   const sorts = await page.locator('#reports > p code').allTextContents()
-  assert.equal(sorts.length,3)
-  for (const sort of sorts) assert(method.includes(sort),'Missing latency sort in benchmarks.txt: '+sort)
+  assert.deepEqual(sorts,['sort','Vec<uint>','sort_unstable','slices.Sort','list.sort'])
+  for (const sort of sorts.slice(2)) assert(method.includes(sort),'Missing latency sort in benchmarks.txt: '+sort)
   const study = page.getByRole('table',{name:'Results across 15 applications',exact:true})
   assert.deepEqual(await study.locator('tbody th').allTextContents(),languages)
   const records = await study.locator('tr').evaluateAll(rows=>rows.map(row=>
