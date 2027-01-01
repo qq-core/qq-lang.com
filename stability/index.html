@@ -31,7 +31,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.24</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.25</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -151,9 +151,14 @@
 <td data-label="Verification tests"><code>bench/<wbr>test_doctor.py</code></td>
 </tr>
 <tr>
-<td data-label="Surface"><code>qq doc <span>--compact</span> <span>[--all]</span> &lt;mod...&gt;</code> and batch <code>qq doc <span>[--compact]</span> std/<wbr>&lt;mod&gt;.&lt;symbol&gt; ...</code></td>
+<td data-label="Surface">SDK module names such as <span><code>qq doc par</code>,</span> compact listings with <code><span>--compact</span></code> or <code><span>--all</span></code> and batch <code>qq doc <span>[--compact]</span> std/<wbr>&lt;mod&gt;.&lt;symbol&gt; ...</code></td>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Verification tests"><code>bench/<wbr>test_introspection.py</code></td>
+<td data-label="Verification tests"><span><code>bench/<wbr>test_doc_compact_symbols.py</code>,</span> <code>bench/<wbr>test_introspection.py</code></td>
+</tr>
+<tr>
+<td data-label="Surface"><code>qq api-check <span>--snapshot</span></code> and <code>qq api-check <span>--baseline</span> FILE</code> for public declarations and selected ownership facts</td>
+<td data-label="Tier"><code>Evolving</code></td>
+<td data-label="Verification tests"><code>bench/<wbr>test_api_check.py</code></td>
 </tr>
 <tr>
 <td data-label="Surface"><code>qq refactor ... <span>--json</span></code> checked edit preview and write result</td>
@@ -249,17 +254,17 @@
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#async"><code>async</code></a>, <a href="library/#box"><code>box</code></a>, <a href="library/#channel"><code>channel</code></a>, <a href="library/#collections"><code>collections</code></a>, <a href="library/#context"><code>context</code></a>, <a href="library/#map_iter"><code>map_iter</code></a>, <a href="library/#opt"><code>opt</code></a>, <a href="library/#owned_map"><code>owned_map</code></a>, <a href="library/#owned_set"><code>owned_set</code></a>, <a href="library/#par"><code>par</code></a>, <a href="library/#sort"><code>sort</code></a>, <a href="library/#sync"><code>sync</code></a>, <a href="library/#sync_pool"><code>sync_pool</code></a></td>
-<td data-label="Verification baseline">Ownership checks, <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/opt_owner.qq">optional payload borrows</a>, <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/shared_chan.qq">shared-channel coverage</a> and <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/torture_tsan.py">threaded stress tests</a></td>
+<td data-label="Verification baseline">Ownership checks, <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/opt_owner.qq">optional payload borrows</a>, <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/shared_chan.qq">shared-channel coverage</a> and <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/torture_tsan.py">threaded stress tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
-<td data-label="Modules"><a href="library/#bufio"><code>bufio</code></a>, <a href="library/#cli"><code>cli</code></a>, <a href="library/#fs"><code>fs</code></a>, <a href="library/#fs_walk"><code>fs_walk</code></a>, <a href="library/#glob"><code>glob</code></a>, <a href="library/#kv"><code>kv</code></a>, <a href="library/#mock"><code>mock</code></a>, <a href="library/#net"><code>net</code></a>, <a href="library/#signal"><code>signal</code></a>, <a href="library/#time"><code>time</code></a></td>
-<td data-label="Verification baseline">I/O limits, <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/test_signal.py">signal handling</a>, <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/test_fs_traversal.py">filesystem traversal</a> and <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/test_kv_recovery.py">recovery tests</a></td>
+<td data-label="Modules"><a href="library/#bufio"><code>bufio</code></a>, <a href="library/#bufio_tcp"><code>bufio_tcp</code></a>, <a href="library/#cli"><code>cli</code></a>, <a href="library/#fs"><code>fs</code></a>, <a href="library/#fs_walk"><code>fs_walk</code></a>, <a href="library/#glob"><code>glob</code></a>, <a href="library/#kv"><code>kv</code></a>, <a href="library/#mock"><code>mock</code></a>, <a href="library/#net"><code>net</code></a>, <a href="library/#signal"><code>signal</code></a>, <a href="library/#time"><code>time</code></a></td>
+<td data-label="Verification baseline">I/O limits, <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/test_signal.py">signal handling</a>, <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/test_fs_traversal.py">filesystem traversal</a> and <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/test_kv_recovery.py">recovery tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#net_udp"><code>net_udp</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/net_udp.qq">Packet boundaries, truncation, cancellation and multicast</a></td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/net_udp.qq">Packet boundaries, truncation, cancellation and multicast</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
@@ -269,32 +274,32 @@
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#csv"><code>csv</code></a>, <a href="library/#encoding"><code>encoding</code></a>, <a href="library/#gzip"><code>gzip</code></a>, <a href="library/#gzip_enc"><code>gzip_enc</code></a>, <a href="library/#html"><code>html</code></a>, <a href="library/#json"><code>json</code></a>, <a href="library/#json_builder"><code>json_builder</code></a>, <a href="library/#json_ext"><code>json_ext</code></a>, <a href="library/#json_pull"><code>json_pull</code></a>, <a href="library/#json_view"><code>json_view</code></a>, <a href="library/#png"><code>png</code></a>, <a href="library/#regex"><code>regex</code></a>, <a href="library/#regex_ext"><code>regex_ext</code></a>, <a href="library/#regex_lines"><code>regex_lines</code></a>, <a href="library/#serde"><code>serde</code></a>, <a href="library/#serde_map"><code>serde_map</code></a>, <a href="library/#serde_view"><code>serde_view</code></a>, <a href="library/#tar"><code>tar</code></a>, <a href="library/#template"><code>template</code></a>, <a href="library/#toml"><code>toml</code></a>, <a href="library/#unicode"><code>unicode</code></a>, <a href="library/#xml"><code>xml</code></a>, <a href="library/#xml_decl"><code>xml_decl</code></a>, <a href="library/#yaml"><code>yaml</code></a>, <a href="library/#zip"><code>zip</code></a></td>
-<td data-label="Verification baseline">Resource limits, malformed inputs, <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/apps/gzip/test_cli.py">streaming gzip checks</a> and <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/fuzz_tier3_parsers.py">bounded parser fuzzing</a></td>
+<td data-label="Verification baseline">Resource limits, malformed inputs, <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/apps/gzip/test_cli.py">streaming gzip checks</a> and <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/fuzz_tier3_parsers.py">bounded parser fuzzing</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#deflate"><code>deflate</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/deflate.qq">Incremental zlib and raw DEFLATE checks</a></td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/deflate.qq">Incremental zlib and raw DEFLATE checks</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#ws_session"><code>ws_session</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/ws_session.qq">WebSocket frame and close handling</a></td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/ws_session.qq">WebSocket frame and close handling</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#tls_io"><code>tls_io</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/tls_io.qq">Nonblocking TLS records and shutdown checks</a></td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/tls_io.qq">Nonblocking TLS records and shutdown checks</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#ws_io"><code>ws_io</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/ws_session_tcp.qq">TCP</a> and <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/ws_session_poll_tls.qq">TLS</a> WebSocket transport checks</td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/ws_session_tcp.qq">TCP</a> and <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/ws_session_poll_tls.qq">TLS</a> WebSocket transport checks</td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#cookies"><code>cookies</code></a>, <a href="library/#dns"><code>dns</code></a>, <a href="library/#dns_name"><code>dns_name</code></a>, <a href="library/#h2"><code>h2</code></a>, <a href="library/#hpack"><code>hpack</code></a>, <a href="library/#http"><code>http</code></a>, <a href="library/#http_frame"><code>http_frame</code></a>, <a href="library/#http_tls"><code>http_tls</code></a>, <a href="library/#http_wire"><code>http_wire</code></a>, <a href="library/#multipart"><code>multipart</code></a>, <a href="library/#tls"><code>tls</code></a>, <a href="library/#tls13"><code>tls13</code></a>, <a href="library/#tls_net"><code>tls_net</code></a>, <a href="library/#url"><code>url</code></a>, <a href="library/#ws"><code>ws</code></a>, <a href="library/#ws_wire"><code>ws_wire</code></a></td>
-<td data-label="Verification baseline">Framing, resource limits, <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/test_tls_webpki.py">TLS WebPKI validation</a> and <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/fuzz_wave2b_proto.py">protocol fuzzing</a></td>
+<td data-label="Verification baseline">Framing, resource limits, <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/test_tls_webpki.py">TLS WebPKI validation</a> and <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/fuzz_wave2b_proto.py">protocol fuzzing</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
@@ -304,12 +309,12 @@
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#gfx"><code>gfx</code></a>, <a href="library/#ui"><code>ui</code></a>, <a href="library/#web"><code>web</code></a>, <a href="library/#webaudio"><code>webaudio</code></a>, <a href="library/#webaudio_abi"><code>webaudio_abi</code></a>, <a href="library/#webgl"><code>webgl</code></a>, <a href="library/#webgl_abi"><code>webgl_abi</code></a>, <a href="library/#webgl_const"><code>webgl_const</code></a>, <a href="library/#window"><code>window</code></a></td>
-<td data-label="Verification baseline">Headless rendering and <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/web_features.py">browser tests</a></td>
+<td data-label="Verification baseline">Headless rendering and <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/web_features.py">browser tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#alloc"><code>alloc</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/bounded_alloc.qq">Arena alignment, exhaustion and fixed-capacity vector tests</a></td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/bounded_alloc.qq">Arena alignment, exhaustion and fixed-capacity vector tests</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
@@ -319,12 +324,12 @@
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#html_cursor"><code>html_cursor</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/html_cursor.qq">Cursor tests</a> cover resuming inside <code>title</code> and <code>textarea</code></td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/html_cursor.qq">Cursor tests</a> cover resuming inside <code>title</code> and <code>textarea</code></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Evolving</code></td>
 <td data-label="Modules"><a href="library/#zstd"><code>zstd</code></a></td>
-<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/tests/qq/zstd.qq">Frame, dictionary and decoded-byte limit checks</a></td>
+<td data-label="Verification baseline"><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/tests/qq/zstd.qq">Frame, dictionary and decoded-byte limit checks</a></td>
 </tr>
 <tr>
 <td data-label="Tier"><code>Internal</code></td>
@@ -332,16 +337,16 @@
 <td data-label="Verification baseline">Package helpers with no public declarations. Check a file with <span><code>qq sigs <span>--pub</span> <span>--no-deps</span> std/<wbr>fs_at.qq</code>.</span></td>
 </tr>
 </tbody></table></div>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/context.qq"><code>std/<wbr>context</code></a> shares cancellation state across <code>Context.clone()</code> and worker threads. <code>with_cancel</code> adds a cancellation scope. A child observes cancellation of its parent. Cancelling the child leaves its parent and siblings alone. <code>wait_cancelled()</code> only waits for cancellation. Use <code>done()</code> or <code>err()</code> to include deadline expiry.</p>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/par.qq"><code>std/<wbr>par</code></a> provides reference-counted <code>Shared&lt;T&gt;</code> and lock-protected <code>SharedLock&lt;T&gt;</code> handles. Workers can share a bounded <code>sync.Chan&lt;T&gt;</code> through <span><code>Shared&lt;T&gt;</code>.</span></p>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/signal.qq"><code>std/<wbr>signal</code></a> supports <span><code>SIGINT</code>,</span> <code>SIGTERM</code> and <code>SIGHUP</code> in POSIX C11, CGen and direct Linux executables. C11 and CGen map Windows console events to <code>SIGINT</code> or <span><code>SIGTERM</code>,</span> though those events cannot wake a blocking <span><code>accept</code>.</span> The interpreter accepts installation but does not report OS signals. C11 and CGen library outputs decline process-global handlers.</p>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/log.qq"><code>std/<wbr>log</code></a> stores its global minimum level in <span><code>sync.Atomic</code>.</span> <code>set_level</code> and <code>get_level</code> use <code>sync</code> without <span><code>state</code>.</span> Structured events can transfer an owned <code>str.Buf</code> to a caller-provided <span><code>Sink</code>.</span> The built-in helpers write one NDJSON line to stderr.</p>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/crypto.qq"><code>std/<wbr>crypto</code></a> provides <code>hmac_sha256_into</code> and the streaming <code>HmacSha256</code> state. The one-shot function and <code>finish_into</code> method write a 32-byte tag into caller-provided storage without heap allocation. <code>fork</code> copies the state for independent suffixes. The <a href="https://github.com/qq-core/qq/tree/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/apps/hash/">qq-hash benchmark</a> uses the streaming state to append an HMAC tag to its manifest.</p>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/gzip_enc.qq"><code>std/<wbr>gzip_enc</code></a> offers levels 1, 6 and 9, with 6 as the default. One-shot inputs up to 9 bytes use fixed Huffman. From 10 to 65,535 bytes, the encoder compares the fixed and dynamic paths, which can also use stored blocks. Larger inputs use dynamic Huffman or stored blocks with 32 KiB of history across blocks. Streaming uses <span><code>encoder(level uint=6)</code>,</span> emits dynamic-Huffman blocks with a stored-block fallback, and keeps 32 KiB of history plus up to 65,535 pending bytes. Compare decompressed bytes when checking a round trip.</p>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/gzip.qq"><code>std/<wbr>gzip</code></a> verifies concatenated gzip members as a stream and can enforce a decoded-byte limit without retaining the full decoded output. The <code>qq-gzip</code> example exposes this as <span><code>-t INPUT|- [MAX_BYTES]</code>.</span></p>
-<p><a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/tls_net.qq"><code>std/<wbr>tls_net</code></a> supports TLS 1.3 with either pinned raw Ed25519 server keys or WebPKI X.509 validation. WebPKI accepts RSA PKCS#1, RSA-PSS, ECDSA P-256/P-384 and Ed25519 certificate signatures. TLS <code>CertificateVerify</code> accepts RSA-PSS, ECDSA P-256/P-384 and Ed25519. WebPKI uses system trust, a PEM CA bundle or an OpenSSL hash directory. <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/http_tls.qq"><code>std/<wbr>http_tls</code></a> uses WebPKI validation for HTTPS. When you call <code>dial_x25519</code> or <span><code>dial_pq</code>,</span> pass the server’s 32-byte Ed25519 public key as <span><code>server_pk</code>.</span> The client checks the pin without validating a hostname or certificate chain. <code>dial_pq</code> uses the hybrid <code>X25519MLKEM768</code> exchange from <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/std/pq.qq"><code>std/<wbr>pq</code></a>.</p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/context.qq"><code>std/<wbr>context</code></a> shares cancellation state across <code>Context.clone()</code> and worker threads. <code>with_cancel</code> adds a cancellation scope. A child observes cancellation of its parent. Cancelling the child leaves its parent and siblings alone. <code>wait_cancelled()</code> only waits for cancellation. Use <code>done()</code> or <code>err()</code> to include deadline expiry.</p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/par.qq"><code>std/<wbr>par</code></a> provides reference-counted <code>Shared&lt;T&gt;</code> and lock-protected <code>SharedLock&lt;T&gt;</code> handles. Workers can share a bounded <code>sync.Chan&lt;T&gt;</code> through <span><code>Shared&lt;T&gt;</code>.</span></p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/signal.qq"><code>std/<wbr>signal</code></a> supports <span><code>SIGINT</code>,</span> <code>SIGTERM</code> and <code>SIGHUP</code> in POSIX C11, CGen and direct Linux executables. C11 and CGen map Windows console events to <code>SIGINT</code> or <span><code>SIGTERM</code>,</span> though those events cannot wake a blocking <span><code>accept</code>.</span> The interpreter accepts installation but does not report OS signals. C11 and CGen library outputs decline process-global handlers.</p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/log.qq"><code>std/<wbr>log</code></a> stores its global minimum level in <span><code>sync.Atomic</code>.</span> <code>set_level</code> and <code>get_level</code> use <code>sync</code> without <span><code>state</code>.</span> Structured events can transfer an owned <code>str.Buf</code> to a caller-provided <span><code>Sink</code>.</span> The built-in helpers write one NDJSON line to stderr.</p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/crypto.qq"><code>std/<wbr>crypto</code></a> provides <code>hmac_sha256_into</code> and the streaming <code>HmacSha256</code> state. The one-shot function and <code>finish_into</code> method write a 32-byte tag into caller-provided storage without heap allocation. <code>fork</code> copies the state for independent suffixes. The <a href="https://github.com/qq-core/qq/tree/29f38e4ffc949a35484533857160c68aec3e6296/bench/apps/hash/">qq-hash benchmark</a> uses the streaming state to append an HMAC tag to its manifest.</p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/gzip_enc.qq"><code>std/<wbr>gzip_enc</code></a> offers levels 1, 6 and 9, with 6 as the default. One-shot inputs up to 9 bytes use fixed Huffman. From 10 to 65,535 bytes, the encoder compares the fixed and dynamic paths, which can also use stored blocks. Larger inputs use dynamic Huffman or stored blocks with 32 KiB of history across blocks. Streaming uses <span><code>encoder(level uint=6)</code>,</span> emits dynamic-Huffman blocks with a stored-block fallback, and keeps 32 KiB of history plus up to 65,535 pending bytes. Compare decompressed bytes when checking a round trip.</p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/gzip.qq"><code>std/<wbr>gzip</code></a> verifies concatenated gzip members as a stream and can enforce a decoded-byte limit without retaining the full decoded output. The <code>qq-gzip</code> example exposes this as <span><code>-t INPUT|- [MAX_BYTES]</code>.</span></p>
+<p><a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/tls_net.qq"><code>std/<wbr>tls_net</code></a> supports TLS 1.3 with either pinned raw Ed25519 server keys or WebPKI X.509 validation. WebPKI accepts RSA PKCS#1, RSA-PSS, ECDSA P-256/P-384 and Ed25519 certificate signatures. TLS <code>CertificateVerify</code> accepts RSA-PSS, ECDSA P-256/P-384 and Ed25519. WebPKI uses system trust, a PEM CA bundle or an OpenSSL hash directory. <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/http_tls.qq"><code>std/<wbr>http_tls</code></a> uses WebPKI validation for HTTPS. When you call <code>dial_x25519</code> or <span><code>dial_pq</code>,</span> pass the server’s 32-byte Ed25519 public key as <span><code>server_pk</code>.</span> The client checks the pin without validating a hostname or certificate chain. <code>dial_pq</code> uses the hybrid <code>X25519MLKEM768</code> exchange from <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/std/pq.qq"><code>std/<wbr>pq</code></a>.</p>
 <h2 id="debug-information-and-traps-evolving">Debug information and traps <span>(<code>Evolving</code>)</span></h2>
-<p>To <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/docs/debugging.md">debug the request report</a> on Linux, run <code>qq build -g -O0 -t native -o app examples/<wbr>latency/<wbr>main.qq</code> from the repository root. The compiler marks the generated C with <code>#line</code> directives. Clang uses them to write DWARF debug information that maps instructions back to your qq source. Use <code>-t c11</code> to inspect the C itself.</p>
+<p>To <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/docs/debugging.md">debug the request report</a> on Linux, run <code>qq build -g -O0 -t native -o app examples/<wbr>latency/<wbr>main.qq</code> from the repository root. The compiler marks the generated C with <code>#line</code> directives. Clang uses them to write DWARF debug information that maps instructions back to your qq source. Use <code>-t c11</code> to inspect the C itself.</p>
 <p>Run <code>qq help dap</code> to check for the editor debug adapter. On older SDKs such as v0.8.21 without <span><code>dap</code>,</span> open <code>app</code> directly in GDB. At a breakpoint, <code>info args</code> shows the parameter names you can use even when they differ from the source.</p>
 <p>With <span><code>-g</code>,</span> the direct Linux targets <span>(<code>x86_64-linux</code>,</span> <code>aarch64-linux</code> and <span><code>riscv64-linux</code>)</span> write ELF function symbols and DWARF line tables. Debug traps on these targets show up to 64 frames with function names, files and lines. The interpreter also prints a stack trace on a trap.</p>
 <p>Use <code><span>--profile</span></code> for a release build with symbols and frame pointers on supported binary targets. On Linux, look up a symbol address from <code>nm app</code> with <span><code>addr2line -f -e app ADDRESS</code>.</span> On C11 and Linux ELF targets, <code><span>--strip-traps</span></code> omits trap locations and backtraces. Runtime checks still run.</p>
@@ -353,6 +358,8 @@
 <li><code>2</code> — Invocation or CLI error: unknown flags, missing required arguments, invalid integer limits (for example <code><span>--stack-limit</span></code> overflow or missing value), or incompatible flag combinations (for example <code><span>--atomic</span></code> without <span><code><span>--fix</span></code>,</span> or <span><code><span>--atomic</span> <span>--dry-run</span> <span>--fix</span></code>).</span> When <code><span>--json</span></code> is passed to <code>check</code>/<span><code>c</code>,</span> <span><code>safety</code>,</span> <span><code>cost</code>,</span> <code>sigs</code>/<span><code>s</code>,</span> <code>map</code>/<span><code>m</code>,</span> or <code>verify</code>/<span><code>v</code>,</span> exit <code>2</code> emits <code>{&quot;ok&quot;:false,&quot;errors&quot;:[{&quot;code&quot;:&quot;E001&quot;,&quot;file&quot;:&quot;&lt;input&gt;&quot;,&quot;line&quot;:1,&quot;col&quot;:1,&quot;msg&quot;:&quot;...&quot;}]}</code> on <code>stdout</code> with empty <span><code>stderr</code>.</span></li>
 <li>On success, structured <code>qq</code> commands with <code><span>--json</span></code> emit one JSON value on <span><code>stdout</code>.</span> Timings and child test logs go to <span><code>stderr</code>,</span> which stays empty for clean checks without timings and the exit-2 errors above. On failure, consult the command’s error format before decoding.</li>
 </ul>
+<p>With <span><code>qq run</code>,</span> an integer returned by <code>main</code> sets the program’s exit status. A status of <code>2</code> alone doesn’t tell you whether the command line was wrong.</p>
+<p>Save <code>main() int: 2</code> as <code>status.qq</code> and run <span><code>qq run -t interp status.qq</code>.</span> The program prints nothing and exits with status <span><code>2</code>.</span> Replace the line with <code>main() uses io: print_u(2)</code> and run it again. This time it prints <code>2</code> and exits with status <span><code>0</code>.</span></p>
 <h2 id="cli-json-envelopes">JSON responses</h2>
 <div class="folds topics"><details id="topics-cli-json-envelopes"><summary aria-labelledby="cli-json-envelopes topics-cli-json-envelopes-count"><span id="topics-cli-json-envelopes-count">17 topics</span></summary><ul><li><a href="stability/#qq-c---json-qq-check---json-qqc-check---json--legacy-qqc-check---jsonl-stable-v07----jsonl-evolving">qq c / qq check / qqc check</a></li><li><a href="stability/#qq-explain-e130---json-evolving">qq explain</a></li><li><a href="stability/#qq-safety---json-stable-v07">qq safety</a></li><li><a href="stability/#qq-audit---json-evolving">qq audit</a></li><li><a href="stability/#qq-cost---json-stable-v07">qq cost</a></li><li><a href="stability/#qq-impact-name---tests---count---json-stable-v07">qq impact</a></li><li><a href="stability/#qq-ownership-name---full---json-evolving">qq ownership</a></li><li><a href="stability/#qq-find---all-terms---json-evolving">qq find</a></li><li><a href="stability/#qq-lint---fix---json-evolving">qq lint</a></li><li><a href="stability/#qq-sigs---json--qq-s---json-stable-v07">qq sigs / qq s</a></li><li><a href="stability/#typed-error-payloads-evolving">Typed error payloads</a></li><li><a href="stability/#qq-map---json--qq-m---json-stable-v07">qq map / qq m</a></li><li><a href="stability/#qq-verify---json--qq-v---json-stable-v07">qq verify / qq v</a></li><li><a href="stability/#build-receipts">Build receipts</a></li><li><a href="stability/#qq-test---json--qq-t---json--qq-d---json-stable-v07">qq test / qq t / qq d</a></li><li><a href="stability/#qq-update---json-evolving">qq update</a></li><li><a href="stability/#package-manager-json-commands-evolving">Package Manager JSON Commands</a></li></ul></details></div><p>The schemas below apply to <code>qq</code> unless they explicitly name Stage 0. For example, <code>qqc sigs <span>--json</span></code> labels function effects <code>effects</code> where <code>qq</code> uses <span><code>uses</code>,</span> and <code>qqc test <span>--jsonl</span></code> retains the Stage 0 stream of one object per case followed by a summary.</p>
 <p>With <span><code><span>--json</span></code>,</span> <span><code>sigs</code>,</span> <span><code>map</code>,</span> <span><code>verify</code>,</span> <span><code>sym</code>,</span> <span><code>refs</code>,</span> <code>context</code> and their presets report load and parse errors with the <code>qq c <span>--json</span></code> envelope <code>{&quot;ok&quot;:false,&quot;errors&quot;:[...]}</code> and exit 1. Type errors use the same envelope when the command runs the checker. If verification completes but disproves an obligation, it still exits 1 and returns the verification report.</p>
@@ -362,7 +369,8 @@
 <ul>
 <li>Single-object envelope: <code>{&quot;ok&quot;: bool}</code> plus optional <span><code>&quot;errors&quot;: [Diag]</code>,</span> <span><code>&quot;warnings&quot;: [Diag]</code>,</span> <span><code>&quot;fixed&quot;: uint</code>,</span> <span><code>&quot;edits&quot;: [Edit]</code>,</span> and <code>&quot;dead&quot;: str</code> (when <code><span>--dead</span></code> finds unused symbols).</li>
 <li>A <code>Diag</code> has <span><code>{&quot;code&quot;: str, &quot;file&quot;: str, &quot;line&quot;: uint, &quot;col&quot;: uint, &quot;msg&quot;: str}</code>.</span> In this JSON report, <code>col</code> counts UTF-8 bytes from 1 on each line.</li>
-<li>The optional <code>mutation</code> and <code>binding</code> fields each have the form <span><code>{&quot;file&quot;: str, &quot;line&quot;: uint, &quot;col&quot;: uint}</code>.</span> For <span><code><a href="reference/#E130" aria-label="E130 in the language reference">E130</a></code>,</span> <code>mutation</code> points to a write that invalidated a view. If several branches can invalidate it, the compiler gives one representative location. <code>binding</code> points to the local declaration or control-flow header, even after reassignment.</li>
+<li>The optional <code>mutation</code> and <code>binding</code> fields each have the form <span><code>{&quot;file&quot;: str, &quot;line&quot;: uint, &quot;col&quot;: uint}</code>.</span> For <span><code><a href="reference/#E130" aria-label="E130 in the language reference">E130</a></code>,</span> <code>mutation</code> points to the write, move or close that invalidated a view. If several branches can invalidate it, the compiler gives one representative location. <code>binding</code> points to the local declaration or control-flow header, even after reassignment.</li>
+<li>For <span><code><a href="reference/#E123" aria-label="E123 in the language reference">E123</a></code>,</span> <code><a href="reference/#E130" aria-label="E130 in the language reference">E130</a></code> and <span><code><a href="reference/#E132" aria-label="E132 in the language reference">E132</a></code>,</span> the optional <code>timeline</code> lists events that explain the error. Each event has <span><code>{&quot;kind&quot;: str, &quot;file&quot;: str, &quot;line&quot;: uint, &quot;col&quot;: uint}</code>.</span> Current kinds are <span><code>owner_created</code>,</span> <span><code>borrow_origin</code>,</span> <span><code>move_site</code>,</span> <span><code>borrow_end</code>,</span> <code>conflict_op</code> and <span><code>deferred_cleanup</code>.</span> Show events in array order, even when locations repeat. If you close a <code>use</code> binding yourself, <code>owner_created</code> and <code>deferred_cleanup</code> can point to the same declaration, with <code>conflict_op</code> between them.</li>
 <li>An optional <code>origin</code> gives a related location with <span><code>{&quot;file&quot;: str, &quot;line&quot;: uint, &quot;col&quot;: uint, &quot;reason&quot;: str, &quot;chain&quot;: [str]}</code>.</span> Display <code>reason</code> as text. <code>chain</code> lists the functions along the call path and can be empty. For <code><a href="reference/#E105" aria-label="E105 in the language reference">E105</a></code> on a protected length access, <code>mutation</code> and <code>origin</code> can point to the same place.</li>
 <li>For <span><code><a href="reference/#E107" aria-label="E107 in the language reference">E107</a></code>,</span> <span><code><a href="reference/#E108" aria-label="E108 in the language reference">E108</a></code>,</span> <code><a href="reference/#E109" aria-label="E109 in the language reference">E109</a></code> and <span><code><a href="reference/#E115" aria-label="E115 in the language reference">E115</a></code>,</span> the optional <code>&quot;suggest&quot;: {&quot;p&quot;: [uint, uint], &quot;s&quot;: str}</code> gives the byte range and replacement for a unique single-edit spelling correction.</li>
 <li>Both <code>qq</code> and <code>qqc</code> can include <code>&quot;level&quot;: &quot;error&quot;|&quot;warning&quot;</code> and <span><code>&quot;fix&quot;: {&quot;line&quot;: uint, &quot;p&quot;: [uint, uint], &quot;old&quot;: str, &quot;new&quot;: str}</code>.</span> These two fields are <span><code>Evolving</code>.</span> Use <code>fix</code> to show a proposed change. Cross-compiler tools MUST apply changes from the top-level <code>edits</code> array. Recheck the result.</li>
@@ -377,7 +385,9 @@
 <li>Load and parse errors return <code>{&quot;ok&quot;:false,&quot;errors&quot;:[Diag]}</code> without counters. After parsing, one object covers the requested modules and their dependencies. It has the form <code>{&quot;ok&quot;: bool, &quot;unsafe_blocks&quot;: uint, &quot;trust_arena&quot;: uint, &quot;uses_mem&quot;: uint, &quot;uses_mmio&quot;: uint, &quot;uses_state&quot;: uint, &quot;root_unsafe_blocks&quot;: uint, &quot;root_uses_mem&quot;: uint, &quot;root_uses_mmio&quot;: uint, &quot;root_uses_state&quot;: uint, &quot;root_extern&quot;: uint, &quot;extern&quot;: uint, &quot;axioms&quot;: uint, &quot;ownership_errors&quot;: uint, &quot;possible_leaks&quot;: uint, &quot;unchecked_operations&quot;: uint|null, &quot;unresolved_obligations&quot;: uint|null, &quot;reachable_trust_count&quot;: uint|null, &quot;reachable_extern_count&quot;: uint|null}</code> plus optional <code>&quot;errors&quot;: [Diag]</code> and <span><code>&quot;warnings&quot;: [Diag]</code>.</span></li>
 <li><code><span>--tests</span></code> includes development dependencies and follows calls from tests in the requested files. The files must belong to one project.</li>
 <li>When the project declares native links, <code><span>--json</span></code> can include <span><code>native_link</code>.</span> Each entry has a string <code>package</code> and string arrays <span><code>libs</code>,</span> <span><code>pkg_config</code>,</span> <span><code>search</code>,</span> <code>c_sources</code> and <span><code>include_dirs</code>.</span> An entry that requests installed headers also has <span><code>pkg_config_headers</code>,</span> an array of module names. The report shows declarations without running <code>pkg-config</code> or the linker.</li>
-<li><code>unsafe_blocks</code> counts <code>trust</code> and <code>trust arena</code> blocks. <span><code>uses_mem</code>,</span> <code>uses_mmio</code> and <code>uses_state</code> count functions and methods that explicitly declare each effect. <code>extern</code> counts external function declarations. The corresponding <code>root_</code> fields count declarations and blocks in the requested files, including unused ones. They exclude imports.</li>
+<li><code>unsafe_blocks</code> counts <code>trust</code> blocks, <code>trust arena</code> blocks and <code>@zero_valid</code> declarations. Each test that directly calls a <code>mem</code> or <code>mmio</code> builtin outside those blocks adds one, even without <span><code><span>--tests</span></code>.</span> <code>trust_arena</code> counts just the arena blocks.</li>
+<li><span><code>uses_mem</code>,</span> <code>uses_mmio</code> and <code>uses_state</code> count functions and methods that declare each effect. This includes external functions and interface methods. A test also counts once per effect for direct calls to <code>mem</code> or <code>mmio</code> builtins outside a trust block.</li>
+<li><code>extern</code> counts external function declarations. The corresponding <code>root_</code> fields cover only the requested files, including unused code. They exclude imports.</li>
 <li><span><code>root_unresolved_obligations</code>,</span> <code>std_unresolved_obligations</code> and <code>dependency_unresolved_obligations</code> split <code>unresolved_obligations</code> by source. The compiler counts SDK code under <span><code>std</code>,</span> other requested files under <code>root</code> and remaining imports under <span><code>dependency</code>.</span> Each count is an unsigned integer when checking succeeds. Their sum equals <span><code>unresolved_obligations</code>.</span></li>
 <li>The optional <code>root_unresolved_locations</code> field gives source locations for the checks counted in <span><code>root_unresolved_obligations</code>.</span> Each row has <span><code>file</code>,</span> <span><code>line</code>,</span> <span><code>column</code>,</span> <code>kind</code> and <span><code>span</code>.</span> Line and column start at 1, and columns count UTF-8 bytes. A span is a pair of zero-based UTF-8 byte offsets with an exclusive end. A missing column or byte range is <span><code>null</code>.</span></li>
 <li><code>root_unresolved_locations</code> is <code>[]</code> when no root checks remain unresolved and <code>null</code> when a parsed program fails checking. Load and parse errors omit it, as does v0.8.21.</li>
@@ -391,7 +401,15 @@
 </ul>
 <p>Save <code>identity(n uint) uint ens ret&gt;n: n</code> as <code>identity.qq</code> and run <span><code>qq safety <span>--json</span> <span>--require-proved</span> identity.qq</code>.</span> The function promises a value greater than <code>n</code> and returns <code>n</code> itself. You get <span><code>&quot;disproved&quot;:1</code>,</span> <code>&quot;ok&quot;:false</code> and exit status 1. Change <code>ret&gt;n</code> to <code>ret&gt;=n</code> and run it again. The check passes. Neither run leaves an unresolved or assumed obligation, so both reports show <span><code>&quot;policy_failures&quot;:[]</code>.</span></p>
 <h3 id="qq-audit---json-evolving"><code>qq audit <span>--json</span></code> <span>(<code>Evolving</code>)</span></h3>
-<p>The audit counts source declarations and calls, including unused code. Its JSON summary fields are <span><code>files</code>,</span> <span><code>lines</code>,</span> <span><code>trust</code>,</span> <span><code>trust_arena</code>,</span> <span><code>uses_mem</code>,</span> <span><code>uses_mmio</code>,</span> <span><code>asm_u32</code>,</span> <span><code>extern</code>,</span> <code>axioms</code> and <span><code>tcb_files</code>.</span> Without <span><code><span>--summary</span></code>,</span> the object also has an <code>items</code> array. Each item contains <span><code>file</code>,</span> <span><code>line</code>,</span> <code>kind</code> and <span><code>name</code>.</span> Kinds are <span><code>trust</code>,</span> <span><code>trust_arena</code>,</span> <span><code>uses_mem</code>,</span> <span><code>uses_mmio</code>,</span> <code>asm_u32</code> and <span><code>extern</code>.</span> Use <code><span>--summary</span></code> for totals alone or <code><span>--no-deps</span></code> to count only the requested files.</p>
+<p>The audit counts source declarations, blocks and calls, including unused code. On success, the summary fields are <span><code>files</code>,</span> <span><code>lines</code>,</span> <span><code>trust</code>,</span> <span><code>trust_arena</code>,</span> <span><code>uses_mem</code>,</span> <span><code>uses_mmio</code>,</span> <span><code>asm_u32</code>,</span> <span><code>extern</code>,</span> <code>axioms</code> and <span><code>tcb_files</code>.</span> Use <code><span>--summary</span></code> for totals alone or <code><span>--no-deps</span></code> to count only the requested files.</p>
+<p>Without <span><code><span>--summary</span></code>,</span> the object also has an <code>items</code> array. Each item contains <span><code>file</code>,</span> <span><code>line</code>,</span> <code>kind</code> and <span><code>name</code>.</span> Three kinds contribute to <span><code>trust</code>.</span></p>
+<ul>
+<li><code>trust</code> for each <code>trust</code> block.</li>
+<li><code>zero_valid</code> for each <code>@zero_valid</code> declaration.</li>
+<li><code>test_trust</code> once per test that directly calls a <code>mem</code> or <code>mmio</code> builtin outside a trust block.</li>
+</ul>
+<p>The other kinds are <span><code>trust_arena</code>,</span> <span><code>uses_mem</code>,</span> <span><code>uses_mmio</code>,</span> <code>asm_u32</code> and <span><code>extern</code>.</span> For the same modules, add <code>trust</code> and <code>trust_arena</code> to get <code>unsafe_blocks</code> in <a href="stability/#qq-safety---json-stable-v07">the safety report</a>.</p>
+<p>Suppose a test calls <code>load</code> twice and <code>volatile_load</code> once outside a trust block. It adds one <span><code>test_trust</code>,</span> one <code>uses_mem</code> and one <span><code>uses_mmio</code>.</span></p>
 <h3 id="qq-cost---json-stable-v07"><code>qq cost <span>--json</span></code> <span>(<code>Stable v0.7+</code>)</span></h3>
 <ul>
 <li>Success envelope: <code>{&quot;ok&quot;: true, &quot;functions&quot;: [FnCost]}</code> covering all checked functions, generic specializations, lambdas, and tests declared in the directly requested root files (omitting synthetic compiler drop helpers).</li>
@@ -434,13 +452,19 @@
 <li><code><span>--fix</span></code> repairs trailing whitespace and final newlines after a clean recheck. It does not repair <code><a href="reference/#E131" aria-label="E131 in the language reference">E131</a></code> or unreachable functions. JSON includes <code>fixed</code> when formatting repairs are applied.</li>
 </ul>
 <h3 id="qq-sigs---json--qq-s---json-stable-v07"><code>qq sigs <span>--json</span></code> / <code>qq s <span>--json</span></code> <span>(<code>Stable v0.7+</code>)</span></h3>
+<p>Which types declare that cleanup can handle a zero value? Save this as <span><code>types.qq</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Point: x,y <span class="kw">uint</span>
+@zero_valid <span class="kw">struct</span> Counter: n <span class="kw">uint</span>
+Counter.<span class="fn">close</span>() <span class="kw">uses</span> <span class="kw">io</span>: <span class="fn">print_u</span>(n)
+@zero_valid <span class="kw">enum</span> State: Idle, Busy</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div><p>Run <span><code>qq sigs <span>--json</span> types.qq</code>.</span> Look for <code>&quot;zero_valid&quot;:true</code> on <code>Counter</code> in <code>structs</code> and on <code>State</code> in <span><code>enums</code>.</span> Remove <code>@zero_valid</code> from <code>State</code> and run the command again. The field disappears from <span><code>State</code>.</span></p>
+<p>The field records an explicit declaration. Its absence tells you only that the author left off the annotation. For example, a zeroed <code>Point</code> needs no cleanup.</p>
 <ul>
 <li><code>qq s <span>--json</span></code> and <code>qq sigs <span>--no-deps</span> <span>--json</span></code> list only the files you requested. They skip type checking and include <code>_</code> and <code>pkg</code> declarations unless you pass <span><code><span>--pub</span></code>.</span> They can read imported files to expand an error alias. If an imported file is missing or fails to parse, you may see the alias as written in the source.</li>
 <li><code>qq sigs <span>--json</span></code> and <code>qq s <span>--layout</span> <span>--json</span></code> check the program and omit private and package-only functions. For inferred effects, including those of private helpers, use <span><code>qq cost <span>--json</span></code>.</span></li>
 <li>Stage 0 <code>qqc sigs <span>--no-deps</span></code> still checks dependencies and limits the output to the requested roots. <code>qqc s</code> delegates to <span><code>qq</code>.</span></li>
 <li>The result is <span><code>{&quot;modules&quot;: [ModSig]}</code>.</span> Each <code>ModSig</code> has <span><code>&quot;name&quot;: str</code>,</span> optional <code>&quot;file&quot;: str</code> (with <span><code><span>--lines</span></code>),</span> and optional arrays <span><code>&quot;consts&quot;</code>,</span> <span><code>&quot;globals&quot;</code>,</span> <span><code>&quot;enums&quot;</code>,</span> <span><code>&quot;structs&quot;</code>,</span> <span><code>&quot;ifaces&quot;</code>,</span> <code>&quot;err_aliases&quot;</code> and <span><code>&quot;fns&quot;</code>.</span></li>
-<li>Each <code>&quot;enums&quot;</code> entry contains <code>{&quot;name&quot;: str, &quot;variants&quot;: [str]}</code> with optional <span><code>&quot;tagged&quot;: true</code>,</span> <span><code>&quot;non_exhaustive&quot;: true</code>,</span> <span><code>&quot;type_params&quot;: [str]</code>,</span> <code>&quot;payloads&quot;: [{&quot;name&quot;: str, &quot;fields&quot;: [{&quot;name&quot;: str, &quot;ty&quot;: str}]}]</code> (payload metadata is additive while <code>&quot;variants&quot;</code> stays a flat list of names), optional <code>&quot;size&quot;: uint</code> / <code>&quot;align&quot;: uint</code> (with <span><code><span>--layout</span></code>),</span> and optional <code>&quot;line&quot;: uint</code> (with <span><code><span>--lines</span></code>).</span></li>
-<li>Each <code>&quot;structs&quot;</code> entry contains <code>{&quot;name&quot;: str}</code> with optional <span><code>&quot;packed&quot;: true</code>,</span> <span><code>&quot;type_params&quot;: [str]</code>,</span> <span><code>&quot;fields&quot;: [{&quot;name&quot;: str, &quot;ty&quot;: str, &quot;offset&quot;?: uint, &quot;pkg&quot;?: true}]</code>,</span> <span><code>&quot;size&quot;: uint</code>,</span> <span><code>&quot;align&quot;: uint</code>,</span> and <span><code>&quot;line&quot;: uint</code>.</span> With <span><code><span>--pub</span></code>,</span> package-visible fields are omitted.</li>
+<li>Each <code>&quot;enums&quot;</code> entry contains <code>{&quot;name&quot;: str, &quot;variants&quot;: [str]}</code> with optional <span><code>&quot;tagged&quot;: true</code>,</span> <span><code>&quot;non_exhaustive&quot;: true</code>,</span> <span><code>&quot;zero_valid&quot;: true</code>,</span> <span><code>&quot;type_params&quot;: [str]</code>,</span> <code>&quot;payloads&quot;: [{&quot;name&quot;: str, &quot;fields&quot;: [{&quot;name&quot;: str, &quot;ty&quot;: str}]}]</code> (payload metadata is additive while <code>&quot;variants&quot;</code> stays a flat list of names), optional <code>&quot;size&quot;: uint</code> / <code>&quot;align&quot;: uint</code> (with <span><code><span>--layout</span></code>),</span> and optional <code>&quot;line&quot;: uint</code> (with <span><code><span>--lines</span></code>).</span></li>
+<li>Each <code>&quot;structs&quot;</code> entry contains <code>{&quot;name&quot;: str}</code> with optional <span><code>&quot;packed&quot;: true</code>,</span> <span><code>&quot;zero_valid&quot;: true</code>,</span> <span><code>&quot;type_params&quot;: [str]</code>,</span> <span><code>&quot;fields&quot;: [{&quot;name&quot;: str, &quot;ty&quot;: str, &quot;offset&quot;?: uint, &quot;pkg&quot;?: true}]</code>,</span> <span><code>&quot;size&quot;: uint</code>,</span> <span><code>&quot;align&quot;: uint</code>,</span> and <span><code>&quot;line&quot;: uint</code>.</span> With <span><code><span>--pub</span></code>,</span> package-visible fields are omitted.</li>
 <li>Each <code>&quot;ifaces&quot;</code> entry has a <code>&quot;name&quot;</code> and an optional <code>&quot;methods&quot;</code> array in declaration order. Each method has a <code>&quot;name&quot;</code> and the same optional <span><code>&quot;params&quot;</code>,</span> <code>&quot;ret&quot;</code> and <code>&quot;uses&quot;</code> fields as a function. With <span><code><span>--lines</span></code>,</span> the interface and each method include a one-based <span><code>&quot;line&quot;</code>.</span></li>
 <li><code>&quot;fns&quot;</code> entries: <code>{&quot;name&quot;: str}</code> (methods formatted as <span><code>&quot;Recv.method&quot;</code>)</span> plus optional <span><code>&quot;type_params&quot;: [str]</code>,</span> <code>&quot;params&quot;: [{&quot;name&quot;: str, &quot;ty&quot;: str, &quot;use&quot;?: true, &quot;default&quot;?: str}]</code> (receiver type params listed before method type params), <span><code>&quot;ret&quot;: str</code>,</span> <span><code>&quot;errs&quot;: [str]</code>,</span> <span><code>&quot;uses&quot;: [str]</code>,</span> <span><code>&quot;trust&quot;: true</code>,</span> <span><code>&quot;arena&quot;: true</code>,</span> and <span><code>&quot;line&quot;: uint</code>.</span></li>
 <li>A parameter includes <code>&quot;default&quot;</code> only when the declaration supplies a default argument. Its value is the expression formatted for display, such as <code>&quot;2 + 3&quot;</code> or <span><code>&quot;false&quot;</code>.</span> Use key presence to detect a default. Spelling can differ from the source and complex expressions can be abbreviated.</li>
@@ -449,7 +473,7 @@
 <li>Parse-only signatures omit inferred results. Checked signatures and full maps also omit inferred generic results. At a resolved generic call, LSP hover and signature help retain the declared parameters and show the checked result, errors and effects for that call.</li>
 </ul>
 <h3 id="typed-error-payloads-evolving">Typed error payloads <span>(<code>Evolving</code>)</span></h3>
-<p>An error can carry the byte offset where parsing stopped. Save this as <code>offset.qq</code> and run <span><code>qq run offset.qq</code>.</span></p>
+<p>An error can carry the byte offset where parsing stopped. Save this as <code>offset.qq</code> and run <span><code>qq run -t interp offset.qq</code>.</span> The assertion passes without printing anything.</p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">type</span> Read=eof|<span class="fn">bad</span>(<span class="kw">uint</span>)
 <span class="fn">read</span>() <span class="kw">uint</span>!Read: <span class="kw">fail</span> <span class="fn">bad</span>(<span class="num">3</span>)
 <span class="fn">recover</span>() <span class="kw">uint</span>: <span class="fn">read</span>() <span class="kw">catch</span> {<span class="fn">bad</span>(n): n,eof: <span class="num">0</span>}
@@ -467,7 +491,7 @@
 <li>Each entry in <code>fn</code> has the form <span><code>{&quot;n&quot;: str, &quot;a&quot;: uint, &quot;r&quot;?: str, &quot;err&quot;?: str, &quot;u&quot;?: str}</code>.</span> The name <code>n</code> includes the receiver for methods. The arity <code>a</code> excludes the receiver. Optional fields give the result type <span><code>r</code>,</span> error tags or <code>&quot;*&quot;</code> in <code>err</code> and comma-separated declared effects in <span><code>u</code>.</span></li>
 <li><code>qq m <span>--json</span></code> gives the counts <span><code>S</code>,</span> <code>E</code> and <span><code>fn</code>.</span> It omits zero counts, constants and line numbers, even with <span><code><span>--lines</span></code>.</span></li>
 </ul>
-<p>Try <code>qq map <span>--lines</span> <span>--json</span> -m report examples/<wbr>latency/<wbr>main.qq</code> from the repository root. Look for <code>WINDOW</code> in <code>C</code> and <code>&quot;summarize&quot;:28</code> in <span><code>l</code>.</span> The declaration starts on line 28. The <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/docs/debugging.md">debugger example</a> stops inside the function on line 30. Now run <span><code>qq m <span>--lines</span> <span>--json</span> -m report examples/<wbr>latency/<wbr>main.qq</code>.</span> You get two structs and three functions, including the two methods.</p>
+<p>Try <code>qq map <span>--lines</span> <span>--json</span> -m report examples/<wbr>latency/<wbr>main.qq</code> from the repository root. Look for <code>WINDOW</code> in <code>C</code> and <code>&quot;summarize&quot;:28</code> in <span><code>l</code>.</span> The declaration starts on line 28. The <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/docs/debugging.md">debugger example</a> stops inside the function on line 30. Now run <span><code>qq m <span>--lines</span> <span>--json</span> -m report examples/<wbr>latency/<wbr>main.qq</code>.</span> You get two structs and three functions, including the two methods.</p>
 <h3 id="qq-verify---json--qq-v---json-stable-v07"><code>qq verify <span>--json</span></code> / <code>qq v <span>--json</span></code> <span>(<code>Stable v0.7+</code>)</span></h3>
 <ul>
 <li>Envelope: <code>{&quot;proved&quot;: uint, &quot;disproved&quot;: uint, &quot;unknown&quot;: uint, &quot;assumed&quot;: uint, &quot;elidable&quot;: uint, &quot;cert&quot;: str}</code> plus optional <span><code>&quot;obligations&quot;: [{&quot;fn&quot;: str, &quot;line&quot;: uint, &quot;kind&quot;: str, &quot;status&quot;: &quot;proved&quot;|&quot;disproved&quot;|&quot;unknown&quot;|&quot;assumed&quot;, &quot;detail&quot;?: str}]</code>.</span></li>
@@ -479,12 +503,14 @@
 <div class="clip"><pre tabindex="0"><code class="language-sh">qq build <span>--release</span> <span>-t</span> x86_64-linux <span>--verify-output</span> <span>--receipt</span> - <span>-o</span> hello examples/hello.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler checks the machine code before writing <span><code>hello</code>.</span> The <code>-</code> after <code><span>--receipt</span></code> sends one JSON object to standard output. Use <code><span>--receipt</span> build.json</code> to save it instead.</p>
 <ul>
-<li>Look for <span><code>&quot;backend_verified&quot;: true</code>.</span> If you leave out <span><code><span>--verify-output</span></code>,</span> you still get a receipt with <span><code>&quot;backend_verified&quot;: false</code>.</span></li>
+<li>Look for <span><code>&quot;backend_verified&quot;: true</code>.</span> If you leave out <code><span>--verify-output</span></code> in the example above, you get <span><code>&quot;backend_verified&quot;: false</code>.</span></li>
 <li>Compare <code>artifact_bytes</code> and <code>artifact_sha256</code> with the size and SHA-256 digest of the file you ship. For <code>web</code> and <span><code>wasm-web</code>,</span> these fields cover only <span><code>app.wasm</code>.</span></li>
 <li>Record the SDK or source revision alongside the receipt. The <code>compiler</code> field gives the version string.</li>
 </ul>
-<p>You can check direct executables for Linux, macOS and Windows. For raw images, use <code>aarch64-raw</code> or <span><code>riscv32-raw</code>.</span> You can also check WebAssembly for <span><code>wasm32</code>,</span> <code>wasm32-wasi</code> and <span><code>web</code>.</span> For WebAssembly, qq checks the module structure. Your engine still validates the module. The Clang build <span>(<code>-t native</code>)</span> rejects <span><code><span>--verify-output</span></code>.</span></p>
-<p>To check a test driver before running it, choose a direct native target you can run. With Node.js, you can also use <code>-t wasm32</code> or <span><code>-t web</code>.</span> On x86-64 Linux, run <span><code>qq test -t x86_64-linux <span>--verify-output</span> <span>--json</span> examples/<wbr>frames.qq</code>.</span> Run documentation tests <span>(<code><span>--doc</span></code>)</span> and tracing <span>(<code><span>--trace</span></code>)</span> separately.</p>
+<p>You can check direct executables for Linux, macOS and Windows. The Clang build <span>(<code>-t native</code>)</span> rejects <span><code><span>--verify-output</span></code>.</span></p>
+<p>For raw images, use <span><code>aarch64-raw</code>,</span> <code>riscv32-raw</code> or <span><code>thumbv7em-raw</code>.</span> On these targets, <code><span>--stack-limit</span></code> also runs the verifier.</p>
+<p>For <span><code>wasm32</code>,</span> <code>wasm32-wasi</code> and <span><code>web</code>,</span> qq checks the module structure. Your engine still validates the module.</p>
+<p>To check a test driver before running it, choose a direct target you can run. On x86-64 Linux, try <span><code>qq test -t x86_64-linux <span>--verify-output</span> <span>--json</span> examples/<wbr>frames.qq</code>.</span> With Node.js, you can also use <code>-t wasm32</code> or <span><code>-t web</code>.</span> Run documentation tests <span>(<code><span>--doc</span></code>)</span> and tracing <span>(<code><span>--trace</span></code>)</span> separately.</p>
 <h3 id="qq-test---json--qq-t---json--qq-d---json-stable-v07"><code>qq test <span>--json</span></code> / <code>qq t <span>--json</span></code> / <code>qq d <span>--json</span></code> <span>(<code>Stable v0.7+</code>)</span></h3>
 <ul>
 <li>Envelope: <code>{&quot;total&quot;: uint, &quot;passed&quot;: uint, &quot;failed&quot;: uint}</code> plus optional <code>&quot;skipped&quot;: uint</code> (present when <span><code>skipped &gt; 0</code>,</span> e.g. unsupported tests with <span><code>-t interp</code>)</span> and optional <span><code>&quot;cases&quot;: [{&quot;file&quot;: str, &quot;name&quot;: str, &quot;skipped&quot;?: true, &quot;ok&quot;: bool}]</code>.</span></li>
@@ -493,6 +519,37 @@
 <li><span><code><span>--affected</span></code>,</span> <span><code>impact</code>,</span> <code>ownership</code> and <code>cost <span>--fn</span></code> try canonical names first. A qualified name can also use an explicit import alias if every use of the alias across the loaded modules resolves to one module.</li>
 <li><code><span>--affected</span> NAME</code> accepts one root or the manifest entry. It selects tests in that root and its imports with a static dependency on the function or method, following the same transitive paths as <code>impact <span>--tests</span></code> including generated cleanup. Results identify the file declaring each test. A call through a known local function pointer or a known field of a local record keeps the dependency on its initializer. Unknown calls conservatively retain possible callers among root tests. An affected startup initializer keeps all root tests. <code>-k</code> further filters by name. Missing or ambiguous symbols fail with an <code>&lt;affected&gt;</code> case. Qualify the name with its module or receiver.</li>
 </ul>
+<p><strong>Reading a coverage report.</strong> <code>qq test <span>--coverage</span> <span>--json</span></code> adds a <code>coverage</code> object. The outer <code>total</code> counts tests. Inside <span><code>coverage</code>,</span> <code>total</code> counts sites and <code>hit</code> counts how many the tests reached. <code>percent</code> rounds down to a whole number. It’s <code>null</code> when there are no sites.</p>
+<p>Run <code>qq test -t interp <span>--coverage</span> <span>--min-coverage</span> 50 <span>--json</span> greeting.qq</code> on <a href="reference/#a-program-and-a-test">the first program</a>. One test passes and reaches two of the four sites. The report is complete at 50% coverage.</p>
+<div tabindex="0" class="scroll-table"><table>
+<thead>
+<tr>
+<th>Try this</th>
+<th><code>coverage.complete</code></th>
+<th><code>coverage.minimum_met</code></th>
+<th>Exit code</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="Try this">Keep the minimum at 50</td>
+<td data-label="<code>coverage.complete</code>"><code>true</code></td>
+<td data-label="<code>coverage.minimum_met</code>"><code>true</code></td>
+<td data-label="Exit code"><code>0</code></td>
+</tr>
+<tr>
+<td data-label="Try this">Raise it to 51</td>
+<td data-label="<code>coverage.complete</code>"><code>true</code></td>
+<td data-label="<code>coverage.minimum_met</code>"><code>false</code></td>
+<td data-label="Exit code"><code>1</code></td>
+</tr>
+<tr>
+<td data-label="Try this">Add <code>-k absent</code> to select no tests</td>
+<td data-label="<code>coverage.complete</code>"><code>false</code></td>
+<td data-label="<code>coverage.minimum_met</code>"><code>null</code></td>
+<td data-label="Exit code"><code>1</code></td>
+</tr>
+</tbody></table></div>
+<p>Check the exit code even when <code>failed</code> is zero. Without <span><code><span>--min-coverage</span></code>,</span> the report omits <code>minimum</code> and <span><code>minimum_met</code>.</span></p>
 <h3 id="qq-update---json-evolving"><code>qq update <span>--json</span></code> <span>(<code>Evolving</code>)</span></h3>
 <p>On success, <code>qq update <span>--json</span></code> exits 0 and prints <code>{&quot;ok&quot;:true,&quot;changed&quot;:bool,&quot;version&quot;:str}</code> with the installed version. Add <code><span>--check</span></code> to query the latest release without installing it. The reply then includes <code>&quot;available&quot;:str</code> and <span><code>&quot;changed&quot;:false</code>.</span> Use <code><span>--version</span> X.Y.Z</code> to install a specific release. You cannot combine <code><span>--check</span></code> and <span><code><span>--version</span></code>.</span></p>
 <p>Treat a nonzero exit as failure. Reported errors use <span><code>{&quot;ok&quot;:false,&quot;err&quot;:str}</code>.</span> Diagnostic text goes to stderr.</p>
@@ -536,13 +593,208 @@
 <p>Rename rejects captures, conflicting snapshots, unchecked bindings, dependency edits and changes requiring coordinated structural interface or generic member updates. It also rejects changes to the <code>main</code> entry point, automatic <code>close</code> cleanup, implicit <code>next</code> iteration and implicit extern linker names. Reflection strings and other string-based name lookups remain unchanged. These limits can reject a valid manual rename.</p>
 <p>Invalid positions return JSON-RPC error <span><code>-32602</code>.</span> A rename that cannot be validated returns <span><code>-32803</code>.</span> Clients without versioned edit support receive <code>-32601</code> for rename requests. The regression suite is <span><code>bench/<wbr>lsp_session.py</code>.</span></p>
 <h2 id="diagnostic-code-permanence-stable-v07">Diagnostic codes <span>(<code>Stable v0.7+</code>)</span></h2>
-<p>Allocated diagnostic codes are permanent and NEVER reassigned to a different meaning. Retired codes remain reserved tombstones. New checks allocate unused numbers.</p>
-<ul>
-<li><strong>CLI &amp; Lexer <span>(<code>E001..E007</code>)</span></strong> — <code id="E001" tabindex="-1">E001</code> CLI invocation / input / file I/O / mixed-tab indentation error. <code id="E002" tabindex="-1">E002</code> numeric literal overflow or malformed float/radix or inconsistent dedent. <code id="E003" tabindex="-1">E003</code> unterminated/unescaped string or f-string literal. <code id="E004" tabindex="-1">E004</code> invalid/non-ASCII/unterminated char literal. <code id="E006" tabindex="-1">E006</code> unexpected character. <code id="E007" tabindex="-1">E007</code> invalid escape sequence.</li>
-<li><strong>Parser &amp; Syntactic Limits <span>(<code>E010..E020</code>)</span></strong> — <code id="E010" tabindex="-1">E010</code> missing expressions, expected delimiters and malformed f-string interpolation. <code id="E011" tabindex="-1">E011</code> expected token. <code id="E012" tabindex="-1">E012</code> unexpected top-level token. <code id="E013" tabindex="-1">E013</code> invalid test declaration. <code id="E014" tabindex="-1">E014</code> malformed parameter list or forbidden default in <code>extern</code> or <span><code>iface</code>.</span> <code id="E015" tabindex="-1">E015</code> invalid array length expression. <code id="E016" tabindex="-1">E016</code> expected indented block. <code id="E017" tabindex="-1">E017</code> unbraced <code>: a; b</code> multi-statement body or redundant <code>:</code> before a braced statement block. <code id="E018" tabindex="-1">E018</code> invalid struct shorthand, empty f-string <span><code>{}</code>,</span> or empty/non-terminating <code>else { ... }</code> guard. <code id="E019" tabindex="-1">E019</code> invalid interface method declaration. <code id="E020" tabindex="-1">E020</code> parser nesting <span>(<code>512</code>)</span> or generic monomorphization <span>(<code>64</code></span> depth / <code>16,384</code> total / <code>4,096 B</code> per mangled name in the compiler’s internal encoding) limit exceeded.</li>
-<li><strong>Semantic &amp; Type System <span>(<code>E100..E124</code>)</span></strong> — <code id="E100" tabindex="-1">E100</code> fallback/generic semantic error. <code id="E101" tabindex="-1">E101</code> unknown effect. <code id="E102" tabindex="-1">E102</code> unknown type. <code id="E104" tabindex="-1">E104</code> undeclared error tag (autofixable). <code id="E105" tabindex="-1">E105</code> undeclared effect, denied dependency capability or forbidden foreign/container field write (no automatic edit if <code>mem</code> is missing). <code id="E106" tabindex="-1">E106</code> compound-assign to undeclared variable. <code id="E107" tabindex="-1">E107</code> unknown enum variant or pattern error (optional <span><code>suggest</code>).</span> <code id="E108" tabindex="-1">E108</code> undefined identifier or duplicate struct literal field (optional <span><code>suggest</code>),</span> nonconstant default or required parameter after a default. <code id="E109" tabindex="-1">E109</code> undefined field or method (optional <span><code>suggest</code>).</span> <code id="E110" tabindex="-1">E110</code> call to non-callable value or invalid <code>with</code> target. <code id="E111" tabindex="-1">E111</code> wrong argument arity. <code id="E112" tabindex="-1">E112</code> unhandled fallible call (autofixable). <code id="E113" tabindex="-1">E113</code> access to a file-private <code>_</code> name from another file or to a <code>pkg</code> name from another package. <code id="E114" tabindex="-1">E114</code> immutable/<code>const</code> mutation or coercion. <code id="E115" tabindex="-1">E115</code> unknown or excess literal field (optional <code>suggest</code> on explicit names). <code id="E116" tabindex="-1">E116</code> type/range/mixed-sign/return/cleanup/inference mismatch or incomplete enum match. <code id="E117" tabindex="-1">E117</code> type/frame size <code>&gt; 1 GiB</code> or recursive value cycle. <code id="E118" tabindex="-1">E118</code> ambiguous wildcard import. <code id="E119" tabindex="-1">E119</code> <code>break</code>/<code>continue</code> without an enclosing loop body (a condition, bound, iterable or filter targets the nearest outer loop). <code id="E120" tabindex="-1">E120</code> error-tag FNV-1a hash collision. <code id="E121" tabindex="-1">E121</code> unknown or duplicate named argument. <code id="E124" tabindex="-1">E124</code> invalid constant declarations and nonconstant <code>asm_u32</code> arguments.</li>
-<li><strong>Ownership, Borrowing, Safety, &amp; Resource Limits <span>(<code>E122..E123</code>,</span> <span><code>E130..E136</code>)</span></strong> — <code id="E122" tabindex="-1">E122</code> stack or arena escape, escaping scoped <span><code>Fn</code>,</span> or borrowed capture in an owned closure. <code id="E123" tabindex="-1">E123</code> use-after-move, use-after-close, double-close, partial-field drop, or ambiguous multi-owner close. <code id="E130" tabindex="-1">E130</code> borrow/iterator/stale-pointer invalidation (optional <code>mutation</code> and <code>binding</code> locations). <code id="E131" tabindex="-1">E131</code> discarded-owner/projection leak warning <span>(<code><span>--warn-leaks</span></code>,</span> <span><code>qq safety</code>).</span> <code id="E132" tabindex="-1">E132</code> call-site or expression aliasing XOR mutability. <code id="E133" tabindex="-1">E133</code> uninitialized non-null <code>*T</code>/<code>iface</code>/<code>fn</code> or forbidden zero-init opaque resource. <code id="E134" tabindex="-1">E134</code> thread transfer <span>(<code>Send</code>)</span> or shared read <span>(<code>Sync</code>)</span> restriction. <code id="E135" tabindex="-1">E135</code> <code><span>--freestanding</span></code> violation. <code id="E136" tabindex="-1">E136</code> <code><span>--stack-limit</span> &lt;bytes&gt;</code> violation.</li>
-</ul>
+<p>A code keeps its meaning. When qq retires a diagnostic, it reserves the code. New diagnostics get unused numbers.</p>
+<p>If you see <span><code>E130</code>,</span> run <code>qq explain E130</code> for help with the borrow. You can look up any code below, even offline. To preview available fixes for a file, run <span><code>qq c <span>--fix</span> <span>--dry-run</span> <span>--json</span> main.qq</code>.</span></p>
+<div tabindex="0" class="scroll-table"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="Code"><code id="E001" tabindex="-1">E001</code></td>
+<td data-label="What it means">Check the command, input, file access or indentation. Tabs and spaces can’t mix in one indent.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E002" tabindex="-1">E002</code></td>
+<td data-label="What it means">A number overflows, a float or base prefix is malformed, or a dedent misses the outer indentation levels.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E003" tabindex="-1">E003</code></td>
+<td data-label="What it means">A string or f-string needs a closing quote or an escape.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E004" tabindex="-1">E004</code></td>
+<td data-label="What it means">A character literal is invalid, non-ASCII or missing its closing quote.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E006" tabindex="-1">E006</code></td>
+<td data-label="What it means">Unexpected character.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E007" tabindex="-1">E007</code></td>
+<td data-label="What it means">Invalid escape sequence.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E010" tabindex="-1">E010</code></td>
+<td data-label="What it means">Missing expression or delimiter, or invalid interpolation in an f-string.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E011" tabindex="-1">E011</code></td>
+<td data-label="What it means">The parser expected a name or another token.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E012" tabindex="-1">E012</code></td>
+<td data-label="What it means">Unexpected token at the top level.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E013" tabindex="-1">E013</code></td>
+<td data-label="What it means">Invalid test declaration.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E014" tabindex="-1">E014</code></td>
+<td data-label="What it means">Invalid parameter list or a default in an <code>extern</code> or <code>iface</code> declaration.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E015" tabindex="-1">E015</code></td>
+<td data-label="What it means">Invalid array length expression.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E016" tabindex="-1">E016</code></td>
+<td data-label="What it means">Missing indented block.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E017" tabindex="-1">E017</code></td>
+<td data-label="What it means">More than one statement in an unbraced inline body, or an extra colon before a braced block.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E018" tabindex="-1">E018</code></td>
+<td data-label="What it means">Check the struct shorthand, an empty <code>{}</code> in an f-string or an <code>else</code> guard that doesn’t exit.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E019" tabindex="-1">E019</code></td>
+<td data-label="What it means">Invalid interface method declaration.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E020" tabindex="-1">E020</code></td>
+<td data-label="What it means">A nesting or specialisation limit was reached. The parser allows 512 levels. Generic specialisation allows 64 levels, 16,384 instances in total and 4,096 bytes per mangled name in the compiler’s internal encoding.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E100" tabindex="-1">E100</code></td>
+<td data-label="What it means">A semantic check failed without a more specific code.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E101" tabindex="-1">E101</code></td>
+<td data-label="What it means">Unknown effect.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E102" tabindex="-1">E102</code></td>
+<td data-label="What it means">Unknown type.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E104" tabindex="-1">E104</code></td>
+<td data-label="What it means">Undeclared error tag. The compiler can suggest an edit.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E105" tabindex="-1">E105</code></td>
+<td data-label="What it means">Undeclared effect, denied dependency capability or forbidden write to a foreign or container field. This also covers a mock guard reachable from a public function or production entry point. Missing <code>mem</code> has no automatic edit.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E106" tabindex="-1">E106</code></td>
+<td data-label="What it means">Compound assignment to an undeclared variable.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E107" tabindex="-1">E107</code></td>
+<td data-label="What it means">Unknown enum variant or invalid pattern. The report can include <span><code>suggest</code>.</span></td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E108" tabindex="-1">E108</code></td>
+<td data-label="What it means">Unknown name, duplicate field in a struct literal, nonconstant default or required parameter after a default. The report can include <span><code>suggest</code>.</span></td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E109" tabindex="-1">E109</code></td>
+<td data-label="What it means">Unknown field or method. The report can include <span><code>suggest</code>.</span></td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E110" tabindex="-1">E110</code></td>
+<td data-label="What it means">The value can’t be called or the target of <code>with</code> is invalid.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E111" tabindex="-1">E111</code></td>
+<td data-label="What it means">Wrong number of arguments.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E112" tabindex="-1">E112</code></td>
+<td data-label="What it means">A call can fail and the caller leaves the error unhandled. The compiler can suggest an edit.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E113" tabindex="-1">E113</code></td>
+<td data-label="What it means">Another file’s private <code>_</code> name or another package’s <code>pkg</code> name is out of scope.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E114" tabindex="-1">E114</code></td>
+<td data-label="What it means">A write, move or conversion would break a read-only restriction. Replacing a file-private <code>sync.Atomic</code> global or taking its address also gives this code.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E115" tabindex="-1">E115</code></td>
+<td data-label="What it means">Unknown or excess field in a literal. The report can include <code>suggest</code> for an explicit field name.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E116" tabindex="-1">E116</code></td>
+<td data-label="What it means">Type, range, sign, return, cleanup or inference mismatch, or an incomplete enum match.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E117" tabindex="-1">E117</code></td>
+<td data-label="What it means">A type or stack frame exceeds 1 GiB, or a type contains itself by value.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E118" tabindex="-1">E118</code></td>
+<td data-label="What it means">A name is declared twice or a wildcard import makes it ambiguous.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E119" tabindex="-1">E119</code></td>
+<td data-label="What it means"><code>break</code> or <code>continue</code> has no enclosing loop body. In a condition, bound, iterable or filter, it targets the nearest outer loop.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E120" tabindex="-1">E120</code></td>
+<td data-label="What it means">Two error tags have the same FNV-1a hash.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E121" tabindex="-1">E121</code></td>
+<td data-label="What it means">Unknown or repeated named argument.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E122" tabindex="-1">E122</code></td>
+<td data-label="What it means">A borrow may outlive a local, temporary or arena. Check calls that can retain a view, escaping scoped <code>Fn</code> values and borrowed captures in owned closures.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E123" tabindex="-1">E123</code></td>
+<td data-label="What it means">Use after move or close, double close, partial field cleanup or an ambiguous close with several owners.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E124" tabindex="-1">E124</code></td>
+<td data-label="What it means">Invalid constant declaration or a nonconstant argument to <span><code>asm_u32</code>.</span></td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E130" tabindex="-1">E130</code></td>
+<td data-label="What it means">A write, move or close invalidated a view, iterator or pointer. The report can include the <code>mutation</code> and <code>binding</code> locations.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E131" tabindex="-1">E131</code></td>
+<td data-label="What it means"><code><span>--warn-leaks</span></code> or <code>qq safety</code> warns about a discarded owner or a field or view taken from a temporary. Bind the owner first.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E132" tabindex="-1">E132</code></td>
+<td data-label="What it means">Borrows in a call or expression can overlap and at least one allows writes.</td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E133" tabindex="-1">E133</code></td>
+<td data-label="What it means">A non-null <span><code>*T</code>,</span> <code>iface</code> or <code>fn</code> needs an initialiser, or a type can’t start at zero. If <code>Map.entry</code> reports this, supply a value with <code>Map.get_or_put</code> or <span><code>Map.set</code>.</span></td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E134" tabindex="-1">E134</code></td>
+<td data-label="What it means">A thread transfer requires <code>Send</code> or a shared read requires <span><code>Sync</code>.</span> A worker or its cleanup can’t use <span><code>state</code>.</span></td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E135" tabindex="-1">E135</code></td>
+<td data-label="What it means">An operation is unavailable with <span><code><span>--freestanding</span></code>.</span></td>
+</tr>
+<tr>
+<td data-label="Code"><code id="E136" tabindex="-1">E136</code></td>
+<td data-label="What it means">The compiler can’t prove the stack fits within <span><code><span>--stack-limit</span> &lt;bytes&gt;</code>,</span> or the program exceeds the limit.</td>
+</tr>
+</tbody></table></div>
 <h2 id="cli-preset-permanence-stable-v07">CLI presets <span>(<code>Stable v0.7+</code>)</span></h2>
 <p>Single-letter presets are permanent aliases that forward all additional flags (including <span><code><span>--json</span></code>,</span> <span><code>-k</code>,</span> <span><code>-b</code>,</span> <span><code><span>--fix</span></code>,</span> <span><code><span>--warn-leaks</span></code>)</span> and file arguments identically to their long expansions:</p>
 <div tabindex="0" class="scroll-table"><table>
@@ -611,10 +863,10 @@
 <li><strong>Keyword addition rule:</strong> New language constructs MUST prefer contextual keywords or existing syntax before reserving any new global identifier.</li>
 </ul>
 <h2 id="reproducible-build-contract-stable-v07">Reproducible builds <span>(<code>Stable v0.7+</code>)</span></h2>
-<p>The <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/selfhost/bootstrap.sh">bootstrap script</a> uses the qq compiler written in Rust <span>(<code>target/<wbr>release/<wbr>qqc</code>,</span> Stage 0) and Clang to build Stage 1. Stage 1 emits Stage 2 directly. Stage 2 compiles the same source with the same target and flags to produce Stage 3. Matching SHA-256 digests for Stage 2 and Stage 3 establish a fixed point for that build.</p>
+<p>The <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/selfhost/bootstrap.sh">bootstrap script</a> uses the qq compiler written in Rust <span>(<code>target/<wbr>release/<wbr>qqc</code>,</span> Stage 0) and Clang to build Stage 1. Stage 1 emits Stage 2 directly. Stage 2 compiles the same source with the same target and flags to produce Stage 3. Matching SHA-256 digests for Stage 2 and Stage 3 establish a fixed point for that build.</p>
 <p>For Diverse Double-Compiling, Stage 2 also builds a compiler through C11 and Clang. That compiler must emit the same direct executable. The script compares generated C11 and WebAssembly separately.</p>
 <p>When installed, the compiler built with Clang is <span><code>bin/<wbr>qq</code>.</span> The direct Stage 3 compiler is <code>bin/<wbr>qq-x64</code> on x86-64 Linux or <code>bin/<wbr>qq-a64</code> on ARM64 Linux and Apple silicon macOS.</p>
-<p>With those binaries and the Stage 0 compiler in place, run <code>python3 bench/<wbr>repro_check.py <span>--strict</span></code> from the repository root. Add <code><span>--skip-selfhost</span></code> to skip recompiling the compiler for <span><code>c11</code>,</span> <code>aarch64</code> and <span><code>wasm32</code>.</span> The <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/bench/repro_check.py">reproducibility checks</a> compare the following outputs.</p>
+<p>With those binaries and the Stage 0 compiler in place, run <code>python3 bench/<wbr>repro_check.py <span>--strict</span></code> from the repository root. Add <code><span>--skip-selfhost</span></code> to skip recompiling the compiler for <span><code>c11</code>,</span> <code>aarch64</code> and <span><code>wasm32</code>.</span> The <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/bench/repro_check.py">reproducibility checks</a> compare the following outputs.</p>
 <ul>
 <li>The two installed compilers must produce byte-identical output for the same input and target. The comparisons cover <span><code>aarch64</code>,</span> <span><code>aarch64-linux</code>,</span> <span><code>aarch64-raw</code>,</span> <span><code>x86_64-linux</code>,</span> <span><code>x86_64-windows</code>,</span> <span><code>x86_64-raw</code>,</span> <span><code>riscv64-linux</code>,</span> <span><code>riscv64-raw</code>,</span> <span><code>riscv32-raw</code>,</span> <span><code>wasm32</code>,</span> <code>wasm32-wasi</code> and <span><code>c11</code>.</span></li>
 <li>The script varies working directories, output names and time settings. It checks <code>native</code> at <span><code>-O0</code>,</span> <code>-O2</code> and <code>-O3</code> and compares C11 builds with absolute paths and with relative paths in separate tests.</li>

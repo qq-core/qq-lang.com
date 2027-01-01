@@ -31,7 +31,7 @@
     M160 28a28 28 0 1 0 0 56 28 28 0 1 0 0-56Z"/>
 </svg>
 </a>
-    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.24</code></span>
+    <span class="release"><a href="download/"><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a><code>v0.8.25</code></span>
     <button class="icon" id="menu" aria-expanded="false" aria-controls="navbar" aria-label="Navigation" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <nav id="navbar" aria-label="Main">
       <a href="learn/">Learn</a>
@@ -173,11 +173,11 @@ include_dirs = [&quot;include&quot;]</code></pre><button aria-label="Copy code" 
 <p>Run <span><code>qq safety <span>--json</span> src/<wbr>main.qq</code>.</span> Look for the C file and the header directory under <span><code>native_link</code>.</span> For a test file such as <span><code>src/<wbr>db_test.qq</code>,</span> use <span><code>qq safety <span>--tests</span> <span>--json</span> src/<wbr>db_test.qq</code>.</span></p>
 <p>A dependency that declares native code needs the app’s <a href="packages/#permissions"><code>extern</code> grant</a>.</p>
 <h3 id="installed-libraries">Use an installed library</h3>
-<p>For the SQLite example, download <strong>Source code</strong> from the <a href="https://github.com/qq-core/qq/releases/tag/v0.8.24">SDK release page</a> and open <span><code>examples/<wbr>sqlite/<wbr>README.md</code>.</span> The example declares <span><code>pkg_config = ["sqlite3"]</code>.</span></p>
+<p>For the SQLite example, download <strong>Source code</strong> from the <a href="https://github.com/qq-core/qq/releases/tag/v0.8.25">SDK release page</a> and open <span><code>examples/<wbr>sqlite/<wbr>README.md</code>.</span> The example declares <span><code>pkg_config = ["sqlite3"]</code>.</span></p>
 <p>If a file in <code>c_sources</code> needs installed headers, install the development files and <code>pkg-config</code> or <span><code>pkgconf</code>.</span> List the module in <span><code>pkg_config_headers</code>.</span> To link the library too, list it in <span><code>pkg_config</code>.</span></p>
 <p>The lockfile covers a dependency’s bundled files. Installed headers and libraries come from the build machine.</p>
 <h2 id="document-a-library">Document a library</h2>
-<p>Give coding agents an index in <code>llms.txt</code> and runnable examples in <span><code>ai.txt</code>.</span> The <a href="https://github.com/qq-core/qq/blob/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/docs/ai-txt-spec.md">guide to documenting a qq library</a> shows how to check the examples from a separate app.</p>
+<p>Give coding agents an index in <code>llms.txt</code> and runnable examples in <span><code>ai.txt</code>.</span> The <a href="https://github.com/qq-core/qq/blob/29f38e4ffc949a35484533857160c68aec3e6296/docs/ai-txt-spec.md">guide to documenting a qq library</a> shows how to check the examples from a separate app.</p>
 <p><a href="stability/#package-manager-json-commands-evolving">Package command responses</a> · <a href="guide/#projects-and-dependencies">Projects and dependencies</a> · <a href="agents/">Agent guide</a></p>
 </article>
 </main><footer class="end"><div class="wrap">

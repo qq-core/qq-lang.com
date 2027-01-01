@@ -592,5 +592,18 @@
   "width": 768,
   "height": 512,
   "archive_sha256": "c54b0af1d77f69312256ee3ec38f1a9824673a7249d0397ab92b73c410995495",
-  "source_updates": {}
+  "source_updates": {
+    "reports": {
+      "file": "bench/apps/reports/reports.qq",
+      "revision": "29f38e4ffc949a35484533857160c68aec3e6296",
+      "sha256": "2800eb8a3163a07475fb7c767d3e8284c0a33b30468568692c95de7499e8753c",
+      "code": "struct Report: errors,total uint,times Vec<uint>\n\nReport.pct(p uint) uint: times[(times.len * p - 1)/100]\n\nReport.print(route str)!write uses io alloc:\n times.sort()\n io.write_stdout(f\"{route}\\t{times.len}\\t{errors}\\t{total}\\t{pct(50)}\\t{pct(95)}\\t{pct(99)}\\n\")?\n\n!main() uses io alloc:\n input=fs.read_buf(arg(1))?\n routes=map.new<str,uint>()\n reports=vec.new<Report>()\n for line in str.lines(input.as_str()):\n  sep=str.index_of_byte(line,'\\t') else fail badint\n  fields=str.split_by(line[sep+1..],'\\t')\n  route=line[..sep]\n  status=fields.next_u64()?\n  size=fields.next_u64()?\n  latency=fields.next_u64()?\n  index=*routes.get_or_put(route,reports.len)\n  if index==reports.len: reports.push(Report{})\n  r=&reports[index]\n  if status>=500: r.errors++\n  r.total+=size\n  r.times.push(latency)\n\n rows=routes.into_entries()\n rows.sort_by_key(|a|a.0)\n for route,index in rows.into_iter(): reports[index].print(route)?\n"
+    },
+    "stacks": {
+      "file": "bench/apps/stacks/stacks.qq",
+      "revision": "29f38e4ffc949a35484533857160c68aec3e6296",
+      "sha256": "a0b58117555fa065292415abbee1b8d485e62df7a8fa2db8b6fc63ed967a8858",
+      "code": "!main() uses io alloc:\n input=fs.read_buf(arg(1))?\n own=map.new<str,uint>()\n for line in str.lines(input.as_str()):\n  path,raw=str.rsplit_once(line,\" \") else fail badint\n  *own.entry(path)+=str.parse_u64(raw)?\n\n // Expand each distinct stack once, regardless of how often it was sampled.\n total=own.clone()\n for stack,samples in own.iter():\n  path=stack\n  while pos=str.last_index_of_byte(path,';'):\n   path=path[..pos]\n   *total.entry(path)+=samples\n\n rows=total.into_entries()\n rows.sort_by_key(|a|a.0)\n out=Buf{}\n for path,samples in rows.into_iter():\n  out.push(f\"{path}\\t{samples}\\t{own.get(path) ?? 0}\\n\")\n io.write_stdout(out.as_str())?\n"
+    }
+  }
 }

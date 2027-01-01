@@ -2,18 +2,26 @@
 name: qq
 description: Write, review, debug and test qq programs.
 ---
-Write `const LIMIT:uint=8` at file scope and `n uint=LIMIT` in functions. Use the project SDK (`qq --version`). Start at the task file or `qq.toml`. Add `test "..."`. Split apps over 600 lines. `import parse` loads a sibling.
+File scope `const LIMIT:uint=8`, local `n uint=LIMIT`. Check the SDK (`qq --version`). Start at the task file or `qq.toml`. Add `test "..."`. Split apps over 600 lines. `import parse` loads a sibling.
 
 ## Syntax
 
-- Use `//` for comments. `import std/fs` at file scope. `use f=fs.open(path)?` closes on exit. For `struct Pt: x int`, write `Pt.get() int: x` at column zero. Effects follow results. Use `rc int=0` for signed exits.
-- Unsigned `byte half word uint`, signed `int`. `u as byte` truncates. Slices `[]T` and `bytes` are writable, `const []T` read-only. `str` and `const []byte` coerce both ways. Bytes include `'a'` and `'\n'`.
-- After `:` write one statement or indent one space. Inside braces, nest `if ok { ... }`, `match` arms `pat { ... }` or `catch` arms `tag: { ... }`. `if true:` limits scope. `v=if ok: a else: b` yields a value. `x=opt else return 0` unwraps. Fields omit `pub`. Use record literals `Pt{1,2}` or `p Pt=.{1,2}`. Index with `for i..n:`. Indent after `move ||:`. Brace multiline closure arguments.
-- Chain with `elif`. Re-export with `pub import parse: decode`.
+- `//` comments. Top-level `import std/fs`. `use f=fs.open(path)?` closes on exit. At column zero `struct Pt: x int` and `Pt.get() int: x`. Effects follow results. Signed exit `rc int=0`.
+- Unsigned `byte half word uint`, signed `int`. `u as byte` truncates. Writable `[]T`, `bytes`. Read-only `const []T`. `str` and `const []byte` coerce both ways. Bytes `'a'` and `'\n'`.
+- After `:` write one statement or indent one space. In braces, including closures, use `if ok { ... }`, `for i..n { ... }`, match `pat { ... }`, catch `tag: { ... }`. `if true:` limits scope. `v=if ok: a else: b` yields a value. `x=opt else return 0` unwraps. Fields omit `pub`. Use record literals `Pt{1,2}`, `p Pt=.{1,2}`. Indent after `move ||:`. Brace multiline closure arguments.
+- Chain `elif`. Re-export `pub import parse: decode`.
 - `rbuf byte[16384]` starts zeroed. List each array element.
 - `opt ?? v` defaults to `v`. After `??` use `return v`, `fail tag`, `break`, `continue` or `{ ... }` ending in an exit.
-- `enum E: a b(uint)`. Fieldless enums support `==` and `!=`. `a|b` needs identical bindings. `opt==none` avoids moving. For `p const *Row`, `if x=p.item:` borrows the payload. Call `encode(&x)` for `encode(v const *T)`.
-- `type E=a|b`, `R!E`, `fail tag`. Propagate with `f()?` even for matching sets. `!_: ...` catches all. E112 means unhandled. `fail bad(3)` raises `bad(uint)`. `!bad(n): n` binds it. Owner payloads move to handlers. `maybe() ?uint: read() catch return none` converts errors to `none`. Fallible callbacks need tags (`Fn() uint!E`).
+- `enum E: a b(uint)`. Fieldless enums allow `==`, `!=`. `a|b` needs identical bindings. `opt==none` avoids moves. `if x=p.item:` borrows from `p const *Row`. Pass `&x` to `encode(v const *T)`.
+- `type E=a|b`, `R!E`, `fail a`, `Fn() uint!E`. Propagate with `f()?` even for matching sets. E112 means unhandled. `!_:` catches all. `f() catch return none` maps errors to `none`. Owner payloads move to handlers. Omit `!` under `catch:`.
+
+```text
+f() uint!bad(uint): fail bad(3)
+one() uint: f() !bad(n): n
+two() uint: f() catch:
+ bad(n): n
+```
+
 - Compare `str` with `==`. Match strings or byte ranges. Raw strings span lines. Use `r#"{"x":1}"#` for JSON. `f"{x:08x}"` creates a `Buf` with `uses alloc`.
 
 ## Ownership and effects
@@ -29,17 +37,19 @@ Write `const LIMIT:uint=8` at file scope and `n uint=LIMIT` in functions. Use th
 ## Standard library
 
 - `qq doc --compact std/fs`, `qq guide std json`, `qq find "read line"`, `qq explain E123`.
-- `json.push_str(&buf,s)` quotes UTF-8, keeps `<>&/` and non-ASCII text, escapes quotes and backslashes, and uses short escapes or lowercase `\u00xx` for controls. With `p=json.parser(s)`, `p.parse_u64()` reads `12` from `12x`. For whole input call `p.skip_ws()` after success and require `p.pos==s.len`.
-- For JSON Lines (`std/json_pull`), start `p=json_pull.pull(line)` for each line from `str.lines(s)`. Read one complete value and check `p.finish()`.
-- On POSIX, check `signal.install()` before `n=p.wait(-1)?`. Stop each `net.Poller` loop on `p.interrupted()` even with ready sockets. Only one caller gets the number from `signal.take()`. Pollers stay interrupted. Windows console events cannot wake them.
-- `Vec` and `str` use `.len`. `OwnedStrMap`, `OwnedStrSet`, `StrSet`, `DirList` and `csv.Row` use `.len()`. `v.get(i)` copies or traps. `v?[i]` optionally copies, `v.at(i)` optionally borrows. `v.as_const_slice()` borrows.
-- Start at `i=0`. `unicode.next_grapheme(s,&i)?` borrows one cluster.
+- `json.push_str(&buf,s)` quotes UTF-8, keeps `<>&/` and non-ASCII, escapes quotes, backslashes and controls (short or lowercase `\u00xx`). With `p=json.parser(s)`, `p.parse_u64()` reads `12` from `12x`. For full input `p.skip_ws()` then require `p.pos==s.len`.
+- For JSON Lines (`str.lines(s)`) use `p=json_pull.pull(line)`, read one value, check `p.finish()`.
+- `p=net.poller()`. On POSIX check `signal.install()` before `n=p.wait(-1)?`. Stop on `p.interrupted()` even with ready sockets. One `signal.take()` gets the number. `net.Poller` stays interrupted. Windows console events cannot wake it.
+- `s=owned_set.new()` (`std/owned_set`). `s.add(k)` copies new keys.
+- Vectors `v.sort_by(cmp)`, slices `sort.sort_by_ref(xs,cmp)`. `cmp` takes two `const *T`.
+- `.len` for `Vec`, `str`. `.len()` for `OwnedStrMap`, `OwnedStrSet`, `StrSet`, `DirList`, `csv.Row`. `v.get(i)` copies or traps. Optional copy `v?[i]`, borrow `v.at(i)`. `v.as_const_slice()` borrows.
+- `unicode.next_grapheme(s,&i)?` borrows one cluster. Start at zero.
 
 <!-- qq guide std -->
 ```text
 std/str  buf_new() Buf  buf_with_cap(cap uint) Buf uses alloc  buf_from(s str) Buf uses alloc  Buf.push(s str) uses alloc  Buf.push_byte(b byte) uses alloc  Buf.push_bytes(b const []byte) uses alloc  Buf.push_hex_slice(data const []byte) uses alloc  Buf.as_str() str  Buf.take() Buf  split_once(s, sep str) ?(str, str)  split_by(s str, sep byte) SplitByte  trim(s str) str  parse_u64_strict(s str) uint!badint  parse_i64_strict(s str) int!badint
 std/bytes  crc32(data str, init word = 0) word  crc32_bytes(data const []byte, init word = 0) word  reader(s const []byte) Reader  Reader.take(n uint) const []byte!short  Reader.u32_le() uint!short  writer() Writer  Writer.u32_le(v uint) uses alloc  Writer.as_str() str
-std/crypto  sha256_bytes(s str) byte[32]  sha256_init() Sha256  Sha256.update_bytes(data const []byte) req data.len <= (_SHA256_MAX_BYTES - total)  Sha256.finish_bytes() byte[32]  hex_decode(s str, dst *str.Buf) bool uses alloc
+std/crypto  sha256_bytes(s str) byte[32]  sha256_init() Sha256  Sha256.update_bytes(data const []byte) req data.len <= (2305843009213693951 - total)  Sha256.finish_bytes() byte[32]  hex_decode(s str, dst *str.Buf) bool uses alloc
 std/vec  new<T>() Vec<T>  with_cap<T>(cap uint) Vec<T> uses alloc  zeros<T>(n uint) Vec<T> uses alloc  filled<T>(n uint, val T) Vec<T> uses alloc  Vec<T>.push(val T) uses alloc  Vec<T>.pop() ?T  Vec<T>.at(i uint) ?const *T  Vec<T>.at_mut(i uint) ?*T  Vec<T>.as_const_slice() const []T  Vec<T>.sort_by(cmp Fn(const *T, const *T) int uses io net) uses ..cmp  Vec<T>.sort_by_key<K>(key Fn(const *T) K uses io net) uses ..key
 std/iter  refs<T>(src const []T) Refs<T>  Refs<T>.next() ?const *T
 std/map  new<K, V>() Map<K, V>  Map<K, V>.get(key K) ?V  Map<K, V>.set(key K, val V) uses alloc
@@ -57,10 +67,8 @@ std/math  min_u(a, b uint) uint  max_u(a, b uint) uint  checked_add_u64(a, b uin
 std/sync  atomic(v uint) Atomic  Atomic.add(x uint) uint uses sync  pool_new(workers uint) Pool!thread uses alloc io sync  Pool.wait() uses sync
 std/par  shared<T>(v T) Shared<T> uses alloc sync  shared_lock<T>(v T) SharedLock<T> uses alloc sync  SharedLock<T>.with_mut<R>(f Fn(*T) R uses alloc io net sync) R uses sync ..f  scope() Scope uses alloc  Scope.go<A>(f fn(A), arg A)!thread uses alloc sync  Scope.spawn<F>(task F)!thread uses alloc sync  Scope.wait() uses sync  pool_submit<A>(p const *sync.Pool, f fn(A), arg A) bool uses alloc sync
 std/net  listen(host str, port uint) TcpListener!net uses net  connect(host str, port uint) TcpStream!net uses net  TcpListener.accept() TcpStream!net uses net  TcpStream.fd int  TcpStream.read_into(buf bytes) uint!net uses io  poller() Poller uses alloc  Poller.wait(timeout_ms int) uint!net uses alloc net io
-std/http  serve_listen(host str, port uint) Server!net uses net  Server.accept_conn() Conn!net uses net  Conn.read_req(max_body uint, idle_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, read_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, raw_query bool = false, ready uint = 0, max_head uint = _http_head.MAX_BYTES, head_on_limit ?*bool = none) Req!badhttp|eof|limit|net|timeout uses alloc io net  Conn.write_resp(status uint, ct, body str, keep bool, timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS)!net uses alloc io net  Req.path() str  Req.body() str
+std/http  serve_listen(host str, port uint) Server!net uses net  Server.accept_conn() Conn!net uses net  Conn.read_req(max_body uint, idle_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, read_timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS, raw_query bool = false, ready uint = 0, max_head uint = 65536, head_on_limit ?*bool = none) Req!badhttp|eof|limit|net|timeout uses alloc io net  Conn.write_resp(status uint, ct, body str, keep bool, timeout_ms int = net.DEFAULT_IO_TIMEOUT_MS)!net uses alloc io net  Req.path() str  Req.body() str
 ```
-
-`_SHA256_MAX_BYTES` is `0x1fff_ffff_ffff_ffff`. `_http_head.MAX_BYTES` is `65536`.
 
 ## Examples
 
@@ -129,4 +137,4 @@ test "drain queued work":
 - `qq fmt --check FILE` checks. `-w` writes. `--no-cache` rebuilds. `qq safety --json FILE` lists obligations.
 - `qq add SOURCE --dry-run --json`, `qq pkg-verify --json`. Minimize `[allow-unsafe]` grants.
 
-[`qq profile` and `qq dap`](https://qq-lang.com/ai.txt) | [Language rules](https://raw.githubusercontent.com/qq-core/qq/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/SPEC.md) | [Module contracts](https://raw.githubusercontent.com/qq-core/qq/29579eaa6a43a61d38444a42eeb9cc9ce65aa766/STABILITY.md)
+[`qq profile` and `qq dap`](https://qq-lang.com/ai.txt) | [Language rules](https://raw.githubusercontent.com/qq-core/qq/29f38e4ffc949a35484533857160c68aec3e6296/SPEC.md) | [Module contracts](https://raw.githubusercontent.com/qq-core/qq/29f38e4ffc949a35484533857160c68aec3e6296/STABILITY.md)
