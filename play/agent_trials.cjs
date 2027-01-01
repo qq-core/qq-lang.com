@@ -83,12 +83,13 @@ module.exports = async function agentTrials(page, output) {
 
   const method = report.split('\njob\t',1)[0]
   assert.match(method,/three tasks.*identical output/)
-  assert.match(method,/For reports, .*radix hybrid.*comparison sorts/)
+  const sortsNote = method.match(/For reports, (.*radix hybrid.*comparison sorts[.])/)
+  assert(sortsNote)
   const overview = page.locator('#programs > p')
   assert(await overview.isVisible())
   const note = await overview.innerText()
-  assert.match(note,/^For HTTP logs, .*radix hybrid.*comparison sorts[.]$/)
-  assert(method.includes(note.replace('For HTTP logs,','For reports,')))
+  assert(note.includes(sortsNote[1]))
+  assert.match(note,/^HTTP logs[.] .*comparison sorts[.] .*parsing the log and writing the report/)
   const sorts = await page.locator('#reports > p code').allTextContents()
   assert.deepEqual(sorts,['sort','Vec<uint>','sort_unstable','slices.Sort','list.sort'])
   for (const sort of sorts.slice(2)) assert(method.includes(sort),'Missing latency sort in benchmarks.txt: '+sort)
