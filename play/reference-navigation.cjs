@@ -244,47 +244,100 @@ async function earlyMenu(browser,origin) {
   } finally { await page.close() }
 }
 
+async function delayFont(page) {
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
+  return release
+}
+
+function position(target, fonts=false) {
+  return target.evaluate(async (node,wait) => {
+    if (wait) await document.fonts.ready
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return {top:node.getBoundingClientRect().top,y:scrollY}
+  },fonts)
+}
+
+function placeHeading(target, distance=0) {
+  return target.evaluate((node,y) => {
+    node.scrollIntoView()
+    // Stop the browser from following the fragment through another layout.
+    scrollBy(0,8)
+    scrollBy(0,y-8)
+  },distance)
+}
+
+async function reloadHeading(browser,origin) {
+  const page = await browser.newPage({viewport:{width:1280,height:720}})
+  let release = () => {}
+  try {
+    const target = page.locator('article :target')
+    await page.goto(origin+'/reference/#compilers--targets')
+    await position(target,true)
+    await target.evaluate(node => node.scrollIntoView())
+    const start = await position(target)
+    // Replay the offset the browser first chose while the font was loading.
+    await page.addInitScript(() => addEventListener('load',() => {
+      document.fonts.ready.then(() => requestAnimationFrame(() => scrollTo(0,window.firstY)))
+    }))
+    for (const moved of [false,true]) {
+      release = await delayFont(page)
+      await page.reload({waitUntil:'domcontentloaded'})
+      await page.addStyleTag({content:'html{overflow-anchor:none}'})
+      await placeHeading(target)
+      const early = await position(target)
+      const loading = await page.evaluate(() => {
+        window.firstY = scrollY
+        return document.fonts.status
+      })
+      assert.equal(loading,'loading')
+      assert(Math.abs(early.top-start.top)<=1,'The browser missed the heading before the font loaded')
+      assert.notEqual(early.y,start.y)
+      release()
+      await page.waitForLoadState()
+      const end = await position(target,true)
+      if (moved) assert.equal(end.y,early.y,'Reload lost a deliberate scroll')
+      else assert(Math.abs(end.top-start.top)<=1,'Reload lost the linked heading')
+      // The same offset can be a deliberate choice in the previous document.
+      if (!moved) {
+        await page.evaluate(y => scrollTo(0,y),early.y)
+        assert.equal((await position(target)).y,early.y)
+      }
+    }
+  } finally { release(); await page.close() }
+}
+
 async function lateIndex(browser, origin, distance, topics=false) {
   const lateFont = topics || !distance
   const page = await browser.newPage({viewport:{width:lateFont ? 320 : 790,height:720}})
-  let release
-  const pending = new Promise(resolve => { release = resolve })
+  let release = () => {}
   try {
     // Run the script after the first scroll. Some browsers wait for the
     // request to finish before following the fragment.
     await delayIndexes(page)
-    if (lateFont) await page.route(/\.woff2\b/,async route => { await pending; await route.continue() })
+    if (lateFont) release = await delayFont(page)
     const fragment = (topics ? 'topics-' : '')+'compilers--targets'
     await page.goto(origin+'/reference/#'+fragment,{waitUntil:lateFont ? 'domcontentloaded' : 'load'})
     await page.addStyleTag({content:'html{overflow-anchor:none}'})
     const target = page.locator('article :target')
-    const position = (fonts=false) => target.evaluate(async (node,wait) => {
-      if (wait) await document.fonts.ready
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      return {top:node.getBoundingClientRect().top,y:scrollY}
-    },fonts)
     assert.equal(await page.locator('.rail[open]').count(),0)
-    if (!lateFont) await position(true)
-    await target.evaluate((node,y) => {
-      node.scrollIntoView()
-      // Stop the browser from following the fragment through another layout.
-      scrollBy(0,8)
-      scrollBy(0,y-8)
-    },topics ? 0 : distance)
-    let before = await position()
+    if (!lateFont) await position(target,true)
+    await placeHeading(target,topics ? 0 : distance)
+    let before = await position(target)
     await page.addScriptTag({url:origin+'/docs.js'})
     assert.equal(await page.locator('.rail[open]').count(),0)
     if (topics && distance) {
       // Opening the list needn't scroll. The reader's next scroll still counts.
-      const opened = await position()
+      const opened = await position(target)
       await page.evaluate(y => scrollBy(0,y),distance)
-      before = await position()
+      before = await position(target)
       assert(Math.abs(before.y-opened.y-distance)<=1)
     }
     if (lateFont) assert.equal(await page.evaluate(() => document.fonts.status),'loading')
     release()
     await page.waitForLoadState()
-    const after = await position(true)
+    const after = await position(target,true)
     if (!distance) await visibleLink(page,'article h2:target, article details:target[open] > summary')
     else if (topics) assert.equal(after.y,before.y,'Loading the font moved the reader')
     else assert(Math.abs(after.top-before.top)<=1,'Loading the indexes moved the reader')
@@ -295,6 +348,7 @@ async function lateIndex(browser, origin, distance, topics=false) {
 }
 
 module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
+  await reloadHeading(browser,origin)
   await earlyMenu(browser,origin)
   await backToChapters(browser,origin)
   await backToIndex(browser,origin+'/reference/')
@@ -344,7 +398,7 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       await article.getByRole('link',{name:'typed errors and effects',exact:true}).press('Enter')
       await page.waitForURL(reference+errors)
       await article.locator(errors+':target').waitFor()
-      const headings = await article.locator('h2[id]').evaluateAll(nodes=>nodes.map(node=>node.id))
+      const headings = await article.locator('h2[id],h3#diagnostics,h3#command-forms').evaluateAll(nodes=>nodes.map(node=>node.id))
       assert.deepEqual(headings.filter(id=>sections.includes(id)),sections,'Reference section order')
       const rail = page.locator('details.contents')
       if (await rail.getAttribute('open')===null) await rail.locator('summary').press('Enter')
@@ -362,6 +416,13 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
       assert.equal(groups[1]?.title,'Runtime and tools')
       assert.deepEqual(groups[1].links.filter(id=>sections.includes(id)),sections.slice(4))
       assert.equal(groups.length,2)
+      for (const [id,label] of [['diagnostics','Diagnostics'],['command-forms','Command forms']]) {
+        if (!headings.includes(id)) continue
+        await contents.getByRole('link',{name:label,exact:true}).press('Enter')
+        await page.waitForURL(reference+'#'+id)
+        await visibleLink(page,'article h3:target')
+        await contents.locator(`a[aria-current="location"][href$="#${id}"]`).waitFor()
+      }
       await contents.getByRole('link',{name:'Design principles',exact:true}).press('Enter')
       await page.waitForURL(reference+'#core-design-principles')
       await article.locator('#core-design-principles:target').waitFor()

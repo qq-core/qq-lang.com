@@ -405,7 +405,7 @@ module.exports = async (browser, origin) => {
       await editor.evaluate(()=>{window.editorNavigationProbe=true})
       const picker = editor.locator('[data-picker="style"]')
       async function samePage(fragment,style='Go') {
-        assert.equal(editor.url(),base+'?style='+style+fragment)
+        await editor.waitForURL(next=>next.href===base+'?style='+style+fragment,{waitUntil:'commit'})
         assert.equal(await picker.locator('[aria-pressed="true"]').getAttribute('data-show'),style)
         assert.equal(await editor.evaluate(()=>window.editorNavigationProbe),true)
       }

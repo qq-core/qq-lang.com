@@ -242,6 +242,58 @@ function followHeading(event) {
 addEventListener('click',followHeading)
 addEventListener('load',() => removeEventListener('click',followHeading),{once:true})
 
+// On reload the browser can restore a position it chose before the font
+// loaded, even one from the previous document. A reader can also scroll
+// to that exact spot. Only realign a heading the reader left at the top.
+const reloadKey = 'qq.docs.heading'
+const headingSelector = '.docs article :is(h1,h2,h3,h4)'
+let firstHeading
+function alignedHeading() {
+  // The browser can scroll to the element before it matches :target.
+  const target = document.querySelector(':target') || document.getElementById(location.hash.slice(1))
+  if (!target?.matches(headingSelector)) return
+  const top = target.getBoundingClientRect().top
+  if (top < -1 || top >= innerHeight) return
+  if (Math.abs(top - parseFloat(getComputedStyle(target).scrollMarginTop)) <= 1) return target
+}
+addEventListener('pagehide',() => {
+  const key = window.navigation?.currentEntry?.key
+  if (!key || !location.hash) return
+  const heading = alignedHeading()
+  try {
+    if (!heading) return sessionStorage.removeItem(reloadKey)
+    const y = firstHeading?.target === heading ? firstHeading.y : undefined
+    sessionStorage.setItem(reloadKey,JSON.stringify({key,y}))
+  } catch {} // Storage can be disabled, including for local files.
+})
+function reloadingHeading() {
+  if (fragmentNavigation !== 'reload') return
+  const key = window.navigation?.currentEntry?.key
+  if (!key) return
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(reloadKey))
+    sessionStorage.removeItem(reloadKey)
+    if (saved?.key === key) return saved
+  } catch {}
+}
+const previousHeading = reloadingHeading()
+if (previousHeading) {
+  let moved = false
+  const positions = new Set([0,previousHeading.y])
+  const signal = afterLoad(() => {
+    if (moved || !positions.has(scrollY) || document.activeElement !== document.body || history.scrollRestoration === 'manual') return
+    document.querySelector(headingSelector + ':target')?.scrollIntoView()
+  })
+  addEventListener('scroll',() => {
+    if (firstHeading || document.fonts.status !== 'loading') return
+    const target = alignedHeading()
+    if (!target) return
+    firstHeading = {target,y:scrollY}
+    positions.add(scrollY)
+    watchScroll(target,signal,() => { moved = true })
+  },{signal})
+}
+
 // Follow the first scroll even when the browser reaches a heading
 // before the menu collapses or the article opens a section.
 if (fragmentNavigation === 'navigate') {
@@ -255,6 +307,7 @@ if (fragmentNavigation === 'navigate') {
     const {top,bottom} = title.getBoundingClientRect()
     // Rounding can hide a small shift when the font changes.
     const offset = top + scrollY
+    if (!last && document.fonts.status === 'loading' && alignedHeading() === target) firstHeading = {target,y:scrollY}
     // Opening a linked section can scroll it again. Keep deliberate scrolls.
     if (last) moved = last.open === open && last.offset === offset && last.y !== scrollY
     else moved = bottom <= 0 || top >= innerHeight

@@ -155,7 +155,7 @@ async function returnToRule(browser, origin) {
         else await route.continue()
       })
       await page.goBack({waitUntil:'domcontentloaded'})
-      assert.equal(page.url(),url)
+      await page.waitForURL(next => next.href === url,{waitUntil:'domcontentloaded'})
       await page.waitForFunction(() => scrollY>0 && document.fonts.status==='loading')
       assert(Math.abs(await position() - top) <= 1,'Back moved the heading before the font loaded')
       if (action === 'follow') {
