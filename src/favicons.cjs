@@ -17,11 +17,10 @@ const manifest = {
   icons:apps.map(n=>({src:'./'+png(n),sizes:sizes(n),type:'image/png'}))
 }
 
-// The page base points to the site root. Keep these paths stable across releases.
+// Keep /favicon.ico for legacy lookups. Linking it makes Chromium prefer it over the adaptive SVG.
 const tags = [
-  `<link rel="icon" href="./favicon.ico" sizes="${frames.map(sizes).join(' ')}">`,
-  ...browser.map(n=>`<link rel="icon" href="./${png(n)}" type="image/png" sizes="${sizes(n)}">`),
-  '<link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">',
+  ...browser.map(n=>`<link rel="icon" href="./${png(n)}?v=2" type="image/png" sizes="${sizes(n)}">`),
+  '<link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml" sizes="any">',
   `<link rel="apple-touch-icon" href="./${png(180)}" sizes="180x180">`,
   '<link rel="manifest" href="./site.webmanifest">'
 ]
@@ -57,14 +56,18 @@ async function write(mark,save) {
   const {initWasm,Resvg} = require('@resvg/resvg-wasm')
   await initWasm(fs.readFileSync(require.resolve('@resvg/resvg-wasm/index_bg.wasm')))
   const svg = square(mark)
+  // Raster fallbacks need a single ink that works on both light and dark tabs.
+  const tab = svg.replace(/fill="[^"]+"/,'fill="#279676"')
   const tile = square(mark,1/8)
   save('favicon.svg',svg)
   save('site.webmanifest',JSON.stringify(manifest,null,2)+'\n')
   const images = new Map()
   for (const n of new Set([...frames,...files])) {
-    const renderer = new Resvg(n<180 ? svg : tile,{fitTo:{mode:'width',value:n},background:paper})
+    const app = n >= 180
+    const renderer = new Resvg(app ? tile : tab,{fitTo:{mode:'width',value:n},background:app ? paper : undefined})
     const image = renderer.render()
     const pixels = image.pixels
+    assert.equal(pixels[3],app ? 255 : 0,'Unexpected icon background at '+sizes(n))
     assert(pixels.some((value,i)=>value!==pixels[i%4]),'Empty icon at '+sizes(n))
     images.set(n,Buffer.from(image.asPng()))
     image.free()
