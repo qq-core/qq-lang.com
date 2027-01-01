@@ -86,6 +86,10 @@ module.exports = async function install(page) {
   } finally { await fresh.close() }
   await page.uncheck('#ci')
   assert.equal(new URL(page.url()).searchParams.get('mode'),null)
+  const check = page.locator('#setup-note code')
+  assert.deepEqual(await check.allTextContents(),['qq --version','~/.qq/bin/qq'])
+  await page.check('#ci')
+  assert.deepEqual(await check.allTextContents(),['~/.qq/bin/qq --version'])
   console.log('SITE_INSTALL_URL_OK downloaded installer choices survive a new tab')
 
   file.search = 'os=windows&mode=ci'
