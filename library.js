@@ -48,8 +48,8 @@ function symbolRow(path) {
 }
 function libraryQuery(value) {
   const line = value.trim()
-  // A single command can mix modules, symbols and compiler built-ins.
-  const command = /^qq\s+doc\s+(.+)$/.exec(line)
+  // The Guide uses the installed path when the reader keeps PATH unchanged.
+  const command = /^(?:(?:\S*\/)?qq|& "[^"]*\\qq\.exe")\s+doc\s+(.+)$/.exec(line)
   if (command) {
     const args = command[1].split(/\s+/)
     const flags = new Set(args.includes('--no-deps') ? ['--no-deps'] : ['--compact','--all'])

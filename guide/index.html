@@ -594,11 +594,11 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 20. Call the C library’s abs function</figcaption></figure>
 <p>Run this command in the same folder.</p>
-<div class="clip"><pre tabindex="0"><code class="command">qq run <span>-t</span> native distance.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<div class="clip"><pre tabindex="0"><code class="language-sh">qq run <span>-t</span> native distance.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The program prints <span><code>17</code>.</span> We use <code>-t native</code> because the interpreter can’t run this C call.</p>
 <p>The <code>extern</code> declaration tells qq how to call <span><code>abs</code>.</span> C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <span><code>i32</code>.</span> The absolute value of the smallest <code>i32</code> doesn’t.</p>
 <div class="folds"><details id="external-call" class="exercise"><summary>What happens if you call abs without trust?</summary>
-<p>Save this version as <code>distance.qq</code> and run <span><code>qq check distance.qq</code>.</span></p>
+<p>Save this version as <code>distance.qq</code> and run <span><code class="language-sh">qq check distance.qq</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">abs</span>(n <span class="kw">i32</span>) <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
@@ -612,7 +612,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  delta=<span class="kw">trust</span> { <span class="fn">abs</span>(-<span class="num">17</span>) }
  <span class="fn">print_i</span>(delta)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<p>Save the fix and run <span><code>qq run -t native distance.qq</code>.</span></p></details></div>
+<p>Save the fix and run <span><code class="language-sh">qq run -t native distance.qq</code>.</span></p></details></div>
 <p><strong>Rule.</strong> Before you use <span><code>trust</code>,</span> check that the declaration matches the C function and that the argument meets its requirements. Keep the block as small as you can.</p>
 <h2 id="standard-library">Standard library</h2>
 <p>Where did the <a href="guide/#read-a-log">log parser</a> get the bytes for <span><code>key</code>?</span> <code>str</code> is part of the standard library and is available here without an import. Open <a href="library/#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/<wbr>str.split_once</code> to see that both halves of the pair borrow from the original line.</p>
@@ -642,7 +642,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Finish using the view before you change the reader or <span><code>scratch</code>.</span> To keep a line past the next read, use <span><code>read_line</code>.</span></p>
 </details></div>
 <p>Try the same loop on a file. Save three lines in <code>names.txt</code> next to <span><code>lines.qq</code>.</span> Put <code>Ada</code> on the first line, leave the second blank and put <code>Jo</code> on the third.</p>
-<p>Change <code>r=bufio.reader_str("a\n\nbc")</code> to <span><code>r=bufio.reader_stdin()</code>.</span> In Bash, run <span><code>qq run -t interp lines.qq &lt; names.txt</code>.</span> The shell sends the file to the program’s standard input. You see <span><code>3</code>,</span> <code>0</code> and <span><code>2</code>.</span></p>
+<p>Change <code>r=bufio.reader_str("a\n\nbc")</code> to <span><code>r=bufio.reader_stdin()</code>.</span> In Bash, run <span><code class="language-sh">qq run -t interp lines.qq &lt; names.txt</code>.</span> The shell sends the file to the program’s standard input. You see <span><code>3</code>,</span> <code>0</code> and <span><code>2</code>.</span></p>
 <h2 id="find-code-and-check-changes">Find code and check changes</h2>
 <p>Save the <a href="guide/#read-a-log">log reader, including <code>main</code></a>, and <a href="guide/#test-an-error">both tests</a> together in <span><code>sample.qq</code>.</span> Before you change <span><code>parse</code>,</span> find its callers.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Check a change to the parser</caption>
@@ -663,7 +663,8 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Run the command again. All three tests pass. The remaining entries in <code>coverage.uncovered</code> are all in <span><code>main</code>.</span> Our tests call <code>parse</code> directly, so they never run <span><code>main</code>.</span></p>
 </details></div>
 <p>The next example creates another <span><code>demo</code>.</span> Start in a separate empty directory to <a href="packages/#library">make a library</a> and <a href="packages/#import">use it from an app</a>. Before you add a dependency, <a href="packages/#permissions">review its permissions</a>.</p>
-<p>Commit <code>qq.toml</code> and <code>qq.lock</code> together. To <a href="packages/#sync">reproduce the build</a> on another machine, copy <code>demo</code> and <code>units</code> side by side.</p></article>
+<p>Commit <code>qq.toml</code> and <code>qq.lock</code> together. To <a href="packages/#sync">reproduce the build</a> on another machine, copy <code>demo</code> and <code>units</code> side by side.</p>
+<script src="install.js?v=c3b059b0357d" defer></script></article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">
   <path fill="currentColor" fill-rule="evenodd" d="
