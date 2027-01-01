@@ -8,7 +8,7 @@ struct Visit: cost f32,cell uint
 mut _cost f32[COUNT]
 mut _from uint[COUNT]
 // One vertex per walkable cell and at most one diagonal midpoint per edge.
-LIMIT=2*(2*RADIUS+1)*(2*RADIUS+1)
+const LIMIT=2*(2*RADIUS+1)*(2*RADIUS+1)
 mut _trail Vec3[LIMIT]
 mut _length f32[LIMIT]
 mut steps uint
@@ -24,29 +24,32 @@ build() uses state alloc:
  for i..COUNT: _cost[i]=1e20
  frontier=collections.heap_with_cap<Visit>(1024,_less)
  _cost[CAMP]=0
- frontier.push(Visit{0,CAMP})
+ frontier.push(.{0,CAMP})
  while current=frontier.pop():
   i=current.cell
   if current.cost>_cost[i]: continue
+  height=alt(i)
   for k..9:
    if k==4: continue
    dx=k%3-1
    dz=(k/3-1)*N
    j=i+dx+dz
-   if j%N<128-RADIUS||j%N>128+RADIUS||j/N<128-RADIUS||j/N>128+RADIUS: continue
-   if alt(j)<=0.04: continue
-   price=_effort(1,alt(j)-alt(i))
-   if dx!=0&&dz!=0:
+   if !(N/2-RADIUS<=j%N<=N/2+RADIUS&&N/2-RADIUS<=j/N<=N/2+RADIUS): continue
+   next=alt(j)
+   if next<=0.04: continue
+   price f32
+   if dx==0||dz==0: price=_effort(1,next-height)
+   else:
     if alt(i+dx)<=0||alt(i+dz)<=0: continue
     if dx*N==dz:
      mid=(alt(i+dx)+alt(i+dz))*0.5
-     price=_effort(0.707107,alt(j)-mid)+_effort(0.707107,mid-alt(i))
-    else: price=_effort(1.414214,alt(j)-alt(i))
+     price=_effort(0.707107,next-mid)+_effort(0.707107,mid-height)
+    else: price=_effort(1.414214,next-height)
    total=current.cost+price
    if total>=_cost[j]: continue
    _cost[j]=total
    _from[j]=i
-   frontier.push(Visit{total,j})
+   frontier.push(.{total,j})
 
 _append(p Vec3):
  if steps>0:
@@ -67,7 +70,7 @@ select(goal uint) bool uses state:
  while i!=CAMP:
   j=_from[i]
   if j==i+N+1||i==j+N+1:
-   lo=if i<j: i else: j
+   lo=math.min_u(i,j)
    _append(point(lo+1).add(point(lo+N)).scaled(0.5))
   _append(point(j))
   i=j

@@ -1,10 +1,11 @@
 /// Render the landscape and project a ribbon of constant screen width along the trail.
 import std/web
+import std/rand
 import passes
 import std/webgl
 import std/webgl_const as gl
 import std/math3d: Vec3
-import std/math: min_f32,max_f32,clamp_f32,round_f32
+import std/math: max_f32,clamp_f32,round_f32
 import flight
 import mesh
 import shaders
@@ -12,13 +13,15 @@ import terrain
 import route
 
 struct Uniforms:
- eye,rightward,forward,lens,pass,frame,time,contours webgl.Uniform
+ eye,rightward,forward,lens,pass,frame,time,contours,night webgl.Uniform
 
 mut g webgl.Context
 mut u Uniforms
 mut landscape webgl.VertexArray
 mut ribbon webgl.VertexArray
 mut line webgl.Buffer
+mut mirror webgl.Framebuffer
+mut lake webgl.Texture
 mut elements i32
 mut solidCount i32
 mut ready bool
@@ -49,8 +52,8 @@ _shadows(count i32,light const []f32) bool:
  g.bind_texture(gl.TEXTURE_2D,tex)
  g.tex_storage_2d(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048)
  g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE as i32)
- g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
- g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR as i32)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST as i32)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST as i32)
  g.bind_framebuffer(gl.FRAMEBUFFER,fb)
  g.framebuffer_texture_2d(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0)
  if g.check_framebuffer_status(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE: return false
@@ -61,7 +64,7 @@ _shadows(count i32,light const []f32) bool:
  g.clear(gl.DEPTH_BUFFER_BIT)
  g.draw_elements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0)
  g.disable(gl.POLYGON_OFFSET_FILL)
- g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+ g.bind_framebuffer(gl.FRAMEBUFFER,.{})
  true
 
 // Resample the profile only on a route change, with one SVG path for both layers.
@@ -94,27 +97,42 @@ _bind_route():
   b=if i+1==route.steps: p else: route.at(i+1)
   tangent=b.sub(a)
   for _..2:
-   vertices.push(p.x)
-   vertices.push(p.y+0.12)
-   vertices.push(p.z)
-   vertices.push(tangent.x)
-   vertices.push(tangent.y)
-   vertices.push(tangent.z)
-   vertices.push(route.portion(i))
+   vertices.extend_slice([p.x,p.y+0.12,p.z,tangent.x,tangent.y,tangent.z,route.portion(i)])
  g.bind_buffer(gl.ARRAY_BUFFER,line)
- g.buffer_data(gl.ARRAY_BUFFER,vertices.as_const_slice(),gl.DYNAMIC_DRAW)
+ g.buffer_data(gl.ARRAY_BUFFER,vertices[..],gl.DYNAMIC_DRAW)
+
+// Draw straight into the lake texture so the main canvas needs no intermediate resolve.
+const LAKE_W=640
+const LAKE_H=320
+_reflection() bool:
+ g.active_texture(gl.TEXTURE1)
+ mirror=g.create_framebuffer()
+ lake=g.create_texture()
+ depth=g.create_renderbuffer()
+ if !mirror.valid()||!lake.valid()||!depth.valid(): return false
+ g.bind_framebuffer(gl.FRAMEBUFFER,mirror)
+ g.bind_texture(gl.TEXTURE_2D,lake)
+ g.tex_storage_2d(gl.TEXTURE_2D,1,gl.RGBA8,LAKE_W,LAKE_H)
+ g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
+ g.framebuffer_texture_2d(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lake,0)
+ g.bind_renderbuffer(gl.RENDERBUFFER,depth)
+ g.renderbuffer_storage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,LAKE_W,LAKE_H)
+ g.framebuffer_renderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth)
+ if g.check_framebuffer_status(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE: return false
+ g.bind_framebuffer(gl.FRAMEBUFFER,.{})
+ true
 
 _bind(m const *mesh.Mesh) bool:
  landscape=g.create_vertex_array()
  g.bind_vertex_array(landscape)
  g.bind_buffer(gl.ARRAY_BUFFER,g.create_buffer())
- g.buffer_data(gl.ARRAY_BUFFER,m.vertices.as_const_slice(),gl.STATIC_DRAW)
+ g.buffer_data(gl.ARRAY_BUFFER,m.vertices[..],gl.STATIC_DRAW)
  g.vertex_attrib_pointer(0,3,gl.FLOAT,false,24,0)
  g.vertex_attrib_pointer(1,3,gl.FLOAT,false,24,12)
  g.enable_vertex_attrib_array(0)
  g.enable_vertex_attrib_array(1)
  g.bind_buffer(gl.ELEMENT_ARRAY_BUFFER,g.create_buffer())
- g.buffer_data(gl.ELEMENT_ARRAY_BUFFER,m.indices.as_const_slice(),gl.STATIC_DRAW)
+ g.buffer_data(gl.ELEMENT_ARRAY_BUFFER,m.indices[..],gl.STATIC_DRAW)
  elements=m.indices.len as i32
  solidCount=m.solids
  sun=Vec3{-0.72,0.59,-0.64}.normalized() !_: return false
@@ -127,17 +145,22 @@ _bind(m const *mesh.Mesh) bool:
  if !_shadows(m.solids,light[..]): return false
  p=_link(shaders.VERTEX,shaders.FRAGMENT,light[..])
  if !p.valid(): return false
+ camp=terrain.point(terrain.CAMP)
+ g.uniform3f(g.get_uniform_location(p,"camp"),camp.x,camp.y,camp.z)
  g.uniform1i(g.get_uniform_location(p,"reflection"),1)
- g.active_texture(gl.TEXTURE1)
- g.bind_texture(gl.TEXTURE_2D,g.create_texture())
- g.tex_storage_2d(gl.TEXTURE_2D,1,gl.RGB8,640,320)
- g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR as i32)
- g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR as i32)
- u=Uniforms{
+ g.uniform1i(g.get_uniform_location(p,"grain"),2)
+ // Sample a volume so rock detail wraps onto steep faces without stretching.
+ grain byte[64*64*64]
+ rand.rng(1242).fill(grain[..])
+ _=passes.texture(g,gl.TEXTURE2,gl.TEXTURE_3D) !_: return false
+ g.tex_image_3d(gl.TEXTURE_3D,0,gl.R8,64,64,64,0,gl.RED,gl.UNSIGNED_BYTE,grain[..])
+ g.generate_mipmap(gl.TEXTURE_3D)
+ if !_reflection(): return false
+ u=.{
   g.get_uniform_location(p,"eye"),g.get_uniform_location(p,"rightward"),
   g.get_uniform_location(p,"forward"),g.get_uniform_location(p,"lens"),
   g.get_uniform_location(p,"pass"),g.get_uniform_location(p,"frame"),
-  g.get_uniform_location(p,"time"),g.get_uniform_location(p,"contours")
+  g.get_uniform_location(p,"time"),g.get_uniform_location(p,"contours"),g.get_uniform_location(p,"night")
  }
  ribbon=g.create_vertex_array()
  g.bind_vertex_array(ribbon)
@@ -153,7 +176,7 @@ _bind(m const *mesh.Mesh) bool:
  g.get_error()==gl.NO_ERROR
 
 init() word uses io alloc state:
- g=webgl.open_with(web.by_id("screen"),webgl.Options{depth=true antialias=true})
+ g=webgl.open_with(web.by_id("screen"),.{depth=true antialias=true})
  if !g.valid(): return 0
  m=mesh.build()
  ready=_bind(&m)
@@ -225,7 +248,7 @@ markers(selected word,w,h f32) word uses state mem:
    x,y=view.project(terrain.point(cell),w,h)
    edge f32=if id==3: 26 else: 40
    if x<edge||x>w-edge||y<9||y>h-9: continue
-   if x<102&&y<105||x>w-80&&y<258: continue
+   if x<102&&y<105||x>w-80&&y<300: continue
    if x<286&&y>h-44||_crowded(x,y): continue
    _pins[2*id]=x
    _pins[2*id+1]=y
@@ -238,7 +261,7 @@ distance() f32 uses state: route.distance*60
 
 ascent() f32 uses state: route.ascent*60
 
-render(dt f32,reduced bool,contours i32) bool uses io state:
+render(dt f32,reduced,contours,night bool) bool uses io state:
  if !ready||width==0: return false
  animate=camera.advance(clamp_f32(dt,0,0.05),reduced)
  view=camera.view(width as f32/height as f32,reduced)
@@ -250,17 +273,19 @@ render(dt f32,reduced bool,contours i32) bool uses io state:
  g.uniform2f(u.lens,view.fx,view.fy)
  g.uniform4f(u.frame,width as f32,height as f32,progress,ratio)
  g.uniform1f(u.time,camera.time)
- g.uniform1i(u.contours,contours)
- // The lake needs only a small, gently distorted copy of the mirrored scene.
+ g.uniform1i(u.contours,contours as i32)
+ g.uniform1i(u.night,night as i32)
  g.bind_vertex_array(landscape)
- w=min_f32(width as f32,640) as i32
- h=min_f32(height as f32,320) as i32
- g.viewport(0,0,w,h)
- g.clear_color(1,0.82,0.65,1)
+ g.bind_texture(gl.TEXTURE_2D,.{})
+ g.bind_framebuffer(gl.FRAMEBUFFER,mirror)
+ g.viewport(0,0,LAKE_W,LAKE_H)
+ if night: g.clear_color(0.1,0.28,0.38,1) else: g.clear_color(1,0.82,0.65,1)
  g.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
  g.uniform1i(u.pass,-1)
  g.draw_elements(gl.TRIANGLES,solidCount,gl.UNSIGNED_INT,0)
- g.copy_tex_sub_image_2d(gl.TEXTURE_2D,0,0,0,0,0,w,h)
+ g.invalidate_framebuffer(gl.FRAMEBUFFER,[gl.DEPTH_ATTACHMENT])
+ g.bind_framebuffer(gl.FRAMEBUFFER,.{})
+ g.bind_texture(gl.TEXTURE_2D,lake)
  g.viewport(0,0,width as i32,height as i32)
  g.clear(gl.DEPTH_BUFFER_BIT)
  g.uniform1i(u.pass,1)

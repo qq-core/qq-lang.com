@@ -29,7 +29,7 @@ _fit():
 
 _reset():
  if !_screen.ready||_screen.width==0: return
- _pours=pours.Pours{}
+ _pours=.{}
  _tank.reset()
  _tank.paint(_mode)
  if !gpu.ok(): _screen.status("Unable to draw the ink.")
@@ -76,11 +76,11 @@ _frame(now f64):
  if ms==0||_paused: ms=16.667
  if !_paused&&_quality > 0:
   // Ignore single hitches. Resize before drawing so the canvas never flashes clear.
-  _samples+=1
+  _samples++
   _elapsed+=math.min_f(ms,80.0)
   if _samples==16||(_samples==5&&_elapsed > 250.0):
    if _elapsed > 25.0 * (_samples as f64):
-    _quality-=1
+    _quality--
     _fit()
     if !_screen.ready: return
    _elapsed=0
@@ -116,7 +116,7 @@ _toggle():
 
 _style(choice word):
  _mode=choice as f32
- for i,name in ["silk","glow","sumi"]:
+ for i,name in ["silk","glow","sumi","opal"]:
   web.set_attr(web.by_id(name),"aria-pressed",if i==choice: "true" else: "false")
  if _screen.ready&&_screen.width > 0: _tank.paint(_mode)
 
@@ -138,6 +138,7 @@ main() uses io state alloc:
  web.on_click(web.by_id("silk"),||_style(0))
  web.on_click(web.by_id("glow"),||_style(1))
  web.on_click(web.by_id("sumi"),||_style(2))
+ web.on_click(web.by_id("opal"),||_style(3))
  web.on_input(web.by_id("brush"),_brush)
  web.on_input(web.by_id("swirl"),_swirl)
  _start()

@@ -79,6 +79,18 @@ vec4 vortex(vec4 cloud,vec2 p,vec2 center,vec2 size,float spin,float lod){
     vec2 st=storm/vec2(2.0*pi,pi)+0.5;
     return mix(cloud,textureLod(gasMap,st,lod),1.0-smoothstep(0.081,0.61,r));
 }
+// Fold a pair of auroral curtains around the magnetic poles.
+vec3 aurora(float lat,float lon,float mu){
+    float angle=lon+clock*.065;
+    vec2 p=vec2(sin(angle),cos(angle));
+    vec3 fold=textureLod(noiseMap,p*.024+clock*.003,0.).xyz;
+    float band=abs(lat)-.98+.09*sin(2.*angle)+.019*cos(9.*angle)+.06*(fold.x-.5);
+    float ray=textureLod(noiseMap,p*.26+clock*.009,.5).x;
+    float arc=exp(-abs(band)*93.)+.46*exp(-abs(band-.08+.05*fold.z)*124.);
+    float glow=exp(-abs(band-.018)*23.)*(.25+.75*ray);
+    vec3 light=vec3(.04,.96,.78)*arc+vec3(.095,.27,1.)*glow;
+    return light*(.15+.96*fold.y*fold.y)*(.63+.55*mu);
+}
 vec3 gas(vec3 p,vec3 d,float distance){
     vec3 surface=normalize(p*oblate);
     vec3 n=normalize(surface*oblate);
@@ -112,6 +124,7 @@ vec3 gas(vec3 p,vec3 d,float distance){
     c=mix(c,vec3(0.23,0.494,0.85)*mix(0.2,1.0,through),0.85*haze);
     c+=vec3(0.53,0.86,1.2)*exp(-17.0*mu)*sat(0.12+lit*1.5);
     c+=vec3(0.99,0.32,0.045)*exp(-abs(lit)*18.0)*through*0.032;
+    if(lit<.08 && abs(lat)>.64) c+=aurora(lat,lon,mu)*(1.-smoothstep(-.4,.08,lit));
     return c;
 }
 vec3 ring(vec3 base,vec3 d,float t){

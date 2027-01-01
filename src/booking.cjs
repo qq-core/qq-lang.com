@@ -1,3 +1,4 @@
+const sourceLines=require('./listing.js')
 const book='main() uses io:\n  seat = "Cocoa"'
 const view='  name = &seat'
 const swap='  if arg(1) == "swap":\n    seat = "Pip"'
@@ -42,7 +43,7 @@ function render({run,compiler,template,highlight}) {
     `<div class="flow" data-path="${id}" aria-hidden="true"${id==='keep'?'':' hidden'}>${path}</div>`).join('')
   return home => template('safety.html',{
     ...require('./icons.cjs'),diagrams:paths,guest:'Cocoa',
-    source:highlight(programs.keep).split('\n').map(l=>'<span>'+l+'</span>').join('\n'),
+    source:sourceLines(highlight(programs.keep)),
     programs:JSON.stringify(programs).replaceAll('<','\\u003c'),
     tradeoffs:home?'':'<p>qq cleans up values you still own when you leave a scope. You can <a href="guide.html#views-and-borrowing">return a view</a> when qq can see that its storage will stay alive. <a href="guide.html#concurrency-and-send-sync">Scoped workers</a> still need <code>Send</code> inputs. For async I/O, you write the task’s <code>poll</code> method.</p>\n',
     heading:home?'h2':'h1',subheading:home?'h3':'h2',

@@ -33,7 +33,7 @@
    return
   }
   state=v
-  printer.innerHTML=highlight(source).split('\n').map(l=>'<span>'+l+'</span>').join('\n')
+  printer.innerHTML=sourceLines(highlight(source))
   const path=v.line?'rejected':next
   panel.dataset.result=path
   for(const flow of document.querySelectorAll('.flow[data-path]'))flow.hidden=flow.dataset.path!==path

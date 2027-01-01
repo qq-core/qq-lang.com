@@ -107,9 +107,10 @@ float density(vec2 p){ return dot(texture(a, p).rgb, vec3(1.)); }
 void main(){
     vec2 h = texel(a);
     vec2 edge = h * .38;
-    vec4 raw = .25 * (texture(a, uv + edge) + texture(a, uv - edge)
-          + texture(a, uv + vec2(edge.x,-edge.y)) + texture(a, uv + vec2(-edge.x,edge.y)));
-    vec4 soft = texture(b, uv);
+    vec4 ne = texture(a, uv + edge), sw = texture(a, uv - edge);
+    vec4 se = texture(a, uv + vec2(edge.x,-edge.y)), nw = texture(a, uv + vec2(-edge.x,edge.y));
+    vec4 raw = .25 * (ne + sw + se + nw);
+    vec4 soft = param < 1.5 ? texture(b, uv) : vec4(0.);
     float mass = dot(raw.rgb, vec3(1.));
     float haze = dot(soft.rgb, vec3(1.));
     vec3 pigment = raw.rgb / (.016 + mass);
@@ -139,11 +140,21 @@ void main(){
         vec3 emission = vec3(.11,1.,.69) * raw.r + vec3(.59,.12,1.) * raw.g + vec3(1.,.21,.63) * raw.b;
         vec3 bloom = vec3(.03,.55,.44) * soft.r + vec3(.26,.04,.5) * soft.g + vec3(.6,.11,.28) * soft.b;
         col = 1. - exp(-emission * (1.5 + 2.3 * pearl) * key - bloom * 1.5 - d * d * .48);
-    }else{
+    }else if(param < 2.5){
         vec3 ink = vec3(.033,.049,.090) * pigment.r + vec3(.112,.13,.14) * pigment.g;
         vec3 gold = mix(vec3(.50,.26,.055), vec3(1.,.84,.39), smoothstep(.0,.85,pearl + slope));
         col = mix(vec3(.94,.90,.82), ink + gold * pigment.b, 1. - exp(-mass * 5.2));
         col = mix(col, gold, smoothstep(.27,.57,pearl + slope * .5) * smoothstep(.01,.17,mass));
+    }else{
+        // The four pigment samples also give a surface normal for the iridescent film.
+        vec2 g = vec2(dot(ne.rgb-sw.rgb,vec3(1.)), dot(se.rgb-nw.rgb,vec3(1.)));
+        vec3 n = normalize(vec3(g.y+g.x, g.x-g.y, (.13+.24*mass)*620.*max(h.x,h.y)));
+        float r = dot(n,vec3(-.44,.52,.73));
+        float phase = 2.3*(1.-n.z) + 2.35*log(1.+mass) + pearl*2.7 + 1.5*pigment.g;
+        vec3 film = .64+.36*cos(phase+vec3(1.86,.22,-1.09));
+        vec3 light = film*(.27+.98*r*r) + .4*film.bgr*smoothstep(.2,.68,-r);
+        float glint = smoothstep(.82,.99,r) + .66*smoothstep(.78,.93,n.x);
+        col = (light + glint*vec3(.73,.88,.92) + .24*pearl) * (1.-exp(-5.*mass));
     }
     vec2 q = uv - .5;
     float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005837)))) - .5;

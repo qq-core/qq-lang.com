@@ -18,8 +18,8 @@ Pours.touch(kind,id word,x,y,pressure f32):
   f=&fingers[i]
   if kind==web.PTR_DOWN:
    if f.down||f.pending: continue
-   *f=Finger{id,true,true,true,x,y,x,y,pressure,(serial%3) as f32}
-   serial+=1
+   *f=.{id,true,true,true,x,y,x,y,pressure,(serial%3) as f32}
+   serial++
    break
   if !f.down||f.id!=id: continue
   f.x=x
@@ -31,16 +31,9 @@ Pours.touch(kind,id word,x,y,pressure f32):
 
 // Store the stroke origin in UV and its displacement in simulation units.
 Pours.jet(x,y,dx,dy,vx,vy,radius,hue f32):
- k=used
- data[k]=x
- data[k+1]=y
- data[k+2]=dx
- data[k+3]=dy
- data[k+4]=vx
- data[k+5]=vy
- data[k+6]=radius
- data[k+7]=hue
- used+=8
+ for value in [x,y,dx,dy,vx,vy,radius,hue]:
+  data[used]=value
+  used++
 
 Pours.feed(dt,width,height,size f32,auto bool):
  time+=dt
@@ -50,7 +43,7 @@ Pours.feed(dt,width,height,size f32,auto bool):
   if !f.down&&!f.pending: continue
   dx=(f.x - f.last_x) * width
   dy=(f.y - f.last_y) * height
-  speed=math.sqrt((dx as f64) * dx+(dy as f64) * dy) as f32
+  speed=math.sqrt_f32(dx*dx+dy*dy)
   gain=math.min_f32(9.0/dt,28.0/(speed+0.0001))
   angle=time * 2.8+f.hue * 2.1
   kick=if f.fresh: 0.23/dt else: 2.2

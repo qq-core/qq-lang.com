@@ -2,11 +2,11 @@
 import std/web
 import frames: Canvas
 import std/math
+import std/rand
 import gesture: Track
 import passes
 import std/webgl
 import std/webgl_const as gl
-import std/rand
 import flight
 import rings
 import weather
@@ -24,8 +24,6 @@ mut grains Pass
 mut width word
 mut height word
 mut screen Canvas
-mut noise byte[256*256*4]
-mut lanes byte[rings.WIDTH*4]
 
 _link(vertex,fragment str) webgl.Program!shader:
  p=passes.link(g,vertex,fragment)
@@ -37,29 +35,22 @@ _pass(vertex,fragment str) Pass!shader:
  g.uniform1i(g.get_uniform_location(p,"ringMap"),1)
  Pass{p,g.get_uniform_location(p,"eye"),g.get_uniform_location(p,"forward"),g.get_uniform_location(p,"right"),g.get_uniform_location(p,"up"),g.get_uniform_location(p,"view")}
 
-_texture(unit word) webgl.Texture!shader:
- t=g.create_texture()
- if !t.valid(): fail shader
- g.active_texture(unit)
- g.bind_texture(gl.TEXTURE_2D,t)
- g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR as i32)
- t
-
 _setup() !shader:
  if !passes.triangles(g,true): fail shader
- rng=rand.rng(1242)
- rng.fill(noise[..])
- _=_texture(gl.TEXTURE0)?
- g.tex_image_2d(gl.TEXTURE_2D,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,noise[..])
+ pixels byte[256*256*4]
+ rand.rng(1242).fill(pixels[..])
+ _=passes.texture(g,gl.TEXTURE0)?
+ g.tex_image_2d(gl.TEXTURE_2D,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels[..])
  g.generate_mipmap(gl.TEXTURE_2D)
 
- rings.profile(lanes[..])
- _=_texture(gl.TEXTURE1)?
- g.tex_image_2d(gl.TEXTURE_2D,0,gl.RGBA8,rings.WIDTH,1,0,gl.RGBA,gl.UNSIGNED_BYTE,lanes[..])
+ lanes=pixels[..rings.WIDTH*4]
+ rings.profile(lanes)
+ _=passes.texture(g,gl.TEXTURE1)?
+ g.tex_image_2d(gl.TEXTURE_2D,0,gl.RGBA8,rings.WIDTH,1,0,gl.RGBA,gl.UNSIGNED_BYTE,lanes)
  g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE as i32)
  g.generate_mipmap(gl.TEXTURE_2D)
 
- clouds=_texture(gl.TEXTURE2)?
+ clouds=passes.texture(g,gl.TEXTURE2)?
  g.tex_storage_2d(gl.TEXTURE_2D,12,gl.RGBA8,3072,1536)
  g.tex_parameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE as i32)
  buffer=g.create_framebuffer()
@@ -72,7 +63,7 @@ _setup() !shader:
  defer: g.delete_program(baking)
  g.viewport(0,0,3072,1536)
  g.draw_arrays(gl.TRIANGLES,0,3)
- g.bind_framebuffer(gl.FRAMEBUFFER,webgl.Framebuffer{})
+ g.bind_framebuffer(gl.FRAMEBUFFER,.{})
  g.generate_mipmap(gl.TEXTURE_2D)
  grains=_pass(ice.VERTEX,ice.FRAGMENT)?
  g.blend_func(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
@@ -163,7 +154,7 @@ _choose(pass word):
 
 _reset():
  _choose(0)
- camera=flight.Camera{blend=1}
+ camera=.{blend=1}
 
 _contact(kind,id word,x,y,pressure,tx,ty f64):
  if !screen.ready||width==0: return
@@ -191,7 +182,7 @@ _key(code word):
  screen.wake(_next)
 
 _lost():
- player.touch=Track{}
+ player.touch=.{}
  screen.lost()
 
 _restore():
@@ -202,7 +193,7 @@ _restore():
 
 main() uses io state alloc:
  canvas=web.by_id("screen")
- g=webgl.open_with(canvas,webgl.Options{depth=true})
+ g=webgl.open_with(canvas,.{depth=true})
  if !g.valid(): return _fail()
  g.on_lost(_lost)
  g.on_restored(_restore)

@@ -1,9 +1,9 @@
 /// Positions and material parameters for one indexed draw.
-import std/math: abs_f32,clamp_f32,max_f32,min_f32
+import std/math: abs_f32,clamp_f32,max_f32,min_f32,sqrt_f32,sin_f32,cos_f32
 import std/math3d: Vec3
 import terrain: alt,hash,noise,point,N,COUNT,CAMP
 
-STRIP=8
+const STRIP=8
 
 struct Mesh:
  vertices Vec<f32>
@@ -11,17 +11,10 @@ struct Mesh:
  solids i32
 
 Mesh._vertex(p Vec3,kind,a,b f32) uses alloc:
- vertices.push(p.x)
- vertices.push(p.y)
- vertices.push(p.z)
- vertices.push(kind)
- vertices.push(a)
- vertices.push(b)
+ vertices.extend_slice([p.x,p.y,p.z,kind,a,b])
 
 Mesh._tri(a,b,c word) uses alloc:
- indices.push(a)
- indices.push(b)
- indices.push(c)
+ indices.extend_slice([a,b,c])
 
 Mesh._quad(a,b,c,d word) uses alloc:
  indices.extend_slice([a,c,b,b,c,d])
@@ -30,12 +23,15 @@ Mesh._terrain() uses alloc state:
  for i..COUNT:
   p=point(i)
   // Concavities receive less skylight, even on the sunlit slopes.
-  occlusion f32=0
-  if i>2*N&&i<COUNT-2*N:
-   occlusion=(alt(i-2)+alt(i+2)+alt(i-2*N)+alt(i+2*N))*0.25-p.y
-  a=clamp_f32(1-occlusion*0.16,0.6,1.08)
-  b=noise(p.x*0.116,p.z*0.09)+0.4*noise(p.z*0.35,p.x*0.35)
-  _vertex(p,0,a,b)
+  if i<2*N||i>=COUNT-2*N||i%N<2||i%N>=N-2:
+   _vertex(p,-1,0,0)
+   continue
+  occlusion=(alt(i-2)+alt(i+2)+alt(i-2*N)+alt(i+2*N))*0.25-p.y
+  dx=(alt(i-1)-alt(i+1))/(point(i+1).x-point(i-1).x)
+  dz=(alt(i-N)-alt(i+N))/(point(i+N).z-point(i-N).z)
+  // Negative y identifies the terrain. The normal's length carries skylight.
+  a=clamp_f32(1-occlusion*0.16,0.6,1.08)/sqrt_f32(1+dx*dx+dz*dz)
+  _vertex(p,-a,dx*a,dz*a)
  // Narrow strips keep shared vertices in the post-transform cache.
  assert((N-1)%STRIP==0)
  for strip..(N-1)/STRIP:
@@ -46,15 +42,15 @@ Mesh._terrain() uses alloc state:
 
 Mesh._crown(p Vec3,h,r,shade,hue f32) uses alloc:
  j=(vertices.len/6) as word
- _vertex(p.add(Vec3{0,h,0}),1,shade+0.38,hue)
- _vertex(p.add(Vec3{-r,0,0}),1,shade,hue)
- _vertex(p.add(Vec3{0,0,r}),1,shade,hue)
- _vertex(p.add(Vec3{r,0,0}),1,shade,hue)
- _vertex(p.add(Vec3{0,0,-r}),1,shade,hue)
+ _vertex(p.add(.{0,h,0}),1,shade+0.38,hue)
+ x=r*cos_f32(hue*2)
+ z=r*sin_f32(hue*2)
+ _vertex(p.add(.{-x*0.5-z*0.866,0,x*0.866-z*0.5}),1,shade,hue)
+ _vertex(p.add(.{x,0,z}),1,shade,hue)
+ _vertex(p.add(.{z*0.866-x*0.5,0,-x*0.866-z*0.5}),1,shade,hue)
  _tri(j,j+1,j+2)
  _tri(j,j+2,j+3)
- _tri(j,j+3,j+4)
- _tri(j,j+4,j+1)
+ _tri(j,j+3,j+1)
 
 Mesh._forest() uses alloc state:
  camp=point(CAMP)
@@ -69,16 +65,18 @@ Mesh._forest() uses alloc state:
   if abs_f32(terrain.surface(x+0.6,z)-y)+abs_f32(terrain.surface(x,z+0.6)-y)>0.75: continue
   h=(0.62+hash(key+3)*1.78)*min_f32(1,1.5-y*0.063)
   hue=hash(key+4)
-  _crown(Vec3{x,y-0.13,z},h*0.84,h*0.205,0.59,hue)
-  _crown(Vec3{x,y+h*0.3,z},h*0.7,h*0.166,0.89,hue)
+  // Stagger the layers of branches. Small pines need only two.
+  _crown(.{x,y-0.13,z},h*0.72,h*0.27,0.49,hue)
+  _crown(.{x,y+h*0.23,z},h*0.60,-h*0.22,0.71,hue)
+  if h>1.3: _crown(.{x,y+h*0.48,z},h*0.52,h*0.153,0.92,hue)
 
 Mesh._tent(p Vec3,size f32) uses alloc:
  k=(vertices.len/6) as word
  for i..2:
   z=(i as f32-0.5)*size*1.6
-  _vertex(p.add(Vec3{-size,-0.28,z}),2,0.72,0)
-  _vertex(p.add(Vec3{0,size,z}),2,1.12,0)
-  _vertex(p.add(Vec3{size,-0.28,z}),2,0.72,0)
+  _vertex(p.add(.{-size,-0.28,z}),2,0.72,0)
+  _vertex(p.add(.{0,size,z}),2,1.12,0)
+  _vertex(p.add(.{size,-0.28,z}),2,0.72,0)
  _quad(k,k+1,k+3,k+4)
  _quad(k+1,k+2,k+4,k+5)
  _tri(k+2,k+1,k)
@@ -87,15 +85,15 @@ Mesh._tent(p Vec3,size f32) uses alloc:
 Mesh._flock() uses alloc:
  for i..5:
   t=i as word
-  p=Vec3{-29+(i as f32)*5,35+hash(t)*4,-46-hash(t+8)*12}
+  p=Vec3{-29+(i as f32)*5,8.5+hash(t)*4,-123-hash(t+8)*12}
   span=0.78+hash(t+3)*0.84
   for k..2:
    wing=if k==0: span else: -span
    j=(vertices.len/6) as word
    _vertex(p,4,0,i as f32)
-   _vertex(p.add(Vec3{0,-0.23,0.26}),4,0,i as f32)
-   _vertex(p.add(Vec3{wing*0.52,0.22,0.16}),4,0.18,i as f32)
-   _vertex(p.add(Vec3{wing,0.14,0.23}),4,0.4,i as f32)
+   _vertex(p.add(.{0,-0.23,0.26}),4,0,i as f32)
+   _vertex(p.add(.{wing*0.52,0.22,0.16}),4,0.18,i as f32)
+   _vertex(p.add(.{wing,0.14,0.23}),4,0.4,i as f32)
    _quad(j,j+1,j+2,j+3)
 
 Mesh._lake() uses alloc state:
@@ -105,7 +103,7 @@ Mesh._lake() uses alloc state:
   j=(vertices.len/6) as word
   for k..4:
    p=point(i+k%2+k/2*N)
-   _vertex(Vec3{p.x,0,p.z},3,-p.y,0)
+   _vertex(.{p.x,0,p.z},3,-p.y,0)
   _quad(j,j+1,j+2,j+3)
 
 build() Mesh uses state alloc:
@@ -113,9 +111,9 @@ build() Mesh uses state alloc:
  m=Mesh{vec.with_cap<f32>(COUNT*12),vec.with_cap<word>(COUNT*9),0}
  m._terrain()
  m._forest()
- m._tent(point(CAMP).add(Vec3{-1.4,0,0}),0.91)
- m._tent(point(CAMP).add(Vec3{0.65,0,1.4}),0.63)
- m._flock()
+ m._tent(point(CAMP).add(.{-1.4,0,0}),0.91)
+ m._tent(point(CAMP).add(.{0.65,0,1.4}),0.63)
  m.solids=m.indices.len as i32
  m._lake()
+ m._flock()
  m

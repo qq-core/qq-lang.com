@@ -6,6 +6,7 @@ const path = require('node:path')
 const {download} = require('./icons.cjs')
 const {scoreboard} = require('./scoreboard.cjs')
 const highlight = require('./highlight.js')
+const sourceLines = require('./listing.js')
 const snapshot = require('../data/results.json')
 const dataPilot = require('../data/qq-data.json')
 const archive = fs.readFileSync(path.join(__dirname,'../data/apps.zip'))
@@ -184,9 +185,9 @@ function source(key,update,html,repo) {
   const program = snapshot.sources[key]
   const file = lang=>{
     const p = tasks[key].programs[lang]
-    const code = lang==='qq' ? highlight(program.qq) : html(program[lang])
+    const code = sourceLines(lang==='qq'?highlight(program[lang]):html(program[lang]))
     const formatted = lang==='qq' ? ' · '+count(production(p))+' after formatting' : ''
-    return `<p class="file-size">${count(p.lines)} lines · ${count(p.o200k)} tokens as shown${formatted}</p><pre tabindex="0"><code>${code}</code></pre>`
+    return `<p class="file-size">${count(p.lines)} lines · ${count(p.o200k)} tokens as shown${formatted}</p><pre tabindex="0"><code class="listing">${code}</code></pre>`
   }
   const others = languages.slice(1)
   const blocks = others.map(lang=>
@@ -335,7 +336,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   save('apps.zip',archive)
   const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
   save('terrain.js',read('src/bytes.js')+'\n'+read('src/terrain.js').replace('@@GRID@@',bytes))
-  save('benchmarks.css',read('src/benchmarks.css'))
+  save('benchmarks.css',read('src/listing.css')+'\n'+read('src/benchmarks.css'))
   const applicationStudy = applications(repo,read,html)
   save('benchmarks.txt',forAgents(origin,agents,applicationStudy))
 

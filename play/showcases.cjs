@@ -73,6 +73,10 @@ async function studioMixer(browser,origin) {
     await play.tap()
     await step.waitFor({state:'attached'})
     await page.waitForFunction(n => window.studioDraws > n,await draws())
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(() => document.getElementById('screen').ariaLabel.includes('Waveform'))
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.waitForFunction(n => window.studioDraws > n+1,await draws())
 
     await page.locator('.mixer').evaluate(mixer => scrollBy(0,mixer.getBoundingClientRect().top+20))
     await echo.evaluate(input => {
@@ -98,7 +102,7 @@ async function studioMixer(browser,origin) {
       const next = document.querySelector('.ruler .current')
       return next && (Number(next.textContent)-start+16)%16 >= 2
     },start,{timeout:4000})
-    assert.equal(await draws(),hiddenDraws,'the hidden waveform should stay idle')
+    assert.equal(await draws(),hiddenDraws,'the hidden spectrum should stay idle')
 
     await play.scrollIntoViewIfNeeded()
     await page.waitForFunction(n => window.studioDraws > n,hiddenDraws)
@@ -106,7 +110,7 @@ async function studioMixer(browser,origin) {
     await page.waitForFunction(() => document.getElementById('play').innerText === 'Play')
     assert.equal(await step.count(),0)
   } finally { await page.close() }
-  console.log('SITE_STUDIO_MIXER_OK visible controls keep audio live and the hidden waveform stays idle')
+  console.log('SITE_STUDIO_MIXER_OK visible controls keep audio live and the hidden spectrum stays idle')
 }
 
 async function canvasDensity(browser,origin) {
@@ -161,10 +165,23 @@ async function showcases(page,origin) {
       })
       assert.deepEqual(scrolls,[true,false],slug+' should only take wheel input after focus')
     }
+    if (slug === 'ridge') {
+      const night = page.locator('#night')
+      const dark = await page.getAttribute('html','data-theme') === 'dark'
+      await page.selectOption('#destination','2')
+      const route = await page.getAttribute('#ridge','d')
+      await night.click()
+      assert.equal(await night.getAttribute('aria-pressed'),String(!dark))
+      assert.equal(await page.getAttribute('#ridge','d'),route,'relighting should keep the selected trail')
+      await page.click('#reset')
+      assert.equal(await night.getAttribute('aria-pressed'),String(dark),'reset should follow the site theme')
+    }
     await page.click('#source summary')
     await page.waitForSelector('#source code:not(:empty)')
     const main = fs.readFileSync(path.join(root,'showcase',slug,'main.qq'),'utf8')
     assert.equal(await page.textContent('#source code'),main,slug+' source differs from the program')
+    const lines = main.replace(/\n$/,'').split('\n')
+    assert.deepEqual(await page.locator('#source code > span').allTextContents(),lines,slug+' numbered source')
   }
   await studioPads(page,origin)
   await studioMixer(page.context().browser(),origin)

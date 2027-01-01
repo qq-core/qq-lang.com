@@ -2,7 +2,8 @@ const el = id => document.getElementById(id)
 const canvas = el('screen'), menu = el('destination'), fly = el('fly'), scrub = el('scrub')
 const pins = [...el('landmarks').children], compass = document.querySelector('.compass')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-let selected = 1, contours = false, visible = true, available = true
+const layers = {lines:false,night:false}
+let selected = 1, visible = true, available = true
 let frame = 0, last = 0, width, height, metricsAt, notice, buttonLabel
 const numbers = new Intl.NumberFormat('en-GB',{maximumFractionDigits:0})
 const metres = n => numbers.format(n) + ' m'
@@ -45,8 +46,8 @@ function choose(id, x = 0, y = 0) {
   request()
 }
 function reset() {
-  contours = false
-  el('lines').setAttribute('aria-pressed', false)
+  setLayer('lines', false)
+  syncLight()
   choose(1)
 }
 let positions
@@ -76,7 +77,7 @@ function markers() {
 function draw(now) {
   frame = 0
   if (!visible || !available || document.hidden || !width) return
-  const again = qq.render(last ? (now-last)/1000 : 0, reduced.matches, contours)
+  const again = qq.render(last ? (now-last)/1000 : 0, reduced.matches, layers.lines, layers.night)
   if (!again) transport()
   markers()
   last = again ? now : 0
@@ -151,9 +152,18 @@ pins.slice(0,3).forEach((pin,i) => pin.onclick = () => choose(i))
 menu.onchange = () => choose(+menu.value)
 el('near').onclick = () => orbit(0,0,.8)
 el('far').onclick = () => orbit(0,0,1.25)
-el('lines').onclick = () => {
-  contours = !contours
-  el('lines').setAttribute('aria-pressed',contours)
+function setLayer(id, on) {
+  layers[id] = on
+  el(id).setAttribute('aria-pressed', on)
+}
+function syncLight() {
+  setLayer('night', document.documentElement.dataset.theme === 'dark')
+  request()
+}
+syncLight()
+new MutationObserver(syncLight).observe(document.documentElement, {attributeFilter:['data-theme']})
+for (const id of Object.keys(layers)) el(id).onclick = () => {
+  setLayer(id, !layers[id])
   request()
 }
 el('reset').onclick = reset

@@ -37,7 +37,9 @@ void main() {
     }
     world=p;
     mat=info;
+    // The silhouettes sit on the sky, beyond the range of the orbit camera.
     if(pass==1 && info.x==4.){
+        world+=eye;
         world.x+=sin(time*.35)*5.;
         world.y+=info.y*sin(time*3.1+info.z)+sin(time*.72+info.z)*.26;
     }
@@ -59,14 +61,16 @@ precision highp float;
 precision highp sampler2DShadow;
 in vec3 world,mat;
 out vec4 color;
-uniform vec3 eye,rightward,forward;
+uniform vec3 eye,rightward,forward,camp;
 uniform vec2 lens;
 uniform vec4 frame;
 uniform float time;
 uniform mat3 daylight;
-uniform highp int pass,contours;
+uniform highp int pass;
+uniform bool contours,night;
 uniform sampler2DShadow shade;
 uniform sampler2D reflection;
+uniform highp sampler3D grain;
 const vec3 sun=normalize(vec3(-.72,.59,-.64));
 const vec3 dusk=vec3(1.,.82,.64);
 const vec3 direction=normalize(vec3(-.62,.108,-1.));
@@ -77,23 +81,44 @@ float hash(vec2 p) {
     return fract((p3.x+p3.y)*p3.z);
 }
 float noise(vec2 p){
-    vec2 g=floor(p),f=fract(p);
-    f=f*f*(3.-2.*f);
-    return mix(mix(hash(g),hash(g+vec2(1.,0.)),f.x),
-               mix(hash(g+vec2(0.,1.)),hash(g+1.),f.x),f.y);
+    return texture(grain,vec3(p,.5)/64.).r;
 }
 float disk(vec3 ray) {
     return length(ray-direction);
 }
+// A folded curtain anchored to the horizon. Narrow vertical rays follow its hem.
+vec3 polar(vec3 ray,float h){
+    vec2 dir=ray.xz*inversesqrt(max(.001,dot(ray.xz,ray.xz)));
+    float t=.09*time;
+    float x=dir.x*3.+dir.y*2.+t+.18*h;
+    float y=h-.112-.063*sin(3.*x)-.014*sin(11.*x+t)-.006*sin(22.*x);
+    float rays=noise(dir*vec2(260.,210.)+t*3.+h*2.);
+    float fold=.63+.33*sin(2.4*x+1.)+.39*(rays-.5);
+    float veil=smoothstep(-.015,.009,y)*exp(-11.*max(0.,y))*fold;
+    vec3 c=mix(vec3(.08,.98,.69),vec3(.53,.19,1.),smoothstep(.0,.15,y));
+    return c*veil+vec3(.16,.27,.68)*exp(-35.*abs(y-.042-.041*sin(5.*x+t)))*rays;
+}
 vec3 sky(vec3 ray){
     float d=disk(ray);
     float h=max(.0,ray.y);
+    if(night){
+        vec2 st=vec2(atan(ray.x,ray.z),h)*90.;
+        vec2 cell=floor(st);
+        float star=hash(cell);
+        vec2 v=fract(st)-.2-.6*vec2(hash(cell+17.),hash(cell-27.));
+        vec3 col=mix(vec3(.18,.22,.46),vec3(.018,.035,.115),smoothstep(.0,.22,h));
+        col+=polar(ray,h)+smoothstep(.85,1.,star)*exp(-140.*dot(v,v));
+        col+=vec3(.27,.58,.72)*exp(-16.*d);
+        float cut=length(ray-direction-vec3(.018,.012,-.01));
+        return mix(col,vec3(.95,1.,.94),(1.-smoothstep(.041,.044,d))*smoothstep(.037,.04,cut));
+    }
     vec3 col=mix(vec3(1.,.68,.46),vec3(.12,.52,.71),smoothstep(.01,.27,h));
     vec2 q=ray.xz/max(.03,h+.13);
     q.x+=time*.018;
     vec2 p=q*vec2(.9,2.1);
-    float n=noise(p)*.65+noise(p*2.7)*.23+noise(p*6.)*.12;
-    col=mix(col,vec3(1.,.91,.75),smoothstep(.57,.64,n)*.54*smoothstep(0.,.04,h));
+    float n=noise(p)*.56+noise(p*2.7)*.24+noise(p*6.)*.13+noise(p*15.)*.07;
+    vec3 cloud=mix(vec3(1.,.86,.68),vec3(.72,.67,.67),smoothstep(.52,.81,n));
+    col=mix(col,cloud,smoothstep(.53,.71,n)*.74*smoothstep(0.,.055,h));
     col+=vec3(.35,.25,.16)*exp(-d*4.);
     if(d<.1) {
         vec2 center=vec2(dot(direction,rightward),dot(direction,cross(rightward,forward)));
@@ -106,25 +131,44 @@ vec3 sky(vec3 ray){
 float light(vec3 p){
     vec3 q=daylight*p*.5+.5;
     if(any(greaterThan(abs(q.xy-.5),vec2(.498))))return 1.;
-    return texture(shade,vec3(q.xy,q.z-.00026));
+    // Depth comparisons can ignore linear filtering. Blend the four taps explicitly.
+    vec2 size=vec2(textureSize(shade,0));
+    vec2 f=fract(q.xy*size-.5);
+    vec3 tap=vec3(q.xy-f/size,q.z-.00026);
+    float a=mix(texture(shade,tap),textureOffset(shade,tap,ivec2(1,0)),f.x);
+    float b=mix(textureOffset(shade,tap,ivec2(0,1)),textureOffset(shade,tap,ivec2(1,1)),f.x);
+    return mix(a,b,f.y);
 }
-vec3 mountain(vec3 p,vec3 n,float lit){
-    float height=p.y+mat.z*3.4;
-    float rock=smoothstep(.64,.82,n.y);
-    float grass=(1.-smoothstep(8.,16.,height))*rock;
-    float snow=smoothstep(16.2,18.3,height+11.*(n.y-.72)+n.z*2.7+3.1*noise(p.xz*.37));
-    vec3 stone=mix(vec3(.18,.21,.38),vec3(.41,.37,.45),n.y);
-    vec3 meadow=mix(vec3(.17,.43,.30),vec3(.94,.63,.24),smoothstep(-.4,.75,mat.z+.03*p.y));
-    meadow=mix(vec3(.92,.8,.54),meadow,smoothstep(.08,.72,p.y));
+vec3 mountain(vec3 p,vec3 face,float visibility){
+    vec3 normal=vec3(mat.y,-mat.x,mat.z);
+    float ambient=length(normal);
+    vec3 n=normal/ambient;
+    float lit=visibility*max(.0,dot(sun,normalize(mix(face,n,.64))));
+    // Folds in the rock hold snow. Wind scours the exposed faces.
+    float valley=noise(p.xz*.12);
+    float fold=texture(grain,(p*.75+valley*1.5)/64.).r-.5;
+    float grit=texture(grain,(p*3.1+fold*1.5)/64.).r-.5;
+    float crag=texture(grain,(p*14.+grit*1.7)/64.).r-.5;
+    float mineral=.71*fold+.45*grit+.18*crag;
+    float height=p.y+6.*(valley-.5)+4.*mineral;
+    float soil=smoothstep(.57,.84,n.y+.16*fold);
+    float grass=(1.-smoothstep(8.,16.,height))*soil;
+    float shelf=n.y+.40*mineral+.07*grit+.008*max(0.,p.y-17.);
+    float snow=smoothstep(13.,17.8,height+2.7*n.z)*smoothstep(.485,.675,shelf);
+    float fracture=.26*fold+.30*grit+.31*crag;
+    vec3 stone=mix(vec3(.17,.18,.29),vec3(.50,.45,.46),.64*n.y+.19+fracture);
+    vec3 meadow=mix(vec3(.15,.37,.26),vec3(.83,.63,.24),smoothstep(.27,.96,valley+.014*p.y+.24*mineral));
+    meadow=mix(vec3(.85,.76,.55),meadow,smoothstep(.06,.68,p.y));
     vec3 base=mix(stone,meadow,grass);
-    base=mix(base,vec3(1.,.94,.97),snow);
-    vec3 skyFill=mix(vec3(.28,.33,.51),vec3(.53,.65,.89),n.y);
-    vec3 sunlight=vec3(1.05,.62,.28)*lit;
-    vec3 col=base*(skyFill+sunlight)*mat.y;
-    vec3 glow=mix(vec3(.99,.62,.42),vec3(1.,.95,.85),smoothstep(.08,.95,lit));
-    col=mix(col,glow,snow*smoothstep(.03,.34,lit));
-    col+=vec3(.07,.052,.10)*(1.-n.y);
-    if(contours==1){
+    base*=1.+mix(.73,.38,grass)*fracture;
+    base=mix(base,vec3(.91,.91,.98)*(1.+.17*mineral),snow);
+    vec3 skyFill=mix(vec3(.30,.32,.50),vec3(.65,.76,.98),n.y);
+    vec3 sunlight=vec3(1.,.68,.37)*lit;
+    vec3 col=base*(skyFill+sunlight)*ambient;
+    vec3 glow=mix(vec3(.91,.58,.42),vec3(1.,.96,.89),smoothstep(.1,.94,lit));
+    col=mix(col,glow*(.98+.15*mineral),snow*smoothstep(.04,.40,lit));
+    col+=vec3(.057,.046,.09)*(1.-n.y);
+    if(contours){
         float band=p.y*.56;
         float u=abs(fract(band+.5)-.5);
         col=mix(col,vec3(.04,.16,.18),.52*(1.-smoothstep(.0,max(.005,fwidth(band)),u)));
@@ -137,15 +181,21 @@ vec3 lake(vec3 p,vec3 ray,float visibility){
     vec3 deep=vec3(.012,.39,.45);
     vec3 c=mix(shallow,deep,smoothstep(.04,2.4,depth));
     float foam=1.-smoothstep(.03,.13,depth);
-    vec2 uv=p.xz*vec2(1.7,9.);
-    float crest=noise(uv+time*.6)+.45*noise(uv*1.7-time*.42);
-    float glint=smoothstep(1.23,1.4,crest)*(.26+.52*visibility);
-    vec2 texel=gl_FragCoord.xy/frame.xy+vec2(.003,.014)*(crest-.72);
-    vec3 mirrored=texture(reflection,clamp(texel,.002,.998)*min(vec2(1.),frame.xy/vec2(640.,320.))).rgb;
+    vec2 uv=p.xz*vec2(1.35,6.);
+    float crest=texture(grain,vec3(uv+time*.6,.5)/64.,-.75).r+.45*texture(grain,vec3(uv*1.7-time*.42,3.5)/64.,-.75).r;
+    float glint=smoothstep(1.09,1.35,crest)*(.23+.6*visibility);
+    vec2 texel=gl_FragCoord.xy/frame.xy+vec2(.003,.02)*(crest-.72);
+    vec3 mirrored=texture(reflection,clamp(texel,.002,.998)).rgb;
     c=mix(c,vec3(.68,.87,.96),.58*pow(1.-abs(ray.y),2.));
     c*=.64+.36*visibility;
     c=mix(c,mirrored*vec3(.53,.89,1.),.2+.49*pow(1.-abs(ray.y),1.5));
-    return c+vec3(.24,.23,.17)*foam+vec3(1.,.96,.79)*glint+.034*crest;
+    if(night){
+        vec3 curtain=polar(ray,.55*abs(ray.y)+.12*(crest-.7));
+        c=c*vec3(.18,.37,.45)+mirrored*.19+curtain*.56;
+        return c+vec3(.27,.9,1.)*(.25*foam+glint);
+    }
+    float shine=pow(max(0.,dot(ray.xz,direction.xz)),32.);
+    return c+vec3(.24,.23,.17)*foam+vec3(1.,.88,.64)*(glint+shine*(.22+1.4*glint))+.034*crest;
 }
 vec3 aerial(vec3 col,vec3 ray,float dist){
     float toward=exp(-disk(ray)*2.8);
@@ -156,6 +206,19 @@ vec3 aerial(vec3 col,vec3 ray,float dist){
     mist+=.32*smoothstep(36.,110.,dist)*exp(-max(0.,world.y)*.12);
     float layer=abs(world.y-9.-noise(world.xz*.07)*3.);
     mist+=.22*smoothstep(48.,116.,dist)*exp(-layer*.51);
+    if(night){
+        air=mix(vec3(.065,.21,.33),vec3(.27,.28,.53),far);
+        if(mat.x<1.5){
+            float snow=smoothstep(8.,22.,world.y);
+            col*=mix(vec3(.15,.32,.6),vec3(.38,.66,.92),snow);
+            col+=vec3(.012,.036,.085)+vec3(.08,.2,.26)*toward*snow;
+        }
+        if(mat.x<2.5){
+            vec3 delta=world-camp;
+            col+=vec3(1.,.53,.1)*exp(-.094*dot(delta,delta))*(.67+.04*sin(8.*time));
+        }
+        return mix(col,air,1.-exp(-mist));
+    }
     col=mix(col,air,1.-exp(-mist));
     return col+vec3(.23,.135,.08)*exp(-disk(ray)*7.);
 }
@@ -184,11 +247,13 @@ void main(){
         vec3 ray=normalize(world-eye);
         float visibility=light(world);
         float lit=visibility*max(.0,dot(sun,n));
-        if(mat.x<.5)col=mountain(world,n,lit);
+        if(mat.x<.5)col=mountain(world,n,visibility);
         else if(mat.x<1.5){
-            vec3 pine=mix(vec3(.035,.145,.22),vec3(.05,.29,.26),mat.z);
-            if(mat.z>.935)pine=vec3(.79,.43,.105);
-            col=(pine+vec3(.48,.44,.155)*lit)*mat.y;
+            vec3 pine=mix(vec3(.025,.105,.15),vec3(.19,.36,.22),mat.z);
+            if(mat.z>.935)pine=vec3(.69,.33,.08);
+            float needles=texture(grain,world*vec3(.140,.29,.12)).r;
+            float rim=visibility*max(0.,dot(ray,sun))*(1.-abs(dot(n,ray)));
+            col=(pine+vec3(.56,.46,.17)*(lit+.38*rim))*mat.y*(.72+.56*needles);
         }
         else if(mat.x<2.5)col=vec3(1.,.34,.04)*(.8+.55*lit)*mat.y;
         else if(mat.x<3.5)col=lake(world,ray,visibility);

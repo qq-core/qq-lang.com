@@ -58,8 +58,8 @@ _programs(use s *Render) bool:
   for j..2:
    g.enable_vertex_attrib_array(j as word)
    g.vertex_attrib_pointer(j as word,4,gl.FLOAT,false,32,(j*16) as word)
- g.bind_vertex_array(VertexArray{})
- g.bind_buffer(gl.ARRAY_BUFFER,Buffer{})
+ g.bind_vertex_array(.{})
+ g.bind_buffer(gl.ARRAY_BUFFER,.{})
  g.get_error()==gl.NO_ERROR
 
 /// Request only the mip levels sampled by the glow pass.
@@ -87,14 +87,14 @@ Render.reserve(i word) uses io:
  if allocated[i]==count: return
  g.bind_buffer(gl.ARRAY_BUFFER,buf[i])
  g.buffer_data_size(gl.ARRAY_BUFFER,32*count,gl.DYNAMIC_COPY)
- g.bind_buffer(gl.ARRAY_BUFFER,Buffer{})
+ g.bind_buffer(gl.ARRAY_BUFFER,.{})
  allocated[i]=count
 
 Render.start(next word):
  mode=next
  time=0.0
  cores=dynamics.new(mode)
- camera=Camera{zoom=1.0 aim=1.0}
+ camera=.{zoom=1 aim=1}
  seeds=true
 
 Render._trace(step,px,py,pull f64) uses io:
@@ -134,11 +134,11 @@ Render._trace(step,px,py,pull f64) uses io:
  g.draw_arrays(gl.POINTS,0,count as i32)
  if advance:
   g.end_transform_feedback()
-  g.bind_buffer_base(gl.TRANSFORM_FEEDBACK_BUFFER,0,Buffer{})
- g.bind_vertex_array(VertexArray{})
+  g.bind_buffer_base(gl.TRANSFORM_FEEDBACK_BUFFER,0,.{})
+ g.bind_vertex_array(.{})
  g.disable(gl.BLEND)
  seeds=false
- g.bind_framebuffer(gl.FRAMEBUFFER,Framebuffer{})
+ g.bind_framebuffer(gl.FRAMEBUFFER,.{})
  g.generate_mipmap(gl.TEXTURE_2D)
 
 Render.draw(step f64) uses io:
@@ -147,7 +147,7 @@ Render.draw(step f64) uses io:
   px=touch.a.x/(width as f64)
   py=1-touch.a.y/(height as f64)
   pull=1.7
- // Moving only the pull marker leaves the star field and its glow unchanged.
+ // Moving the lens while paused reuses the star field and its glow.
  if seeds||step>0||camera.dirty: _trace(step,px,py,pull)
  g.use_program(lens)
  g.uniform4f(frame,width as f32,height as f32,time as f32,if hdr: 1.0 else: 2.38)
@@ -241,7 +241,7 @@ _turn(on bool):
  web.set_text(web.by_id("gesture"),if on: "Drag to rotate" else: "Drag to pull stars")
  screen.wake(_next)
 
-_pause(): motion(if clock.paused: 0 else: 1)
+_pause(): motion((!clock.paused) as word)
 
 _key(code word):
  match code:
@@ -258,7 +258,7 @@ _key(code word):
  screen.wake(_next)
 
 _resume():
- sky=Render{g=sky.g mode=sky.mode rotate=sky.rotate}
+ sky=.{g=sky.g mode=sky.mode rotate=sky.rotate}
  if !_programs(&sky): return screen.status("This device could not compile the star shaders.")
  screen.status()
  sky.start(sky.mode)
@@ -267,7 +267,7 @@ _resume():
 
 main() uses state io alloc:
  cv=web.by_id("screen")
- sky.g=webgl.open_with(cv,webgl.Options{})
+ sky.g=webgl.open_with(cv,.{})
  if !sky.g.valid(): return screen.status("Galaxy collision needs WebGL 2. Check hardware acceleration in your browser.")
  clock.speed=1.0
  sky.g.on_lost(||screen.lost())

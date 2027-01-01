@@ -2,6 +2,7 @@
 /// finger lifts and a third finger takes its place.
 import std/web
 import std/math
+import std/mem
 
 struct Finger: id word,x,y f64
 struct Drag: dx,dy,scale f64
@@ -14,7 +15,7 @@ struct Track:
 Track.pull() bool: count==1&&!pinched
 
 Track.update(kind,id word,x,y f64) ?Drag:
- next=Finger{id,x,y}
+ next=Finger{=id x y}
  if kind==web.PTR_DOWN:
   if count==0:
    a=next
@@ -28,10 +29,8 @@ Track.update(kind,id word,x,y f64) ?Drag:
  if count==0: return none
  if a.id!=id:
   if count!=2||b.id!=id: return none
-  previous=a
-  a=b
-  b=previous
- if kind==web.PTR_UP||kind==web.PTR_CANCEL:
+  mem.swap(&a,&b)
+ if kind in web.PTR_UP,web.PTR_CANCEL:
   a=b
   count--
   return none
@@ -47,7 +46,7 @@ test "pinching never pulls a star when one finger lifts":
  _=t.update(web.PTR_DOWN,11,0,0)
  assert(t.pull())
  _=t.update(web.PTR_DOWN,77,20,0)
- m=t.update(web.PTR_MOVE,77,30,0) else {assert(false);return}
+ m=t.update(web.PTR_MOVE,77,30,0)?
  assert(m.scale==1.5)
  _=t.update(web.PTR_CANCEL,11,0,0)
  assert(!t.pull())

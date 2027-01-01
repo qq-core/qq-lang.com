@@ -1,5 +1,6 @@
 /// Plan the moving camera only when a new route is chosen.
 import std/math3d: Vec3
+import std/math_f32: TAU
 import std/math: atan2_f32,sin_f32,cos_f32,max_f32,min_f32,lerp_f32,smoothstep_f32,clamp_f32,round_f32,abs_f32,exp_f32
 import terrain
 import route
@@ -17,9 +18,9 @@ mut _film Shot[121]
 _mix(a,b Vec3,t f32) Vec3: a.add(b.sub(a).scaled(t))
 
 Shot._blend(other Shot,t f32) Shot:
- Shot{_mix(focus,other.focus,t),lerp_f32(yaw,other.yaw,t),lerp_f32(range,other.range,t),lerp_f32(rise,other.rise,t)}
+ .{_mix(focus,other.focus,t),lerp_f32(yaw,other.yaw,t),lerp_f32(range,other.range,t),lerp_f32(rise,other.rise,t)}
 
-Shot._offset() Vec3: Vec3{sin_f32(yaw)*range,rise,cos_f32(yaw)*range}
+Shot._offset() Vec3: .{sin_f32(yaw)*range,rise,cos_f32(yaw)*range}
 
 Shot._clearance() f32:
  // Keep the eye and the line of sight above intervening rock.
@@ -65,19 +66,18 @@ const END f32=2*LEAD+DURATION
 
 Camera.frame(id word,aspect f32):
  anchor=none
- aim=Orbit{0,0.225,83}
+ aim=.{0,0.225,83}
  if aspect<1.75&&id!=1:
   aim.yaw=if id==0: 0.78 else: -1.07
   aim.distance=if aspect<1: 105 else: 92
   aim.pitch=0.36
  // Take the short way home even after several full rotations.
- turn f32=math.TAU
- pose.yaw-=turn*round_f32((pose.yaw-aim.yaw)/turn)
+ pose.yaw-=TAU*round_f32((pose.yaw-aim.yaw)/TAU)
 
 Camera.interrupt(current View):
  if !following: return
  anchor=current.target
- pose=Orbit{current.heading(),atan2_f32(-current.front.y,terrain.length(current.front.x,current.front.z)),current.eye.sub(current.target).length() as f32}
+ pose=.{current.heading(),atan2_f32(-current.front.y,terrain.length(current.front.x,current.front.z)),current.eye.sub(current.target).length() as f32}
  aim=pose
  following=false
  playing=false
@@ -111,7 +111,7 @@ Camera.view(aspect f32,reduced bool) View uses state:
  pitch=pose.pitch
  distance=pose.distance
  goal=route.at(route.steps-1)
- focus=anchor ??_mix(Vec3{0,8,-4},goal,1-smoothstep_f32(14,79,distance))
+ focus=anchor ??_mix(.{0,8,-4},goal,1-smoothstep_f32(14,79,distance))
  shot=Shot{focus,yaw,cos_f32(pitch)*distance,sin_f32(pitch)*distance}
  if blend>0:
   index=progress*120
@@ -123,10 +123,10 @@ Camera.view(aspect f32,reduced bool) View uses state:
  offset=shot._offset()
  eye=shot.focus.add(offset)
  eye.y max=terrain.surface(eye.x,eye.z)+3
- front=shot.focus.sub(eye).normalized() !_: return View{}
+ front=shot.focus.sub(eye).normalized() !_: return .{}
  right=Vec3{cos_f32(shot.yaw),0,-sin_f32(shot.yaw)}
  fy=min_f32(2.07-blend*0.24,aspect*2.15)
- View{eye,right,front,shot.focus,fy/aspect,fy}
+ .{eye,right,front,shot.focus,fy/aspect,fy}
 
 View.heading() f32: atan2_f32(-right.z,right.x)
 

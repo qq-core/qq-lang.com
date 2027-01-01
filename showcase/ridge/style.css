@@ -77,7 +77,7 @@ button.pin span:before{content:"";position:absolute;inset:-6px -4px -20px}
  .stats{justify-content:space-between;gap:4px;margin:0}
  .stats,#altitude{font-size:12px}
  .map-tools{top:5px;right:5px}
- .map-tools button{height:min(38px,18svh)}
+ .map-tools button{height:clamp(31px,(100svh - 132px)/6,38px)}
  .compass{top:6px;left:6px}
  #guide{bottom:6px;left:6px;font-size:12px}
 }

@@ -40,7 +40,7 @@ Copyright 2026 The qq contributors. Licensed under Apache 2.0.
 
 function render(options) {
   const {page,save,qq,root,html} = options
-  save('demo-source.js',read('source.js'))
+  save('demo-source.js',read('../src/listing.js')+read('source.js'))
   for (const [slug,{title,about}] of Object.entries(demos)) {
     const app = compile(slug,qq,root)
     const main = slug+'/main.qq'
@@ -49,7 +49,7 @@ function render(options) {
     sources['qq.toml'] += `entry = "${main}"\n`
     save(slug+'.jpg',fs.readFileSync(path.join(__dirname,'../brand/examples/'+slug+'.jpg')))
     save(slug+'.zip',sourceZip(slug,sources,options))
-    save(slug+'.css',[read('base.css'),app.css,read('source.css')].join('\n'))
+    save(slug+'.css',[read('base.css'),app.css,read('../src/listing.css'),read('source.css')].join('\n'))
     const picker = files.map(f=>`<option value="${f}">${path.basename(f)}</option>`).join('')
     const data = JSON.stringify(sources).replaceAll('<','\\u003c')
     const body = `<div class="wrap"><div class="intro"><h1>${title}</h1><a href="examples.html">All examples ${arrow}</a></div>
@@ -57,7 +57,7 @@ ${instrument(app)}
 <div class="under"><p>${html(about)}</p><a href="${slug}.zip" download>${download} Source ZIP</a></div>
 <details id="source"><summary>${code} View source ${chevron}</summary>
 <div class="filebar"><select id="files" aria-label="Source file">${picker}</select>
-<button id="copy-file">${copy} Copy</button></div>
+<output id="line-count" for="files"></output><button id="copy-file">${copy} Copy</button></div>
 <pre tabindex="0" aria-label="Source code"><code></code></pre></details>
 <script type="application/json" id="project">${data}</script></div>`
     page(slug,title+' · qq','showcase-app',body,['highlight','demo-source'],slug)

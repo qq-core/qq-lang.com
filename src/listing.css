@@ -1,0 +1,13 @@
+/* Hang wrapped lines under the code. Keep the numbers out of copied text. */
+.listing{display:block;white-space:pre-wrap;overflow-wrap:anywhere;counter-reset:line;--rail-width:calc(3ch + 28px)}
+.listing>span{display:inline-block;width:100%;vertical-align:top;padding-inline:calc(var(--rail-width) + 2ch) 14px;text-indent:-2ch;counter-increment:line}
+.listing>span::before{
+ content:counter(line);content:counter(line) / "";display:inline-block;box-sizing:border-box;
+ width:var(--rail-width);margin-left:calc(-1 * var(--rail-width));padding-right:16px;
+ text-indent:0;text-align:right;color:var(--soft);user-select:none
+}
+@media(max-width:540px){
+ .listing{--rail-width:calc(3ch + 19px)}
+ .listing>span{padding-right:8px}
+ .listing>span::before{padding-right:11px}
+}

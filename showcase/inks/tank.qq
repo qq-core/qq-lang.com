@@ -8,7 +8,7 @@ struct Tank:
  screen,curl,light,scratch gpu.Target
  velocity,dye,pressure gpu.Pair
  x,y f32
- iterations uint
+ pressure_pairs uint
  seed,current,advect,rotation,confine,divergence,relax,project,transport,blur,shade gpu.Pass
 
 create() ?Tank uses io state alloc:
@@ -26,21 +26,22 @@ create() ?Tank uses io state alloc:
  t.shade=gpu.compile(art.LIGHT)?
  t
 
+const CAPS f32[_]=[640,960,1440,2160]
+const GRIDS f32[_]=[170,252,366,520]
+
 // Bound memory for both very large displays and narrow, landscape phones.
 _dimensions(w,h,limit f32) (i32,i32):
  scale=math.min_f32(1.0,limit/math.max_f32(w,h))
  ((w * scale+0.5) as i32,(h * scale+0.5) as i32)
 
 Tank.fit(width,height word,quality uint) bool uses io state:
- caps f32[4]=[640.0,960.0,1440.0,2160.0]
- grids f32[4]=[170.0,252.0,366.0,520.0]
- w,h=_dimensions(width as f32,height as f32,caps[quality])
+ w,h=_dimensions(width as f32,height as f32,CAPS[quality])
  screen=gpu.screen(w,h) else return false
  short=math.min_f32(w as f32,h as f32)
  x=w as f32/short
  y=h as f32/short
- cols,rows=_dimensions(w as f32,h as f32,grids[quality])
- iterations=8+4 * quality
+ cols,rows=_dimensions(w as f32,h as f32,GRIDS[quality])
+ pressure_pairs=4+2*quality
  (velocity.fit(cols,rows,gl.RG16F)&&pressure.fit(cols,rows,gl.RG16F)&&
  curl.fit(cols,rows,gl.R16F)&&dye.fit(w,h,gl.RGBA16F)&&
  scratch.fit(w/4,h/4,gl.RGBA16F)&&light.fit(w/4,h/4,gl.RGBA16F)&&gpu.ok())
@@ -80,7 +81,7 @@ Tank.step(dt,time,curl_strength f32,inputs const []f32) uses io state:
  pressure.swap()
 
  relax.start()
- pressure.iterate(iterations)
+ pressure.iterate(pressure_pairs)
 
  project.start()
  gpu.bind(0,velocity.front)
@@ -98,8 +99,8 @@ Tank.step(dt,time,curl_strength f32,inputs const []f32) uses io state:
  dye.swap()
 
 Tank.paint(mode f32) uses io state:
- // Sumi shades the pigment directly.
- if mode!=2:
+ // Only Silk and Glow need the broad halo.
+ if mode<2:
   scratch.viewport()
   blur.start()
   blur.params(0.007/x,0,0,0)

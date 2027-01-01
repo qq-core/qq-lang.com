@@ -18,9 +18,8 @@ const chord = ['FΔ','G7','Am7','Bø','CΔ','Dm7','Em7','FΔ','G7']
 const note = ['F','G','A','B','C','D','E','F','G']
 const pads = [], rows = [], marks = [], saved = [score.slice()]
 let pattern = saved[0], selected = 0, current = -1, drag
-let context, node, analyser, gain, ready, playing = false, suspendTimer, redrawTimer, frame
+let context, node, analyser, spectrum, gain, ready, playing = false, suspendTimer, redrawTimer, frame
 let peaks, screenVisible = false
-const signal = new Float32Array(2048)
 const screen = el('screen'), pen = screen.getContext('2d')
 
 function showStep(step) {
@@ -240,6 +239,9 @@ function register() {
 async function connect(ctx) {
   await ctx.audioWorklet.addModule('data:text/javascript,'+encodeURIComponent('('+register.toString()+')()'))
   analyser = ctx.createAnalyser()
+  spectrum = new Uint8Array(analyser.frequencyBinCount)
+  analyser.maxDecibels = -12
+  analyser.smoothingTimeConstant = .67
   gain = ctx.createGain()
   gain.gain.value = 0
   node = new AudioWorkletNode(ctx, 'studio', {
@@ -264,7 +266,7 @@ function transport(active) {
   playing = active
   play.lastElementChild.textContent = active ? 'Pause' : 'Play'
   play.querySelector('path').setAttribute('d', active ? 'M4 3h4v14H4ZM12 3h4v14h-4Z' : 'M4 2.5 17 10 4 17.5Z')
-  screen.setAttribute('aria-label', active && !reduced.matches ? 'Live audio waveform' : 'Waveform of the current loop')
+  screen.setAttribute('aria-label', active && !reduced.matches ? 'Live spectrum, from bass to treble' : 'Waveform of the current loop')
 }
 
 function pause() {
@@ -311,43 +313,46 @@ const visibility = new IntersectionObserver(entries => {
 visibility.observe(grid.closest('.studio'))
 visibility.observe(screen)
 
-function draw(trace, live) {
-  const length = trace.length
+function overview() {
+  clearTimeout(redrawTimer)
+  peaks ??= new Float32Array(qq.memory.buffer, qq.preview(), 2048)
   const w = screen.width, h = screen.height, mid = h/2
   pen.clearRect(0,0,w,h)
   pen.strokeStyle = '#9ce9d0'
   pen.lineWidth = Math.max(1, devicePixelRatio)
   pen.beginPath()
-  if (live) {
-    for (let x=0; x<w; x++) pen.lineTo(x, mid - trace[Math.floor(x*length/w)]*h*.8)
-  } else {
-    const stride = Math.max(2,Math.round(2.6*devicePixelRatio))
-    for (let x=0; x<w; x+=stride) {
-      let peak = 0
-      const end = Math.min(length,Math.floor((x+stride)*length/w))
-      for (let i=Math.floor(x*length/w); i<end; i++) peak = Math.max(peak,trace[i])
-      const y = Math.max(.5,Math.min(mid, peak*h*.92))
-      pen.moveTo(x,mid-y)
-      pen.lineTo(x,mid+y)
-    }
+  const stride = Math.max(2,Math.round(2.6*devicePixelRatio))
+  for (let x=0; x<w; x+=stride) {
+    let peak = 0
+    const end = Math.min(peaks.length,Math.floor((x+stride)*peaks.length/w))
+    for (let i=Math.floor(x*peaks.length/w); i<end; i++) peak = Math.max(peak,peaks[i])
+    const y = Math.max(.5,Math.min(mid, peak*h*.92))
+    pen.moveTo(x,mid-y)
+    pen.lineTo(x,mid+y)
   }
   pen.stroke()
 }
 
-function overview() {
-  clearTimeout(redrawTimer)
-  peaks ??= new Float32Array(qq.memory.buffer, qq.preview(), signal.length)
-  draw(peaks, false)
-}
 function scope() {
-  if (reduced.matches) return overview()
-  analyser.getFloatTimeDomainData(signal)
-  draw(signal, true)
+  analyser.getByteFrequencyData(spectrum)
+  const w = screen.width, h = screen.height
+  const bands = Math.min(96, Math.round(w/(5*devicePixelRatio)))
+  pen.clearRect(0,0,w,h)
+  for (let i=0, bin=0; i<bands; i++) {
+    // At least one FFT bin per bar, with more room for bass.
+    const end = i+1+Math.round((spectrum.length-bands)*((i+1)/bands)**2.5)
+    let peak = 0
+    while (bin<end) peak = Math.max(peak, spectrum[bin++])
+    const x = Math.round(i*w/bands)
+    pen.fillRect(x,h,Math.round((i+1)*w/bands)-x-devicePixelRatio,-Math.round(peak*h/255))
+  }
   frame = requestAnimationFrame(scope)
 }
 function refreshScope() {
   cancelAnimationFrame(frame)
-  if (playing && node && screenVisible) scope()
+  if (!playing || !node || !screenVisible) return
+  if (reduced.matches) overview()
+  else scope()
 }
 reduced.onchange = () => {
   if (!playing) return
@@ -357,6 +362,12 @@ reduced.onchange = () => {
 observeCanvasSize(screen, (width, height, ratio) => {
   screen.width = Math.round(width*ratio)
   screen.height = Math.round(height*ratio)
+  const gradient = pen.createLinearGradient(0,0,screen.width,0)
+  gradient.addColorStop(0,'#ff9877')
+  gradient.addColorStop(.28,'#ffcf6a')
+  gradient.addColorStop(.57,'#9ce9d0')
+  gradient.addColorStop(1,'#b3a5fc')
+  pen.fillStyle = gradient
   if (!playing || reduced.matches) overview()
 })
 

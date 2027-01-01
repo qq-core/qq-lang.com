@@ -30,6 +30,14 @@ link(g Context,vertex,fragment str,varyings str="") Program uses io alloc:
  g.delete_program(p)
  Program{}
 
+texture(g Context,unit word,target word=gl.TEXTURE_2D) webgl.Texture!shader uses io:
+ t=g.create_texture()
+ if !t.valid(): fail shader
+ g.active_texture(unit)
+ g.bind_texture(target,t)
+ g.tex_parameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR as i32)
+ t
+
 const VERTEX=r"#version 300 es
 layout(location=0) in vec2 corner;
 out vec2 uv;

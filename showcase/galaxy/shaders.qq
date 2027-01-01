@@ -30,7 +30,7 @@ void seed(out vec4 p,out vec4 v){
   h+=rnd(id)-.5;
   // Seed compact associations of stars as well as a diffuse background.
   uint family=(uint(gl_VertexID)>>5u)+31u;
-  bool clustered=rnd(id)<.38;
+  bool clustered=rnd(id)<.37;
   uint key=clustered?family:id;
   float bulge=rnd(key);
   float a=rnd(key);
@@ -43,7 +43,7 @@ void seed(out vec4 p,out vec4 v){
   float radius=lone?2.55:(blue?1.84:1.43);
   float r=.035+radius*pow(t,1.3);
   float theta=6.283185*a;
-  float scale=.029+.014*r;
+  float scale=clustered?.012:.028+.014*r;
   float chroma=0.;
   float energy=1.-.92*smoothstep(.78,1.,t);
   if(bulge<.13){
@@ -52,19 +52,22 @@ void seed(out vec4 p,out vec4 v){
   }else if(bulge<.86){
     float arm=floor(a*2.);
     float dust=sin(17.*r+arm)+.45*sin(41.*r+arm*2.)+.19*sin(82.*r+arm);
-    float off=(clustered?(rift-.5)*.8+j*.032:j)*(.19+.58*smoothstep(.28,.92,bulge)+.08*dust);
-    r+=.02*dust+.016*h;
-    theta=arm*3.141593+(blue?.4:1.5)-3.72*log(1.2*r+.19)+.043*dust+off;
-    chroma=.74*smoothstep(.17,.73,r)+.24*sin(19.*r+arm)*sin(31.*r);
-    if(clustered && rift>.82)chroma=1.6;
-    float lane=off+.11+.036*dust;
-    energy*=1.-.93*exp(-190.*lane*lane);
+    float spur=sin(7.*r+arm*2.7)+.21*dust;
+    float off=(clustered?(rift-.5)*1.3+j*.034:j)*(.21+.74*smoothstep(.22,.91,bulge)+.1*dust);
+    float lane=off+.093+.064*dust;
+    float fork=off-.26+.19*spur+.036*dust;
+    if(bulge<.34)off-=.32*spur;
+    r+=.016*dust+.016*h;
+    theta=arm*3.141593+(blue?.4:1.5)-4.21*log(1.2*r+.19)+.077*dust+off;
+    chroma=.87*smoothstep(.14,.80,r)+.31*sin(19.*r+arm)*sin(31.*r);
+    if(clustered && rnd(key)>.84)chroma=1.6;
+    energy*=(1.-.98*exp(-270.*lane*lane))*(1.-.8*exp(-650.*fork*fork));
     if(bulge<.37)scale*=.42;
   }else{
     scale*=2.;
     energy*=.75;
   }
-  r+=.019*j;
+  r+=j*(clustered?.011:.022);
   float speed=r*sqrt(model.y*mass*pow(r*r+model.z,-1.5));
   mat2 around=rot(theta);
   vec3 x=vec3(around*vec2(r,0.),h*scale);
@@ -73,17 +76,17 @@ void seed(out vec4 p,out vec4 v){
   mat2 bank=rot(lone?0.:(blue?-.39:.57));
   x.yz=slope*x.yz; dx.yz=slope*dx.yz;
   x.xy=bank*x.xy; dx.xy=bank*dx.xy;
-  float rare=pow(b,160.);
+  float rare=pow(b,168.);
   float outer=clamp(chroma,0.,1.);
-  vec3 base=blue?mix(vec3(1.,.72,.44),vec3(.09,.36,1.25),min(1.,outer*1.35)):
-                 mix(vec3(1.,.68,.37),vec3(1.23,.23,.05),outer);
-  if(chroma>1.5)base=vec3(1.,.085,.25);
+  vec3 base=blue?mix(vec3(1.,.72,.44),vec3(.056,.41,1.4),min(1.,outer*1.35)):
+                 mix(vec3(1.,.68,.37),vec3(1.21,.26,.055),outer);
+  if(chroma>1.5)base=vec3(2.,.058,.44);
   base=mix(base,vec3(.84,.9,1.),rare*.84);
-  base*=energy*(.067+.166*b+.89*rare);
+  base*=energy*(.094+.226*b+1.46*rare);
   // One 24-bit RGB value in the spare position lane. A square root preserves dim stars.
   vec3 rgb=round(sqrt(min(vec3(1.),base))*255.);
   p=vec4(x+side*pair.xyz,dot(rgb,vec3(1.,256.,65536.)));
-  v=vec4(dx+side*grab,1.04+1.04*b*b+4.*rare);
+  v=vec4(dx+side*grab,.89+.99*b*b+4.5*rare);
 }
 vec3 gravity(vec3 d,float m,float soft){
   float q=inversesqrt(dot(d,d)+soft);
@@ -96,8 +99,12 @@ void main(){
     seed(p,v);
   }else if(dt>0.){
     p.xyz+=.5*dt*v.xyz;
-    vec3 a=gravity(-model.x*pair.xyz-p.xyz,(1.-model.x)*model.y,model.z);
-    a+=gravity((1.-model.x)*pair.xyz-p.xyz,model.x*model.y,model.z);
+    vec3 a;
+    if(model.w>1.5)a=gravity(-p.xyz,model.y,model.z);
+    else{
+      a=gravity(-model.x*pair.xyz-p.xyz,(1.-model.x)*model.y,model.z);
+      a+=gravity((1.-model.x)*pair.xyz-p.xyz,model.x*model.y,model.z);
+    }
     if(grab.z>0.)a+=gravity((right*grab.x+up*grab.y)-p.xyz,grab.z,.035);
     v.xyz+=dt*a;
     p.xyz+=.5*dt*v.xyz;
@@ -160,18 +167,36 @@ vec3 bloom(vec2 q,float level){
     +textureLod(field,q+vec2(d.x,-d.y),level).rgb+textureLod(field,q+vec2(-d.x,d.y),level).rgb);
 }
 void main(){
-  vec2 q=(uv-.5)*vec2(frame.x/frame.y,1.);
-  vec3 sharp=textureLod(field,uv,0.).rgb;
-  vec3 mist=textureLod(field,uv,3.).rgb*.61+textureLod(field,uv,4.).rgb*.64+bloom(uv,6.)*.77;
+  // Lens equation in screen pixels. Only the image bends while paused.
+  vec2 sampleUV=uv;
+  vec2 offset=(uv-pointer.xy)*frame.xy;
+  float radius=min(frame.x,frame.y)*.086;
+  float r=4.;
+  if(pointer.z>0.){
+    r=length(offset)/radius;
+    sampleUV-=(uv-pointer.xy)*(1.-smoothstep(2.,4.,r))/max(.16,r*r);
+  }
+  vec2 q=(sampleUV-.5)*vec2(frame.x/frame.y,1.);
+  vec3 sharp=textureLod(field,sampleUV,0.).rgb;
+  vec3 mist=textureLod(field,sampleUV,2.).rgb*.56+textureLod(field,sampleUV,4.).rgb*.54+bloom(sampleUV,6.)*.75;
   vec3 light=(sharp+mist)*frame.w;
+  if(r<1.){
+    vec2 edge=min(sampleUV,1.-sampleUV)*frame.xy;
+    light*=smoothstep(0.,8.,min(edge.x,edge.y));
+  }
   vec3 air=sky(q+frame.z*vec2(.002,.0003),32.)*.48+sky(q*1.6+vec2(.017,.19),17.);
   vec3 rgb=1.-exp(-light*1.7);
   rgb=pow(max(rgb,vec3(0.)),vec3(.68));
   rgb+=vec3(.012,.019,.045)+air;
   rgb*=max(.55,1.-dot(uv-.5,uv-.5)*.81);
-  if(pointer.z>0.){
-    float r=length((uv-pointer.xy)*frame.xy);
-    rgb+=vec3(.53,.87,1.)*(exp(-r*.048)*.28+.52*(1.-smoothstep(.2,1.6,abs(r-19.))));
+  if(r<4.){
+    float edge=r-.48;
+    float az=atan(offset.y,offset.x+.0001);
+    float stream=sin(az*3.-frame.z*14.+r*24.)*.2+.8;
+    float halo=exp(-abs(edge)*4.5)*(1.+offset.x/radius*.34)*smoothstep(-.4,.1,edge);
+    rgb*=smoothstep(-.02,.16,edge);
+    rgb+=vec3(.36,.72,1.)*(halo*stream*.76+.32*exp(-abs(r-1.)*18.));
+    rgb+=vec3(1.,.92,.76)*(1.-smoothstep(.0,1.8,abs(edge)*radius));
   }
   rgb+=(rand(gl_FragCoord.xy).y-.5)/185.;
   color=vec4(rgb,1.);

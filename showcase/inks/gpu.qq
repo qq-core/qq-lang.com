@@ -1,5 +1,6 @@
 /// Full-screen WebGL2 passes. Allocate textures and resolve uniforms only at setup.
 import std/web
+import std/mem
 import passes
 import std/webgl
 import std/webgl_const as gl
@@ -48,7 +49,7 @@ vec2 texel(sampler2D t){ return 1. / vec2(textureSize(t, 0)); }
 "
 
 open(canvas web.El,lost,restored fn()) bool uses io state:
- _g=webgl.open_with(canvas,webgl.Options{power_preference=gl.HIGH_PERFORMANCE})
+ _g=webgl.open_with(canvas,.{power_preference=gl.HIGH_PERFORMANCE})
  if !_g.valid()||!passes.triangles(_g): return false
  _unit=0
  _g.on_lost(lost)
@@ -87,16 +88,13 @@ Target.fit(width,height i32,format word,copy bool=false) bool uses io state:
    _g.blit_framebuffer(0,0,w,h,0,0,width,height,gl.COLOR_BUFFER_BIT,gl.LINEAR)
   _g.delete_framebuffer(fb)
   _g.delete_texture(image)
- *self=Target{t,f,width,height}
+ *self=.{t,f,width,height}
  true
 
 Pair.fit(w,h i32,format word) bool uses io state:
  front.fit(w,h,format,true)&&back.fit(w,h,format)
 
-Pair.swap():
- old=front
- front=back
- back=old
+Pair.swap(): mem.swap(&front,&back)
 
 Target.clear() uses io state:
  _g.bind_framebuffer(gl.FRAMEBUFFER,fb)
@@ -123,10 +121,11 @@ Target.draw() uses io state:
  _g.bind_framebuffer(gl.FRAMEBUFFER,fb)
  _g.draw_arrays(gl.TRIANGLES,0,3)
 
-Pair.iterate(iterations uint) uses io state:
- for _..iterations:
+Pair.iterate(pairs uint) uses io state:
+ for _..pairs:
   bind(0,front)
   back.draw()
-  swap()
+  bind(0,back)
+  front.draw()
 
 ok() bool uses io state: _g.get_error()==gl.NO_ERROR

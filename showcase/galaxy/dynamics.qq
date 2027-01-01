@@ -11,9 +11,9 @@ struct Pair:
 
 new(mode word) Pair:
  match mode:
-  0: Pair{3.08,0.64,-0.23,-0.47,0.28,0.08}
-  1: Pair{3.03,-0.42,0.46,-0.61,-0.47,-0.13}
-  _: Pair{}
+  0: .{3.08,0.64,-0.23,-0.47,0.28,0.08}
+  1: .{3.03,-0.42,0.46,-0.61,-0.47,-0.13}
+  _: .{}
 
 _kick(use p *Pair,dt f64):
  r2=x*x+y*y+z*z+SOFT2
@@ -52,8 +52,8 @@ Camera.fit(w,h,x,y,z,t f64,alone bool) f64:
  a,b=(cos(az),sin(az))
  c,d=(cos(el),sin(el))
  e,f=(cos(roll),sin(roll))
- right=Axis{e*a+f*d*b,-f*c,-e*b+f*d*a}
- up=Axis{f*a-e*d*b,e*c,-f*b-e*d*a}
+ right=.{e*a+f*d*b,-f*c,-e*b+f*d*a}
+ up=.{f*a-e*d*b,e*c,-f*b-e*d*a}
  if alone: return min_f(w,h)*zoom/2.63
  dx=abs(right.x*x+right.y*y+right.z*z)
  dy=abs(up.x*x+up.y*y+up.z*z)

@@ -2,10 +2,10 @@
 import std/math: abs_f32,clamp_f32,floor_f32,round_f32,sqrt_f32,smoothstep_f32,lerp_f32
 import std/math3d: Vec3
 
-N=257
-COUNT=N*N
-RADIUS=76
-CAMP=161*N+111
+const N=257
+const COUNT=N*N
+const RADIUS=76
+const CAMP=161*N+111
 mut _ground f32[COUNT]
 
 hash(x word) f32:
@@ -84,7 +84,7 @@ populate(i uint) uses state: _ground[i]=_height(_axis(i%N),_axis(i/N))
 
 alt(i uint) f32 uses state: _ground[i]
 
-point(i uint) Vec3 uses state: Vec3{_axis(i%N),_ground[i],_axis(i/N)}
+point(i uint) Vec3 uses state: .{_axis(i%N),_ground[i],_axis(i/N)}
 
 cell(x,z f32) uint:
  u=round_f32(clamp_f32(x,-RADIUS,RADIUS)+128) as uint
