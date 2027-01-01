@@ -51,6 +51,11 @@ function expectOutput(name,file,source,output,target='interp') {
   assert.equal(success(['run','-t',target,file]).trimEnd(),output,name)
   console.log(name+' passed on '+target)
 }
+function expectRunError(file,source,tag) {
+  const result = call(['run','-t','interp',put(file,source)])
+  assert.equal(result.status,1,result.stdout+result.stderr)
+  assert(result.stderr.includes(`returned error '${tag}'`),result.stderr)
+}
 function expectBounds(file,source) {
   success(['check',put(file,source)])
   const result = call(['run','-t','interp',file])
@@ -230,9 +235,7 @@ try {
   expectPacket()
   expectOutput('complete frame','compressed.qq',compressed,'cocoa')
   const partial = compressed.replace(' reader.write(wire[4..],&out)?\n','')
-  const ended = call(['run','-t','interp',put('compressed.qq',partial)])
-  assert.equal(ended.status,1,ended.stdout)
-  assert.match(ended.stderr,/returned error 'badzstd'/)
+  expectRunError('compressed.qq',partial,'badzstd')
   // The output stays the same when only the boundary is wrong.
   expectOutput('limit','limit.qq',examples.limit,'slow')
   for (const [comparison,line] of [['>20',4],['>=19',5]]) {
@@ -274,6 +277,8 @@ try {
   put('sample.qq',sample)
   const fields = examples.parser+'\n'+borrowedField
   expectOutput('parsed number','fields.qq',fields,repairOutputs['borrowed-field'])
+  expectRunError('fields.qq',fields.replace('db=17','bad'),'badline')
+  expectRunError('fields.qq',fields.replace('db=17','db=slow'),'badint')
   const lateKey = fields.replace(' puts(s.key)\n line.push("0")',' line.push("0")\n puts(s.key)')
   expectChallenge('borrowed-field',{
     file:'fields.qq',source:lateKey,
