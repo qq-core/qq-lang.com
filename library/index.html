@@ -163,7 +163,7 @@
     addEventListener('beforeunload',libraryVisit.saveEdit,{signal:pendingLibrary.signal})
   },{signal:pendingLibrary.signal})
 </script>
-<p id="find-help">Paste a path, a <code>qq find</code> result or <span><code>qq doc std/<wbr>bufio.Writer.flush</code>.</span> Search across modules with a signature or a <code>Reader:</code> line from <span><code>qq doc <span>--compact</span> std/<wbr>bufio</code>.</span> Case matters for exact matches. <code>std/<wbr>csv.Reader</code> is a type and <code>std/<wbr>csv.reader</code> is a function.</p>
+<p id="find-help">Paste a path, a <code>qq find</code> result or <span><code>qq doc std/<wbr>bufio.Writer.flush</code>.</span> To search across modules, paste a signature like <code>Reader.eof() bool</code> from <span><code>qq doc <span>--compact</span> std/<wbr>bufio</code>.</span> Case matters for exact matches. <code>std/<wbr>csv.Reader</code> is a type and <code>std/<wbr>csv.reader</code> is a function.</p>
 <div id="matches" role="status"></div>
 <p id="task-search" hidden><a href="docs/#lookup">Search by task with <code>qq find</code></a></p>
 <p id="browse-library">Open a module below or <a href="docs/#lookup">search from your terminal</a>. Try <span><code>qq find "read line"</code>.</span></p>
