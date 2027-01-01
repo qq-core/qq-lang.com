@@ -128,6 +128,8 @@ function sdkManual(slug, text) {
   const wasm = "With Node.js, you can also use `-t wasm32` or `-t web`."
   if (slug === "reference") {
     return sdkCommands(text).replace("8,192 specializations in total", "16,384 specializations in total")
+      .replace("Local `path` dependencies still use the live checkout.",
+        "Keep `../units` beside the app. Without that folder, `qq sync --locked` reports `missing` even if `vendor/units` matches the lockfile.")
       .replace(/^\| Code \| Cause \|$/m,
         "The table covers common diagnostics. See [all diagnostic codes](STABILITY.md#diagnostic-code-permanence-stable-v07) for the full list.\n\n$&")
       .replace(/ In `std\/map\.qq`, `std\/collections\.qq` .*?( See \[target limitations\].*)$/m, [
@@ -145,7 +147,7 @@ function sdkManual(slug, text) {
       .replace(/^- \*\*Interpreter stubs\.\*\* .*$/m, [
         "- **Interpreter.** If execution reaches an `extern` call or `asm_u32`, `qq run -t interp` reports an unsupported operation and exits with status 2. `qq test -t interp` skips that test. A test that takes another branch can still pass.",
         "- **Bootstrap interpreter.** For an `extern` call, `qqc run -t interp` asks for `-t native` and exits with status 2. `qqc test -t interp` can skip a test even if it never takes the branch with the call. Executing `asm_u32` traps with `0x1f` and fails the test.",
-        "- **Interpreter support.** On supported hosts, `sys_reactor` can create a pair of wake descriptors and shut down the write side of a socket. Other operations return `-3`. Signal installation and retrieval are stubs. The compiler resolves `comptime_error` at compile time."
+        "- **Interpreter support.** On supported hosts, `sys_reactor` can create a wake handle and shut down the write side of a socket. Other operations return `-3`. Signal installation and retrieval are stubs. The compiler resolves `comptime_error` at compile time."
       ].join("\n"))
       .replace("checks supported machine-code output or the structure of a WebAssembly module.",
         "checks machine code on supported targets. " + raw + " For WebAssembly, qq checks the module structure.")

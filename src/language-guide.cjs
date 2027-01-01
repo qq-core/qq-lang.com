@@ -356,7 +356,7 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>In your practice folder, run <code>qq init demo</code>. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
 <p>Replace the contents of <code>demo/src/main.qq</code> with the ${parserAndTests}. If you followed along, copy them from <code>sample.qq</code>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>${coverage ? coverageExercise(coverage) : ''}
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>.</p>
-<p>Commit <code>qq.toml</code> and <code>qq.lock</code> together. To <a href="packages.html#sync">reproduce the build</a> on another machine, you’ll also need the local library’s source beside the app.</p>`
+<p>Commit <code>qq.toml</code> and <code>qq.lock</code> together. To <a href="packages.html#sync">reproduce the build</a> on another machine, copy <code>demo</code> and <code>units</code> side by side.</p>`
 }
 
 module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineSource,lineView,packageExample,challenges,invalidTime,coverageCommand,syntaxGuide,toolsGuide}

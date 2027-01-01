@@ -8,8 +8,9 @@ const {shortMessage,compressed} = require('../src/guides.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
 const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,coverageCommand} = require('../src/language-guide.cjs')
 
-const [compiler,std] = process.argv.slice(2)
-assert(compiler && std,'Usage: node play/ownership-guide.cjs QQ STD')
+const [compiler,std,mode] = process.argv.slice(2)
+assert(compiler && std && (mode === undefined || mode === '--standalone-vendor') && process.argv.length <= 5,
+  'Usage: node play/ownership-guide.cjs QQ STD [--standalone-vendor]')
 const reader = examples.parser+'\n'+examples.read
 const sample = reader+'\n'+examples.tests
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
@@ -209,12 +210,41 @@ function expectLocalEdits() {
     assert(fs.readFileSync(file,'utf8').includes(hash))
   }
   success(['vendor'],app)
-  // Local paths still have to resolve after vendoring.
   const saved = path.join(temp,'library')
+  const copy = path.join(app,'vendor','units')
+  const aside = path.join(temp,'copy')
+  function expectMissing(result) {
+    assert.equal(result.status,1,result.stderr)
+    assert.match(JSON.parse(result.stdout).err,/^missing:/)
+  }
+  function expectMissingApp() {
+    const absent = call(['run','-t','interp'],app)
+    assert.equal(absent.status,1,absent.stderr)
+    assert.match(absent.stderr,/missing:/)
+  }
   fs.renameSync(units,saved)
-  const absent = call(check,app)
-  assert.equal(absent.status,1,absent.stderr)
-  assert.match(JSON.parse(absent.stdout).err,/^missing:/)
+  const cache = qqEnv.QQ_CACHE
+  qqEnv.QQ_CACHE = path.join(temp,'offline')
+  // The 0.8.24 release still needs the checkout. Newer builds can use the pinned copy.
+  const offline = call(check,app)
+  if (mode !== '--standalone-vendor') {
+    expectMissing(offline)
+    expectMissingApp()
+    console.log('The offline check needs the local folder even with vendor/units.')
+  } else {
+    assert.equal(offline.status,0,offline.stderr)
+    const {ok,n,cached,fetched} = JSON.parse(offline.stdout)
+    assert.deepEqual([ok,n,cached,fetched],[true,1,1,0])
+    assert.equal(run(),'2048')
+    console.log('The offline check and app used vendor/units without the local folder.')
+  }
+  expectMissing(call(['sync','--json'],app))
+  qqEnv.QQ_CACHE = cache
+  fs.renameSync(copy,aside)
+  expectMissing(call(check,app))
+  expectMissingApp()
+  assert.equal(fs.readFileSync(lock,'utf8'),memberLock)
+  fs.renameSync(aside,copy)
   fs.renameSync(saved,units)
   success(check,app)
   put('qq.toml',packageExample.workspace,root)

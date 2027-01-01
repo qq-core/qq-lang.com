@@ -56,6 +56,8 @@ node play/ownership-guide.cjs ../qq-sdk/bin/qq ../qq-sdk/std
 node play/language-guide.cjs /path/to/playwright chromium
 ```
 
+The guide check expects the 0.8.24 SDK to need the local library even after `qq vendor`. To test a compiler that can use the vendored copy on its own, append `--standalone-vendor` to the first command.
+
 Use `node --test play/github_links.cjs` to check which links and editor instructions the release tag supports.
 
 ## Browser examples
