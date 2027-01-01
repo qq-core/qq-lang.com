@@ -107,7 +107,7 @@
 &amp; $qq <span>--version</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>In the same terminal, switch to an empty folder outside the SDK and <a href="guide/#write-and-test-a-program">write your first test</a>. To update a portable copy, replace the extracted folder.</p>
 
-<p>To install from the archive, return to the extracted folder. Run <code>sh scripts/<wbr>install.sh</code> on macOS or Linux, or <code>.\scripts\install.ps1</code> in Windows PowerShell. Add <code><span>--modify-path</span></code> or <code>-ModifyPath</code> to put qq on your user PATH.</p>
+<p>To install from the archive, return to the extracted folder. Run <code>sh scripts/<wbr>install.sh</code> on macOS or Linux, or <code>.\scripts\install.ps1</code> in Windows PowerShell. Add <code><span>--modify-path</span></code> to update your shell profile or <code>-ModifyPath</code> to update your Windows user PATH. If the installer asks you to set PATH yourself, add <span><code>~/<wbr>.qq/<wbr>bin</code>.</span></p>
 <p>For other hosts, try the <a href="contributing/#build-and-test">Rust bootstrap compiler</a> or <a href="play/">the playground</a>. The <a href="reference/#compilers--targets">target list</a> covers the platforms qq can build for.</p>
 <h2 id="editors">Editors</h2>
 <p>See <a href="editor/">editor setup</a> for the matching VS Code extension and instructions for other editors.</p>
@@ -117,7 +117,7 @@
 <div class="clip"><pre tabindex="0"><code class="command">~/.qq/bin/qqup <span>--uninstall</span> <span>--modify-path</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <h3>Windows PowerShell</h3>
 <div class="clip"><pre tabindex="0"><code class="command">&amp; "$HOME\.qq\bin\qqup.ps1" <span>-Uninstall</span> <span>-ModifyPath</span></code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<script src="install.js?v=b7744156e964" defer></script>
+<script src="install.js?v=ad2a3942b99b" defer></script>
 </article>
 </main><footer class="end"><div class="wrap">
   <a class="end-mark" href="./" aria-label="qq home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 152" width="216" height="152" role="img" aria-label="qq">

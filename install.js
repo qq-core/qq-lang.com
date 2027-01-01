@@ -58,7 +58,8 @@
     setup.querySelector('.shell').hidden = !os
     setup.querySelector('[role=status]').textContent = labels[os] || ''
     const win = os === 'windows'
-    const compiler = ci.checked && os ? (win ? '& "$HOME\\.qq\\bin\\qq.exe"' : '~/.qq/bin/qq') : 'qq'
+    const installed = win ? '& "$HOME\\.qq\\bin\\qq.exe"' : '~/.qq/bin/qq'
+    const compiler = ci.checked && os ? installed : 'qq'
     if (guideCommand) {
       guideCommand.parentElement.hidden = compiler === 'qq'
       guideCommand.textContent = compiler
@@ -102,8 +103,13 @@ try {
     const run = document.createElement('code')
     run.textContent = compiler + ' --version'
     const instruction = ci.checked ? 'Returns JSON and leaves PATH alone. Run ' :
-      'Adds qq to your ' + (win ? 'user PATH.' : 'shell profile.') + ' Open a new terminal and run '
+      (win ? 'Adds qq to your user PATH.' : 'Updates your shell profile if supported.') + ' Open a new terminal and run '
     note.replaceChildren(instruction, run, '.')
+    if (!ci.checked && !win) {
+      const path = document.createElement('code')
+      path.textContent = installed
+      note.append(' If your shell can’t find qq, use ', path, ' in place of qq.')
+    }
   }
   ci.onchange = () => show(true)
   addEventListener('pageshow', event => { if (event.persisted) show() })
