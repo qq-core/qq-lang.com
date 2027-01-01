@@ -142,7 +142,9 @@ ${editors.vscodeDebug ? '' : dapSetup}
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="folds">
 ${fold('server','The language server won’t start',`<p>Check <strong>Output → qq</strong>. Set <code>qq.executablePath</code> to the absolute path of the compiler in User Settings, then run <strong>qq: Restart Language Server</strong>. For a source build, keep the matching <code>std/</code> beside <code>bin/</code>.</p>`)}
-${fold('reader','The reading pane stopped updating',`<p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p><p>To compare a saved file with <code>HEAD</code> in a terminal, run <code>qq view --style go --diff examples/frames.qq</code>. Use <code>python</code> or <code>js</code> for the other views.</p>`)}
+${fold('reader','The reading pane stopped updating',`<p>Finish the current expression and check the file size. Reading pauses on incomplete syntax and files over 128 KiB. Check <code>qq.readingStyle</code> if the pane is off.</p>
+<p>Open a terminal in <code>examples/latency</code> in the qq checkout. Run <code>qq view --style go report.qq</code> to read the saved file. Try <code>python</code> or <code>js</code> for the other views.</p>
+<p>Save your <a href="#try-it">comment edit</a> and run <code>qq view --style go --diff report.qq</code>. This compares the Go views of the saved file and the version in <code>HEAD</code>. If they match, it prints nothing.</p>`)}
 </div>
 <h2 id="development">Extension development</h2><div class="folds">
 ${fold('build-from-source','Build from source',build)}
