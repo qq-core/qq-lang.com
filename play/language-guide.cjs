@@ -257,6 +257,9 @@ async function inspect(browser,origin) {
     await fields.locator('summary').press('Enter')
     await fields.getByRole('button',{name:'Copy code'}).press('Enter')
     assert.equal(await page.evaluate(()=>window.copied),borrowedField,'Append this main to the parser in fields.qq')
+    const steps = await fields.locator('p code').allTextContents()
+    const edits = ['key=str.buf_from(s.key)','"bad"','"db=slow"']
+    assert.deepEqual(steps.filter(s=>edits.includes(s)),edits,'Keep a valid line until the copied key prints')
     const runnable = section.locator('figure.listing').filter({has:page.getByText('qq run -t interp app.qq',{exact:true})})
     assert.equal(await runnable.count(),Object.keys(samples).length,'A direct link to a topic skips the chapter introduction')
     const topics = section.getByRole('navigation').getByRole('link')

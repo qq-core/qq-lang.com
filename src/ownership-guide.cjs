@@ -197,9 +197,9 @@ ${tryChange('live-view')}
 <p>Copy the first listing in <a href="#read-a-log">Read a line from a log</a> into <code>fields.qq</code>. Add this <code>main</code> below <code>parse</code>.</p>
 <pre><code>${highlight(borrowedField)}</code></pre>
 <p>Run <code>qq run -t interp fields.qq</code>. You see <code>db</code>, <code>17</code> and <code>db=170</code>. Why is the time still <code>17</code>? <code>parse</code> already turned the digits into a number. Reading <code>s.ms</code> doesn’t touch the line.</p>
-<p>Here <code>?</code> passes either error from <code>parse</code> out of <code>main</code>. With <code>"bad"</code>, <code>qq run</code> reports <code>badline</code>. With <code>"db=slow"</code> it reports <code>badint</code>.</p>
 <p>Move <code>puts(s.key)</code> just below <code>line.push("0")</code>. Run <code>qq check fields.qq</code>. You get <code>E130</code>. The key borrows the first two bytes of the line. Appending even one byte can move the whole buffer.</p>
 <p>Put <code>key=str.buf_from(s.key)</code> before the push and change <code>puts(s.key)</code> to <code>puts(key)</code>. Now <code>key</code> owns a copy of <code>db</code>. Run <code>qq run -t interp fields.qq</code> again. You see the same three lines.</p>
+<p>Now replace <code>"db=17"</code> with <code>"bad"</code> and run it again. You get <code>badline</code>. Try <code>"db=slow"</code> and you get <code>badint</code>. In both cases, <code>?</code> returns the error from <code>main</code> before you copy the key or print a line.</p>
 </details></div>
 ${tryChange('returned-view')}
 ${title(1)}

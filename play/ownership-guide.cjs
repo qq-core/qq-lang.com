@@ -55,6 +55,7 @@ function expectOutput(name,file,source,output,target='interp') {
 function expectRunError(file,source,tag) {
   const result = call(['run','-t','interp',put(file,source)])
   assert.equal(result.status,1,result.stdout+result.stderr)
+  assert.equal(result.stdout,'','The error returns before the first print')
   assert(result.stderr.includes(`returned error '${tag}'`),result.stderr)
 }
 function expectBounds(file,source) {
@@ -307,14 +308,14 @@ try {
   put('sample.qq',sample)
   const fields = examples.parser+'\n'+borrowedField
   expectOutput('parsed number','fields.qq',fields,repairOutputs['borrowed-field'])
-  expectRunError('fields.qq',fields.replace('db=17','bad'),'badline')
-  expectRunError('fields.qq',fields.replace('db=17','db=slow'),'badint')
   const lateKey = fields.replace(' puts(s.key)\n line.push("0")',' line.push("0")\n puts(s.key)')
+  const copiedKey = lateKey.replace(' line.push',' key=str.buf_from(s.key)\n line.push').replace('puts(s.key)','puts(key)')
   expectChallenge('borrowed-field',{
-    file:'fields.qq',source:lateKey,
-    error:"error[E130]: use of 's' invalidated by mutation of 'line'",
-    repair:lateKey.replace(' line.push',' key=str.buf_from(s.key)\n line.push').replace('puts(s.key)','puts(key)')
+    file:'fields.qq',source:lateKey,repair:copiedKey,
+    error:"error[E130]: use of 's' invalidated by mutation of 'line'"
   })
+  expectRunError('fields.qq',copiedKey.replace('db=17','bad'),'badline')
+  expectRunError('fields.qq',copiedKey.replace('db=17','db=slow'),'badint')
   for (const [name,source] of Object.entries(samples)) expectOutput(name,exampleFile,source,outputs[name])
   expectChallenge('inferred-owner',{
     source:samples.borrowing.replace('view str=buf','view=buf'),
