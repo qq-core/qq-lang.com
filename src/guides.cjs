@@ -233,6 +233,8 @@ const lessons = new Map([
   ['generics-and-compile-time-reflection',['generic-functions','pass a slice of times and a slice of names to the same function']],
   ['typed-errors-and-effects',['read-a-log','tell a missing separator from an invalid number']],
   ['interfaces-and-contracts',['interfaces','print a seat number through an interface']],
+  ['ownership-and-cleanup',['moved-buffer','let a function borrow a name so you can print it twice']],
+  ['borrowed-views-and-calls',['returned-view','return a buffer and borrow its bytes in the caller']],
   ['disjoint-mutable-slices',['disjoint-writes','update two parts of an array in one call']],
   ['moving-and-sharing-values-across-threads',['sent-view','see why a worker can’t take a borrowed name']],
   ['diagnostics',['live-view','fix E130 by reading a view before you change its buffer']],
