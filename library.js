@@ -39,8 +39,28 @@ function sourceQuery(text) {
   // qq find reports the public name. Re-exports and other editions can have different source lines.
   return declarationQuery(signature,module) || {q:text,matches:()=>false}
 }
+function symbolRow(path) {
+  const symbol = /^std\/(\w+\.\w+)(?:\.(\w+))?$/.exec(path)
+  if (!symbol) return null
+  const [,name,member] = symbol
+  const row = document.getElementById(name)
+  return member && !hasMember(row,member) ? document.getElementById(name+'.'+member) : row
+}
 function libraryQuery(value) {
   const line = value.trim()
+  // The compact listing suggests whole commands, sometimes with two names.
+  const command = /^qq\s+doc\s+(?:(--compact(?:\s+--all)?|--all|--no-deps)\s+)?(.+)$/.exec(line)
+  if (command) {
+    const [,flags,paths] = command
+    const rows = new Set()
+    for (const path of paths.split(/\s+/)) {
+      const module = /^std\/(\w+)$/.exec(path)?.[1]
+      const row = module ? modules.find(m=>m.section.id===module)?.section : !flags && symbolRow(path)
+      if (!row) return {q:line,matches:()=>false}
+      rows.add(row)
+    }
+    return {q:line,exact:true,matches:node=>rows.has(node)}
+  }
   const builtin = /^builtin\/(\w+)(?:\s+\1\(.*\).*)?$/.exec(line)
   if (builtin) return {q:value,builtin:builtin[1],matches:()=>false}
   const text = line.split('(', 1)[0].replace(/<[^>]+>/g, '').trimEnd()
@@ -84,13 +104,8 @@ function libraryQuery(value) {
   const source = sourceQuery(text)
   if (source) return source
   // qq doc prints a case-sensitive path. Keep prefix search for unfinished names.
-  const path = /^std\/(\w+\.\w+)(?:\.(\w+))?$/.exec(text)
-  if (path) {
-    const [,name,member] = path
-    let row = document.getElementById(name)
-    if (member && !hasMember(row,member)) row = document.getElementById(name+'.'+member)
-    if (row) return {q:text,matches:node=>node===row}
-  }
+  const row = symbolRow(text)
+  if (row) return {q:text,matches:node=>node===row}
   const input = text.toLowerCase()
   const anchored = input.startsWith('std/')
   const q = anchored ? input.slice(4) : input
@@ -99,7 +114,7 @@ function libraryQuery(value) {
 }
 function search(open) {
   const active = document.activeElement
-  const {q,matches,builtin} = libraryQuery(filter.value)
+  const {q,matches,builtin,exact} = libraryQuery(filter.value)
   const result = builtins.find(row=>row.dataset.builtin===builtin)
   for (const row of builtins) row.hidden = row!==result
   let shown = 0
@@ -108,7 +123,7 @@ function search(open) {
     // A hidden module hides every row. Refresh its rows when it matches again.
     const hidden = !all && !entries.some(([row,name])=>matches(row,name))
     if (section.hidden !== hidden) section.hidden = hidden
-    section.open = !hidden && (open ? open.has(section.id) : !!q && (!all || q===section.id))
+    section.open = !hidden && (open ? open.has(section.id) : !!q && (exact || !all || q===section.id))
     if (hidden) continue
     shown++
     let count = 0
