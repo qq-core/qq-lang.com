@@ -6,6 +6,10 @@ const {ownershipGuide} = require('./ownership-guide.cjs')
 const {listingCode,listings,syntaxGuide,toolsGuide} = require('./language-guide.cjs')
 const {packageSections,debugLink,debugPackageLinks} = require('./editor-integrations.cjs')
 
+function standaloneVendor(number) {
+  return number.localeCompare('0.8.25','en',{numeric:true}) >= 0
+}
+
 function sample(sections,id,language) {
   const section = sections.find(s => s.id === id)
   const block = section?.tokens.find(t => t.type === 'code' && t.lang === language)
@@ -258,4 +262,4 @@ function stability({sections},{html}) {
     'Stable interfaces can grow within a minor release. A breaking change requires a new minor version and a migration note. For source builds, keep the compiler and <code>std/</code> on the same revision.')
 }
 
-module.exports = {agents,agentFiles,shortMessage,editor,guide,compressed,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}
+module.exports = {standaloneVendor,agents,agentFiles,shortMessage,editor,guide,compressed,profileAvailable,profileGuide,contributing,reference,stability,examples:require('./examples.cjs')}

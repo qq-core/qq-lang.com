@@ -16,7 +16,7 @@ const {docs} = require('./src/markdown.cjs')
 const {coverageCommand,packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
-const {agentFiles,compressed,profileAvailable,profileGuide} = require('./src/guides.cjs')
+const {agentFiles,compressed,profileAvailable,profileGuide,standaloneVendor} = require('./src/guides.cjs')
 const {releaseEditors,packageLinks,debugLink} = require('./src/editor-integrations.cjs')
 
 const args = process.argv.slice(2)
@@ -404,8 +404,14 @@ async function main() {
     return `<section class="transfer"><h3>${os}</h3><div>${links.join('')}</div></section>`
   }).join('\n')
   const release = repo+'/releases/tag/'+version
+  const changes = releaseBuild && version === 'v0.8.25'
+    ? '<p id="changes">In 0.8.25, <a href="reference.html#compare-public-apis"><code>qq api-check</code></a> can tell you when a function starts borrowing its result from a different argument.</p>'
+    : ''
+  const vendorNote = !standaloneVendor(number)
+    ? 'For this example, <a href="reference.html#reproducible-and-offline-builds">copy <code>../units</code> too</a>.'
+    : 'If you leave <code>../units</code> behind, the app and <code>qq sync --locked</code> can use the <a href="reference.html#reproducible-and-offline-builds">pinned copy in <code>vendor/units</code></a>. Plain <code>qq sync</code> still needs <code>../units</code>.'
   page('download','Download qq '+version,'downloads',
-    template('download.html',{...icons,version,transfers,checksums,release,repo}),[],'welcome')
+    template('download.html',{...icons,version,transfers,checksums,release,repo,changes}),[],'welcome')
   const editors = releaseEditors(hasReleaseFile,root,version,qq)
   if (releaseBuild && editors.formatters && !editors.sdkFormatters) {
     console.warn(`The editor guide omits the installed GDB and LLDB formatter paths. To include them, use bin/qq and share/qq/debug/ from the same ${version} Linux or macOS SDK.`)
@@ -416,7 +422,7 @@ async function main() {
   for (const slug of ['docs','tour','install','packages']) {
     const body = template(slug+'.html',{
       ...icons,sample:highlight(p.source),sampleInput:html(p.input),sampleOutput:html(p.output),
-      version,number,repo,setup,commandHint,downloads,checksums,vsix,
+      version,number,repo,setup,commandHint,downloads,checksums,vsix,vendorNote,
       library:highlight(packageExample.library),app:highlight(packageExample.app),workspace:html(packageExample.workspace),
       configHeader:html(packageExample.header),bridge:html(packageExample.bridge),caller:highlight(packageExample.caller),linkTable:html(packageExample.link),
       tag:sourceLinks.blob,release,macosLauncherNote,editorPackages,editorDebug,profileGuide:profile ? profileGuide(repo,version) : '',

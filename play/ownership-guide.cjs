@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {lexer} = require('marked')
-const {shortMessage,compressed} = require('../src/guides.cjs')
+const {shortMessage,compressed,standaloneVendor} = require('../src/guides.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
 const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,coverageCommand} = require('../src/language-guide.cjs')
 
@@ -226,9 +226,11 @@ function expectLocalEdits() {
   fs.renameSync(units,saved)
   const cache = qqEnv.QQ_CACHE
   qqEnv.QQ_CACHE = path.join(temp,'offline')
-  // The 0.8.24 release still needs the checkout. Newer builds can use the pinned copy.
+  // Some development builds supported offline use before the version changed.
+  const number = success(['--version']).trim().split(' ')[1]
+  const needsLocal = mode !== '--standalone-vendor' && !standaloneVendor(number)
   const offline = call(check,app)
-  if (mode !== '--standalone-vendor') {
+  if (needsLocal) {
     expectMissing(offline)
     expectMissingApp()
     console.log('The offline check needs the local folder even with vendor/units.')

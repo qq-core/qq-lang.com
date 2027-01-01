@@ -1,9 +1,20 @@
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 
 module.exports = async function install(page) {
   const file = pathToFileURL(path.join(__dirname,'..','out','install.html'))
+  await page.goto(new URL('download.html',file).href)
+  const release = page.getByRole('link',{name:'Release notes',exact:true})
+  const version = (await page.textContent('h1')).replace('Download qq ','')
+  assert.equal(await release.getAttribute('href'),'https://github.com/qq-core/qq/releases/tag/'+version)
+  const changes = page.locator('#changes')
+  if (version === 'v0.8.25' && !fs.existsSync(path.join(__dirname,'..','out','.preview'))) {
+    await changes.getByRole('link',{name:'qq api-check'}).press('Enter')
+    await page.locator('#compare-public-apis:target').waitFor()
+    assert.match(await page.textContent('article'),/qq api-check --baseline api.json provider.qq/)
+  } else assert.equal(await changes.count(),0)
   await page.goto(file.href)
   const launcher = page.getByRole('link',{name:'installed v0.8.21 launcher',exact:true})
   if (await page.locator('h1').textContent() === 'Install qq v0.8.21') {

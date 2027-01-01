@@ -59,7 +59,7 @@ qq sync --locked --json</pre>
   <thead><tr><th>Task</th><th>Command</th><th>Result</th></tr></thead>
   <tbody>
     <tr><th scope="row">Check the lockfile in CI</th><td><code>git diff --exit-code -- qq.lock</code></td><td>Fails if the restore changed the lockfile.</td></tr>
-    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. For this example, <a href="reference.html#reproducible-and-offline-builds">copy <code>../units</code> too</a>.</td></tr>
+    <tr><th scope="row">Build without a shared cache</th><td><code>qq vendor</code></td><td>Commit <code>vendor/</code> beside <code>qq.lock</code>. <!--vendorNote--></td></tr>
     <tr><th scope="row">Check the lockfile offline</th><td><code>qq sync --locked --json</code></td><td>Checks local files against the lock. Looks in <code>vendor/NAME</code> first, then the shared cache if that folder is missing. The cache alone can’t replace <code>../units</code>.</td></tr>
     <tr><th scope="row">Check package sources and effects</th><td><code>qq pkg-verify --json</code></td><td>Checks the manifest, lockfile, package sources and effects.</td></tr>
     <tr><th scope="row">Inspect the dependency graph</th><td><code>qq list --json</code><br><code>qq why units</code></td><td>Lists locked packages and shows the shortest path to <code>units</code>.</td></tr>
