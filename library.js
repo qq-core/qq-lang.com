@@ -9,9 +9,14 @@ const modules = [...document.querySelectorAll('#modules details')].map(section =
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
 }))
 const declarationPrefix = /^(?:@zero_valid )?(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/
+// A title inside a declaration can keep a bookmark for a name that has since changed.
+function declarationRow(id) {
+  const row = document.getElementById(id)
+  return row?.matches('dl > div') ? row : null
+}
 // A method has its own row. Other members appear in the type declaration.
 function hasMember(row, name) {
-  return row?.dataset.members?.split(' ').includes(name) && !document.getElementById(row.id+'.'+name)
+  return row?.dataset.members?.split(' ').includes(name) && !declarationRow(row.id+'.'+name)
 }
 function declarationQuery(signature, module) {
   const name = /^\w+(?:\.\w+)?/.exec(signature.replace(declarationPrefix,''))?.[0]
@@ -46,8 +51,8 @@ function symbolRow(path) {
   const symbol = /^std\/(\w+\.\w+)(?:\.(\w+))?$/.exec(path)
   if (!symbol) return null
   const [,name,member] = symbol
-  const row = document.getElementById(name)
-  return member && !hasMember(row,member) ? document.getElementById(name+'.'+member) : row
+  const row = declarationRow(name)
+  return member && !hasMember(row,member) ? declarationRow(name+'.'+member) : row
 }
 function libraryQuery(value) {
   const line = value.trim()
@@ -90,7 +95,7 @@ function libraryQuery(value) {
   const std = callable && /:\d+(?: +\/\/\/.*)?$/.test(line)
   // qq doc --compact drops both the label and the line number. Keep a
   // partial or module-qualified search if no declaration has this name.
-  const compact = callable && line.includes(')') && modules.some(({id})=>document.getElementById(id+'.'+text))
+  const compact = callable && line.includes(')') && modules.some(({id})=>declarationRow(id+'.'+text))
   if (doc || std || compact || declarationPrefix.test(text)) {
     const query = declarationQuery(doc ? text.slice('Signature: '.length) : text)
     if (query) return {...query,builtin:doc ? query.q : undefined}
@@ -103,7 +108,7 @@ function libraryQuery(value) {
     const rows = new Set()
     for (const {id} of modules) {
       const prefix = id+'.'+group[1]+'.'
-      if (methods.every(name=>document.getElementById(prefix+name))) {
+      if (methods.every(name=>declarationRow(prefix+name))) {
         for (const name of methods) rows.add(prefix+name)
       }
     }
