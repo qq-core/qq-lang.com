@@ -173,8 +173,10 @@
 	}
 	<span class="kw">return</span> a
 }</code></pre></div></div></div>
-<p>Edit the qq file on the left. The right pane is a read-only view generated locally. Use <strong>qq: Compare Changes</strong> to review unsaved edits.</p>
-<p>Toggle the pane with <kbd>Ctrl+K</kbd> then <kbd>V</kbd>. On macOS, press <kbd>⌘K</kbd> then <kbd>V</kbd>.</p>
+<p>Edit and run the qq file on the left. The right pane is a read-only view generated locally. If the reader can’t express a declaration, it shows the original code after <span><code>qq |</code>.</span></p>
+<p>Try the <a href="guide/#concurrency-and-send-sync">worker example</a>. Change <code>Cocoa</code> to <code>Zoë Green</code> and save it as <span><code>app.qq</code>.</span> The Python pane may show <span><code>len(name)</code>.</span> Run <code>qq view <span>--style</span> python app.qq</code> in a terminal and look for <span><code>byte_len(name)</code>.</span></p>
+<p>Both stand for <code>name.len</code> in qq. The worker counts bytes, so <code>qq run app.qq</code> prints <span><code>10</code>.</span> The <code>ë</code> takes two bytes in UTF-8.</p>
+<p>Use <strong>qq: Compare Changes</strong> to review unsaved edits. Toggle the pane with <kbd>Ctrl+K</kbd> then <kbd>V</kbd>. On macOS, press <kbd>⌘K</kbd> then <kbd>V</kbd>.</p>
 <h2 id="try-it">Navigate a project</h2>
 <p>In VS Code, open <a href="examples/#where-did-the-time-go"><code>examples/<wbr>latency</code></a> in the qq checkout. In <span><code>main.qq</code>,</span> put the cursor on <span><code>summarize</code>.</span></p>
 <ul><li>Press <kbd>F12</kbd> to jump to the definition in <span><code>report.qq</code>.</span> Press <kbd>Shift+F12</kbd> to see its callers.</li>
