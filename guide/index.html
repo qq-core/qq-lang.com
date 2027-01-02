@@ -628,7 +628,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p><strong>Rule.</strong> A wake request can end a wait early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>
 <h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
-<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <span><code>modules/<wbr>timing.qq</code>.</span></p>
+<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder in your practice folder, outside any qq project. Keep your terminal in the practice folder. Save the type and the rule as <span><code>modules/<wbr>timing.qq</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">struct</span> Sample: key <span class="kw">str</span>,ms <span class="kw">uint</span>
 
 <span class="fn">slow</span>(s Sample) <span class="kw">bool</span>: s.ms&gt;=<span class="num">20</span></code>
@@ -643,7 +643,14 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 19. Use the timing module from main.qq</figcaption></figure>
 <p>Run <span><code>qq run -t interp modules/<wbr>main.qq</code>.</span> You see <span><code>db</code>.</span> Change 25 to 17 and run it again. This time the program prints nothing.</p>
-<p>Each file is a module. In <span><code>timing.slow</code>,</span> the part before the dot tells qq to look for <code>timing.qq</code> beside <span><code>main.qq</code>.</span> You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
+<p>Each file is a module. When you write <span><code>timing.slow</code>,</span> qq looks for <code>timing.qq</code> beside <span><code>main.qq</code>.</span> You don’t need an import.</p>
+<div class="folds"><details><summary id="package-scope">Which files can call slow?</summary>
+<p>Rename <code>slow</code> to <code>_slow</code> in both files. Run <span><code>qq check modules/<wbr>main.qq</code>.</span> You get <code><a href="reference/#E113" aria-label="E113 in the language reference">E113</a></code> because only <code>timing.qq</code> can call <span><code>_slow</code>.</span></p>
+<p>Undo the rename and put 25 back. Write <code>pkg slow</code> in <span><code>timing.qq</code>.</span> Run <span><code>qq run -t interp modules/<wbr>main.qq</code>.</span> You see <span><code>db</code>.</span> Both files belong to the same package.</p>
+<p>Copy <code>modules/<wbr>main.qq</code> to <code>caller.qq</code> one folder up. Add <code>import modules/<wbr>timing</code> at the top of the copy. Run <span><code>qq check caller.qq</code>.</span> The import finds the file, but the call fails. Outside a project, each folder is a separate package.</p>
+<p>Remove <code>pkg</code> from <code>timing.qq</code> and run <span><code>qq run -t interp caller.qq</code>.</span> You see <span><code>db</code>.</span></p>
+</details></div>
+<p>Functions are public by default. Start a name with <code>_</code> to keep it in one file. Use <code>pkg</code> to share a function within a package. In a new <code>qq init</code> project, that includes subfolders of <span><code>src</code>.</span></p>
 <h3 id="calling-c">Call a C function</h3>
 <p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>distance.qq</code> in your practice folder.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">abs</span>(n <span class="kw">i32</span>) <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
