@@ -20,7 +20,7 @@ const native = process.platform==='linux' && process.arch==='x64' && spawnSync('
 const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',wake:'0\nwake'}
 const repairOutputs = {
   'read-only-slice':'17\ndb',
-  'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17','external-call':'17',
+  'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17',
   'inferred-owner':outputs.borrowing,'live-view':outputs.borrowing,'borrowed-field':'db\n17\ndb=170',
   'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'interface-effect':outputs.label,
@@ -356,7 +356,11 @@ try {
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
   // The introduction links to the C example before the reader creates modules.
   expectOutput('C call',moduleFiles.distance,modules.distance,'17','native')
-  expectChallenge('external-call',challenges['external-call'])
+  for (const id of ['external-call','trusted-print']) {
+    const {file,source,error,repair} = challenges[id]
+    expectError(id,file,source,error)
+    assert.equal(repair,modules.distance,'Both fixes should use the C example we just ran')
+  }
   fs.mkdirSync(path.join(temp,'modules'))
   put(moduleFiles.timing,modules.timing)
   expectOutput('sibling module',moduleFiles.main,modules.main,'db')

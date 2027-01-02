@@ -237,6 +237,7 @@ const lessons = new Map([
   ['borrowed-views-and-calls',['returned-view','return a buffer and borrow its bytes in the caller']],
   ['disjoint-mutable-slices',['disjoint-writes','update two parts of an array in one call']],
   ['moving-and-sharing-values-across-threads',['sent-view','see why a worker can’t take a borrowed name']],
+  ['memory-access-and-trust',['trusted-print','see why printing inside a trust block still counts as I/O']],
   ['diagnostics',['live-view','fix E130 by reading a view before you change its buffer']],
   ['threads-and-network-operations',['concurrency-and-send-sync','move a name to a worker and get its byte count back']],
   ['branches-and-loops',['first-slow-request','find the first slow request and stop the loop']]

@@ -79,12 +79,14 @@ async function checkDiagnostic(page,article,reference) {
 async function checkExample(page,article,url) {
   for (const [topic,id] of [
     ['ownership-and-cleanup','moved-buffer'],['borrowed-views-and-calls','returned-view'],
-    ['moving-and-sharing-values-across-threads','sent-view'],['diagnostics','live-view']
+    ['moving-and-sharing-values-across-threads','sent-view'],['memory-access-and-trust','trusted-print'],
+    ['diagnostics','live-view']
   ]) {
     await page.goto(url('reference')+'#'+topic)
     await article.locator(`h3:target + p a[href$="#${id}"]`).press('Enter')
     await page.waitForURL(url('guide')+'#'+id)
     const {source,error,repair} = require('../src/ownership-guide.cjs').changes[id]
+      ?? require('../src/language-guide.cjs').challenges[id]
     const exercise = article.locator('details[open]:has(> summary:target)')
     await exercise.getByText(error,{exact:true}).waitFor()
     assert.deepEqual(await exercise.locator('pre code').allTextContents(),[source,repair])

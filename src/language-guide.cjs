@@ -130,6 +130,7 @@ include_dirs = ["include"]`
 const moduleFiles = {timing:'modules/timing.qq',main:'modules/main.qq',distance:'distance.qq',lines:'lines.qq'}
 const lineSource = {text:'r=bufio.reader_str("a\\n\\nbc")',stdin:'r=bufio.reader_stdin()'}
 const lineView = {setup:'scratch=str.buf_new()',read:'r.read_line_view(&scratch)'}
+const absDeclaration = 'extern abs(n i32) i32 uses mem'
 const modules = {
   timing: `struct Sample: key str,ms uint
 
@@ -139,7 +140,7 @@ slow(s Sample) bool: s.ms>=20`,
   key="db" ms=25
  }
  if timing.slow(s): puts(s.key)`,
-  distance: `extern abs(n i32) i32 uses mem
+  distance: `${absDeclaration}
 
 main() uses io:
  delta=trust { abs(-17) }
@@ -163,6 +164,7 @@ main() uses io:
  show("slow")
  show("17")`
 
+const cCall = {file:moduleFiles.distance,target:'native',repair:modules.distance}
 const challenges = {
   'size-without-type': {
     file:'types.qq',
@@ -189,12 +191,21 @@ const challenges = {
     repair:showTime
   },
   'external-call': {
-    file:moduleFiles.distance,target:'native',
+    ...cCall,
     question:'What happens if you call abs without trust?',
     source:modules.distance.replace('trust { abs(-17) }','abs(-17)'),
     error:"error[E105]: function 'main' performs undeclared effect(s): mem",
-    why:'The call to <code>abs</code> requires <code>mem</code>. We’ve checked the declaration and the argument, so we can put <code>trust</code> around just that call. Printing the result still requires <code>io</code>.',
-    repair:modules.distance
+    why:'The call to <code>abs</code> requires <code>mem</code>. We’ve checked the declaration and the argument, so we can put <code>trust</code> around just that call.'
+  },
+  'trusted-print': {
+    ...cCall,
+    question:'Do we still need io if we print inside trust?',
+    source:`${absDeclaration}
+
+main():
+ trust { print_i(abs(-17)) }`,
+    error:"error[E105]: function 'main' performs undeclared effect(s): io",
+    why:'<code>trust</code> covers only <code>mem</code>. Even inside the block, <code>print_i</code> writes to standard output. Put <code>uses io</code> back on <code>main</code>. Keep just the call to <code>abs</code> inside <code>trust</code>. Run the <a href="#calling-c">C example</a> on x86-64 Linux with Clang installed and you’ll see <code>17</code>.'
   }
 }
 
@@ -328,6 +339,7 @@ ${listing(modules.distance,'Call the C library’s abs function')}
 <p>The program prints <code>17</code>. We use <code>-t native</code> because the interpreter can’t run this C call.</p>
 <p>The <code>extern</code> declaration tells qq how to call <code>abs</code>. C’s <code>int</code> is 32 bits on this target, so we use <code>i32</code> for the argument and result. The absolute value of −17 fits in <code>i32</code>. The absolute value of the smallest <code>i32</code> doesn’t.</p>
 ${exercise('external-call',challenges['external-call'])}
+${exercise('trusted-print',challenges['trusted-print'])}
 <p><strong>Rule.</strong> Before you use <code>trust</code>, check that the declaration matches the C function and that the argument meets its requirements. Keep the block as small as you can.</p>
 <p>To try this with your own code, <a href="packages.html#bundle-c">bundle a C file and a header</a> with your project.</p>
 <h2 id="standard-library">Standard library</h2>
