@@ -92,9 +92,8 @@ async function checkExample(page,article,url) {
 
   const rule = url('reference')+'#generics-and-compile-time-reflection'
   await page.goto(rule)
-  const example = article.locator('h3:target + p a[href$="#generic-functions"]')
-  assert.equal(await example.count(),1,'Link the rule to the generic function in the guide')
-  await example.press('Enter')
+  const example = 'article h3:target + p a[href$="#generic-functions"]'
+  await page.locator(example).press('Enter')
   await page.waitForURL(url('guide')+'#generic-functions')
   const code = article.locator('h3:target ~ figure.listing pre code').first()
   assert.equal(await code.textContent(),require('../src/language-guide.cjs').examples.first)
@@ -111,6 +110,7 @@ async function checkExample(page,article,url) {
   }
   await page.goBack()
   await page.waitForURL(rule)
+  await page.locator(example+':focus').waitFor()
   await visibleLink(page,'article h3:target')
 }
 
@@ -375,6 +375,12 @@ module.exports = async (browser, origin, root=path.resolve(__dirname,'..')) => {
     try {
       const article = page.getByRole('article')
       await page.goto(url('docs'))
+      const language = article.getByRole('link',{name:'Language reference',exact:true})
+      await language.press('Enter')
+      await page.waitForURL(reference)
+      await page.goBack()
+      await page.waitForURL(url('docs'))
+      await language.and(page.locator(':focus')).waitFor()
       await article.getByRole('link',{name:'Supported targets',exact:true}).press('Enter')
       await page.waitForURL(reference+'#compilers--targets')
       await article.locator('#compilers--targets:target').waitFor()
