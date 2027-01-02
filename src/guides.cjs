@@ -200,13 +200,13 @@ function hasClock({hasSymbol}) {
 }
 
 function guide({notice},options) {
- const {html,tests={},hasSymbol} = options
+ const {html,tests={}} = options
  const render = listings(html)
  const aliases = oldTitles('qq',21,'-cheatsheet')
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}${syntaxGuide(render,tests.coverage)}
 ${ownershipGuide(render,hasClock(options))}
-${toolsGuide(render,tests,hasSymbol)}
+${toolsGuide(render,options)}
 <script src="install.js" defer></script>`
 }
 

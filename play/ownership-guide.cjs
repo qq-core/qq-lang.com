@@ -1,12 +1,12 @@
 const assert = require('node:assert/strict')
-const {spawnSync} = require('node:child_process')
+const {execFileSync,spawnSync} = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed,standaloneVendor} = require('../src/guides.cjs')
 const {samples,changes,borrowedField,delayTest,lastPassenger} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,docExample,testCommands} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,docExample,testCommands,projectBuild} = require('../src/language-guide.cjs')
 
 const [compiler,std,mode] = process.argv.slice(2)
 assert(compiler && std && (mode === undefined || mode === '--standalone-vendor') && process.argv.length <= 5,
@@ -169,7 +169,7 @@ function expectNativePackage() {
   assert.deepEqual(inputs.include_dirs,['include'])
   console.log('The bundled C function returned the new port after a header edit.')
 }
-function expectLocalEdits() {
+function expectLocalEdits(number) {
   const root = path.join(temp,'packages')
   const units = path.join(root,'units'), app = path.join(root,'demo')
   fs.mkdirSync(root)
@@ -248,7 +248,6 @@ function expectLocalEdits() {
   const cache = qqEnv.QQ_CACHE
   qqEnv.QQ_CACHE = path.join(temp,'offline')
   // Some development builds supported offline use before the version changed.
-  const number = success(['--version']).trim().split(' ')[1]
   const needsLocal = mode !== '--standalone-vendor' && !standaloneVendor(number)
   const offline = call(check,app)
   if (needsLocal) {
@@ -449,6 +448,7 @@ try {
   assert.match(success(['explain','E130']),/E130 Invalidated borrow/)
   console.log('sample.qq callers, ownership, filtered test and diagnostic help passed')
   success(['init','demo'])
+  const number = success(['--version']).trim().split(' ')[1]
   const project = path.join(temp,'demo')
   assert.match(fs.readFileSync(path.join(project,'qq.toml'),'utf8'),/^entry = "src\/main\.qq"\r?$/m)
   // Check the starter from Learn before replacing it with the Guide's parser.
@@ -462,6 +462,14 @@ try {
   assert.match(projectTests,/PASS\s+src[\\/]main\.qq :: "missing separator"/)
   assert.match(projectTests,/2 tests, 2 passed, 0 failed/)
   console.log('demo/src/main.qq passed both tests from the project directory')
+  if (native) {
+    const {args,unix} = projectBuild('v'+number)
+    success(args,project)
+    const run = file=>execFileSync(path.join(project,file),{cwd:project,encoding:'utf8',timeout:30000}).trimEnd()
+    assert.equal(run(unix),'17')
+    success([...args,'-o','reader'],project)
+    assert.equal(run('reader'),'17')
+  }
   if (command && (command.interp || native)) {
     const uncovered = count => {
       const {passed,coverage} = JSON.parse(success(command.args,project))
@@ -475,7 +483,7 @@ try {
     assert.deepEqual([...new Set(uncovered(3).map(site=>site.function))],['main'])
     console.log('The invalid time test covered badint in parse. Only main remains uncovered.')
   }
-  expectLocalEdits()
+  expectLocalEdits(number)
   expectNativePackage()
 } finally {
   fs.rmSync(temp,{recursive:true,force:true})

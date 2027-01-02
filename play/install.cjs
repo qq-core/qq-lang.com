@@ -2,6 +2,17 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
+const windowsPath = '& "$HOME\\.qq\\bin\\qq.exe"'
+
+async function buildButton(page,compiler) {
+  await page.waitForLoadState()
+  const section = page.locator('details:has(> #build-an-executable)')
+  const command = compiler+' build --release'
+  assert.deepEqual(await section.locator('code.command').allTextContents(),[command])
+  const button = section.locator('.clip button')
+  assert.equal(await button.getAttribute('aria-label'),'Copy '+command)
+  return button
+}
 
 module.exports = async function install(page) {
   const file = pathToFileURL(path.join(__dirname,'..','out','install.html'))
@@ -109,7 +120,7 @@ module.exports = async function install(page) {
   const learn = new URL('learn.html#first',file)
   const program = page.getByRole('link',{name:'run your first program',exact:true})
   assert.equal(await page.locator('#starter').count(),0)
-  const qq = '& "$HOME\\.qq\\bin\\qq.exe"'
+  const qq = windowsPath
   const hint = page.locator('#guide-command')
   assert.equal(await page.getByRole('link',{name:'write your first test',exact:true}).evaluate(a=>a.search),file.search)
   assert(await hint.isVisible())
@@ -129,6 +140,7 @@ module.exports = async function install(page) {
   assert.equal(new URL(page.url()).search,'?os=windows&mode=ci')
   const guideCommands = page.locator('article code.command').first()
   assert.equal(await guideCommands.textContent(),['check','run -t interp','test -t interp'].map(args=>qq+' '+args+' limit.qq').join('\n'))
+  await buildButton(page,qq)
   const bash = await page.locator('article code.language-sh').allTextContents()
   assert(bash.includes('~/.qq/bin/qq run -t interp lines.qq < names.txt'))
   assert(bash.includes('~/.qq/bin/qq run -t native distance.qq'))
@@ -144,6 +156,7 @@ module.exports = async function install(page) {
   await writeTest.press('Enter')
   await page.locator('#write-and-test-a-program:target').waitFor()
   assert((await guideCommands.textContent()).startsWith('~/.qq/bin/qq check limit.qq'))
+  await buildButton(page,'~/.qq/bin/qq')
   const linux = await lookup.textContent()
   assert.equal(linux,'~/.qq/bin/qq doc std/str.split_once')
   await page.goto(new URL('library.html',file).href)
@@ -152,4 +165,25 @@ module.exports = async function install(page) {
     assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(row=>row.id)),['str.split_once'])
   }
   console.log('SITE_INSTALL_LEARN_OK the first project keeps the Windows and CI choices after visiting the Guide')
+}
+
+// Let the Guide load before the installer chooses its compiler path.
+module.exports.checkGuideCopy = async function checkGuideCopy(page,guide) {
+  let release
+  const pending = new Promise(resolve=>{ release = resolve })
+  await page.addInitScript(()=>{
+    document.addEventListener('load',event=>{
+      if (/\/docs\.js\b/.test(event.target.src)) window.docsReady = true
+    },true)
+  })
+  await page.route(/\/install\.js\b/,async route=>{ await pending; await route.continue() })
+  try {
+    await page.goto(guide+'?os=windows&mode=ci#build-an-executable',{waitUntil:'commit'})
+    await page.waitForFunction(()=>window.docsReady)
+  } finally { release() }
+  const button = await buildButton(page,windowsPath)
+  await button.press('Enter')
+  const command = windowsPath+' build --release'
+  await page.waitForFunction(text=>window.copied===text,command)
+  assert.equal(await page.getByRole('status').textContent(),'Copied '+command)
 }

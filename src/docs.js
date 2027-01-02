@@ -239,7 +239,12 @@ function copyLabels(block,heading){
   if(command&&!command.includes('\n'))return [command]
   return ['code. '+topic,'code from “'+topic+'”']
 }
-if(document.querySelector('.clip')){
+// The Guide can replace qq with the installed path before site.js reveals the buttons.
+const firstCopy=document.querySelector('.clip button')
+if(firstCopy?.hidden)document.addEventListener('DOMContentLoaded',labelCopies,{once:true})
+else if(firstCopy)labelCopies()
+
+function labelCopies(){
   const copies=new Map()
   let heading=document.title
   for(const block of document.querySelectorAll('article :is(h1,h2,h3,h4,.clip)')){

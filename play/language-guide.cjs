@@ -388,6 +388,7 @@ async function inspect(browser,origin) {
       assert(spaced,'The footer credit should wrap without overlapping itself')
     }
     await inspectExerciseHistory(page,route,topics.first())
+    if (origin) await require('./install.cjs').checkGuideCopy(page,guide)
     console.log(guide+' passed listings, topic links, compiler messages, copying, layout and exercise history')
   } finally { await page.close() }
 }

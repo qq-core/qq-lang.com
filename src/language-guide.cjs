@@ -232,7 +232,7 @@ function syntaxGuide({listing,exercise},coverage) {
   const cExample = '<a href="#calling-c">C example</a>'
   const clang = coverage && !coverage.interp
     ? `The ${cExample} and the <a href="#test-coverage">coverage exercise</a> use Clang on x86-64 Linux.`
-    : `Only the ${cExample} needs Clang.`
+    : `The ${cExample} needs Clang.`
   return `<h2 id="write-and-test-a-program">Write and test a program</h2>
 <p>To follow along, <a href="install.html">install qq</a> and open an empty folder. The commands use <code>-t interp</code> to run your code with the interpreter that comes with qq. ${clang}</p>
 <p>When is a request slow? Let’s count anything that takes 20 milliseconds or more. Save this as <code>limit.qq</code>.</p>
@@ -366,7 +366,14 @@ function borrowLine() {
 </details></div>`
 }
 
-function toolsGuide({listing,exercise},{coverage,doc}={},hasSymbol=()=>false) {
+function projectBuild(version) {
+  const named = version.localeCompare('v0.8.25','en',{numeric:true}) >= 0
+  return {args:['build','--release'],named,unix:named ? 'demo' : 'a.out',windows:named ? 'demo.exe' : 'a.exe'}
+}
+
+function toolsGuide({listing,exercise},{tests={},hasSymbol=()=>false,version}) {
+  const {coverage,doc} = tests
+  const build = projectBuild(version)
   const hasLineView = hasSymbol('bufio','Reader.read_line_view')
   const hasTcp = ['reader','Reader.read_line','Reader.write_str'].every(name=>hasSymbol('bufio_tcp',name))
   return `<h2 id="modules-and-c">Modules and C calls</h2>
@@ -429,8 +436,15 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <h2 id="projects-and-dependencies">Projects and dependencies</h2>
 <p>In your practice folder, run <code>qq init demo</code>. The <code>entry</code> in <code>demo/qq.toml</code> points to <code>src/main.qq</code>.</p>
 <p>Replace the contents of <code>demo/src/main.qq</code> with the code from <a href="#sample-file"><code>sample.qq</code></a>. Run <code>qq test -t interp</code> in <code>demo</code>. Both tests should pass.</p>${coverage ? coverageExercise(coverage) : ''}
+<div class="folds"><details><summary id="build-an-executable">Build an executable</summary>
+<p>Run this in the <a href="#projects-and-dependencies"><code>demo</code> project</a>. On Linux and Windows you’ll need Clang.</p>
+<pre>qq ${build.args.join(' ')}</pre>
+<p>When you leave out the file name, qq reads <code>entry</code> from <code>qq.toml</code>.${build.named ? ' The executable gets its name from <code>name = "demo"</code>.' : ''}</p>
+<p>Run <code>./${build.unix}</code> on Linux or macOS, or <code>.\\${build.windows}</code> in PowerShell. The program prints <code>17</code>.</p>
+<p>To choose a different name, add <code>-o reader</code> on Linux or macOS, or <code>-o reader.exe</code> on Windows.</p>
+</details></div>
 <p>The next example creates another <code>demo</code>. Start in a separate empty directory to <a href="packages.html#library">make a library</a> and <a href="packages.html#import">use it from an app</a>. Before you add a dependency, <a href="packages.html#permissions">review its permissions</a>.</p>
 <p>Commit <code>qq.toml</code> and <code>qq.lock</code> together. To <a href="packages.html#sync">reproduce the build</a> on another machine, copy <code>demo</code> and <code>units</code> side by side.</p>`
 }
 
-module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineSource,lineView,packageExample,challenges,invalidTime,docExample,testCommands,syntaxGuide,toolsGuide}
+module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineSource,lineView,packageExample,challenges,invalidTime,docExample,testCommands,projectBuild,syntaxGuide,toolsGuide}
