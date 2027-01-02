@@ -1,3 +1,8 @@
+function fragmentId(hash) {
+  const id = hash.slice(1)
+  try { return decodeURIComponent(id) }
+  catch { return id }
+}
 (() => {
   const root = document.documentElement
   const system = matchMedia('(prefers-color-scheme: dark)')
@@ -109,7 +114,7 @@
       if (location.search) updateLinks()
     }
     if (query.has('versus')) {
-      const target=document.getElementById(location.hash.slice(1))
+      const target=fragmentTarget()
       const source=target?.closest('details')?.querySelector(':scope > .program-source')
       if (source) source.open=true
     }
@@ -189,7 +194,7 @@ function watchScroll(heading, signal, cancel) {
 
 const fragmentNavigation = location.hash && performance.getEntriesByType('navigation')[0]?.type
 function fragmentTarget() {
-  return document.querySelector(':target') || document.getElementById(location.hash.slice(1))
+  return document.querySelector(':target') || document.getElementById(fragmentId(location.hash))
 }
 
 function exerciseTarget() {

@@ -180,6 +180,11 @@ async function runProgram(text, options) {
   return Object.assign(await runQQ(wasm,text,{...options,workerURL}),{byteColumns})
 }
 
+function fragmentId(hash) {
+  const id = hash.slice(1)
+  try { return decodeURIComponent(id) }
+  catch { return id }
+}
 function tabDraft(name, edits, recover) {
   const key = 'qq.'+name+':'+new URL('./',document.baseURI).href
   let storage, previous, timer, failed
@@ -837,7 +842,7 @@ function startPlayground(selectTab) {
     }
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
-    const topic = url.searchParams.get('view') || url.hash.slice(1)
+    const topic = url.searchParams.get('view') || fragmentId(url.hash)
     const on = sample && base ? url.pathname === playground.pathname : history.state?.expanded === true
     let view = 'try'
     if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'
