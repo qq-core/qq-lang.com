@@ -33,103 +33,111 @@ A second qq group started with the standalone guide and took a median of 21 buil
 https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/friction.md#building-15-applications
 https://github.com/qq-core/qq/blob/446d7a44b46c1ce6b8c3ca95d4c7246a1692c107/bench/agent_cost/paired-application-records.csv
 
-## Earlier coding agent trials
+## Three coding agent trials
 
-Historical results from 2026-12-24. The time to build the Blood job queue includes a reported 760-second stall.
+Results from 2027-01-02. One model built three programs in five setups. Each table shows one run per setup. Only the Rust release auditor used external packages. The results describe these runs, and other sessions can differ.
 
-The language tables use the qq runs that started with ai.txt. The second qq setup used the standalone SKILL.md. Both setups could query compiler documentation. There was one session per task and setup.
+The trials used qq v0.8.24 and v0.8.25, Rust 1.100.1, Go 1.22.2 and Blood v0.0.22 (22a8a91f).
 
-The trials used qq v0.8.17 and Blood v0.0.22 (22a8a91f). The records omit the Rust and Go versions, the agent model and effort settings.
+The language tables use the qq runs that started with ai.txt. A separate table shows the runs that started with SKILL.md. Both setups could query the compiler for documentation and used qq build --release.
 
-Times cover three interleaved runs of each workload. We rebuilt all six qq programs with qq build --release using their original compilers and standard libraries. Each executable matched the one measured, byte for byte. The reports omit the processor model, full build flags and warmup policy. Only the CSV rules checker report specifies CPU pinning.
+Each program ran five times on an AMD Ryzen 9 9950X with taskset -c 0-7. The order rotated each round. We add the median time for each of six operations. The minimum and maximum are the fastest and slowest whole rounds.
 
-Build turns count agent responses through task completion, excluding the debrief. Turns before coding count responses before the agent wrote code. Wall time includes waits between the first and last recorded build events. Failed commands had a nonzero exit status.
+Turns count replies through task completion. Turns before coding end at the first source edit. Elapsed time runs from the first recorded build event to the last. Failed commands exited with a nonzero status.
 
-Source tokens count whole files with o200k_base, including comments and tests. The agent service reports uncached input, cache reads and output separately. Total agent tokens count all three. Token counts alone cannot tell us what a run cost.
+Source tokens count whole files with o200k_base, including comments and tests. prodSourceTokens excludes tests. qqPrettyProdSourceTokens counts production code after qq fmt --pretty.
+
+Total agent tokens include uncached input, cache reads and output. The download lists these as inputTokens, cacheReadTokens and outputTokens.
 
 Build totals across three tasks · Agent effort
 Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
-qq	41321	3457	18 / 107	140	54	4604167	8416110	186835	13207112
-Rust	61955	2005	4 / 26	76	7	1567206	1755207	170402	3492815
-Go	62499	1583	0 / 12	43	3	1032102	756512	168460	1957074
-Blood	71624	5818	30 / 158	203	100	10458066	11433302	173644	22065012
+qq	67392	3896	11 / 74	86	40	2622241	3806089	166730	6595060
+Rust	76003	1993	2 / 13	38	11	1000814	1034178	143523	2178515
+Go	78610	2105	2 / 13	41	10	968675	1054274	147360	2170309
+Blood	86910	5407	19 / 121	110	47	5162747	5482443	187552	10832742
 
-### Release verifier
+### Chronodag workflow engine
 
-Build and verify a release bundle with HMAC-SHA256. qq 0.8.17 at 059820b. All programs used the standard library only.
+Compile workflow DAG policies into canonical binary bundles, evaluate 64,000 events across workers, diff bundles, and serve 4,000 concurrent HTTP/1.1 requests. qq 0.8.24 at 5843a6b2e. All programs used the standard library only.
 
-Release verifier · Agent effort
+All five runs finished without a restart or a reminder.
+
+Chronodag workflow engine · Agent effort
 Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
-qq	8709	1208	4 / 46	55	26	1614787	2169004	45767	3829558
-Rust	19317	859	1 / 8	25	1	475388	678778	55943	1210109
-Go	15809	338	0 / 4	12	1	156792	241782	44433	443007
-Blood	19707	1322	8 / 67	79	42	2077746	5755530	55242	7888518
+qq	26472	875	3 / 22	22	9	838709	493388	51856	1383953
+Rust	24503	425	1 / 2	10	3	279224	174197	44679	498100
+Go	26803	701	0 / 3	10	3	380379	68219	50426	499024
+Blood	32520	1059	4 / 29	30	4	1510424	953490	60193	2524107
 
-Build, verify, rotate, audit and extract 300 files totalling 24,686,592 bytes. Rust used scalar SHA-256. qq and Go used SHA instructions. Blood used memory mapping and reused HMAC state.
+Check, compile, diff, evaluate 64,000 events (1 and 4 workers), and serve 4,000 persistent HTTP/1.1 requests.
 
-Release verifier · Program runtime
-Program	Median (ms)	Min (ms)	Max (ms)
-qq	255.6	250.9	265.0
-Rust	914.9	902.5	930.7
-Go	247.3	212.0	264.0
-Blood	168.3	166.3	181.7
+Chronodag workflow engine · Program runtime
+Program	Sum of medians (ms)	Min round (ms)	Max round (ms)
+qq	256.66	217.89	338.65
+Rust	222.80	176.69	258.75
+Go	319.68	245.85	570.99
+Blood	220.07	189.32	253.97
 
-### HTTP job queue
+### Packvault release auditor
 
-Serve a concurrent job queue over HTTP/1.1. qq 0.8.17 at 059820b. Rust used tokio, bytes, serde, serde_json.
+Compile JSON release policies into PKV1 bundles, audit 48,000 NDJSON artifacts across workers, diff bundles, and serve 4,000 concurrent HTTP/1.1 requests. qq 0.8.24 at afba40b6b. Rust used crc32fast, httparse, itoa, memchr, rustc-hash.
 
-HTTP job queue · Agent effort
+Rust used ThinLTO and five offline crates. Go restarted after a timeout before it wrote any files. The first qq setup needed one reminder after a timeout. Both qq sessions and the Blood session resumed once after an interruption.
+
+Packvault release auditor · Agent effort
 Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
-qq	12483	1214	10 / 42	47	19	1519049	4650555	90278	6259882
-Rust	18659	612	3 / 7	24	1	462748	482455	63484	1008687
-Go	21801	641	0 / 4	15	1	330595	346992	63979	741566
-Blood	24104	2686	9 / 50	54	38	4105710	2015029	50215	6170954
+qq	17243	2033	5 / 27	33	16	1252704	1316221	61302	2630227
+Rust	21501	908	0 / 7	12	3	284843	344387	46474	675704
+Go	22007	794	2 / 5	18	3	273420	639019	44935	957374
+Blood	24284	2568	9 / 55	43	21	2021006	2886066	66031	4973103
 
-Four persistent clients sent 4,000 requests at pipeline depth eight. The batch included 2,000 enqueues, 1,500 claims and 500 stats calls. The reported Blood stall occurred during development.
+Check, compile, diff, audit 48,000 NDJSON artifacts (1 and 4 workers), and serve 4,000 persistent HTTP/1.1 requests.
 
-HTTP job queue · Program runtime
-Program	Median (ms)	Min (ms)	Max (ms)
-qq	55.6	51.8	60.6
-Rust	42.9	42.3	45.8
-Go	42.2	30.8	45.5
-Blood	49.3	48.2	50.3
+Packvault release auditor · Program runtime
+Program	Sum of medians (ms)	Min round (ms)	Max round (ms)
+qq	739.03	625.78	951.98
+Rust	597.18	446.10	623.14
+Go	702.31	557.54	852.23
+Blood	631.80	556.35	708.30
 
-### CSV rules checker
+### Railmesh corridor simulator
 
-Compile TOML rules, evaluate CSV rows and generate an HTML report. qq 0.8.17 at a4e55e7. Rust used clap, serde, serde_json, thiserror.
+Compile railway corridor DSL policies into RLM1 bytecode bundles, simulate delay propagation across workers, diff bundles, and serve 2,000 concurrent TCP dispatch requests. qq 0.8.25 at 5101813ab. All programs used the standard library only.
 
-CSV rules checker · Agent effort
+All five runs finished without a restart or a reminder.
+
+Railmesh corridor simulator · Agent effort
 Language	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
-qq	20129	1035	4 / 19	38	9	1470331	1596551	50790	3117672
-Rust	23979	534	0 / 11	27	5	629070	593974	50975	1274019
-Go	24889	604	0 / 4	16	1	544715	167738	60048	772501
-Blood	27813	1810	13 / 41	70	20	4274610	3662743	68187	8005540
+qq	23677	988	3 / 25	31	15	530828	1996480	53572	2580880
+Rust	29999	660	1 / 4	16	5	436747	515594	52370	1004711
+Go	29800	610	0 / 5	13	4	314876	347036	51999	713911
+Blood	30106	1780	6 / 37	37	22	1631317	1642887	61328	3335532
 
-Validate, evaluate 50,000 rows against 30 rules and render the report on one pinned CPU.
+Check, compile, diff, simulate 400 corridor scenarios (1 and 4 workers), and serve 2,000 concurrent TCP dispatch requests.
 
-CSV rules checker · Program runtime
-Program	Median (ms)	Min (ms)	Max (ms)
-qq	62.6	59.5	66.6
-Rust	74.7	73.9	75.1
-Go	77.3	77.2	79.1
-Blood	68.0	67.4	68.3
+Railmesh corridor simulator · Program runtime
+Program	Sum of medians (ms)	Min round (ms)	Max round (ms)
+qq	105.69	95.52	110.24
+Rust	70.20	66.56	78.80
+Go	139.96	136.36	152.36
+Blood	80.54	75.76	97.76
 
 ### Second qq setup with SKILL.md
 
 Second qq setup with SKILL.md · Agent effort
 Task	Source tokens	Elapsed time (s)	Failed / total commands	Turns	Turns before coding	Uncached input tokens	Cache read tokens	Output tokens	Total agent tokens
-Release verifier	10405	671	4 / 23	36	10	1187741	1158418	44023	2390182
-HTTP job queue	14993	2108	9 / 53	73	12	2226792	4193634	65210	6485636
-CSV rules checker	23742	1816	3 / 22	45	10	2126320	1385459	88824	3600603
-Total	49140	4595	16 / 98	154	32	5540853	6737511	198057	12476421
+Chronodag workflow engine	25746	1088	3 / 21	27	11	1219420	816759	38167	2074346
+Packvault release auditor	16040	2356	6 / 30	46	25	1219874	2740177	59404	4019455
+Railmesh corridor simulator	24453	833	6 / 25	22	14	723971	793045	50090	1567106
+Total	66239	4277	15 / 76	95	50	3163265	4349981	147661	7660907
 
 Second qq setup with SKILL.md · Program runtime
-Task	Median (ms)	Min (ms)	Max (ms)
-Release verifier	259.8	240.4	294.6
-HTTP job queue	44.8	33.0	50.3
-CSV rules checker	65.3	64.0	66.7
+Task	Sum of medians (ms)	Min round (ms)	Max round (ms)
+Chronodag workflow engine	280.05	216.26	425.18
+Packvault release auditor	757.45	710.46	883.44
+Railmesh corridor simulator	107.63	102.35	117.95
 
-Build and file counts come from the individual scorecards. The final reports supply the counts of turns before coding, test results and timings. The data omit adjusted times and derived context totals because some reports disagree with the scorecards.
+The measurements come from the recorded builds and timed runs. The download includes all five round totals and the median for each operation.
 
 https://qq-lang.com/benchmarks/#method
 https://qq-lang.com/results.json
