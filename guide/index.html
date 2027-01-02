@@ -722,6 +722,20 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Undo the rename and put 25 back. Write <code>pkg slow</code> in <span><code>timing.qq</code>.</span> Run <span><code>qq run -t interp modules/<wbr>main.qq</code>.</span> You see <span><code>db</code>.</span> Both files belong to the same package.</p>
 <p>Copy <code>modules/<wbr>main.qq</code> to <code>caller.qq</code> one folder up. Add <code>import modules/<wbr>timing</code> at the top of the copy. Run <span><code>qq check caller.qq</code>.</span> The import finds the file, but the call fails. Outside a project, each folder is a separate package.</p>
 <p>Remove <code>pkg</code> from <code>timing.qq</code> and run <span><code>qq run -t interp caller.qq</code>.</span> You see <span><code>db</code>.</span></p>
+</details>
+<details><summary id="test-a-comment">Does the example in a comment still work?</summary>
+<p>Open <a href="guide/#write-and-test-a-program"><code>limit.qq</code></a> from the first lesson. Put these five lines just above <span><code>slow</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code><span class="com">/// ```qq test</span>
+<span class="com">/// import limit</span>
+<span class="com">/// test "example":</span>
+<span class="com">///  assert(limit.slow(20))</span>
+<span class="com">/// ```</span></code>
+</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The <code>///</code> lines form a documentation comment. Write <code>qq test</code> after the opening backticks to mark a block as a test. The block runs as a separate module, so it imports <code>limit</code> to call <span><code>slow</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code class="command">qq test <span>--doc</span> limit.qq
+qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The first command runs <span><code>example</code>.</span> The second runs <span><code>at the limit</code>.</span> Both pass.</p>
+<p>Change only the 20 in the comment to 19. Run both commands again. The example fails on line 4 because <code>slow(19)</code> is false. The ordinary test still passes. Put 20 back.</p>
 </details></div>
 <p>Functions are public by default. Start a name with <code>_</code> to keep it in one file. Use <code>pkg</code> to share a function within a package. In a new <code>qq init</code> project, that includes subfolders of <span><code>src</code>.</span></p>
 <h3 id="calling-c">Call a C function</h3>
