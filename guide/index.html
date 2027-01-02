@@ -330,7 +330,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
 <p>qq frees the buffers you still own when you leave a scope. To <a href="guide/#concurrency-and-send-sync">hand the name to a worker</a>, move the buffer. The argument and the result both need to be <span><code>Send</code>.</span> A <a href="guide/#sent-view">view of the name</a> isn’t. For <a href="library/#async">async I/O</a>, you write the task’s <code>poll</code> method.</p>
 </aside>
 <p>Save each example in turn as <span><code>app.qq</code>.</span></p>
-<nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#interfaces">Interfaces</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a><a href="guide/#wake-a-poller">Wake a poller</a></nav>
+<nav class="actions" aria-label="Ownership and effects topics"><a href="guide/#views-and-borrowing">Views and borrowing</a><a href="guide/#move-and-cleanup">Move and cleanup</a><a href="guide/#disjoint-writes">Disjoint writes</a><a href="guide/#effects-and-trust">Effects and trust</a><a href="guide/#interfaces">Interfaces</a><a href="guide/#concurrency-and-send-sync">Concurrency and Send/Sync</a><a href="guide/#share-a-name">Share a name with a worker</a><a href="guide/#wake-a-poller">Wake a poller</a></nav>
 <h3 id="views-and-borrowing">Views and borrowing</h3>
 <p><code>buf</code> owns the bytes in <span><code>Cocoa</code>.</span> In <span><code>view str=buf</code>,</span> the type <code>str</code> tells qq to borrow those bytes without copying them.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
@@ -553,7 +553,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  <span class="fn">log</span>(&amp;seat)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <span><code>qq run -t interp app.qq</code>.</span></p></details></div>
 <h3 id="concurrency-and-send-sync">Concurrency and Send/Sync</h3>
-<p>Let’s give the name to a worker and get its length back. Use the installed compiler for both worker examples. The browser playground is single-threaded.</p>
+<p>Let’s give the name to a worker and get its length back. Use the installed compiler for these worker examples. The browser playground is single-threaded.</p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">pkg</span> <span class="fn">length</span>(name <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uint</span>:
  name.len
 
@@ -608,9 +608,24 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  worker=par.<span class="fn">go</span>(name,<span class="num">7</span>)?
  <span class="fn">puts</span>(worker.<span class="fn">join</span>())</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <span><code>qq run -t interp app.qq</code>.</span></p></details></div>
+<h3 id="share-a-name">Share a name with a worker</h3>
+<p>What if <code>main</code> needs to print the name while a worker counts its bytes? Give each thread a handle to the same buffer.</p>
+<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">_len</span>(n par.Shared&lt;<span class="kw">Buf</span>&gt;) <span class="kw">uint</span>:
+ n.<span class="fn">as_ref</span>().len
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span> <span class="kw">sync</span>:
+ buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ name=par.<span class="fn">shared</span>(buf)
+ job=par.<span class="fn">go</span>(_len,name.<span class="fn">clone</span>())?
+ <span class="fn">puts</span>(name.<span class="fn">as_ref</span>().<span class="fn">as_str</span>())
+ <span class="fn">print_u</span>(job.<span class="fn">join</span>())</code>
+</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<figcaption>Listing 17. Read one name from two threads<br><code>qq run -t interp app.qq</code></figcaption></figure>
+<p>You see <code>Cocoa</code> and then <span><code>5</code>.</span> Here, <code>Buf</code> is short for <span><code>str.Buf</code>.</span> The leading <code>_</code> keeps <code>_len</code> private to this file.</p>
+<p><a href="library/#par.shared"><code>par.shared</code></a> takes the buffer. <a href="library/#par.Shared.clone"><code>name.clone()</code></a> gives the worker a second handle. Both calls to <a href="library/#par.Shared.as_ref"><code>as_ref()</code></a> borrow the same bytes. The last handle to close frees the buffer.</p>
+<p>Replace <code>name.clone()</code> with <code>name</code> and run <span><code>qq check app.qq</code>.</span> You get <code><a href="reference/#E123" aria-label="E123 in the language reference">E123</a></code> at <span><code>puts</code>.</span> You moved the only handle to the worker. Put <code>.clone()</code> back so <code>main</code> keeps its handle.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Rules for sharing work</caption>
 <thead><tr><th scope="col">What you want to do</th><th scope="col">What the worker needs</th></tr></thead>
-<tbody><tr><th scope="row">Move a value</th><td>A <code>Send</code> value can move to another thread.</td></tr><tr><th scope="row">Share read-only access</th><td>Use <a href="library/#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <span><code>Sync</code>.</span> <code>Sync</code> means threads can share a read-only reference.</td></tr><tr><th scope="row">Take turns making changes</th><td>Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.</td></tr></tbody></table></div>
+<tbody><tr><th scope="row">Move a value</th><td>A <code>Send</code> value can move to another thread.</td></tr><tr><th scope="row">Share read-only access</th><td>The value needs both <code>Send</code> and <span><code>Sync</code>.</span> <code>Sync</code> means threads can share a read-only reference.</td></tr><tr><th scope="row">Take turns making changes</th><td>Use <a href="library/#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.</td></tr></tbody></table></div>
 <p>To run several workers together, use <a href="library/#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
 <p>For tasks that wait on I/O, <a href="library/#async"><code>std/<wbr>async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
 <h3 id="wake-a-poller">Wake a poller</h3>
@@ -625,7 +640,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  <span class="fn">print_u</span>(p.<span class="fn">wait</span>(<span class="num">1000</span>)?)
  <span class="kw">if</span> ok&amp;&amp;p.<span class="fn">woken</span>(): <span class="fn">puts</span>(<span class="str">"wake"</span>)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 17. Send a wake request before the wait<br><code>qq run -t interp app.qq</code></figcaption></figure>
+<figcaption>Listing 18. Send a wake request before the wait<br><code>qq run -t interp app.qq</code></figcaption></figure>
 <p><code>join()</code> waits for the worker to finish. Then <a href="library/#net.Poller.wait"><code>wait(1000)</code></a> gives the poller up to a second to pick up the <a href="library/#net.PollWaker.wake">wake request</a>.</p>
 <p>You registered no sockets, so the ready count is <span><code>0</code>.</span> If the poller picked up the request, you also see <span><code>wake</code>.</span> A single <code>wait(0)</code> can miss the request if it arrives late or the check is interrupted.</p>
 <p>Try adding <code>print_u(p.wait(0)?)</code> just before <span><code>job=par.go(wake,w)?</code>.</span> This check returns immediately, before the worker starts. You get an extra <span><code>0</code>.</span></p>
@@ -638,7 +653,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 
 <span class="fn">slow</span>(s Sample) <span class="kw">bool</span>: s.ms&gt;=<span class="num">20</span></code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 18. Define Sample and slow in timing.qq</figcaption></figure>
+<figcaption>Listing 19. Define Sample and slow in timing.qq</figcaption></figure>
 <p>Save the caller as <span><code>modules/<wbr>main.qq</code>.</span></p>
 <figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  s=timing.Sample{
@@ -646,7 +661,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  }
  <span class="kw">if</span> timing.<span class="fn">slow</span>(s): <span class="fn">puts</span>(s.key)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 19. Use the timing module from main.qq</figcaption></figure>
+<figcaption>Listing 20. Use the timing module from main.qq</figcaption></figure>
 <p>Run <span><code>qq run -t interp modules/<wbr>main.qq</code>.</span> You see <span><code>db</code>.</span> Change 25 to 17 and run it again. This time the program prints nothing.</p>
 <p>Each file is a module. When you write <span><code>timing.slow</code>,</span> qq looks for <code>timing.qq</code> beside <span><code>main.qq</code>.</span> You don’t need an import.</p>
 <div class="folds"><details><summary id="package-scope">Which files can call slow?</summary>
@@ -664,7 +679,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  delta=<span class="kw">trust</span> { <span class="fn">abs</span>(-<span class="num">17</span>) }
  <span class="fn">print_i</span>(delta)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 20. Call the C library’s abs function</figcaption></figure>
+<figcaption>Listing 21. Call the C library’s abs function</figcaption></figure>
 <p>Run this command in the same folder.</p>
 <div class="clip"><pre tabindex="0"><code class="language-sh">qq run <span>-t</span> native distance.qq</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The program prints <span><code>17</code>.</span> We use <code>-t native</code> because the interpreter can’t run this C call.</p>
@@ -719,7 +734,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
   s=r.<span class="fn">read_line</span>()? <span class="kw">else</span> <span class="kw">break</span>
   <span class="fn">print_u</span>(s.len)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-<figcaption>Listing 21. Count the bytes in each line</figcaption></figure>
+<figcaption>Listing 22. Count the bytes in each line</figcaption></figure>
 <p>Run <span><code>qq run -t interp lines.qq</code>.</span> You see <span><code>1</code>,</span> <code>0</code> and <span><code>2</code>.</span> <a href="library/#bufio.Reader.read_line"><code>read_line</code></a> leaves out the newline, so the blank line gives you an empty buffer.</p>
 <p>If the read fails, <code>?</code> returns the error from <span><code>main</code>.</span> Otherwise, <code>read_line</code> gives you a buffer or <span><code>none</code>.</span> The buffer goes into <span><code>s</code>.</span> Only <code>none</code> at the end of the input makes <code>else break</code> stop the loop.</p>
 <p>Try removing <code>import std/<wbr>bufio</code> and run the program again. You get the same three numbers. Without the import, qq looks for <code>bufio.qq</code> beside <code>lines.qq</code> before it checks the standard library. Put the <a href="reference/#modules-and-visibility">import</a> back to use the standard library even if you add your own <code>bufio.qq</code> later.</p>
