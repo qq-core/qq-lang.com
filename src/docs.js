@@ -186,8 +186,7 @@ addEventListener('click',e=>{
   if(!link||link.target&&link.target!=='_self')return
   const local=link.protocol===location.protocol&&link.host===location.host
   const otherPage=!local||link.pathname!==location.pathname||link.search!==location.search
-  if(!e.pointerType&&local&&link.matches('article a:focus-visible')&&link.href!==location.href&&
-      (otherPage||link.closest('code')&&/^#E\d{3}$/.test(link.hash))){
+  if(!e.pointerType&&local&&link.matches('article a:focus-visible')&&link.href!==location.href){
     const codeLink={hash:link.hash,href:link.getAttribute('href'),index:[...document.links].indexOf(link)}
     history.replaceState({...history.state,codeLink},'')
   }else if(history.state?.codeLink){

@@ -156,11 +156,16 @@ module.exports = async function docsHistory(browser, origin) {
       // Follow a real guide link before opening anything by hand.
       const guide = new URL(url===offline?'guide.html':'../guide/',url).href
       await page.goto(guide)
-      await page.locator('article a[href$="#returned-view"]').first().press('Enter')
+      const source = '.ownership a[href$="#returned-view"]'
+      await page.locator(source).press('Enter')
       const exercise = page.locator('details:has(> #returned-view)')
       await exercise.and(page.locator('[open]')).waitFor()
       await traverse(-1,guide)
       assert.equal(await exercise.getAttribute('open'),null,'Back lost the initially closed state')
+      // Tab should continue from the link that opened the exercise.
+      await page.locator(source+':focus').waitFor()
+      await page.keyboard.press('Tab')
+      assert.equal(await page.locator('.ownership a:focus').evaluate(a => a.hash),'#concurrency-and-send-sync')
 
       const summary = exercise.locator('summary')
       async function followExercise() {
