@@ -101,8 +101,10 @@ ${editors.iconTheme ? `<p>The Seti theme shows the qq mark on <code>.qq</code> f
 <h2 id="read-beside-the-source">Read beside the source</h2>
 <p>In VS Code, click the book in the status bar or run <strong>qq: Read As…</strong> and pick a language. The right pane follows you between files and scrolls with the source.</p>
 ${panes(programs.fib)}
-<p>Edit the qq file on the left. The right pane is a read-only view generated locally. Use <strong>qq: Compare Changes</strong> to review unsaved edits.</p>
-<p>Toggle the pane with <kbd>Ctrl+K</kbd> then <kbd>V</kbd>. On macOS, press <kbd>⌘K</kbd> then <kbd>V</kbd>.</p>
+<p>Edit and run the qq file on the left. The right pane is a read-only view generated locally. If the reader can’t express a declaration, it shows the original code after <code>qq |</code>.</p>
+<p>Try the <a href="guide.html#concurrency-and-send-sync">worker example</a>. Change <code>Cocoa</code> to <code>Zoë Green</code> and save it as <code>app.qq</code>. The Python pane may show <code>len(name)</code>. Run <code>qq view --style python app.qq</code> in a terminal and look for <code>byte_len(name)</code>.</p>
+<p>Both stand for <code>name.len</code> in qq. The worker counts bytes, so <code>qq run app.qq</code> prints <code>10</code>. The <code>ë</code> takes two bytes in UTF-8.</p>
+<p>Use <strong>qq: Compare Changes</strong> to review unsaved edits. Toggle the pane with <kbd>Ctrl+K</kbd> then <kbd>V</kbd>. On macOS, press <kbd>⌘K</kbd> then <kbd>V</kbd>.</p>
 <h2 id="try-it">Navigate a project</h2>
 <p>In VS Code, open <a href="examples.html#where-did-the-time-go"><code>examples/latency</code></a> in the qq checkout. In <code>main.qq</code>, put the cursor on <code>summarize</code>.</p>
 <ul><li>Press <kbd>F12</kbd> to jump to the definition in <code>report.qq</code>. Press <kbd>Shift+F12</kbd> to see its callers.</li>
