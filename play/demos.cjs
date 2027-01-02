@@ -282,6 +282,8 @@ async function lessons(lesson, origin) {
   const tail = await lesson.textContent('#packet-tail')
   await page.fill('#source',program.slice(0,program.lastIndexOf('\n')+1)+tail)
   assert.equal(await execute(),'Cocoa!')
+  await page.fill('#input',packet+'3f')
+  assert.equal(await execute(),'Cocoa!?')
   await page.fill('#input',packet.slice(0,-2))
   assert.equal(await execute(),'Cocoa')
 
