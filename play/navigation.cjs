@@ -415,6 +415,10 @@ module.exports = async (browser, origin) => {
       await editor.goForward()
       await samePage(grammar,'Python')
       assert.equal(await contents.evaluate(a=>a.search),'?style=Python')
+      // Two headings can fit at the end of the article. Mark the linked one.
+      await editor.goto(base+'?style=Python#%74roubleshooting')
+      await editor.locator('#troubleshooting:target').waitFor()
+      await editor.locator('.contents a[aria-current="location"][href$="#troubleshooting"]').waitFor()
     } finally { await editor.close() }
   }
   console.log('SITE_EDITOR_SECTION_OK contents and inline links preserve the reading style and document')

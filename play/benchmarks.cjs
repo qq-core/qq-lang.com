@@ -15,6 +15,8 @@ module.exports = async function benchmarks(page, origin, output) {
     return (Math.round((sorted[5]+sorted[6])/20000)/100).toFixed(2)
   }
   const tokens = p=>count(p.qq_pretty_prod_o200k ?? p.prod_o200k)
+  await page.goto(origin+'/benchmarks/?versus=Go#re%70orts')
+  assert(await page.locator('#reports:target ~ .program-source [data-panel=Go]').isVisible())
   await page.goto(origin+'/')
   assert(await page.isVisible('#benchmarks'))
   for (const lang of labels.slice(1)) {

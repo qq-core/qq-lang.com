@@ -35,7 +35,11 @@ module.exports = async function homeTabs(page,file,browser,origin) {
   await homeEntry(browser,origin)
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.setViewportSize({width:851,height:641})
-  await page.goto(file.href+'#how')
+  // Browser fragments and script-selected tabs must point to the same section.
+  await page.goto(file.href+'#%70lay')
+  assert(await page.locator('#play:target').isVisible())
+  await page.goto(file.href+'#%68ow')
+  await page.locator('#how:target').waitFor()
   const visible = repeat => page.locator('#memory').evaluate(async (heading,repeat)=>{
     await document.fonts.ready
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))

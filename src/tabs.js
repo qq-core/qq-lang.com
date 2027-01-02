@@ -43,7 +43,8 @@
   }
   // Native fragment navigation can run again after the panel opens or the header changes size.
   function fragment(resized = false) {
-    const target = el(location.hash.slice(1))
+    // A cached page can still have older site and playground scripts.
+    const target = el(window.fragmentId?.(location.hash) ?? location.hash.slice(1))
     if (!target?.offsetHeight || !target.matches('#how,#memory,#play')) return
     const header = Math.ceil(headerHeight())
     target.style.scrollMarginTop = header ? header+'px' : ''

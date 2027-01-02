@@ -131,10 +131,6 @@ if (disclosures.length || rails.length) {
   })
   rememberSections()
 }
-function fragmentId(hash){
-  try{return decodeURIComponent(hash.slice(1))}
-  catch{return hash.slice(1)}
-}
 function sectionTarget(state){
   const target=document.getElementById(fragmentId(location.hash))
   if(!target||target.closest('#modules'))return
@@ -170,7 +166,7 @@ function restoreLink(){
   afterLoad(()=>{
     const active=document.activeElement
     // Back can focus this page’s fragment or leave focus on the one we visited.
-    const fragment=active?.matches('article :target')||codeLink.hash&&active?.id===codeLink.hash.slice(1)
+    const fragment=active?.matches('article :target')||codeLink.hash&&active?.id===fragmentId(codeLink.hash)
     if(active!==document.body&&!fragment)return
     const link=document.links[codeLink.index]
     if(link?.hash!==codeLink.hash||codeLink.href&&link.getAttribute('href')!==codeLink.href)return
@@ -291,7 +287,8 @@ if(sections.length){
   let active
   function markSection(){
     const last=scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-1
-    const target=last && sections.find(s=>s.link.hash===location.hash && s.heading.getBoundingClientRect().top>=0)
+    const id=last && fragmentId(location.hash)
+    const target=id && sections.find(s=>s.heading.id===id && s.heading.getBoundingClientRect().top>=0)
     const current=target || (last?sections.at(-1):sections.findLast(s=>s.heading.getBoundingClientRect().top<=Math.min(160,innerHeight/4)))
     if(current===active)return
     active?.link.removeAttribute('aria-current')

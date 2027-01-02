@@ -448,7 +448,7 @@ function startPlayground(selectTab) {
     }
     const url = new URL(location.href)
     const preset = url.searchParams.get('example')
-    const topic = url.searchParams.get('view') || url.hash.slice(1)
+    const topic = url.searchParams.get('view') || fragmentId(url.hash)
     const on = sample && base ? url.pathname === playground.pathname : history.state?.expanded === true
     let view = 'try'
     if (topic === 'dead-shift' || topic === 'shift' || preset === 'dead-shift') view = 'game'

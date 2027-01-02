@@ -13,6 +13,7 @@ const {run} = require('./play/worker.mjs')
 const {diagnosticsUseBytes,markColumns,previousFiles} = require('./src/playground-assets.cjs')
 const checkTree = require('./src/public-copy.cjs')
 const {docs} = require('./src/markdown.cjs')
+const {fragmentId} = require('./src/docs.cjs')
 const {testCommands,packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
@@ -272,7 +273,8 @@ function runtime(compiler, reader, byteColumns, byteCompiler) {
   const runtime = `const browserFiles=${JSON.stringify(files)}\nconst columnSection=${JSON.stringify(columnSection)}\n`+
     ['bytes','runner','runtime'].map(name=>read('src/'+name+'.js')).join('\n')
   save('runtime.js',runtime)
-  save('playground.js',runtime+'\n'+editorScript('editor-positions','playground'))
+  // The playground also works when site.js fails to load.
+  save('playground.js',runtime+'\n'+fragmentId+'\n'+editorScript('editor-positions','playground'))
 }
 
 // Build in isolation so a failed check leaves the last preview usable.
@@ -323,7 +325,8 @@ async function main() {
   // Source line numbers belong to the checkout that supplied the signatures.
   const libraryPage = require('./src/library.cjs').library(root,qq,repo+'/blob/'+revision,html)
   const pages = docs(root, sourceLinks, origin, save, !releaseBuild, libraryPage)
-  for (const file of ['site.css','demos.css','welcome.css','site.js','tabs.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
+  for (const file of ['site.css','demos.css','welcome.css','tabs.js','install.js','library.js','highlight.js']) save(file,read('src/'+file))
+  save('site.js',fragmentId+'\n'+read('src/site.js'))
   // Keep the row renderer with each script so older tabs can still load it.
   save('ticket.js',read('src/listing.js')+read('src/ticket.js'))
   save('home.css',['playground','ticket','home','editor','workspace','projects'].map(name=>read('src/'+name+'.css')).join('\n'))

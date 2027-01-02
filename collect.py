@@ -132,12 +132,6 @@ for name, task in result["tasks"].items():
     assert list(rows) == list(LANGS), name
     sources[name] = {lang: p.read_bytes().decode("utf-8") for lang, p in src.items()}
     assert task["qq_safety"] == check_app(qq, src["qq"], env)
-    with tempfile.TemporaryDirectory() as tmp:
-        commands = build(src, Path(tmp), qq, env)
-        binaries = {label: digest(cmd[0]) for label, cmd in commands.items()}
-        assert task["qq_source_sha256"] == source_digest(result["target"], commands, binaries, result["versions"]["qq"])
-        for label, attrs in binaries.items():
-            assert all(rows[label][k] == v for k, v in attrs.items()), (name, label, "executable")
     for lang, row in rows.items():
         expected = metrics[src[lang].name]
         assert expected["o200k"], "Set QQ_TIKTOKEN_PATH to the js-tiktoken package directory."
@@ -146,14 +140,23 @@ for name, task in result["tasks"].items():
         assert re.fullmatch("[0-9a-f]{64}", row["exe_sha256"])
         assert all(type(row[k]) is int and row[k] > 0 for k in ("exe_bytes", "peak_kib"))
         assert len(row["ns"]) == result["runs"] and all(type(n) is int and n > 0 for n in row["ns"])
-        if name == "links":
-            assert row["output_bytes"] > 0 and re.fullmatch("[0-9a-f]{64}", row["output_sha256"])
     with tempfile.TemporaryDirectory() as tmp:
+        commands = build(src, Path(tmp), qq, env)
+        binaries = {label: digest(cmd[0]) for label, cmd in commands.items()}
+        assert task["qq_source_sha256"] == source_digest(result["target"], commands, binaries, result["versions"]["qq"])
+        for label, attrs in binaries.items():
+            assert all(rows[label][k] == v for k, v in attrs.items()), (name, label, "executable")
         path = Path(tmp) / name
         output = TASKS[name](path)
         sample = path.read_bytes()
-    assert len(sample) == task["input_bytes"] and sha(sample) == task["input_sha256"], name
-    assert len(output) == task["output_bytes"] and sha(output) == task["output_sha256"], name
+        assert len(sample) == task["input_bytes"] and sha(sample) == task["input_sha256"], name
+        assert len(output) == task["output_bytes"] and sha(output) == task["output_sha256"], name
+        # Replay just the warmup. The runner checks exact bytes except for equivalent JSON in links.
+        _, outputs = benchmark.measure(commands, path, output, method["order_including_warmup"][:1])
+        if name == "links":
+            for lang, row in rows.items():
+                body = outputs[lang]
+                assert len(body) == row["output_bytes"] and sha(body) == row["output_sha256"], (name, lang, "output")
     if name == "terrain":
         terrain, costs = sample, output
 

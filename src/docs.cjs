@@ -51,6 +51,12 @@ function pageIndex(slug,body) {
   return '<h2>On this page</h2>'+links(headings)
 }
 
+function fragmentId(hash) {
+  const id = hash.slice(1)
+  try { return decodeURIComponent(id) }
+  catch { return id }
+}
+
 // The same section can be restored during parsing or on Back.
 function pageSections() {
   function sectionId(fold) {
@@ -179,7 +185,7 @@ function render(pages, options) {
   const {headerWithCurrent,footer,version,revision,repo,html,save,clipboard} = options
   // A tab opened before publication can still request the latest docs.js.
   const client = fs.readFileSync(__dirname+'/docs.js','utf8')
-  save('docs.js',`(() => {\n${pageSections}\n${client}\n})()\n`)
+  save('docs.js',`(() => {\n${pageSections}\n${fragmentId}\n${client}\n})()\n`)
   const assets = ['docs.css','directory.css']
   for (const asset of assets) save(asset, fs.readFileSync(__dirname+'/'+asset))
   for (const page of pages) {
@@ -223,4 +229,4 @@ ${navigation(slug,body)}
 </body></html>`)
   }
 }
-module.exports = {render}
+module.exports = {render,fragmentId}
