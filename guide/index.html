@@ -203,16 +203,19 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
   .slow: <span class="fn">puts</span>(<span class="str">"slow"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <span><code>qq run -t interp pace.qq</code>.</span></p></details></div>
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>
-<p>We used <code>if</code> to choose a value. You can also use it to decide whether to do something. Let’s count the slow requests in an array. Save this as <span><code>times.qq</code>.</span></p>
-<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+<p>How many requests took at least 20 milliseconds? Let’s use <code>if</code> in a loop to count them. Save this as <span><code>times.qq</code>.</span></p>
+<figure class="listing"><div class="clip"><pre tabindex="0"><code><span class="kw">const</span> LIMIT <span class="kw">uint</span>=<span class="num">20</span>
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  times <span class="kw">uint</span>[<span class="num">3</span>]=[<span class="num">17</span>,<span class="num">20</span>,<span class="num">25</span>]
- slow=<span class="num">0</span>
+ slow <span class="kw">uint</span>=<span class="num">0</span>
  <span class="kw">for</span> ms <span class="kw">in</span> times:
-  <span class="kw">if</span> ms&gt;=<span class="num">20</span>: slow+=<span class="num">1</span>
+  <span class="kw">if</span> ms&gt;=LIMIT: slow+=<span class="num">1</span>
  <span class="fn">print_u</span>(slow)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 4. Visit each time once</figcaption></figure>
-<p>Run <span><code>qq run -t interp times.qq</code>.</span> The array has three elements. The loop skips the increment for 17 and adds one each for 20 and 25. You get <span><code>2</code>.</span></p>
+<p>The <code>const</code> outside <code>main</code> fixes <code>LIMIT</code> at 20. The local counter can change. Write <code>slow uint=0</code> with a space before the type, or <code>slow=0</code> to let qq infer it.</p>
+<p>Run <span><code>qq run -t interp times.qq</code>.</span> The loop visits each time in the array. It skips 17 and runs <code>slow+=1</code> for 20 and 25. You get <span><code>2</code>.</span></p>
 <p>Look at the indentation. One space puts the loop inside <span><code>main</code>.</span> A second space puts the <code>if</code> inside the loop. Move <code>print_u(slow)</code> one space to the right and run it again to see the count after each request. You’ll get <span><code>0</code>,</span> <code>1</code> and <span><code>2</code>.</span></p>
 <h3 id="first-slow-request">Find the first slow request</h3>
 <p>Two requests took at least 20 milliseconds. Let’s print the index of the first one. Save this as <span><code>index.qq</code>.</span></p>
@@ -736,7 +739,7 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
 <p>Where did the <a href="guide/#read-a-log">log parser</a> get the bytes for <span><code>key</code>?</span> <code>str</code> is part of the standard library and is available here without an import. Open <a href="library/#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/<wbr>str.split_once</code> to see that both halves of the pair borrow from the original line.</p>
 <div tabindex="0" class="scroll-table"><table><caption>Choose a reader</caption>
 <thead><tr><th scope="col">Task</th><th scope="col">Function</th></tr></thead>
-<tbody><tr><th scope="row">Read one line</th><td><a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code></a> gives you an owned buffer or <code>none</code> at the end of the input.</td></tr><tr><th scope="row">Read a fixed number of bytes</th><td><a href="library/#bytes.Reader.take_str"><code>Reader.take_str</code></a> returns a view. Try the <a href="docs/#changes">packet reader</a>.</td></tr><tr><th scope="row">Read a number</th><td><a href="library/#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.</td></tr></tbody></table></div>
+<tbody><tr><th scope="row">Read one line</th><td><a href="library/#bufio.Reader.read_line"><code>Reader.read_line</code></a> gives you an owned buffer or <code>none</code> at the end of the input.</td></tr><tr><th scope="row">Reply over TCP</th><td>Import <span><code>std/<wbr>bufio_tcp</code>.</span> <a href="library/#bufio_tcp.reader"><code>bufio_tcp.reader</code></a> takes ownership of the stream. If two lines arrive together, use <a href="library/#bufio_tcp.Reader.read_line"><code>read_line</code></a> for the first and <a href="library/#bufio_tcp.Reader.write_str"><code>write_str</code></a> to reply. The next read still gets the second line.</td></tr><tr><th scope="row">Read a fixed number of bytes</th><td><a href="library/#bytes.Reader.take_str"><code>Reader.take_str</code></a> returns a view. Try the <a href="docs/#changes">packet reader</a>.</td></tr><tr><th scope="row">Read a number</th><td><a href="library/#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.</td></tr></tbody></table></div>
 <p>When you don’t know the name of a function, <a href="docs/#lookup">search by task</a>.</p>
 <h3 id="read-lines">Read past a blank line</h3>
 <p>Let’s read three lines from a string. The middle one is blank. Will the loop reach <span><code>bc</code>?</span> Save this as <span><code>lines.qq</code>.</span></p>
