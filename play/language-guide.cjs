@@ -216,6 +216,10 @@ async function inspect(browser,origin) {
     }),'The first program link skipped the setup instructions')
     await inspectContents(page,article)
     await page.goBack()
+    async function copyListing(listing) {
+      await listing.getByRole('button',{name:'Copy code'}).press('Enter')
+      return page.evaluate(()=>window.copied)
+    }
     const complete = [examples.parser,examples.read,examples.tests].join('\n')+'\n'
     for (const [label,fragment] of [
       ['Find code and check changes','find-code-and-check-changes'],
@@ -240,11 +244,12 @@ async function inspect(browser,origin) {
         await page.goBack()
         await page.waitForURL(guide+'#'+fragment)
       }
+      if (fragment==='modules-and-c') {
+        const files = article.locator('#modules ~ figure.listing')
+        assert.equal(await copyListing(files.nth(0)),modules.timing+'\n')
+        assert.equal(await copyListing(files.nth(1)),modules.main+'\n')
+      }
       if (fragment==='optionals-and-errors') {
-        async function copyListing(listing) {
-          await listing.getByRole('button',{name:'Copy code'}).press('Enter')
-          return page.evaluate(()=>window.copied)
-        }
         await article.getByRole('link',{name:'log line',exact:true}).press('Enter')
         await page.waitForURL(guide+'#read-a-log')
         let sample = await copyListing(article.locator('#read-a-log ~ figure.listing').first())
@@ -321,7 +326,9 @@ async function inspect(browser,origin) {
         assert.equal(await status.textContent(),'Copied code with the '+version)
       }
     }
+    await article.locator('#package-scope').press('Enter')
     const diagnosticExamples = [
+      ['package-scope','E113',/file.*pkg.*package/],
       ['live-view','E130',/invalidat/],
       ['missing-arm','E116',/enum.*(?:match|variant)/i],
       ['missing-effect','E105',/effect.*dependenc.*field/i]

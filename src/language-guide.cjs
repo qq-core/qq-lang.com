@@ -325,12 +325,19 @@ function borrowLine() {
 function toolsGuide({listing,exercise},coverage,hasLineView) {
   return `<h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
-<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder inside your practice folder. Keep your terminal in the practice folder. Save the type and the rule as <code>${moduleFiles.timing}</code>.</p>
+<p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder in your practice folder, outside any qq project. Keep your terminal in the practice folder. Save the type and the rule as <code>${moduleFiles.timing}</code>.</p>
 ${listing(modules.timing,'Define Sample and slow in timing.qq')}
 <p>Save the caller as <code>${moduleFiles.main}</code>.</p>
 ${listing(modules.main,'Use the timing module from main.qq')}
 <p>Run <code>qq run -t interp ${moduleFiles.main}</code>. You see <code>db</code>. Change 25 to 17 and run it again. This time the program prints nothing.</p>
-<p>Each file is a module. In <code>timing.slow</code>, the part before the dot tells qq to look for <code>timing.qq</code> beside <code>main.qq</code>. You can use a sibling module without an import. A name starting with <code>_</code> stays in its file. Use <code>pkg</code> to keep a declaration within its package.</p>
+<p>Each file is a module. When you write <code>timing.slow</code>, qq looks for <code>timing.qq</code> beside <code>main.qq</code>. You don’t need an import.</p>
+<div class="folds"><details><summary id="package-scope">Which files can call slow?</summary>
+<p>Rename <code>slow</code> to <code>_slow</code> in both files. Run <code>qq check ${moduleFiles.main}</code>. You get <code>E113</code> because only <code>timing.qq</code> can call <code>_slow</code>.</p>
+<p>Undo the rename and put 25 back. Write <code>pkg slow</code> in <code>timing.qq</code>. Run <code>qq run -t interp ${moduleFiles.main}</code>. You see <code>db</code>. Both files belong to the same package.</p>
+<p>Copy <code>${moduleFiles.main}</code> to <code>caller.qq</code> one folder up. Add <code>import modules/timing</code> at the top of the copy. Run <code>qq check caller.qq</code>. The import finds the file, but the call fails. Outside a project, each folder is a separate package.</p>
+<p>Remove <code>pkg</code> from <code>timing.qq</code> and run <code>qq run -t interp caller.qq</code>. You see <code>db</code>.</p>
+</details></div>
+<p>Functions are public by default. Start a name with <code>_</code> to keep it in one file. Use <code>pkg</code> to share a function within a package. In a new <code>qq init</code> project, that includes subfolders of <code>src</code>.</p>
 <h3 id="calling-c">Call a C function</h3>
 <p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>${moduleFiles.distance}</code> in your practice folder.</p>
 ${listing(modules.distance,'Call the C library’s abs function')}

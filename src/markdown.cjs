@@ -297,6 +297,8 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
       // Older diagnostic tables omit cases covered in the same edition’s stability guide.
       text = text.replace("| `E105` | Undeclared effect. |",
         "| `E105` | Undeclared effect, denied dependency capability or protected field write. |")
+        .replace("| `E113` | Access to a private declaration or field. |",
+          "| `E113` | A leading `_` keeps a name in its file. `pkg` limits access to [one package](#modules-and-visibility). |")
         .replace("| `E116` | A type, sign, range, return, cleanup or inference rule was not met. |",
           "| `E116` | Check types, signs, ranges, return values, cleanup and inference. An enum `match` may be missing a variant or a required `_` arm. |")
     }

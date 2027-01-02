@@ -64,6 +64,26 @@ function expectBounds(file,source) {
   assert.equal(result.status,1,result.stdout)
   assert.match(result.stderr,/trap 5 \(bounds\)/)
 }
+function expectModules() {
+  fs.mkdirSync(path.join(temp,'modules'))
+  put(moduleFiles.timing,modules.timing)
+  expectOutput('sibling module',moduleFiles.main,modules.main,'db')
+  expectOutput('fast sibling module',moduleFiles.main,modules.main.replace('ms=25','ms=17'),'')
+  put(moduleFiles.timing,modules.timing.replace('slow(','_slow('))
+  expectError('private function',moduleFiles.main,modules.main.replace('timing.slow','timing._slow'),
+    "error[E113]: '_slow' is private to module 'timing'")
+  const shared = modules.timing.replace('slow(','pkg slow(')
+  put(moduleFiles.timing,shared)
+  expectOutput('same package',moduleFiles.main,modules.main,'db')
+  const caller = 'import modules/timing\n'+modules.main
+  expectError('separate package','caller.qq',caller,"error[E113]: 'slow' is private to package of 'timing'")
+  put(moduleFiles.timing,modules.timing)
+  expectOutput('public function','caller.qq',caller,'db')
+  success(['init','timings'])
+  fs.mkdirSync(path.join(temp,'timings/src/modules'))
+  put('timings/src/'+moduleFiles.timing,shared)
+  expectOutput('project subfolder','timings/src/caller.qq',caller,'db')
+}
 function expectLines(name,source) {
   expectOutput(name,moduleFiles.lines,source,'1\n0\n2')
   const fromFile = source.replace(lineSource.text,lineSource.stdin)
@@ -361,10 +381,7 @@ try {
     expectError(id,file,source,error)
     assert.equal(repair,modules.distance,'Both fixes should use the C example we just ran')
   }
-  fs.mkdirSync(path.join(temp,'modules'))
-  put(moduleFiles.timing,modules.timing)
-  expectOutput('sibling module',moduleFiles.main,modules.main,'db')
-  expectOutput('fast sibling module',moduleFiles.main,modules.main.replace('ms=25','ms=17'),'')
+  expectModules()
   assert.match(success(['doc','std/str.split_once']),/Signature: split_once\b/)
   const implicit = modules.lines.replace(/^import std\/bufio\n/,'')
   expectLines('implicit standard library module',implicit)
