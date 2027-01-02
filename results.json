@@ -90,7 +90,12 @@
         "Go",
         "Python"
       ]
-    ]
+    ],
+    "go_environment": {
+      "GOENV": "off",
+      "GOFLAGS": "",
+      "GOWORK": "off"
+    }
   },
   "platform": "Linux x86_64",
   "target": "native",
