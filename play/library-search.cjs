@@ -1,10 +1,27 @@
 const assert = require('node:assert/strict')
 
+async function pasteResults(box) {
+  return box.evaluate(input => {
+    const event = new ClipboardEvent('paste',{clipboardData:new DataTransfer(),bubbles:true,cancelable:true})
+    event.clipboardData.setData('text/plain',[
+      'std/bytes.Reader.src','Signature: Reader.src const []byte','',
+      'std/math.PI','Signature: const PI:f64=3.14159265358979323846',
+      "Documentation: Ratio of a circle's circumference to its diameter (`pi`)."
+    ].join('\r\n'))
+    input.focus()
+    input.select()
+    input.dispatchEvent(event)
+    return input.value
+  })
+}
+
 async function inspectTaskSearch(page,route) {
   const docs = route('docs'), query = 'read line'
   const results = route('library')+'?'+new URLSearchParams({q:query})
   await page.goto(docs)
   const search = page.getByRole('search',{name:'Standard library'}).getByRole('searchbox')
+  const command = 'qq doc std/bytes.Reader.src std/math.PI'
+  assert.equal(await pasteResults(search),command)
   await search.fill(query)
   await search.press('Enter')
   await page.waitForURL(results)
@@ -23,6 +40,9 @@ async function inspectTaskSearch(page,route) {
   await page.waitForURL(results)
   await help.waitFor()
   assert.equal(await filter.inputValue(),query)
+  const visibleRows = () => page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id))
+  assert.equal(await pasteResults(filter),command)
+  assert.deepEqual(await visibleRows(),['bytes.Reader','math.PI'])
   const version = await page.locator('.release > code').textContent()
   await inspectBuiltins(page,filter,help,version)
   const before22 = /^v0\.8\.(?:\d|1\d|20|21)$/.test(version)
@@ -123,7 +143,7 @@ async function inspectTaskSearch(page,route) {
     ['std/bufio.reader.read_li',['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line']]
   ]) {
     await filter.fill(text)
-    assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),expected,text)
+    assert.deepEqual(await visibleRows(),expected,text)
   }
   await filter.fill('read_line')
   await page.locator('[id="bufio.Reader.read_line"]').waitFor()

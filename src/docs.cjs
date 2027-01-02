@@ -81,6 +81,25 @@ function pageSections() {
   return {rails, menuName, openMenu, sectionId, savedChoice, restoreSections}
 }
 
+// A search input flattens line breaks. Keep the path above each qq doc
+// signature and leave the notes out of the search URL.
+function pasteLookup(event) {
+  const input = event.target
+  if (event.defaultPrevented || !input.matches?.('input[type=search][name=q],input#filter')) return
+  if (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) return
+  const text = event.clipboardData?.getData('text/plain')
+  if (!text?.includes('\nSignature: ')) return
+  const heading = /^(std\/\w+\.\w+(?:\.\w+)?|builtin\/\w+)\r?\nSignature: \S/
+  const paths = text.trim().split(/\r?\n\r?\n/).map(card=>heading.exec(card)?.[1])
+  if (!paths.every(Boolean)) return
+  event.preventDefault()
+  const command = 'qq doc '+paths.join(' ')
+  // Insert one edit so Undo restores the previous query.
+  if (document.execCommand?.('insertText',false,command)) return
+  input.value = command
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+}
+
 function navigation(slug,body) {
   const groups = Object.entries(chapters).map(([label,links]) => {
     const pages = Object.entries(links).map(([key,title]) =>
@@ -89,9 +108,10 @@ function navigation(slug,body) {
   })
   const browse = rail('chapters','Browse docs',groups.join(''),true)
   const contents = wide.has(slug) ? '' : rail('contents','On this page',pageIndex(slug,body))
+  const lookup = slug === 'docs' || slug === 'library' ? `\n  addEventListener('paste',${pasteLookup})` : ''
   // Restore the menu before the browser lays out the article or restores the scroll position.
   return `<div class="rails">${browse}${contents}</div>
-<script>
+<script>${lookup}
   // Before the whole article arrives, record only the choices already made.
   // A new link can still open its target unless the reader closed it.
   window.docVisit = (() => {
