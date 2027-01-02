@@ -359,7 +359,7 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">puts</span>(buf)</code>
 </pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <figcaption>Listing 12. Read a name before you change it<br><code>qq run -t interp app.qq</code></figcaption></figure>
-<p>You see <code>Cocoa</code> and then <span><code>Cocoa!</code>.</span> Notice where you last use <span><code>view</code>.</span> After that line you can change the buffer. Try the <a href="safety/">ferry booking example</a> in your browser.</p>
+<p>You see <code>Cocoa</code> and then <span><code>Cocoa!</code>.</span> Once you finish reading <span><code>view</code>,</span> you can change the buffer. With <span><code>defer puts(view)</code>,</span> the last read happens when you leave the scope. Try the <a href="safety/">ferry booking example</a> in your browser.</p>
 <p>Leave out the type. Change the line to <code>view=buf</code> and run <span><code>qq check app.qq</code>.</span> Now qq infers <code>str.Buf</code> and moves the buffer into <span><code>view</code>.</span> That’s why you get <code><a href="reference/#E123" aria-label="E123 in the language reference">E123</a></code> at <span><code>buf.push("!")</code>.</span> Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 <div class="folds"><details class="exercise"><summary id="live-view">What if you change the buffer first?</summary>
 <p>Save this version as <code>app.qq</code> and run <span><code>qq check app.qq</code>.</span></p>
@@ -378,6 +378,23 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="fn">puts</span>(view)
  buf.<span class="fn">push</span>(<span class="str">"!"</span>)
  <span class="fn">puts</span>(buf)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Save the fix and run <span><code>qq run -t interp app.qq</code>.</span></p></details></div>
+<div class="folds"><details class="exercise"><summary id="deferred-view">When does defer read the name?</summary>
+<p>Save this version as <code>app.qq</code> and run <span><code>qq check app.qq</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ view <span class="kw">str</span>=buf
+ <span class="kw">defer</span> <span class="fn">puts</span>(view)
+ buf.<span class="fn">push</span>(<span class="str">"!"</span>)
+ <span class="fn">puts</span>(<span class="str">"ready"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler reports this error.</p>
+<p><code>error[<a href="reference/#E130" aria-label="E130 in the language reference">E130</a>]: use of 'view' invalidated by mutation of 'buf'</code></p>
+<p>You wrote <code>defer puts(view)</code> before <span><code>push</code>.</span> The call runs when you leave the scope. By then <code>push</code> has invalidated the view. To print the final name, take the view inside the deferred call. You’ll see <code>ready</code> and then <span><code>Cocoa!</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ buf=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ <span class="kw">defer</span> <span class="fn">puts</span>(buf.<span class="fn">as_str</span>())
+ buf.<span class="fn">push</span>(<span class="str">"!"</span>)
+ <span class="fn">puts</span>(<span class="str">"ready"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <span><code>qq run -t interp app.qq</code>.</span></p></details></div>
 <p>A function can return a view when the caller keeps the bytes alive. The <a href="guide/#read-a-log">log parser</a> does this with the <code>key</code> field of a <span><code>Sample</code>.</span></p>
 <div class="folds"><details><summary id="borrowed-field">Which field still needs the original line?</summary>
@@ -448,6 +465,24 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
  <span class="fn">show</span>(name)
  <span class="fn">puts</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Save the fix and run <span><code>qq run -t interp app.qq</code>.</span></p></details></div>
+<div class="folds"><details class="exercise"><summary id="keep-the-buffer">What does use change?</summary>
+<p>Save this version as <code>app.qq</code> and run <span><code>qq check app.qq</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(s <span class="kw">str</span>.<span class="kw">Buf</span>) <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ <span class="fn">puts</span>(s)
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ <span class="kw">use</span> name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ <span class="fn">show</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler reports this error.</p>
+<p><code>error[<a href="reference/#E123" aria-label="E123 in the language reference">E123</a>]: cannot move 'name' from a 'use' binding (bind without 'use' to transfer ownership)</code></p>
+<p>With <span><code>use</code>,</span> you ask qq to close the buffer when <code>main</code> ends. You can’t move it into <code>show</code> or close it yourself. Let <code>show</code> borrow the name as a <span><code>str</code>.</span> It prints <code>Cocoa</code> and leaves cleanup to <span><code>main</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code><span class="fn">show</span>(s <span class="kw">str</span>) <span class="kw">uses</span> <span class="kw">io</span>:
+ <span class="fn">puts</span>(s)
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">alloc</span> <span class="kw">io</span>:
+ <span class="kw">use</span> name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
+ <span class="fn">show</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <span><code>qq run -t interp app.qq</code>.</span></p></details></div>
 <p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p>
 <h3 id="disjoint-writes">Disjoint writes</h3>
