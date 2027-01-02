@@ -48,12 +48,14 @@ test('the library index preserves module notes and links to the defining source'
     },
     '_codec.qq': {
       source: ['/// Read the next scalar.', 'next(cp uint, _end uint, step uint=_STEP, limit uint=_bounds.MAX) uint req cp <= _END && cp <= _end: cp+step', '',
-        'struct Scalar: cp uint', 'Scalar.value() uint: self.cp',
+        'struct Scalar: cp uint, cells vec.Vec<_Cell>, bytes byte[_WIDTH]', 'Scalar.value() uint: self.cp',
         'Scalar.is_zero() bool: false', 'other() uint: 0', 'const _STEP uint=0x02',
-        'const _END uint=_LARGE - 8', 'const _LARGE uint=9007199254740993', 'import std/_limits as _bounds', 'const _end uint=3'],
+        'const _END uint=_LARGE - 8', 'const _LARGE uint=9007199254740993', 'import std/_limits as _bounds', 'const _end uint=3',
+        'struct _Cell: offset uint', 'const _WIDTH uint=4'],
       rows: ['next(cp uint, _end uint, step = _STEP, limit = _bounds.MAX) uint req cp <= _END && cp <= _end:2',
-        'struct Scalar:4', 'Scalar.value() uint:5', 'Scalar.is_zero() bool:6', 'other() uint:7'],
-      structs: [{name:'Scalar', fields:[{name:'cp'}]}],
+        'struct Scalar {cp, cells vec.Vec<_Cell>, bytes byte[_WIDTH]}:4', 'Scalar.value() uint:5', 'Scalar.is_zero() bool:6', 'other() uint:7'],
+      structs: [{name:'Scalar', fields:[{name:'cp'}, {name:'cells',ty:'vec.Vec<_Cell>'}, {name:'bytes',ty:'byte[_WIDTH]'}]}],
+      privateStructs: [{name:'_Cell'}],
       consts: [{name:'_STEP',val:'2',line:8}, {name:'_END',val:'_LARGE - 8',line:9},
         {name:'_LARGE',val:'9007199254740993',line:10}, {name:'_end',val:'3',line:12}],
       fns: [{name:'next',line:2,params:[{name:'cp'},{name:'_end'},{name:'step',default:'_STEP'},{name:'limit',default:'_bounds.MAX'}],
@@ -69,7 +71,8 @@ test('the library index preserves module notes and links to the defining source'
     fs.writeFileSync(path.join(std, file), fixture.source.join('\n') + '\n')
     rows['std/' + file] = fixture.rows
     const {consts, fns, structs, enums, ifaces} = fixture
-    declarations['std/' + file] = {file:'std/'+file, consts, fns}
+    declarations['std/' + file] = {file:'std/'+file, consts, fns,
+      structs:[...structs ?? [], ...fixture.privateStructs ?? []]}
     types['std/' + file] = {file:'std/'+file, structs, enums, ifaces}
   }
   const qq = path.join(root, 'qq')
@@ -107,7 +110,8 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(entry('next'), /<code>_END<\/code> is <code>9007199254740993 - 8<\/code>\.<\/dd>/)
   assert.match(entry('next'), /data-via="std\/_bridge\.qq std\/_relay\.qq"/)
   assert.match(entry('next'), /data-find="std\/unicode\.qq:9"/)
-  assert.match(entry('Scalar'), /data-members="cp".*data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
+  assert.match(entry('Scalar'), /data-members="cp cells bytes".*data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
+  assert.match(entry('Scalar'), /<dd><code>cells<\/code> is a public field\. <code>_Cell<\/code> is private to <code>std\/_codec\.qq<\/code>\.<\/dd>$/)
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
   assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L14/)
   assert.doesNotMatch(body, /id="_(?:codec|bridge|relay|limits)"|id="unicode\.(?:other|_STEP|MAX)"/)

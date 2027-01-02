@@ -114,15 +114,32 @@ function imports(source) {
   return result
 }
 
-// Keep the compiler's signature intact. Explain private defaults and bounds at their definition.
-function explainConstants(root, qq, modules) {
+// A public field can use a type only its defining file can name.
+// Check declarations so an array bound or an import alias won't count as a type.
+function explainFields(row, module) {
+  const record = module.structs.find(s => s.name === row.name)
+  const local = new Set([...module.structs, ...module.enums ?? []].map(t => t.name))
+  for (const param of record.type_params ?? []) local.delete(param)
+  for (const {name, ty} of record.fields ?? []) {
+    if (!row.members?.includes(name)) continue
+    for (const type of new Set(ty?.match(/(?<![\w.])_\w+(?![\w.])/g))) {
+      if (!local.has(type)) continue
+      const note = '`' + name + '` is a public field. `' + type + '` is private to `' + row.file + '`.'
+      row.doc = [row.doc, note].filter(Boolean).join(' ')
+    }
+  }
+}
+
+// Keep the compiler's signature intact. Explain private names at their definition.
+function explainPrivateNames(root, qq, modules) {
   const pending = [], files = new Set(), bindings = new Map(), sources = new Map()
   function source(file) {
     if (!sources.has(file)) sources.set(file, fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/))
     return sources.get(file)
   }
   for (const {file, symbols} of modules) {
-    const rows = symbols.filter(s => ['fn', 'method'].includes(s.kind) && /(?:= | req .*)\b_\w+/.test(s.sig))
+    const rows = symbols.filter(s => s.kind === 'struct' ? /\b_\w+/.test(s.sig)
+      : ['fn', 'method'].includes(s.kind) && /(?:= | req .*)\b_\w+/.test(s.sig))
     if (!rows.length) continue
     files.add(file)
     pending.push(...rows)
@@ -155,6 +172,10 @@ function explainConstants(root, qq, modules) {
   }
   for (const row of pending) {
     const module = declarations.get(row.file)
+    if (row.kind === 'struct') {
+      explainFields(row, module)
+      continue
+    }
     const fn = module.fns.find(f => f.name === row.name && f.line === row.line)
     assert(fn, row.sig)
     const notes = []
@@ -217,7 +238,7 @@ function reference(root, qq = path.resolve(root, 'bin/qq')) {
     batch = [...next].filter(file => !modules.has(file)).sort()
   }
   addMembers(root, qq, modules.values())
-  explainConstants(root, qq, modules.values())
+  explainPrivateNames(root, qq, modules.values())
   return files.map(file => {
     const {reexports, ...module} = modules.get(file)
     if (!reexports.size) return module
