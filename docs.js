@@ -185,16 +185,17 @@ function revealSection(state){
   // A browser with scroll anchoring may have already made this adjustment.
   else if(bottom<=0)scrollBy(0,Math.round(section.getBoundingClientRect().bottom-bottom))
 }
-// Back can restore the scroll position but leave Tab at the diagnostic.
-// A code can appear more than once in the same article.
+// Back can restore the scroll position but leave Tab at the start of the page.
+// The same link can appear more than once in the article.
 function restoreLink(){
   const codeLink=history.state?.codeLink
   if(!codeLink)return
   afterLoad(()=>{
     const active=document.activeElement
-    if(active!==document.body&&active?.id!==codeLink.hash.slice(1))return
+    if(active!==document.body&&(!codeLink.hash||active?.id!==codeLink.hash.slice(1)))return
     const link=document.links[codeLink.index]
-    if(link?.hash===codeLink.hash&&inViewport(link))link.focus({preventScroll:true})
+    if(link?.hash!==codeLink.hash||codeLink.href&&link.getAttribute('href')!==codeLink.href)return
+    if(inViewport(link))link.focus({preventScroll:true})
   },location.href)
 }
 addEventListener('popstate',restoreLink)
@@ -204,8 +205,11 @@ addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
   const link=e.target.closest?.('a[href]:not([download])')
   if(!link||link.target&&link.target!=='_self')return
-  if(!e.pointerType&&link.matches('article code a:focus-visible')&&/^#E\d{3}$/.test(link.hash)&&link.href!==location.href){
-    const codeLink={hash:link.hash,index:[...document.links].indexOf(link)}
+  const local=link.protocol===location.protocol&&link.host===location.host
+  const otherPage=!local||link.pathname!==location.pathname||link.search!==location.search
+  if(!e.pointerType&&local&&link.matches('article a:focus-visible')&&link.href!==location.href&&
+      (otherPage||link.closest('code')&&/^#E\d{3}$/.test(link.hash))){
+    const codeLink={hash:link.hash,href:link.getAttribute('href'),index:[...document.links].indexOf(link)}
     history.replaceState({...history.state,codeLink},'')
   }else if(history.state?.codeLink){
     const {codeLink,...state}=history.state
@@ -215,7 +219,7 @@ addEventListener('click',e=>{
   if(menu){
     const chapter={href:link.href,top:chapterPanel(menu).scrollTop}
     history.replaceState({...history.state,chapter},'')
-  }else if(location.hash&&(link.origin!==location.origin||link.pathname!==location.pathname||link.search!==location.search)){
+  }else if(location.hash&&otherPage){
     // Record the heading only while it is still in view.
     const target=document.querySelector('article :is(h1,h2,h3,h4):target')
     if(target&&inViewport(target)){
