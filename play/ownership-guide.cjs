@@ -316,6 +316,10 @@ try {
   })
   expectOutput('empty slice','first.qq',examples.first.replace('first(names)','first(names[..0])'),'17\nn/a')
   expectChallenge('parse-a-number',challenges['parse-a-number'])
+  expectError('unhandled call','sample.qq',reader.replace('parse_u64(raw)?','parse_u64(raw)'),
+    "error[E112]: unhandled error(s) 'badint': propagate with '?' or handle with 'catch'")
+  expectError('undeclared error','sample.qq',reader.replace('|badint',''),
+    "error[E104]: function 'parse' raises undeclared error(s): badint")
   for (const [input,output,failure] of [
     ['bad','missing =',null],['db=slow','invalid time','err=badint'],['db=17','17','assert failed']
   ]) {

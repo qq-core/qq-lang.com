@@ -287,6 +287,11 @@ ${listing(examples.read,'Print the time or explain what went wrong')}
 <p>Run <code>qq run -t interp sample.qq</code>. You see <code>17</code>. Replace <code>"db=17"</code> with <code>"bad"</code> and run it again. You see <code>missing =</code>. Try <code>"db=slow"</code>. This time you see <code>invalid time</code>.</p>
 <p>On success, <code>s</code> holds the sample. On error, <code>catch</code> chooses the matching arm. Each arm prints a message and returns from <code>main</code> before we reach <code>print_u</code>.</p>
 <p>What about <code>"db=1_000"</code>? <a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> accepts underscores, so you see <code>1000</code>. If your log requires digits only, switch to <a href="library.html#str.parse_u64_strict"><code>str.parse_u64_strict</code></a>. It returns <code>badint</code> for <code>1_000</code> and you see <code>invalid time</code>. Restore <code>str.parse_u64</code> and <code>"db=17"</code>.</p>
+<div class="folds"><details><summary id="pass-an-error"><span>How does <code>badint</code> reach <code>main</code>?</span></summary>
+<p>Remove the <code>?</code> from <code>str.parse_u64(raw)?</code> and run <code>qq check sample.qq</code>. You get <code>E112</code> at the call. We’ve named <code>badint</code> in <code>Reason</code>, but we still have to decide what to do if the call fails.</p>
+<p>Put the <code>?</code> back. Now remove <code>|badint</code> from <code>type Reason=badline|badint</code> and check again. You get <code>E104</code> at <code>parse</code>. The <code>?</code> passes the error back to the caller, but we’ve only declared <code>badline</code>.</p>
+<p>Put <code>|badint</code> back and check again. The <code>?</code> at the call passes the error on. The <code>!Reason</code> in the signature tells <code>main</code> which errors to expect.</p>
+</details></div>
 <h3 id="test-an-error">Test an error</h3>
 <p>The message can change. To check which error you got, call <code>parse</code> directly. Add these tests below <code>main</code> in <code>sample.qq</code>. Line up each <code>test</code> with <code>main</code>.</p>
 ${listing(examples.tests,'Check both the fields and the reason for a failure')}

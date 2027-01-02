@@ -326,15 +326,18 @@ async function inspect(browser,origin) {
         assert.equal(await status.textContent(),'Copied code with the '+version)
       }
     }
-    await article.locator('#package-scope').press('Enter')
     const diagnosticExamples = [
+      ['pass-an-error','E112',/Handle the error.*\?.*caller/],
+      ['pass-an-error','E104',/error set/],
       ['package-scope','E113',/file.*pkg.*package/],
       ['live-view','E130',/invalidat/],
       ['missing-arm','E116',/enum.*(?:match|variant)/i],
       ['missing-effect','E105',/effect.*dependenc.*field/i]
     ]
     for (const [id,code,reason] of diagnosticExamples) {
-      const lookup = article.locator('details:has(> #'+id+')').getByRole('link',{name:code+' in the language reference'})
+      const question = article.locator('details:has(> #'+id+')')
+      if (!await question.evaluate(d=>d.open)) await question.locator('summary').press('Enter')
+      const lookup = question.getByRole('link',{name:code+' in the language reference'})
       await Promise.all([page.waitForURL(route('reference')+'#'+code),lookup.press('Enter')])
       const cause = article.locator('tr:has(#'+code+':target) td:nth-child(2)')
       assert.match(await cause.textContent(),reason)

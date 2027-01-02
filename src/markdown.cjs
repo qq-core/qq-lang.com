@@ -294,9 +294,13 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
         .replace("Prefix `!fn()`", "Prefix `!read_count()`")
         .replace("`fn<T>(...)`", "`id<T>(...)`")
         .replace("Without an enclosing loop they raise E119.", "Without an enclosing loop they raise `E119`.")
-      // Older diagnostic tables omit cases covered in the same edition’s stability guide.
-      text = text.replace("| `E105` | Undeclared effect. |",
-        "| `E105` | Undeclared effect, denied dependency capability or protected field write. |")
+      // Give a next step for short entries in earlier diagnostic tables.
+      text = text.replace("| `E104` | Undeclared error. |",
+        "| `E104` | A function can return an error missing from its [error set](#typed-errors-and-effects). |")
+        .replace("| `E105` | Undeclared effect. |",
+          "| `E105` | Undeclared effect, denied dependency capability or protected field write. |")
+        .replace("| `E112` | Error from a fallible call went unhandled. |",
+          "| `E112` | A call can fail. [Handle the error](#typed-errors-and-effects) here or use `?` to pass it to the caller. |")
         .replace("| `E113` | Access to a private declaration or field. |",
           "| `E113` | A leading `_` keeps a name in its file. `pkg` limits access to [one package](#modules-and-visibility). |")
         .replace("| `E116` | A type, sign, range, return, cleanup or inference rule was not met. |",
