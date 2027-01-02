@@ -666,7 +666,22 @@ Seat.<span class="fn">show</span>() <span class="kw">uses</span> <span class="kw
  <span class="fn">print_i</span>(delta)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>The compiler reports this error.</p>
 <p><code>error[<a href="reference/#E105" aria-label="E105 in the language reference">E105</a>]: function 'main' performs undeclared effect(s): mem</code></p>
-<p>The call to <code>abs</code> requires <span><code>mem</code>.</span> We’ve checked the declaration and the argument, so we can put <code>trust</code> around just that call. Printing the result still requires <span><code>io</code>.</span></p>
+<p>The call to <code>abs</code> requires <span><code>mem</code>.</span> We’ve checked the declaration and the argument, so we can put <code>trust</code> around just that call.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">abs</span>(n <span class="kw">i32</span>) <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
+
+<span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
+ delta=<span class="kw">trust</span> { <span class="fn">abs</span>(-<span class="num">17</span>) }
+ <span class="fn">print_i</span>(delta)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Save the fix and run <span><code class="language-sh">qq run -t native distance.qq</code>.</span></p></details></div>
+<div class="folds"><details class="exercise"><summary id="trusted-print">Do we still need io if we print inside trust?</summary>
+<p>Save this version as <code>distance.qq</code> and run <span><code class="language-sh">qq check distance.qq</code>.</span></p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">abs</span>(n <span class="kw">i32</span>) <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
+
+<span class="fn">main</span>():
+ <span class="kw">trust</span> { <span class="fn">print_i</span>(<span class="fn">abs</span>(-<span class="num">17</span>)) }</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>The compiler reports this error.</p>
+<p><code>error[<a href="reference/#E105" aria-label="E105 in the language reference">E105</a>]: function 'main' performs undeclared effect(s): io</code></p>
+<p><code>trust</code> covers only <span><code>mem</code>.</span> Even inside the block, <code>print_i</code> writes to standard output. Put <code>uses io</code> back on <span><code>main</code>.</span> Keep just the call to <code>abs</code> inside <span><code>trust</code>.</span> Run the <a href="guide/#calling-c">C example</a> on x86-64 Linux with Clang installed and you’ll see <span><code>17</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">extern</span> <span class="fn">abs</span>(n <span class="kw">i32</span>) <span class="kw">i32</span> <span class="kw">uses</span> <span class="kw">mem</span>
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
