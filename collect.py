@@ -14,34 +14,53 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 
-# Copy intact definitions for the whole-program runner. The other suites need files outside the ZIP.
-def helpers(file, text, *names):
-    body = ast.parse(text).body
-    keep = set(names)
-    parts = []
+# Other suites need files outside the ZIP. Keep the runner's imports and their local dependencies.
+def helpers(file, text, names):
+    definitions = {}
+    keep = set()
+    body = ast.parse(text, file).body
     for node in body:
         if isinstance(node, ast.FunctionDef):
-            name = node.name
-        elif isinstance(node, ast.Assign):
-            name = getattr(node.targets[0], "id", None)
+            definitions[node.name] = node
+        elif isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            definitions[node.targets[0].id] = node
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            parts.append(ast.get_source_segment(text, node))
+            keep.add(node)
+    assert names and names <= definitions.keys(), (file, names - definitions.keys())
+    pending = list(names)
+    while pending:
+        node = definitions[pending.pop()]
+        if node in keep:
             continue
-        else:
+        keep.add(node)
+        pending.extend(n.id for n in ast.walk(node)
+                       if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in definitions)
+    parts = []
+    for node in body:
+        if node not in keep:
             continue
-        if name in keep:
-            keep.remove(name)
-            parts.append("\n" + ast.get_source_segment(text, node))
-    assert not keep, (file, keep)
+        if isinstance(node, ast.FunctionDef) and node.decorator_list:
+            # The function's own span starts at def. Include its decorators.
+            node.lineno = node.decorator_list[0].lineno
+        prefix = "" if isinstance(node, (ast.Import, ast.ImportFrom)) else "\n"
+        parts.append(prefix + ast.get_source_segment(text, node))
     return ("\n".join(parts) + "\n").encode()
 
 
-def pinned_helpers(path, *names):
-    current = helpers(path, (root / path).read_text(encoding="utf-8"), *names)
+def module_path(module):
+    path = "bench/" + module.replace(".", "/") + ".py"
+    assert Path(sys.modules[module].__file__).resolve() == root / path, f"Expected the measured {path}."
+    return path
+
+
+def pinned_helpers(module, imports):
+    path = module_path(module)
+    names = {alias.name for node in imports if node.module == module for alias in node.names}
+    current = helpers(path, (root / path).read_text(encoding="utf-8"), names)
     text = subprocess.check_output(["git", "show", f"{compiler_revision}:{path}"],
                                    cwd=root, encoding="utf-8")
-    assert current == helpers(path, text, *names), f"Use the {path} definitions from the measured run."
-    return current
+    assert current == helpers(path, text, names), f"Use the {path} definitions from the measured run."
+    return path, current
 
 
 def pinned_file(path):
@@ -58,6 +77,7 @@ compiler_revision = sys.argv[3]
 assert re.fullmatch("[0-9a-f]{40}", compiler_revision)
 apps = root / "bench/apps"
 sys.path.insert(0, str(apps))
+import run as benchmark
 from run import (LANGS, TASKS, RSS_METHOD, build, check_app, digest, round_orders, sha,
                  source_digest, source_metrics, source_paths)
 
@@ -74,29 +94,33 @@ assert result["versions"].keys() == LANGS.keys() | {"Clang"}
 assert all(result["versions"].values()) and result["cpu"] and result["os_version"]
 assert re.fullmatch(r"\d{4}-\d\d-\d\d", result["date"])
 assert len(result["cpu_affinity"]) == 1 and type(result["cpu_affinity"][0]) is int and result["cpu_affinity"][0] >= 0
-go_options = {}
-if "go_environment" in result:
-    overrides = result["go_environment"]
-    assert overrides == {"GOENV": "off", "GOFLAGS": "", "GOWORK": "off"}, "Unexpected Go build settings."
-    go_options = {"go_env": dict(os.environ, **overrides)}
 paths = source_paths(TASKS)
 runner = apps / "run.py"
-files = [apps / "fixtures.py", *(p for group in paths.values() for p in group.values()), runner]
+assert Path(benchmark.__file__).resolve() == runner
+fixtures = apps / "fixtures.py"
+files = [fixtures, *(p for group in paths.values() for p in group.values()), runner]
 
 # Pin the measured sources, fixture generator and runner.
 subprocess.run(["git", "diff", "--exit-code", "--quiet", compiler_revision, "--",
                 "std", "selfhost/src", *(f.relative_to(root) for f in files)], cwd=root, check=True)
-helper_names = {
-    "bench/measure.py": ("ROOT", "RUN_A64", "require_tools", "run", "round_orders"),
-    "bench/agent_cost/compare_langs.py": ("ROOT", "resolve_tiktoken", "tokenize_batch", "split_qq_tests"),
-}
-archived_helpers = {path: pinned_helpers(path, *names) for path, names in helper_names.items()}
 # Some runners load the receipt checker through apps.release. Pin the helpers Python actually loaded.
+support = {}
 for name in ("direct_host", "verify_receipts", "wasm_sections", "apps.release"):
     if name in sys.modules:
-        path = "bench/" + name.replace(".", "/") + ".py"
-        assert Path(sys.modules[name].__file__).resolve() == root / path, f"Expected the measured {path}."
-        archived_helpers[path] = pinned_file(path)
+        path = module_path(name)
+        support[path] = pinned_file(path)
+imports = [node for source in (runner.read_bytes(), fixtures.read_bytes(), *support.values())
+           for node in ast.walk(ast.parse(source)) if isinstance(node, ast.ImportFrom)]
+archived_helpers = dict(pinned_helpers(module, imports) for module in ("measure", "agent_cost.compare_langs"))
+archived_helpers.update(support)
+
+# Older runners recorded fewer settings. Compare against this runner and let it build with its own defaults.
+for key, name in (("go_environment", "GO_BUILD_OVERRIDES"), ("go_runtime_unset", "GO_RUNTIME_UNSET"),
+                  ("python_flags", "PYTHON_FLAGS")):
+    assert (key in result) == hasattr(benchmark, name), f"Check {key} against the measured runner."
+    if key in result:
+        setting = getattr(benchmark, name)
+        assert result[key] == (list(setting) if isinstance(setting, tuple) else setting), f"Unexpected {key}."
 metrics = source_metrics(paths, qq, env)
 sources = {}
 for name, task in result["tasks"].items():
@@ -105,7 +129,7 @@ for name, task in result["tasks"].items():
     sources[name] = {lang: p.read_bytes().decode("utf-8") for lang, p in src.items()}
     assert task["qq_safety"] == check_app(qq, src["qq"], env)
     with tempfile.TemporaryDirectory() as tmp:
-        commands = build(src, Path(tmp), qq, env, **go_options)
+        commands = build(src, Path(tmp), qq, env)
         binaries = {label: digest(cmd[0]) for label, cmd in commands.items()}
         assert task["qq_source_sha256"] == source_digest(result["target"], commands, binaries, result["versions"]["qq"])
         for label, attrs in binaries.items():
