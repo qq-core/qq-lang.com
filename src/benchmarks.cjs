@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 const {createHash} = require('node:crypto')
+const {gunzipSync} = require('node:zlib')
 const path = require('node:path')
 const {download} = require('./icons.cjs')
 const {scoreboard} = require('./scoreboard.cjs')
@@ -36,8 +37,6 @@ function measurements() {
   assert.match(method.peak_rss,/^GNU time %M in KiB/)
   assert.equal(method.cpu_affinity.length,1)
   assert(Number.isSafeInteger(method.cpu_affinity[0]) && method.cpu_affinity[0]>=0)
-  assert(positive(width) && positive(height))
-  assert.equal(tasks.terrain.input_bytes,width*height+8)
   assert.equal(method.runs,12)
   assert.equal(method.warmup,1)
   assert.equal(snapshot.target,'native')
@@ -92,6 +91,53 @@ function measurements() {
   }))
 }
 const readings = measurements()
+
+// Decode the same predecessor paths the map follows. Cache each cost once.
+function checkedTerrain() {
+  assert(positive(width) && positive(height))
+  const record = tasks.terrain
+  const cells = width*height
+  assert.equal(record.input_bytes,cells+8)
+  assert.equal(record.output_bytes,cells*4)
+  const packed = fs.readFileSync(path.join(__dirname,'../data/terrain.gz'))
+  const grid = gunzipSync(packed,{maxOutputLength:cells})
+  assert.equal(grid.length,cells)
+  assert(grid.every(b=>(b>>3)<=9 && (b&7)<=4),'Terrain cell encoding')
+  const size = Buffer.alloc(8)
+  size.writeUInt32LE(width)
+  size.writeUInt32LE(height,4)
+  assert.equal(hash(Buffer.concat([size,grid.map(b=>b>>3)])),record.input_sha256,'Terrain weights')
+
+  const costs = Buffer.alloc(record.output_bytes)
+  const steps = [-1,1,-width,width]
+  const trail = []
+  const blocked = 0xffffffff
+  assert(grid[0]>>3 && (grid[0]&7)===4,'Terrain start')
+  for (let i=1;i<cells;i++) {
+    let j = i
+    while (j && !costs.readUInt32LE(4*j)) {
+      // A route cannot end on an unreachable cell or revisit its own trail.
+      costs.writeUInt32LE(blocked,4*j)
+      const dir = grid[j]&7
+      if (dir===4) break
+      const next = j+steps[dir]
+      assert(grid[j]>>3 && next>=0 && next<cells,'Terrain step')
+      if (dir<2) assert.equal(Math.floor(j/width),Math.floor(next/width),'Terrain row')
+      trail.push(j)
+      j = next
+    }
+    let cost = costs.readUInt32LE(4*j)
+    assert(!trail.length || cost!==blocked,'Terrain route does not reach the start')
+    while (trail.length) {
+      const cell = trail.pop()
+      cost += grid[cell]>>3
+      costs.writeUInt32LE(cost,4*cell)
+    }
+  }
+  assert.equal(hash(costs),record.output_sha256,'Terrain costs')
+  return packed.toString('base64')
+}
+const terrain = checkedTerrain()
 
 function controls(name, labels) {
   const buttons = labels.map((label,i)=>
@@ -334,8 +380,7 @@ function benchmarks({save,read,html,template,repo,origin,sourceRevision,root,qq}
   save('trials.json',trials)
   save('results.json',JSON.stringify(report,null,2)+'\n')
   save('apps.zip',archive)
-  const bytes = fs.readFileSync(path.join(__dirname,'../data/terrain.gz')).toString('base64')
-  save('terrain.js',read('src/bytes.js')+'\n'+read('src/terrain.js').replace('@@GRID@@',bytes))
+  save('terrain.js',read('src/bytes.js')+'\n'+read('src/terrain.js').replace('@@GRID@@',terrain))
   save('benchmarks.css',read('src/listing.css')+'\n'+read('src/benchmarks.css'))
   const applicationStudy = applications(repo,read,html)
   save('benchmarks.txt',forAgents(origin,agents,applicationStudy))

@@ -49,7 +49,8 @@ async function drawMap() {
       ctx.strokeStyle='#12342d'
       ctx.stroke()
     }
-    const message=!i ? moves.toLocaleString('en-US')+' steps · cost '+cost.toLocaleString('en-US') : grid[dest]>>3 ? 'No route to this island' : 'Water'
+    const distance=moves===1 ? '1 step' : moves.toLocaleString('en-US')+' steps'
+    const message=!i ? distance+' · cost '+cost.toLocaleString('en-US') : grid[dest]>>3 ? 'No route to this island' : 'Water'
     output.textContent='('+x+', '+y+') · '+message
   }
   route()
@@ -65,11 +66,14 @@ async function drawMap() {
     pick((e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height)
   }
   canvas.onkeydown=e=>{
-    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
-    if(!dir)return
-    e.preventDefault()
     const step=e.shiftKey?16:1
-    pick(x+dir[0]*step,y+dir[1]*step)
+    const dest={
+      ArrowLeft:[x-step,y],ArrowRight:[x+step,y],ArrowUp:[x,y-step],ArrowDown:[x,y+step],
+      Home:[0,0],End:[width-1,height-1]
+    }[e.key]
+    if(!dest)return
+    e.preventDefault()
+    pick(...dest)
   }
 }
 drawMap()

@@ -79,8 +79,16 @@ module.exports = async function benchmarks(page, origin, output) {
   assert(await page.evaluate(()=>window.stoppedTerrain))
   assert.equal(terrainRequests,1)
   page.off('request',countTerrain)
-  await page.locator('#terrain-map').press('ArrowUp')
-  assert((await page.textContent('#route')).startsWith('('+(snapshot.width-1)+', '+(snapshot.height-2)+')'))
+  const map = page.locator('#terrain-map')
+  for (const [key,route] of [
+    ['ArrowUp','(767, 510) · 1,291 steps · cost 2,354'],
+    ['Home','(0, 0) · 0 steps · cost 0'],
+    ['ArrowRight','(1, 0) · 1 step · cost 3'],
+    ['End','(767, 511) · 1,290 steps · cost 2,351']
+  ]) {
+    await map.press(key)
+    assert.equal(await page.textContent('#route'),route)
+  }
   await require('./agent_trials.cjs')(page,output)
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 }
