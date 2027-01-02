@@ -3,7 +3,7 @@ const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const inspectTaskSearch = require('./library-search.cjs')
 const serve = require('./site_server.cjs')
-const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
+const {samples,changes,borrowedField,delayTest} = require('../src/ownership-guide.cjs')
 const {examples,docExample,modules,moduleFiles,lineSource,lineView,challenges} = require('../src/language-guide.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
@@ -15,7 +15,9 @@ async function inspectLookup(page,route) {
   await page.goto(library)
   const borrowed = await page.locator(`[id="${borrowedId}"]`).count()
   const tcp = ['bufio_tcp.reader','bufio_tcp.Reader.read_line','bufio_tcp.Reader.write_str']
-  const hasTcp = await page.locator(tcp.map(id=>`[id="${id}"]`).join(',')).count()===tcp.length
+  const supports = async ids=>await page.locator(ids.map(id=>`[id="${id}"]`).join(',')).count()===ids.length
+  const hasTcp = await supports(tcp)
+  const hasClock = await supports(['mock.clock_guard','time.sleep_ms','time.unix_ms'])
   await page.goto(docs+'#lookup')
   const lookup = page.locator('details:has(> #lookup)')
   const ownedLink = lookup.getByRole('link',{name:'Reader.read_line in the standard library',exact:true})
@@ -52,6 +54,13 @@ async function inspectLookup(page,route) {
     await visit(exercise.getByRole('link',{name:'Reader.read_line_view',exact:true}),borrowedId)
     await page.goBack()
     await exercise.locator('p').first().waitFor()
+  }
+  const delay = page.locator('details:has(> #test-a-delay)')
+  assert.equal(await delay.count(),Number(hasClock))
+  if (hasClock) {
+    await delay.locator('summary').press('Enter')
+    await delay.getByRole('button',{name:'Copy code'}).press('Enter')
+    await page.waitForFunction(text=>window.copied===text,delayTest+'\n')
   }
   const fileInput = page.locator('#read-lines ~ p').filter({hasText:'names.txt'})
   assert.deepEqual(await fileInput.locator('code').allTextContents(),[

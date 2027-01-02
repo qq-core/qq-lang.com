@@ -5,7 +5,7 @@ const os = require('node:os')
 const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed,standaloneVendor} = require('../src/guides.cjs')
-const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
+const {samples,changes,borrowedField,delayTest} = require('../src/ownership-guide.cjs')
 const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,docExample,testCommands} = require('../src/language-guide.cjs')
 
 const [compiler,std,mode] = process.argv.slice(2)
@@ -400,6 +400,12 @@ try {
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
   expectError('manual close',exampleFile,changes['keep-the-buffer'].source.replace(' show(name)',' name.close()'),
     "error[E123]: cannot manually close 'use' variable 'name' (closed automatically at scope exit)")
+  if (fs.existsSync(path.resolve(std,'mock.qq')) && success(['doc','--compact','--all','std/mock']).includes('clock_guard(')) {
+    expectTests('delay.qq',delayTest,1)
+    const early = delayTest.replace('sleep_ms(20)','sleep_ms(19)')
+    expectTests('delay.qq',early,1,['after 20 ms','assert failed at delay.qq:8'])
+    expectTests('delay.qq',early.replace('1000','999'),1)
+  }
   // The introduction links to the C example before the reader creates modules.
   expectOutput('C call',moduleFiles.distance,modules.distance,'17','native')
   for (const id of ['external-call','trusted-print']) {

@@ -1,5 +1,5 @@
 const highlight = require('./highlight.js')
-const {table,exampleFile} = require('./language-guide.cjs')
+const {table,exampleFile,listingCode} = require('./language-guide.cjs')
 
 const samples = {
   borrowing: `main() uses alloc io:
@@ -201,7 +201,27 @@ const splitFigure = `<figure class="slice-split">
 <figcaption>The left slice stops before cell 1. The right slice starts at cell 1.</figcaption>
 </figure>`
 
-function ownershipGuide({listing,exercise}) {
+const delayTest = `import std/mock
+import std/time
+
+test "after 20 ms":
+ use c=mock.clock_guard(980)
+ time.sleep_ms(20)
+ now=time.unix_ms()?
+ assert(now==1000)`
+
+function testDelay() {
+  return `
+<div class="folds"><details><summary id="test-a-delay">Can a test sleep without waiting?</summary>
+<p>Save this as <code>delay.qq</code>. <a href="library.html#mock.clock_guard"><code>mock.clock_guard</code></a> starts this test thread’s clock at 980 ms after the Unix epoch.</p>
+${listingCode(delayTest)}
+<p>Run <code>qq test -t interp delay.qq</code>. The test passes. <code>sleep_ms(20)</code> advances the clock to 1000 without making the thread wait.</p>
+<p>Because you wrote <code>use</code>, qq calls <code>c.close()</code> when the test returns. That restores the previous clock.</p>
+<p>Change <code>sleep_ms(20)</code> to <code>sleep_ms(19)</code> and run the test again. The clock reads 999, so the assertion on line 8 fails.</p>
+</details></div>`
+}
+
+function ownershipGuide({listing,exercise},hasClock) {
   const program = (source,caption) => listing(source,`${caption}<br><code>qq run -t interp ${exampleFile}</code>`)
   const tryChange = id => exercise(id,changes[id])
   const links = topics.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')
@@ -241,7 +261,7 @@ ${program(samples.move,'Hand the buffer to the printer')}
 <p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check ${exampleFile}</code>.</p>
 </details></div>
 ${tryChange('moved-buffer')}
-${tryChange('keep-the-buffer')}
+${tryChange('keep-the-buffer')}${hasClock ? testDelay() : ''}
 <p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p>
 ${title(2)}
 <p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>
@@ -298,4 +318,4 @@ ${program(samples.wake,'Send a wake request before the wait')}
 <p><strong>Rule.</strong> A wake request can end a wait early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>`
 }
 
-module.exports = {ownershipGuide,samples,changes,borrowedField}
+module.exports = {ownershipGuide,samples,changes,borrowedField,delayTest}

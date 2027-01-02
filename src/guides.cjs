@@ -195,12 +195,17 @@ cat "$view/cpu.folded"`)}
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 
-function guide({notice},{html,tests={},hasSymbol}) {
+function hasClock({hasSymbol}) {
+  return hasSymbol?.('mock','clock_guard') && hasSymbol('time','sleep_ms') && hasSymbol('time','unix_ms')
+}
+
+function guide({notice},options) {
+ const {html,tests={},hasSymbol} = options
  const render = listings(html)
  const aliases = oldTitles('qq',21,'-cheatsheet')
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}${syntaxGuide(render,tests.coverage)}
-${ownershipGuide(render)}
+${ownershipGuide(render,hasClock(options))}
 ${toolsGuide(render,tests,hasSymbol)}
 <script src="install.js" defer></script>`
 }
@@ -231,7 +236,8 @@ function withTopics(sections,html,label = title => title) {
 }
 // Keep the runnable examples in the guide, next to the changes readers can try.
 const lessons = new Map([
-  ['command-forms',['test-a-comment','test an example in a documentation comment']],
+  ['programs-and-tests',['test-a-delay','test a delay without waiting',hasClock]],
+  ['command-forms',['test-a-comment','test an example in a documentation comment',({tests})=>tests?.doc]],
   ['modules-and-visibility',['modules','split a program into two files']],
   ['function-pointers-and-closures',['scoped-closures','count slow requests with a closure that reads a local limit']],
   ['generics-and-compile-time-reflection',['generic-functions','pass a slice of times and a slice of names to the same function']],
@@ -247,12 +253,12 @@ const lessons = new Map([
   ['scoped-cleanup-and-operators',['deferred-view','see when a deferred call reads a name']],
   ['branches-and-loops',['first-slow-request','find the first slow request and stop the loop']]
 ])
-function reference({sections},{editors,profile,version,html,tests}) {
+function reference({sections},options) {
+  const {editors,profile,version,html} = options
   const errors = sections.find(s => s.id === 'typed-errors-and-effects')?.id ?? 'declarations'
   const chapters = withTopics(sections,html).map(section => {
-    const lesson = lessons.get(section.id)
-    if (!lesson || (section.id==='command-forms' && !tests?.doc)) return section
-    const [id,task] = lesson
+    const [id,task,available] = lessons.get(section.id) ?? []
+    if (!id || (available && !available(options))) return section
     const example = `<p>In the guide, <a href="guide.html#${id}">${html(task)}</a>.</p>`
     return {...section,head:section.head+example}
   })
