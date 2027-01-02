@@ -96,6 +96,15 @@ function addMembers(root, qq, modules) {
       ?? item.methods?.map(m => m.name).filter(name => !name.startsWith('_')) ?? []
     for (const name of names) assert.match(name, /^[A-Za-z_]\w*$/)
     if (names.length) type.members = names
+    // The text form appends a note after the declaration. Match it against the
+    // JSON fields before moving the explanation out of the code sample.
+    const marked = item.fields?.filter(f => f.has_private_type).map(f => f.name)
+    if (marked?.length) {
+      const suffix = ' [module-private type in .' + marked.join(', .') + ']'
+      assert(type.sig.endsWith(suffix), type.sig)
+      type.sig = type.sig.slice(0, -suffix.length)
+      type.privateFields = new Set(marked)
+    }
   }
 }
 
@@ -118,19 +127,22 @@ function imports(source) {
 // Check declarations so an array bound or an import alias won't count as a type.
 function explainFields(row, module) {
   const record = module.structs.find(s => s.name === row.name)
-  const local = new Set([...module.structs, ...module.enums ?? []].map(t => t.name))
+  const local = new Set([...module.structs, ...module.enums ?? [], ...module.ifaces ?? []].map(t => t.name))
   for (const param of record.type_params ?? []) local.delete(param)
   for (const {name, ty} of record.fields ?? []) {
-    if (!row.members?.includes(name)) continue
+    if (row.privateFields ? !row.privateFields.has(name) : !row.members?.includes(name)) continue
+    const notes = []
     for (const type of new Set(ty?.match(/(?<![\w.])_\w+(?![\w.])/g))) {
       if (!local.has(type)) continue
-      const note = '`' + name + '` is a public field. `' + type + '` is private to `' + row.file + '`.'
-      row.doc = [row.doc, note].filter(Boolean).join(' ')
+      notes.push('`' + name + '` is a public field. `' + type + '` is private to `' + row.file + '`.')
     }
+    // An error alias can hide the private type entirely.
+    if (row.privateFields && !notes.length) notes.push('`' + name + '` is a public field that uses a private type.')
+    row.doc = [row.doc, ...notes].filter(Boolean).join(' ')
   }
 }
 
-// Keep the compiler's signature intact. Explain private names at their definition.
+// Explain private names at their definition, including re-exported declarations.
 function explainPrivateNames(root, qq, modules) {
   const pending = [], files = new Set(), bindings = new Map(), sources = new Map()
   function source(file) {
@@ -138,7 +150,7 @@ function explainPrivateNames(root, qq, modules) {
     return sources.get(file)
   }
   for (const {file, symbols} of modules) {
-    const rows = symbols.filter(s => s.kind === 'struct' ? /\b_\w+/.test(s.sig)
+    const rows = symbols.filter(s => s.kind === 'struct' ? s.privateFields || /\b_\w+/.test(s.sig)
       : ['fn', 'method'].includes(s.kind) && /(?:= | req .*)\b_\w+/.test(s.sig))
     if (!rows.length) continue
     files.add(file)

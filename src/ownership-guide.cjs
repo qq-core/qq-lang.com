@@ -50,6 +50,14 @@ main() uses alloc io sync:
  job=par.go(_len,name.clone())?
  puts(name.as_ref().as_str())
  print_u(job.join())`,
+  boarding: `pkg inc(c par.SharedLock<int>):
+ c.mutate(|n| { *n+=1 })
+main() uses alloc io sync:
+ c=par.shared_lock<int>(0)
+ g=par.scope()
+ for _..2: g.go(inc,c.clone())?
+ g.wait()
+ print_i(c.get())`,
   wake: `pkg wake(w net.PollWaker) bool:
  w.wake()
 main() uses alloc io net sync:
@@ -68,8 +76,13 @@ const topics = [
   ['interfaces','Interfaces'],
   ['concurrency-and-send-sync','Concurrency and Send/Sync'],
   ['share-a-name','Share a name with a worker'],
+  ['count-passengers','Count passengers with two workers'],
   ['wake-a-poller','Wake a poller'],
 ]
+
+const lastPassenger = ` g.go(inc,c.clone())?
+ g.wait()
+ print_i(c.get())`
 
 const borrowedField = `main() uses alloc io:
  line=str.buf_from("db=17")
@@ -305,9 +318,23 @@ ${table('Rules for sharing work','What you want to do','What the worker needs',[
   ['Share read-only access','The value needs both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.'],
   ['Take turns making changes','Use <a href="library.html#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.']
 ])}
-<p>To run several workers together, use <a href="library.html#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
-<p>For tasks that wait on I/O, <a href="library.html#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
 ${title(7)}
+<p>Two passengers board a ferry, one at each door. Each worker adds one to the count in <code>c</code>. When can you print the total?</p>
+${program(samples.boarding,'Wait for both doors to report')}
+<p>You see <code>2</code>. The loop runs twice. Each call to <a href="library.html#par.Scope.go"><code>g.go</code></a> moves a handle to a worker. Both handles point to the same counter.</p>
+<p>Why use <a href="library.html#par.SharedLock.mutate"><code>mutate</code></a>? It holds the lock while the worker reads and updates the count. With separate calls to <code>c.get()</code> and <code>c.set()</code>, both workers could read <code>0</code> and write <code>1</code>.</p>
+<p><a href="library.html#par.Scope.wait"><code>g.wait()</code></a> waits for both workers. A <a href="library.html#par.Scope"><code>par.Scope</code></a> also joins its workers when you leave the scope. Here that’s after <code>print_i</code>, too late to be sure of the total.</p>
+<div class="folds"><details><summary id="borrow-a-counter">Can a worker borrow the counter if you wait?</summary>
+<p>Change the parameter type to <code>const *par.SharedLock&lt;int&gt;</code> and pass <code>&amp;c</code> in place of <code>c.clone()</code>. Run <code>qq check ${exampleFile}</code>. You get <code>E134</code>.</p>
+<p>Even when you wait, the argument must be <code>Send</code>. Put the original type and <a href="library.html#par.SharedLock.clone"><code>c.clone()</code></a> back. Each worker now owns a handle again.</p>
+</details>
+<details><summary id="another-passenger">What if one more passenger arrives?</summary>
+<p>Add these lines at the end of <code>main</code>.</p>
+${listingCode(lastPassenger)}
+<p>Run <code>qq run -t interp ${exampleFile}</code> again. You see <code>2</code> and then <code>3</code>. You can reuse the group after <code>wait()</code>.</p>
+</details></div>
+${title(8)}
+<p>For tasks that wait on I/O, <a href="library.html#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
 <p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
 <p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker.</p>
 ${program(samples.wake,'Send a wake request before the wait')}
@@ -318,4 +345,4 @@ ${program(samples.wake,'Send a wake request before the wait')}
 <p><strong>Rule.</strong> A wake request can end a wait early without adding to the ready count. Check <code>woken()</code> after each wait, even if a socket is ready.</p></section>`
 }
 
-module.exports = {ownershipGuide,samples,changes,borrowedField,delayTest}
+module.exports = {ownershipGuide,samples,changes,borrowedField,delayTest,lastPassenger}

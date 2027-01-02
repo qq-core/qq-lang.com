@@ -29,6 +29,19 @@ test('the library index preserves module notes and links to the defining source'
         {name:'State', variants:['Ready']}],
       ifaces: [{name:'Sink', methods:[{name:'write'}, {name:'_flush'}]}]
     },
+    'packet.qq': {
+      source: ['struct _Meta: offset uint', 'type Missing=missing(_Meta)',
+        'struct Item: info _Meta, read fn() uint!Missing', 'struct Callback: call fn() uint!Missing',
+        'struct Legacy: info _Meta'],
+      rows: ['struct Item {info _Meta, read fn() uint!Missing} [module-private type in .info, .read]:3',
+        'struct Callback {call fn() uint!Missing} [module-private type in .call]:4',
+        'struct Legacy {info _Meta}:5'],
+      privateStructs: [{name:'_Meta'}],
+      structs: [{name:'Item',fields:[{name:'info',ty:'_Meta',has_private_type:true},
+        {name:'read',ty:'fn() uint!Missing',has_private_type:true}]},
+        {name:'Callback',fields:[{name:'call',ty:'fn() uint!Missing',has_private_type:true}]},
+        {name:'Legacy',fields:[{name:'info',ty:'_Meta'}]}]
+    },
     'unicode.qq': {
       source: ['/// Unicode scalar operations.', '///', '/// Read and check a value.',
         '/// - `next` reads a scalar.', '///   It advances by one value.', '/// - `valid` checks `cp < 128`.',
@@ -53,8 +66,8 @@ test('the library index preserves module notes and links to the defining source'
         'const _END uint=_LARGE - 8', 'const _LARGE uint=9007199254740993', 'import std/_limits as _bounds', 'const _end uint=3',
         'struct _Cell: offset uint', 'const _WIDTH uint=4'],
       rows: ['next(cp uint, _end uint, step = _STEP, limit = _bounds.MAX) uint req cp <= _END && cp <= _end:2',
-        'struct Scalar {cp, cells vec.Vec<_Cell>, bytes byte[_WIDTH]}:4', 'Scalar.value() uint:5', 'Scalar.is_zero() bool:6', 'other() uint:7'],
-      structs: [{name:'Scalar', fields:[{name:'cp'}, {name:'cells',ty:'vec.Vec<_Cell>'}, {name:'bytes',ty:'byte[_WIDTH]'}]}],
+        'struct Scalar {cp, cells vec.Vec<_Cell>, bytes byte[_WIDTH]} [module-private type in .cells]:4', 'Scalar.value() uint:5', 'Scalar.is_zero() bool:6', 'other() uint:7'],
+      structs: [{name:'Scalar', fields:[{name:'cp'}, {name:'cells',ty:'vec.Vec<_Cell>',has_private_type:true}, {name:'bytes',ty:'byte[_WIDTH]'}]}],
       privateStructs: [{name:'_Cell'}],
       consts: [{name:'_STEP',val:'2',line:8}, {name:'_END',val:'_LARGE - 8',line:9},
         {name:'_LARGE',val:'9007199254740993',line:10}, {name:'_end',val:'3',line:12}],
@@ -98,7 +111,7 @@ test('the library index preserves module notes and links to the defining source'
   const html = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const index = library(root, qq, 'https://example.test/source', html)
   const {body} = index
-  const entry = name => (body.split('<div id="unicode.' + name + '"')[1] || '').split('</div>', 1)[0]
+  const entry = (name, mod = 'unicode') => (body.split('<div id="' + mod + '.' + name + '"')[1] || '').split('</div>', 1)[0]
   assert.match(body, /<p>Unicode scalar operations\.<\/p><p>Read and check a value\.<\/p><ul>/)
   assert.match(body, /<li><code>next<\/code> reads a scalar\.\s+It advances by one value\.<\/li>/)
   assert.match(body, /<li><code>valid<\/code> checks <code>cp &lt; 128<\/code>\.<\/li><\/ul><p>See the public signatures below\.<\/p>/)
@@ -112,6 +125,14 @@ test('the library index preserves module notes and links to the defining source'
   assert.match(entry('next'), /data-find="std\/unicode\.qq:9"/)
   assert.match(entry('Scalar'), /data-members="cp cells bytes".*data-find="std\/unicode\.qq:9" href=".*\/std\/_codec\.qq#L4/)
   assert.match(entry('Scalar'), /<dd><code>cells<\/code> is a public field\. <code>_Cell<\/code> is private to <code>std\/_codec\.qq<\/code>\.<\/dd>$/)
+  assert.doesNotMatch(body, /\[module-private type in /)
+  const info = '<code>info</code> is a public field. <code>_Meta</code> is private to <code>std/packet.qq</code>.'
+  const alias = name => '<code>' + name + '</code> is a public field that uses a private type.'
+  const item = entry('Item', 'packet')
+  assert.match(item, /data-members="info read"><dt><code>struct Item \{info _Meta, read fn\(\) uint!Missing\}<\/code>/)
+  assert(item.endsWith('<dd>' + info + ' ' + alias('read') + '</dd>'))
+  assert(entry('Callback', 'packet').endsWith('<dd>' + alias('call') + '</dd>'))
+  assert(entry('Legacy', 'packet').endsWith('<dd>' + info + '</dd>'))
   assert.match(entry('Scalar.value'), /\/std\/_codec\.qq#L5/)
   assert.match(entry('Scalar.is_zero'), /\/std\/unicode\.qq#L14/)
   assert.doesNotMatch(body, /id="_(?:codec|bridge|relay|limits)"|id="unicode\.(?:other|_STEP|MAX)"/)
@@ -135,9 +156,9 @@ test('the library index preserves module notes and links to the defining source'
     fs.writeFileSync(path.join(root,'STABILITY.md'), [...table, '', ...keywords].join('\r\n'))
     return render(index)
   }
-  const publicRow = '| `Evolving` | `str`, `runes`, `unicode` | Tests |'
+  const publicRow = '| `Evolving` | `str`, `runes`, `unicode`, `packet` | Tests |'
   const helperRow = '| `Internal` | `tables` | Package helpers with no public declarations. Check a file with `qq sigs --pub --no-deps std/tables.qq`. |'
-  const oldRow = '| `Evolving` | `str`, `tables`, `runes`, `unicode` | Tests |'
+  const oldRow = '| `Evolving` | `str`, `tables`, `runes`, `unicode`, `packet` | Tests |'
   const old = tiers([oldRow])
   const skill = 'skills/qq/SKILL.md'
   const guide = ['<!-- qq guide std -->', '```text',

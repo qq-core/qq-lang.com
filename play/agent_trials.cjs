@@ -13,8 +13,9 @@ const measures = [
 const sum = arms=>Object.fromEntries(Object.keys(arms[0]).filter(k=>Number.isSafeInteger(arms[0][k]))
   .map(k=>[k,arms.reduce((n,a)=>n+a[k],0)]))
 function runtime(a) {
-  const [min,median,max] = a.runtimeMs.toSorted((a,b)=>a-b)
-  return [median,min,max].map(t=>t.toFixed(1))
+  const sum = Object.values(a.runtimeOpsMedianMs).reduce((n,t)=>n+t,0)
+  const rounds = a.runtimeRoundsMs.toSorted((a,b)=>a-b)
+  return [sum,rounds[0],rounds.at(-1)].map(t=>t.toFixed(2))
 }
 
 async function effort(section, names, arms, report) {
@@ -31,6 +32,8 @@ async function effort(section, names, arms, report) {
 
 async function checkRuntime(section, names, arms) {
   const table = section.getByRole('table',{name:'Program runtime',exact:true})
+  assert.deepEqual((await table.locator('thead th').allTextContents()).slice(1),
+    ['Sum of medians (ms)','Min round (ms)','Max round (ms)'])
   assert.deepEqual(await table.locator('tbody th').allTextContents(),names)
   assert.deepEqual(await table.locator('tbody td').allTextContents(),arms.flatMap(runtime))
 }
@@ -43,14 +46,15 @@ module.exports = async function agentTrials(page, output) {
     assert.equal(a.uncachedInputTokens,a.inputTokens)
     assert.equal(a.totalTokens,a.inputTokens+a.cacheReadTokens+a.outputTokens)
   }
-  assert.match(trialMethod.agentTokens,/uncached input, cache reads and output separately/)
+  assert.match(trialMethod.agentTokens,/uncached input, cache reads and output/)
   assert(report.includes(trialMethod.agentTokens))
   assert.equal(await page.getByText(trialMethod.agentTokens).count(),1)
   const notes = await page.locator('#agent-method p').allTextContents()
-  assert(notes[0]?.includes(`qq v${versions.qq} and Blood v${versions.blood} (${versions.bloodCommit})`))
-  assert.match(notes[0],/omit the Rust and Go versions, the agent model and effort settings/)
-  assert.deepEqual(notes.slice(1),[trialMethod.runtime,trialMethod.build])
-  assert.match(trialMethod.runtime,/three interleaved runs.*warmup policy.*Only the CSV rules checker report specifies CPU pinning/)
+  assert.deepEqual(trials.map(t=>t.qqVersion),['0.8.24','0.8.24','0.8.25'])
+  assert.equal(notes[0],`The trials used qq v0.8.24 and v0.8.25, Rust ${versions.rust}, Go ${versions.go} and Blood v${versions.blood} (${versions.bloodCommit}).`)
+  assert.deepEqual(notes.slice(1),[trialMethod.setup,trialMethod.runtime,trialMethod.build])
+  assert.match(trialMethod.runtime,/five times.*median time.*whole rounds/)
+  assert(report.includes(trialMethod.sourceTokens))
   assert(report.includes(notes.join('\n\n')))
   assert.match(await page.getByText('builds passed the reported acceptance tests',{exact:false}).textContent(),
     new RegExp(`All ${trials.flatMap(t=>t.arms).length} builds passed`))
@@ -64,15 +68,17 @@ module.exports = async function agentTrials(page, output) {
   for (const [i,trial] of trials.entries()) {
     const section = page.locator('details:has(> #trial-'+trial.id+')')
     await section.locator('summary').click()
-    const context = [trial.workload]
-    if (trial.id==='http-queue') context.push(trialMethod.scope)
+    const context = [trial.workload,trial.scopeNote]
     const setup = await section.locator('p').last().textContent()
-    assert(setup.startsWith('qq '+versions.qq+' at '+trial.qqCommit+'. '))
+    assert(setup.startsWith('qq '+trial.qqVersion+' at '+trial.qqCommit+'. '))
     assert(report.includes(trial.task+' '+setup+'\n'))
+    assert(report.includes(trial.scopeNote+'\n'))
     for (const name of trial.rustCrates) assert(setup.includes(name))
     assert.deepEqual(await section.locator('p').allTextContents(),[...context,setup])
     await effort(section,languages,primary[i],report)
     await checkRuntime(section,languages,primary[i])
+    const rows = primary[i].map((arm,j)=>[languages[j],...runtime(arm)].join('\t'))
+    assert(report.includes(trial.name+' · Program runtime\nProgram\tSum of medians (ms)\tMin round (ms)\tMax round (ms)\n'+rows.join('\n')))
   }
   const skill = page.locator('details:has(> #skill-runs)')
   const skillRuns = trials.map(t=>t.arms.find(a=>a.id==='qq_skill'))
@@ -97,7 +103,7 @@ module.exports = async function agentTrials(page, output) {
   assert.deepEqual(await study.locator('tbody th').allTextContents(),languages)
   const records = await study.locator('tr').evaluateAll(rows=>rows.map(row=>
     Array.from(row.cells,c=>c.textContent.replaceAll(',','')).join('\t')))
-  const applications = report.split('15-application comparison.')[1].split('## Earlier coding agent trials')[0]
+  const applications = report.split('15-application comparison.')[1].split('## Three coding agent trials')[0]
   const findings = await page.getByText('qq used fewer production source tokens').innerText()
   assert(applications.includes([...records,findings].join('\n')))
   const csv = fs.readFileSync(path.join(__dirname,'../data/paired-application-records.csv'),'utf8')

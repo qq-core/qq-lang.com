@@ -5,7 +5,7 @@ const os = require('node:os')
 const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed,standaloneVendor} = require('../src/guides.cjs')
-const {samples,changes,borrowedField,delayTest} = require('../src/ownership-guide.cjs')
+const {samples,changes,borrowedField,delayTest,lastPassenger} = require('../src/ownership-guide.cjs')
 const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,docExample,testCommands} = require('../src/language-guide.cjs')
 
 const [compiler,std,mode] = process.argv.slice(2)
@@ -17,7 +17,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const qq = path.resolve(compiler)
 const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
-const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',sharing:'Cocoa\n5',wake:'0\nwake'}
+const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',sharing:'Cocoa\n5',boarding:'2',wake:'0\nwake'}
 const repairOutputs = {
   'read-only-slice':'17\ndb',
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17',
@@ -377,6 +377,10 @@ try {
   expectOutput('worker byte count',exampleFile,worker,'10')
   expectError('name after join',exampleFile,worker+'\n puts(name)',changes['moved-buffer'].error)
   expectError('moved handle',exampleFile,samples.sharing.replace('name.clone()','name'),changes['moved-buffer'].error)
+  const borrowedCount = samples.boarding.replace('par.SharedLock','const *par.SharedLock').replace('c.clone()','&c')
+  expectError('borrowed counter',exampleFile,borrowedCount,
+    "error[E134]: 'par.Scope.go' requires a Send argument, got 'const *SharedLock<int>'")
+  expectOutput('reuse a group after wait',exampleFile,samples.boarding+'\n'+lastPassenger,'2\n3')
   const both = samples.wake.replace(' job=',' print_u(p.wait(0)?)\n job=')
   expectOutput('wake on the next wait',exampleFile,both,'0\n0\nwake')
   const early = both.replace(' print_u(p.wait(1000)?)\n','')
