@@ -91,14 +91,25 @@ main() uses alloc io:
  name=passenger()
  puts(name.as_str())`
 const movedBuffer = samples.move+'\n puts(name)'
+const keptBuffer = samples.move.replace(' name=', ' use name=')
+const borrowName = source => source.replace('show(s str.Buf) uses alloc io:', 'show(s str) uses io:')
+const invalidatedView = "error[E130]: use of 'view' invalidated by mutation of 'buf'"
+const deferred = samples.borrowing.replace(' puts(view)',' defer puts(view)').replace(' puts(buf)',' puts("ready")')
 const packagePrinter = 'pkg '+samples.effects.replace(' uses io:',':')
 const changes = {
   'live-view': {
     question:'What if you change the buffer first?',
     source:samples.borrowing.replace(' puts(view)\n buf.push("!")',' buf.push("!")\n puts(view)'),
-    error:"error[E130]: use of 'view' invalidated by mutation of 'buf'",
+    error:invalidatedView,
     why:'Appending can move the bytes that <code>view</code> refers to. Put <code>puts(view)</code> before <code>buf.push("!")</code> so you finish reading the view first.',
     repair:samples.borrowing
+  },
+  'deferred-view': {
+    question:'When does defer read the name?',
+    source:deferred,
+    error:invalidatedView,
+    why:'You wrote <code>defer puts(view)</code> before <code>push</code>. The call runs when you leave the scope. By then <code>push</code> has invalidated the view. To print the final name, take the view inside the deferred call. You’ll see <code>ready</code> and then <code>Cocoa!</code>.',
+    repair:deferred.replace(' view str=buf\n','').replace('puts(view)','puts(buf.as_str())')
   },
   'returned-view': {
     question:'Can you return a view of a buffer you just made?',
@@ -112,7 +123,14 @@ const changes = {
     source:movedBuffer,
     error:"error[E123]: use of moved owning value 'name'",
     why:'Change the parameter to <code>str</code> so <code>show</code> borrows the bytes. Now <code>main</code> prints the name a second time and frees the buffer. You can drop <code>alloc</code> from <code>show</code>.',
-    repair:movedBuffer.replace('show(s str.Buf) uses alloc io:', 'show(s str) uses io:')
+    repair:borrowName(movedBuffer)
+  },
+  'keep-the-buffer': {
+    question:'What does use change?',
+    source:keptBuffer,
+    error:"error[E123]: cannot move 'name' from a 'use' binding (bind without 'use' to transfer ownership)",
+    why:'With <code>use</code>, you ask qq to close the buffer when <code>main</code> ends. You can’t move it into <code>show</code> or close it yourself. Let <code>show</code> borrow the name as a <code>str</code>. It prints <code>Cocoa</code> and leaves cleanup to <code>main</code>.',
+    repair:borrowName(keptBuffer)
   },
   'overlapping-slices': {
     question:'What if both arguments start at the first cell?',
@@ -198,9 +216,10 @@ function ownershipGuide({listing,exercise}) {
 ${title(0)}
 <p><code>buf</code> owns the bytes in <code>Cocoa</code>. In <code>view str=buf</code>, the type <code>str</code> tells qq to borrow those bytes without copying them.</p>
 ${program(samples.borrowing,'Read a name before you change it')}
-<p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Notice where you last use <code>view</code>. After that line you can change the buffer. Try the <a href="safety.html">ferry booking example</a> in your browser.</p>
+<p>You see <code>Cocoa</code> and then <code>Cocoa!</code>. Once you finish reading <code>view</code>, you can change the buffer. With <code>defer puts(view)</code>, the last read happens when you leave the scope. Try the <a href="safety.html">ferry booking example</a> in your browser.</p>
 <p>Leave out the type. Change the line to <code>view=buf</code> and run <code>qq check ${exampleFile}</code>. Now qq infers <code>str.Buf</code> and moves the buffer into <code>view</code>. That’s why you get <code>E123</code> at <code>buf.push("!")</code>. Try <code>view=buf.as_str()</code> to borrow the bytes again.</p>
 ${tryChange('live-view')}
+${tryChange('deferred-view')}
 <p>A function can return a view when the caller keeps the bytes alive. The <a href="#read-a-log">log parser</a> does this with the <code>key</code> field of a <code>Sample</code>.</p>
 <div class="folds"><details><summary id="borrowed-field">Which field still needs the original line?</summary>
 <p>Copy the first listing in <a href="#read-a-log">Read a line from a log</a> into <code>fields.qq</code>. Add this <code>main</code> below <code>parse</code>.</p>
@@ -222,6 +241,7 @@ ${program(samples.move,'Hand the buffer to the printer')}
 <p><code>--dry-run</code> leaves your file unchanged. Try the suggested fix. Change <code>uses io</code> to <code>uses io alloc</code> in <code>show</code> and run <code>qq check ${exampleFile}</code>.</p>
 </details></div>
 ${tryChange('moved-buffer')}
+${tryChange('keep-the-buffer')}
 <p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p>
 ${title(2)}
 <p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>

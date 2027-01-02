@@ -22,7 +22,7 @@ const repairOutputs = {
   'read-only-slice':'17\ndb',
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17',
   'inferred-owner':outputs.borrowing,'live-view':outputs.borrowing,'borrowed-field':'db\n17\ndb=170',
-  'returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa',
+  'deferred-view':'ready\nCocoa!','returned-view':'Cocoa','moved-buffer':'Cocoa\nCocoa','keep-the-buffer':'Cocoa',
   'overlapping-slices':outputs.disjoint,'missing-effect':outputs.effects,'interface-effect':outputs.label,
   'sent-view':outputs.concurrency,'worker-result':'Cocoa'
 }
@@ -387,6 +387,8 @@ try {
   assert.equal(seat.status,1,seat.stderr)
   assert.match(seat.stderr,/error\[E116\]: cannot coerce 'Seat' to interface 'Label'/)
   for (const [name,challenge] of Object.entries(changes)) expectChallenge(name,challenge)
+  expectError('manual close',exampleFile,changes['keep-the-buffer'].source.replace(' show(name)',' name.close()'),
+    "error[E123]: cannot manually close 'use' variable 'name' (closed automatically at scope exit)")
   // The introduction links to the C example before the reader creates modules.
   expectOutput('C call',moduleFiles.distance,modules.distance,'17','native')
   for (const id of ['external-call','trusted-print']) {

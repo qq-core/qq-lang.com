@@ -243,6 +243,7 @@ const lessons = new Map([
   ['memory-access-and-trust',['trusted-print','see why printing inside a trust block still counts as I/O']],
   ['diagnostics',['live-view','fix E130 by reading a view before you change its buffer']],
   ['threads-and-network-operations',['concurrency-and-send-sync','move a name to a worker and get its byte count back']],
+  ['scoped-cleanup-and-operators',['deferred-view','see when a deferred call reads a name']],
   ['branches-and-loops',['first-slow-request','find the first slow request and stop the loop']]
 ])
 function reference({sections},{editors,profile,version,html}) {

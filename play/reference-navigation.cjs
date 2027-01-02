@@ -80,7 +80,7 @@ async function checkExample(page,article,url) {
   for (const [topic,id] of [
     ['ownership-and-cleanup','moved-buffer'],['borrowed-views-and-calls','returned-view'],
     ['moving-and-sharing-values-across-threads','sent-view'],['memory-access-and-trust','trusted-print'],
-    ['diagnostics','live-view']
+    ['diagnostics','live-view'],['scoped-cleanup-and-operators','deferred-view']
   ]) {
     await page.goto(url('reference')+'#'+topic)
     await article.locator(`h3:target + p a[href$="#${id}"]`).press('Enter')
