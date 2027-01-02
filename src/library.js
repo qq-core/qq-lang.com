@@ -118,7 +118,12 @@ function commandQuery(line, cmd, input) {
   return {q:line,exact:true,matches:node=>rows.has(node)}
 }
 function libraryQuery(value) {
-  const line = value.trim()
+  // A module listing from qq doc wraps each signature in a Markdown heading.
+  const line = value.trim().replace(/^### `([^`]+)`$/,'Signature: $1')
+  // Module headings from qq doc and qq std, and a row from qq guide std.
+  const module = /^# (\w+)$/.exec(line)?.[1] || /^(\w+)\.qq$/.exec(line)?.[1]
+    || /^std\/(\w+)  \w+(?:<[^>]+>)?\([^)]*\)/.exec(line)?.[1]
+  if (module) return commandQuery(line,'std',module)
   // The Guide uses the installed path when the reader keeps PATH unchanged.
   const command = /^(?:(?:\S*\/)?qq|& "[^"]*\\qq\.exe")\s+(doc|std|guide)(?:\s+(.+))?$/.exec(line)
   if (command) return commandQuery(...command)

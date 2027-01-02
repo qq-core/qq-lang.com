@@ -38,6 +38,9 @@ async function inspectTaskSearch(page,route) {
   await filter.fill('qq guide std')
   assert.deepEqual(await selection(),topics)
   for (const [text,names] of [
+    ['# bufio',['bufio']],
+    ['bufio.qq',['bufio']],
+    ['std/iter  refs<T>(src const []T) Refs<T>  Refs<T>.next() ?const *T',['iter']],
     ['qq std bufio --lines',['bufio']],
     ['qq guide bufio',['bufio']],
     ['bin/qq std --json std/vec.qq json.qq --lines vec',['json','vec']],
@@ -90,6 +93,8 @@ async function inspectTaskSearch(page,route) {
     ['Reader.read_li()',withTcp(['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line'])],
     ['open file:12',[]],
     ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',withTcp(['bufio.Reader.read_line'])],
+    ['### `Vec<T>.push(val T) uses alloc [trust]`',['vec.Vec.push']],
+    ['### `Reader.eof() bool`',withTcp(['bufio.Reader.eof'])],
     ['Signature: Vec<T>.push(val T) uses alloc [trust]',['vec.Vec.push']],
     ['Signature: Vec<T>.ptr *T',['vec.Vec']],
     ['Signature: Reader.src const []byte',['bytes.Reader','csv.Reader']],
