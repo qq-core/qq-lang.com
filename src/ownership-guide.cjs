@@ -42,6 +42,14 @@ main() uses alloc io sync:
  name=str.buf_from("Cocoa")
  worker=par.go(length,name)?
  print_u(worker.join())`,
+  sharing: `_len(n par.Shared<Buf>) uint:
+ n.as_ref().len
+main() uses alloc io sync:
+ buf=str.buf_from("Cocoa")
+ name=par.shared(buf)
+ job=par.go(_len,name.clone())?
+ puts(name.as_ref().as_str())
+ print_u(job.join())`,
   wake: `pkg wake(w net.PollWaker) bool:
  w.wake()
 main() uses alloc io net sync:
@@ -59,6 +67,7 @@ const topics = [
   ['effects-and-trust','Effects and trust'],
   ['interfaces','Interfaces'],
   ['concurrency-and-send-sync','Concurrency and Send/Sync'],
+  ['share-a-name','Share a name with a worker'],
   ['wake-a-poller','Wake a poller'],
 ]
 
@@ -237,7 +246,7 @@ ${program(samples.label,'Call a method through an interface')}
 <p>Try <code>log(seat)</code> and run <code>qq check ${exampleFile}</code>. You get <code>E116</code>. Pass a pointer to the seat with <code>&amp;seat</code>.</p>
 ${tryChange('interface-effect')}
 ${title(5)}
-<p>Let’s give the name to a worker and get its length back. Use the installed compiler for both worker examples. The browser playground is single-threaded.</p>
+<p>Let’s give the name to a worker and get its length back. Use the installed compiler for these worker examples. The browser playground is single-threaded.</p>
 ${program(samples.concurrency,'Move a name to a worker and wait for its length')}
 <p>Follow the values in both directions. <a href="library.html#par.go"><code>par.go</code></a> sends a <code>str.Buf</code> to <code>length</code>. The worker sends a <code>uint</code> back. Both types are <code>Send</code>, so both can cross a thread boundary.</p>
 <p>Starting and joining the worker both need <code>sync</code>. If the worker fails to start, <code>par.go</code> still takes the buffer and <code>?</code> returns the error.</p>
@@ -245,14 +254,20 @@ ${program(samples.concurrency,'Move a name to a worker and wait for its length')
 <p>Does <code>main</code> get the name back? Add <code>puts(name)</code> after <code>print_u(worker.join())</code> and run <code>qq check ${exampleFile}</code>. You get <code>E123</code>. The buffer moved at <code>par.go</code>. Only the byte count came back. Remove the extra line.</p>
 ${tryChange('sent-view')}
 ${tryChange('worker-result')}
+${title(6)}
+<p>What if <code>main</code> needs to print the name while a worker counts its bytes? Give each thread a handle to the same buffer.</p>
+${program(samples.sharing,'Read one name from two threads')}
+<p>You see <code>Cocoa</code> and then <code>5</code>. Here, <code>Buf</code> is short for <code>str.Buf</code>. The leading <code>_</code> keeps <code>_len</code> private to this file.</p>
+<p><a href="library.html#par.shared"><code>par.shared</code></a> takes the buffer. <a href="library.html#par.Shared.clone"><code>name.clone()</code></a> gives the worker a second handle. Both calls to <a href="library.html#par.Shared.as_ref"><code>as_ref()</code></a> borrow the same bytes. The last handle to close frees the buffer.</p>
+<p>Replace <code>name.clone()</code> with <code>name</code> and run <code>qq check ${exampleFile}</code>. You get <code>E123</code> at <code>puts</code>. You moved the only handle to the worker. Put <code>.clone()</code> back so <code>main</code> keeps its handle.</p>
 ${table('Rules for sharing work','What you want to do','What the worker needs',[
   ['Move a value','A <code>Send</code> value can move to another thread.'],
-  ['Share read-only access','Use <a href="library.html#par.shared"><code>par.shared</code></a> for a value that is both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.'],
+  ['Share read-only access','The value needs both <code>Send</code> and <code>Sync</code>. <code>Sync</code> means threads can share a read-only reference.'],
   ['Take turns making changes','Use <a href="library.html#par.shared_lock"><code>par.shared_lock</code></a> to update a shared value under a lock.']
 ])}
 <p>To run several workers together, use <a href="library.html#par.Scope"><code>par.Scope</code></a>. It joins its workers when you call <code>wait()</code> or leave the scope. Each <code>go</code> call still requires a <code>Send</code> argument.</p>
 <p>For tasks that wait on I/O, <a href="library.html#async"><code>std/async</code></a> calls a <code>poll</code> method you write. The method returns an <code>async.Step</code> to ask for another poll, wait for I/O or finish.</p>
-${title(6)}
+${title(7)}
 <p>A worker wants to wake your server. What if the request arrives before the server starts waiting?</p>
 <p><a href="library.html#net.poller_with_waker"><code>net.poller_with_waker()</code></a> gives you a poller and a wake handle. Keep the poller on the thread that created it. The handle is <code>Send</code>, so you can move it to the worker.</p>
 ${program(samples.wake,'Send a wake request before the wait')}

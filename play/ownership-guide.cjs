@@ -17,7 +17,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(),'qq-ownership-guide-'))
 const qq = path.resolve(compiler)
 const qqEnv = {...process.env,QQ_STD:path.resolve(std),QQ_CACHE:path.join(temp,'cache')}
 const native = process.platform==='linux' && process.arch==='x64' && spawnSync('clang',['--version']).status===0
-const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',wake:'0\nwake'}
+const outputs = {borrowing:'Cocoa\nCocoa!',move:'Cocoa',disjoint:'13',effects:'42',label:'42',concurrency:'5',sharing:'Cocoa\n5',wake:'0\nwake'}
 const repairOutputs = {
   'read-only-slice':'17\ndb',
   'size-without-type':'db\n17','missing-arm':'fast','parse-a-number':'17',
@@ -357,6 +357,7 @@ try {
   const worker = samples.concurrency.replace('Cocoa','Zoë Green')
   expectOutput('worker byte count',exampleFile,worker,'10')
   expectError('name after join',exampleFile,worker+'\n puts(name)',changes['moved-buffer'].error)
+  expectError('moved handle',exampleFile,samples.sharing.replace('name.clone()','name'),changes['moved-buffer'].error)
   const both = samples.wake.replace(' job=',' print_u(p.wait(0)?)\n job=')
   expectOutput('wake on the next wait',exampleFile,both,'0\n0\nwake')
   const early = both.replace(' print_u(p.wait(1000)?)\n','')
