@@ -484,6 +484,21 @@ first&lt;T&gt;(xs <span class="kw">const</span> []T) ?T:
  <span class="kw">use</span> name=<span class="kw">str</span>.<span class="fn">buf_from</span>(<span class="str">"Cocoa"</span>)
  <span class="fn">show</span>(name)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
 <p>Save the fix and run <span><code>qq run -t interp app.qq</code>.</span></p></details></div>
+<div class="folds"><details><summary id="test-a-delay">Can a test sleep without waiting?</summary>
+<p>Save this as <span><code>delay.qq</code>.</span> <a href="library/#mock.clock_guard"><code>mock.clock_guard</code></a> starts this test thread’s clock at 980 ms after the Unix epoch.</p>
+<div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/mock
+<span class="kw">import</span> std/time
+
+<span class="kw">test</span> <span class="str">"after 20 ms"</span>:
+ <span class="kw">use</span> c=mock.<span class="fn">clock_guard</span>(<span class="num">980</span>)
+ time.<span class="fn">sleep_ms</span>(<span class="num">20</span>)
+ now=time.<span class="fn">unix_ms</span>()?
+ <span class="fn">assert</span>(now==<span class="num">1000</span>)</code>
+</pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
+<p>Run <span><code>qq test -t interp delay.qq</code>.</span> The test passes. <code>sleep_ms(20)</code> advances the clock to 1000 without making the thread wait.</p>
+<p>Because you wrote <span><code>use</code>,</span> qq calls <code>c.close()</code> when the test returns. That restores the previous clock.</p>
+<p>Change <code>sleep_ms(20)</code> to <code>sleep_ms(19)</code> and run the test again. The clock reads 999, so the assertion on line 8 fails.</p>
+</details></div>
 <p><strong>Rule.</strong> Lend a view when a function only needs to read the bytes. Move the buffer when the function should take over cleanup.</p>
 <h3 id="disjoint-writes">Disjoint writes</h3>
 <p>Suppose you want to update two cells in one call. Split the array at the same index <code>i</code> for both arguments. The first slice ends just before that index. The second starts there.</p>
