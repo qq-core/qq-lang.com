@@ -169,7 +169,9 @@ function restoreLink(){
   if(!codeLink)return
   afterLoad(()=>{
     const active=document.activeElement
-    if(active!==document.body&&(!codeLink.hash||active?.id!==codeLink.hash.slice(1)))return
+    // Back can focus this page’s fragment or leave focus on the one we visited.
+    const fragment=active?.matches('article :target')||codeLink.hash&&active?.id===codeLink.hash.slice(1)
+    if(active!==document.body&&!fragment)return
     const link=document.links[codeLink.index]
     if(link?.hash!==codeLink.hash||codeLink.href&&link.getAttribute('href')!==codeLink.href)return
     if(inViewport(link))link.focus({preventScroll:true})

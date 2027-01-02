@@ -27,7 +27,7 @@ async function inspectLookup(page,route) {
   }
   await visit(ownedLink,ownedId)
   await page.goBack()
-  await lines.waitFor()
+  await ownedLink.and(page.locator(':focus')).waitFor()
   await lines.press('Enter')
   await page.waitForURL(route('guide')+'#read-lines')
   await page.locator('#read-lines:target').waitFor()
@@ -54,7 +54,7 @@ async function inspectLookup(page,route) {
     'qq run -t interp '+moduleFiles.lines+' < names.txt','3','0','2'
   ])
   await page.goBack()
-  await ownedLink.waitFor()
+  await lines.and(page.locator(':focus')).waitFor()
   console.log(docs+' reaches '+ownedId+(borrowed ? ' and '+borrowedId+' via the guide' : ''))
 }
 
