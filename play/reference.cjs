@@ -178,3 +178,30 @@ test('the library index preserves module notes and links to the defining source'
   fs.writeFileSync(target, changed.join('\n') + '\n')
   assert.throws(() => library(root, qq, 'https://example.test/source', html), /is_utf8\(s str\) bool:2/)
 })
+
+test('only the published 0.8.25 manuals fill in the missing completion request', t => {
+  const {docs} = require('../src/markdown.cjs')
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qq-serve-'))
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}))
+  const files = {
+    'ai.txt':'Paste names without shell quotes. Close stdin to finish.',
+    'SPEC.md':'Invalid requests and compiler errors return `ok: false` with `errors` or `err`.',
+    'STABILITY.md':'- **Error replies** for oversized lines use `request exceeds 4096 bytes`. Try `x Name [-b N] | refs Name`.'
+  }
+  for (const file of [...Object.keys(files),'CONTRIBUTING.md','examples/README.md','editors/vscode/README.md','llms.txt','skills/qq/SKILL.md']) {
+    fs.mkdirSync(path.dirname(path.join(root,file)), {recursive:true})
+    fs.writeFileSync(path.join(root,file), '# Guide\n\n'+(files[file] || ''))
+  }
+  for (const [version,preview] of [['v0.8.24',false],['v0.8.25',false],['v0.8.25',true]]) {
+    const saved = new Map()
+    const pages = docs(root,{version},'https://example.test/',(file,text)=>saved.set(file,text),preview)
+    const page = slug => pages.find(p=>p.slug===slug).body
+    const update = version==='v0.8.25' && !preview
+    for (const text of [saved.get('ai.txt'),page('reference'),page('stability')]) {
+      assert.equal(text.includes('complete FILE:LINE:COL [-b N] [--after K]'), update)
+    }
+    assert.equal(page('stability').includes('request exceeds 4096 bytes'), !update)
+    assert.equal(page('stability').includes('over 4096 bytes'), update)
+    assert.equal(saved.get('ai.txt').includes('{"ok":false,"min":M}'), update)
+  }
+})

@@ -203,8 +203,40 @@ function explainGuide(text, constants) {
   })
 }
 
+// The 0.8.25 compiler added paged completions after the protocol guide was written.
+function serveManual(file, text) {
+  const request = "complete FILE:LINE:COL [-b N] [--after K]"
+  if (text.includes(request)) return text
+  if (file === cheatsheet) {
+    return text.replace("Paste names without shell quotes. Close stdin to finish.",
+      "$&\n- In `qq serve sample.qq`, send `complete sample.qq:11:11`. The cursor is just after `s.` in the first test. Look for `key` and `ms` in `out`. `" + request + "` counts lines and UTF-8 byte columns from 1. `-b N` limits the whole reply including LF (`N >= 40`). Pass `next` as `--after K`. On `{\"ok\":false,\"min\":M}`, keep the offset and raise the limit to `M`.")
+  }
+  if (file === "SPEC.md") {
+    return text.replace("The [session cache]", "The [session]")
+      .replace("A changed program is checked again on the next semantic query.", "The next semantic query rechecks the changed program.")
+      .replace("Invalid requests and compiler errors return `ok: false` with `errors` or `err`.",
+        "Most failures return `ok: false` with `errors` or `err`.\n  - Send `" + request + "` for completions. Count lines and UTF-8 byte columns from 1. Read rows from `out` and pass `next` as `--after K` for the next page. If the next row or error cannot fit, `{\"ok\":false,\"min\":M}` tells you to allow at least `M` bytes.")
+  }
+  if (file !== "STABILITY.md") return text
+  return text.replace("  - `refs NAME [--count]` returns",
+    "  - `" + request + "` returns `{\"ok\":true,\"out\":[...]}` with completion rows (since 0.8.25). Count lines and UTF-8 byte columns from 1. Place the cursor just after `.` to list members. Each row has a `label` and a numeric `kind`.\n$&")
+    .replace("- **Error replies** for oversized lines",
+      '- **Completion pages** use `-b N` or `--bytes N` (`N >= 40`) to limit the entire reply to `N` bytes, including the final `\\n`. Rows stay whole. If more rows remain, `next` tells you how many you have read in total. For `"next":3`, add `--after 3` to the original request. The last page has no `next`. Start over after a source edit.\n' +
+      '- If the next row or an error reply cannot fit on its own, `complete` returns `{"ok":false,"min":M}` without `err` or `errors`. Keep the same position and offset and raise the limit to at least `M` bytes. If `K` equals the row count, `out` is empty. A larger `K` gives `{"ok":false,"err":"bad offset"}`.\n$&')
+    .replace("request exceeds 4096 bytes", "over 4096 bytes")
+    .replace("Malformed commands return", "An unknown command such as `?` returns")
+    .replace("x Name [-b N] | refs Name", "x Name [-b N] | " + request + " | refs Name")
+    .replace("a required source file, the reply is", "a required source file, most queries return")
+    .replace("Once the files parse, `s`", "The `complete` request can still suggest members after a trailing `.` in unfinished code. $&")
+    .replace("Remove the wrappers above and compare", "For `complete`, send the same request to a new `qq serve` process. For other queries, remove the wrappers above and compare")
+}
+
 function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConstants} = {}) {
   const sdk = !preview && sources.version === "v0.8.24"
+  function read(file) {
+    const text = fs.readFileSync(path.join(repo, file), "utf8")
+    return !preview && sources.version === "v0.8.25" ? serveManual(file, text) : text
+  }
   const previewNotice = preview ? previewMessage : ""
   const url = (file, hash = "", download = false) => {
     if (file === "." || file === "./") return sources.tree + hash
@@ -226,7 +258,7 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
     save(file, raw)
   }
   for (const file of [skill, cheatsheet]) {
-    let text = fs.readFileSync(path.join(repo, file), "utf8")
+    let text = read(file)
     // The tagged cheatsheet still uses the old spelling for match arms.
     if (file === cheatsheet && sources.version === "v0.8.24") text = text.replace('`match s { "ok" => 1, _ => 0 }`', '`match s {"ok": 1 _: 0}`')
     if (sdk && file === skill && signatureConstants) text = explainGuide(text, signatureConstants)
@@ -303,7 +335,7 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
         }
       },
     })
-    let text = fs.readFileSync(path.join(repo, file), "utf8")
+    let text = read(file)
     if (sdk) text = sdkManual(slug, text)
     if (slug === "examples") {
       // The released examples still describe the old encoder for large strings.
