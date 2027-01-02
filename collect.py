@@ -114,13 +114,17 @@ imports = [node for source in (runner.read_bytes(), fixtures.read_bytes(), *supp
 archived_helpers = dict(pinned_helpers(module, imports) for module in ("measure", "agent_cost.compare_langs"))
 archived_helpers.update(support)
 
-# Older runners recorded fewer settings. Compare against this runner and let it build with its own defaults.
+method = {k: result[k] for k in ("date", "cpu", "cpu_affinity", "os_version", "runs", "warmup", "compiler_sha256",
+                                 "peak_rss", "order_including_warmup")}
+# Older runners recorded fewer settings. Keep only those checked against the measured runner.
 for key, name in (("go_environment", "GO_BUILD_OVERRIDES"), ("go_runtime_unset", "GO_RUNTIME_UNSET"),
                   ("python_flags", "PYTHON_FLAGS")):
     assert (key in result) == hasattr(benchmark, name), f"Check {key} against the measured runner."
     if key in result:
         setting = getattr(benchmark, name)
         assert result[key] == (list(setting) if isinstance(setting, tuple) else setting), f"Unexpected {key}."
+        method[key] = result[key]
+
 metrics = source_metrics(paths, qq, env)
 sources = {}
 for name, task in result["tasks"].items():
@@ -170,8 +174,6 @@ for i, w in enumerate(grid):
     grid[i] = w * 8 + parent
 
 
-method = {k: result[k] for k in ("date", "cpu", "cpu_affinity", "os_version", "runs", "warmup", "compiler_sha256",
-                                 "peak_rss", "order_including_warmup")}
 report = dict(compiler_revision=compiler_revision, method=method, platform=result["platform"], target=result["target"],
               versions=result["versions"], tasks=result["tasks"], sources=sources, width=width, height=height)
 
