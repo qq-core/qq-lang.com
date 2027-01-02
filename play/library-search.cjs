@@ -23,8 +23,38 @@ async function inspectTaskSearch(page,route) {
   await page.waitForURL(results)
   await help.waitFor()
   assert.equal(await filter.inputValue(),query)
-  await inspectBuiltins(page,filter,help)
+  const version = await page.locator('.release > code').textContent()
+  await inspectBuiltins(page,filter,help,version)
+  const before22 = /^v0\.8\.(?:\d|1\d|20|21)$/.test(version)
+  const pages = !/^v0\.8\.(?:\d|1\d|2[0-4])$/.test(version)
+  const modules = page.locator('#modules details:visible')
+  const selection = () => modules.evaluateAll(items=>items.map(m=>[m.querySelector('summary').id,m.open]))
+  await filter.fill('qq std')
+  const index = await selection()
+  assert(index.some(([name])=>name==='math_f32') && index.every(([,open])=>!open))
+  await filter.fill('qq guide')
+  const topics = await selection()
+  assert(topics.some(([name])=>name==='bufio') && topics.every(([name,open])=>name!=='math_f32' && !open))
+  await filter.fill('qq guide std')
+  assert.deepEqual(await selection(),topics)
   for (const [text,names] of [
+    ['qq std bufio --lines',['bufio']],
+    ['qq guide bufio',['bufio']],
+    ['bin/qq std --json std/vec.qq json.qq --lines vec',['json','vec']],
+    ['& "C:\\Program Files\\qq\\qq.exe" guide std std/vec.qq json',['json','vec']],
+    ['qq guide concurrency',before22 ? [] : ['par','sync']],
+    ['qq std math_f32',['math_f32']],
+    ['qq guide bufio math_f32',[]],
+    ['qq std bufio --compact',[]],
+    ['qq guide --lines bufio',[]],
+    ['qq std bufio std/fs.write_atomic',[]],
+    ['qq doc -b 512 std/fs',pages ? ['fs'] : []],
+    ['qq doc -b 512 --after 14 std/fs',pages ? ['fs'] : []],
+    ['qq doc --after 0 std/vec --bytes 1024 std/json',pages ? ['json','vec'] : []],
+    ['qq doc --after 14 std/fs',[]],
+    ['qq doc -b 0 std/fs',[]],
+    ['qq doc -b 512 --bytes 256 std/fs',[]],
+    ['qq doc --bytes 512 std/bytes.Reader',[]],
     ['qq doc bytes',['bytes']],
     ['qq doc --compact par',['par']],
     ['qq doc --all par std/bytes',['bytes','par']],
@@ -32,11 +62,13 @@ async function inspectTaskSearch(page,route) {
     ['qq doc --compact --all std/map std/json',['json','map']]
   ]) {
     await filter.fill(text)
-    const modules = page.locator('#modules details:visible')
-    assert.deepEqual(await modules.evaluateAll(items=>items.map(m=>[m.querySelector('summary').id,m.open])),names.map(name=>[name,true]))
+    assert.deepEqual(await selection(),names.map(name=>[name,true]),text)
   }
   const hasBufioTcp = await page.locator('#modules [id="bufio_tcp.Reader.read_line"]').count() > 0
   const withTcp = ids => hasBufioTcp ? [...ids,...ids.map(id=>id.replace(/^bufio\./,'bufio_tcp.'))] : ids
+  // Starting in 0.8.25 the old method name is a bookmark on read_into_deadline.
+  const deadlines = /^v0\.8\.2[1-4]$/.test(version)
+    ? ['net.TcpStream.read_into_deadline','net.TcpStream.read_once_deadline'] : []
   // Two modules can define the same name. A compact listing omits the label and line number.
   for (const [text,expected] of [
     ['std/vec.qq:12 @zero_valid struct Vec<T> {ptr *T, len, cap}',['vec.Vec']],
@@ -54,7 +86,7 @@ async function inspectTaskSearch(page,route) {
     [await page.locator('#find-help code').filter({hasText:/^Reader\.eof\(/}).textContent(),withTcp(['bufio.Reader.eof'])],
     ['Reader: close read_line',withTcp(['bufio.Reader.close','bufio.Reader.read_line'])],
     ['Reader: take read_line',[]],
-    ['TcpStream: read_once_deadline read_into_deadline',[]],
+    ['TcpStream: read_once_deadline read_into_deadline',deadlines],
     ['Reader.read_li()',withTcp(['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line'])],
     ['open file:12',[]],
     ['Signature: Reader.read_line(max_bytes uint = 1048576) ?str.Buf!read|toolong uses io alloc',withTcp(['bufio.Reader.read_line'])],
@@ -65,7 +97,7 @@ async function inspectTaskSearch(page,route) {
     ['Signature: Reader.sr const []byte',[]],
     ['Signature: Kind.seq',['yaml.Kind']],
     ['Signature: Allocator.try_alloc(size, align uint) ?bytes',['alloc.Allocator']],
-    ['Signature: UdpAddr.port uint',['net.UdpAddr','net_udp.UdpAddr']],
+    ['Signature: UdpAddr.port uint',before22 ? [] : ['net.UdpAddr','net_udp.UdpAddr']],
     ['Signature: const PI:f64=3.14159265358979323846',['math.PI','math_f32.PI']],
     ['std/math.PI',['math.PI']],
     [await page.locator('#find-help code').filter({hasText:/Writer\.flush$/}).textContent(),['bufio.Writer.flush']],
@@ -76,7 +108,7 @@ async function inspectTaskSearch(page,route) {
     ['qq doc bytes.qq',[]],
     ['qq doc bytes.Reader.take_str',[]],
     ['qq doc par std/bytes.Reader.take_s',[]],
-    ['qq doc std/net.TcpStream.read_once_deadline std/net.TcpStream.read_into_deadline',[]],
+    ['qq doc std/net.TcpStream.read_once_deadline std/net.TcpStream.read_into_deadline',deadlines],
     ['qq doc std/bytes.Reader.take_str std/fs.write_atomic',['bytes.Reader.take_str','fs.write_atomic']],
     ['qq doc std/bytes.Reader std/bytes.Reader.src',['bytes.Reader']],
     ['qq doc std/csv.reader std/bytes.Reader.take_s',[]],
@@ -86,7 +118,7 @@ async function inspectTaskSearch(page,route) {
     ['std/bufio.reader.read_li',['bufio.Reader.read_line_into','bufio.Reader.read_line_view','bufio.Reader.read_line']]
   ]) {
     await filter.fill(text)
-    assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),expected)
+    assert.deepEqual(await page.locator('#modules dl>div:visible').evaluateAll(rows=>rows.map(r=>r.id)),expected,text)
   }
   await filter.fill('read_line')
   await page.locator('[id="bufio.Reader.read_line"]').waitFor()
@@ -94,8 +126,7 @@ async function inspectTaskSearch(page,route) {
   console.log(results+' offers task search help and preserves the query on Back')
 }
 
-async function inspectBuiltins(page,filter,help) {
-  const version = await page.locator('.release > code').textContent()
+async function inspectBuiltins(page,filter,help,version) {
   if (/^v0\.8\.(?:\d|1\d|20)$/.test(version)) {
     await filter.fill('builtin/sizeof')
     assert(await help.isVisible())
