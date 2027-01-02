@@ -133,6 +133,32 @@ test('the manuals match the SDK’s diagnostics and output checks',t => {
   }
 })
 
+test('the 0.8.25 command forms follow release help without changing a preview', t => {
+  const {source} = docSource(t)
+  const {docs} = require('../src/markdown.cjs')
+  fs.appendFileSync(path.join(source,'SPEC.md'), [
+    '', '- `qq check|c [--dead [--export Name]...]`',
+    '- `qq info NAME [--json]`',
+    '- `qq doc --compact [--all] <mod...> | qq doc --all <mod...>`',
+    '- `qq build [-g|--debug] [--timings] [--receipt PATH]`',
+    '- `qq run [-g|--debug] [files...] [-- args...]`',
+    '- `qq test|t|d [-t TARGET] [paths...]`',
+    '- `qq test [-t native|interp] --coverage [paths...]`',
+    '', 'Try `qq run [-g|--debug] greeting.qq`.'
+  ].join('\r\n'))
+  for (const [version,preview] of [['v0.8.24',false],['v0.8.25',false],['v0.8.25',true],['v0.8.26',false]]) {
+    const pages = docs(source,{version},'https://qq-lang.com/',()=>{},preview)
+    const {body} = pages.find(page => page.slug === 'reference')
+    const revised = !preview && version === 'v0.8.25'
+    for (const token of ['--dead-deps','--module','--after','--emit-def','--verify-output','qq test --doc']) {
+      assert.equal(body.includes(token),revised,token)
+    }
+    assert.equal(body.match(/--profile/g)?.length ?? 0,revised ? 2 : 0)
+    assert.equal(body.match(/--timings/g)?.length ?? 0,revised ? 2 : 1)
+    assert(body.includes('qq run [-g|--debug] greeting.qq'))
+  }
+})
+
 test('repository roots link to the pinned tree in HTML and downloaded guides',t => {
   const {source} = docSource(t)
   const {docs} = require('../src/markdown.cjs')

@@ -122,6 +122,27 @@ function sdkCommands(text) {
     ].join("\n"))
 }
 
+// The 0.8.25 manual predates some options in that release's help.
+function sdkOptions(text) {
+  return text.replace("[--dead [--export Name]...]", "[--dead|--dead-deps [--export Name]...]")
+    .replace("- `qq info NAME [--json]`", "- `qq info NAME [--module MODULE] [--json]`")
+    .replace("- `qq doc --compact [--all] <mod...> | qq doc --all <mod...>`",
+      "$&\n- `qq doc (-b N|--bytes N) [--after K] <mod...>`")
+    .replace("#### Build, run and test",
+      "`qq doc -b 512 std/fs` lists complete signatures in at most 512 bytes. If the last line says `--after 14`, run `qq doc -b 512 --after 14 std/fs` for the next page.\n\n$&")
+    .replace(/^- `qq (build|run) .+`$/gm, (row, command) => {
+      const flags = "[-g|--debug] [--profile] [--strip-traps] [-O0..-O3] [--no-installed-sdk]"
+      return row.replace("[-g|--debug]", command === "run" ? flags + " [--timings]" : flags)
+        .replace("[--receipt PATH]", "[--receipt PATH|-] [--emit-header[=out.h]] [--emit-def[=out.def]]")
+    })
+    .replace("- `qq test|t|d [-t TARGET]", "$& [--release] [--verify-output] [--wasm-simd] [--unchecked] [--freestanding] [--warn-leaks] [-L DIR] [-l LIB]")
+    .replace(/^- `qq test .*--coverage .+`$/m, "$&\n- `qq test --doc [-t interp] [-k|--filter substr] [--json] [paths...]`")
+    .replace("With `qq run`, put source files",
+      "For a library, add `--emit-header` to write a C header. With `-t dll`, you can also use `--emit-def` to list the exports.\n\n$&")
+    .replace("Root tests run by default.",
+      "A `///` comment can contain a code block marked `qq test`. Use `qq test --doc` to run those examples with the interpreter. Run `qq test` separately for ordinary tests.\n\n$&")
+}
+
 // Correct the frozen 0.8.24 manuals against that SDK's compiler and test runner.
 function sdkManual(slug, text) {
   const raw = "For raw images, use `aarch64-raw` or `riscv32-raw`."
@@ -289,6 +310,7 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
       text = text.replace("Larger inputs use fixed Huffman or stored blocks.", "Larger inputs use dynamic Huffman or stored blocks.")
     }
     if (slug === "reference") {
+      if (!preview && sources.version === "v0.8.25") text = sdkOptions(text)
       // Older tags put the return type first and use the keyword fn as a function name.
       text = text.replace("`void T.close()`", "`T.close() void`")
         .replace("Prefix `!fn()`", "Prefix `!read_count()`")
