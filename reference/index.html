@@ -759,7 +759,7 @@ qq api-check <span>--baseline</span> api.json provider.qq</code></pre><button ar
 <li><code>qq <span>-V|--version</span>|version</code></li>
 <li><code>qq help [COMMAND]</code></li>
 <li><code>qq init <span>[--lib]</span> &lt;name&gt; <span>[--json]</span></code></li>
-<li><code>qq check|c <span>[--fix</span> <span>[--dry-run</span>|<span>--atomic]]</span> <span>[--compact]</span> <span>[--json]</span> <span>[--dead</span> <span>[--export</span> Name]...] <span>[--library]</span> <span>[--freestanding]</span> <span>[--stack-limit</span> N] <span>[--warn-leaks]</span> <span>[--no-cache]</span> <span>[--no-installed-sdk]</span> <span>[--timings]</span> [files...]</code></li>
+<li><code>qq check|c <span>[--fix</span> <span>[--dry-run</span>|<span>--atomic]]</span> <span>[--compact]</span> <span>[--json]</span> <span>[--dead</span>|<span>--dead-deps</span> <span>[--export</span> Name]...] <span>[--library]</span> <span>[--freestanding]</span> <span>[--stack-limit</span> N] <span>[--warn-leaks]</span> <span>[--no-cache]</span> <span>[--no-installed-sdk]</span> <span>[--timings]</span> [files...]</code></li>
 <li><code>qq explain E### <span>[--json]</span></code></li>
 <li><code>qq lint <span>[--fix]</span> <span>[--json]</span> <span>[--export</span> Name]... [files...]</code></li>
 <li><code>qq fmt <span>[--canon</span>|<span>--pretty</span>|<span>--dense]</span> <span>[--check</span>|<span>-w|--write]</span> [files...]</code></li>
@@ -787,7 +787,7 @@ qq api-check <span>--baseline</span> api.json provider.qq</code></pre><button ar
 <li><code>qq vendor <span>[--json]</span></code></li>
 <li><code>qq tidy <span>[--allow-effects</span> LIST] <span>[--json]</span></code></li>
 <li><code>qq list <span>[--json]</span></code></li>
-<li><code>qq info NAME <span>[--json]</span></code></li>
+<li><code>qq info NAME <span>[--module</span> MODULE] <span>[--json]</span></code></li>
 <li><code>qq why NAME <span>[--json]</span></code></li>
 <li><code>qq pkg-verify <span>[--json]</span></code></li>
 <li><code>qq pkg-audit <span>[--json]</span></code></li>
@@ -813,6 +813,7 @@ qq api-check <span>--baseline</span> api.json provider.qq</code></pre><button ar
 <li><code>qq verify|v <span>[--brief]</span> <span>[--root-only]</span> <span>[--no-tests]</span> <span>[--smt-dir</span> dir] <span>[--json]</span> <span>[--timings]</span> [files...]</code></li>
 <li><code>qq doc <span>[--html]</span> <span>[--deps</span>|<span>--no-deps]</span> <span>[--no-std]</span> [-o FILE] [files...]</code></li>
 <li><code>qq doc <span>--compact</span> <span>[--all]</span> &lt;mod...&gt; | qq doc <span>--all</span> &lt;mod...&gt;</code></li>
+<li><code>qq doc (-b N|<span>--bytes</span> N) <span>[--after</span> K] &lt;mod...&gt;</code></li>
 <li><code>qq doc <span>[--compact]</span> std/<wbr>&lt;mod&gt;.&lt;symbol&gt; [std/<wbr>&lt;mod&gt;.&lt;symbol&gt;...]</code></li>
 <li><code>qq guide std [mod...]</code></li>
 <li><code>qq std [mod...] <span>[--all]</span> <span>[--lines]</span> <span>[--json]</span></code></li>
@@ -823,18 +824,22 @@ qq api-check <span>--baseline</span> api.json provider.qq</code></pre><button ar
 <p>These commands use <a href="reference/#a-program-and-a-test">the first program</a>. If you renamed <span><code>twice</code>,</span> use the new name in both commands.</p>
 <p><code>qq refs twice <span>--count</span> greeting.qq</code> prints <span><code>2</code>.</span> Drop <code><span>--count</span></code> to see both calls, one in <code>main</code> and one in the test.</p>
 <p><code>qq context twice <span>--limit</span> 1 <span>--json</span> greeting.qq</code> shows one call in <span><code>refs</code>.</span> The field <code>total_refs</code> still counts both.</p>
+<p><code>qq doc -b 512 std/<wbr>fs</code> lists complete signatures in at most 512 bytes. If the last line says <span><code><span>--after</span> 14</code>,</span> run <code>qq doc -b 512 <span>--after</span> 14 std/<wbr>fs</code> for the next page.</p>
 <h4 id="build-run-and-test">Build, run and test</h4>
 <ul>
-<li><code>qq build [-t TARGET] [-o OUT] <span>[-g|--debug]</span> <span>[--timings]</span> <span>[--release]</span> <span>[--unchecked]</span> <span>[--freestanding]</span> <span>[--stack-limit</span> N] <span>[--warn-leaks]</span> <span>[--wasm-simd]</span> <span>[--export</span> NAME] <span>[--verify-output]</span> <span>[--receipt</span> PATH] [-L DIR] [-l LIB] [files...]</code></li>
-<li><code>qq run [-t TARGET] <span>[-g|--debug]</span> <span>[--release]</span> <span>[--unchecked]</span> <span>[--freestanding]</span> <span>[--stack-limit</span> N] <span>[--warn-leaks]</span> <span>[--wasm-simd]</span> <span>[--interleave[=N]]</span> <span>[--strict-borrows]</span> [-L DIR] [-l LIB] [files...] [-- args...]</code></li>
-<li><code>qq test|t|d [-t TARGET] <span>[--no-cache]</span> <span>[--workspace]</span> <span>[--strict-borrows]</span> <span>[--interleave[=N]]</span> <span>[--affected</span> Name] <span>[--diff]</span> <span>[--trace]</span> <span>[--json]</span> <span>[--fail-only]</span> <span>[-k|--filter</span> substr] [paths...]</code></li>
+<li><code>qq build [-t TARGET] [-o OUT] <span>[-g|--debug]</span> <span>[--profile]</span> <span>[--strip-traps]</span> [-O0..-O3] <span>[--no-installed-sdk]</span> <span>[--timings]</span> <span>[--release]</span> <span>[--unchecked]</span> <span>[--freestanding]</span> <span>[--stack-limit</span> N] <span>[--warn-leaks]</span> <span>[--wasm-simd]</span> <span>[--export</span> NAME] <span>[--verify-output]</span> <span>[--receipt</span> PATH|-] <span>[--emit-header</span>[=out.h]] <span>[--emit-def</span>[=out.def]] [-L DIR] [-l LIB] [files...]</code></li>
+<li><code>qq run [-t TARGET] <span>[-g|--debug]</span> <span>[--profile]</span> <span>[--strip-traps]</span> [-O0..-O3] <span>[--no-installed-sdk]</span> <span>[--timings]</span> <span>[--release]</span> <span>[--unchecked]</span> <span>[--freestanding]</span> <span>[--stack-limit</span> N] <span>[--warn-leaks]</span> <span>[--wasm-simd]</span> <span>[--interleave[=N]]</span> <span>[--strict-borrows]</span> [-L DIR] [-l LIB] [files...] [-- args...]</code></li>
+<li><code>qq test|t|d [-t TARGET] <span>[--release]</span> <span>[--verify-output]</span> <span>[--wasm-simd]</span> <span>[--unchecked]</span> <span>[--freestanding]</span> <span>[--warn-leaks]</span> [-L DIR] [-l LIB] <span>[--no-cache]</span> <span>[--workspace]</span> <span>[--strict-borrows]</span> <span>[--interleave[=N]]</span> <span>[--affected</span> Name] <span>[--diff]</span> <span>[--trace]</span> <span>[--json]</span> <span>[--fail-only]</span> <span>[-k|--filter</span> substr] [paths...]</code></li>
 <li><code>qq test [-t native|interp] <span>--coverage</span> <span>[--min-coverage</span> N] <span>[--lcov</span> path] <span>[--json]</span> [paths...]</code></li>
+<li><code>qq test <span>--doc</span> [-t interp] <span>[-k|--filter</span> substr] <span>[--json]</span> [paths...]</code></li>
 </ul>
+<p>For a library, add <code><span>--emit-header</span></code> to write a C header. With <span><code>-t dll</code>,</span> you can also use <code><span>--emit-def</span></code> to list the exports.</p>
 <p>With <span><code>qq run</code>,</span> put source files before <span><code>--</code>.</span> Everything after it goes to the program. Save this as <span><code>echo.qq</code>.</span></p>
 <div class="clip"><pre tabindex="0"><code><span class="kw">import</span> std/os
 
 <span class="fn">main</span>() <span class="kw">uses</span> <span class="kw">io</span>:
  <span class="fn">puts</span>(os.<span class="fn">arg_at</span>(<span class="num">1</span>) ?? <span class="str">"none"</span>)</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div><p>Run <span><code>qq run -t interp echo.qq -- <span>--version</span></code>.</span> The program prints <span><code><span>--version</span></code>.</span> Run <code>qq run -t interp echo.qq</code> and it prints <span><code>none</code>.</span> The program name is at index zero, so <code>os.arg_at(1)</code> reads the first argument.</p>
+<p>A <code>///</code> comment can contain a code block marked <span><code>qq test</code>.</span> Use <code>qq test <span>--doc</span></code> to run those examples with the interpreter. Run <code>qq test</code> separately for ordinary tests.</p>
 <p>Root tests run by default. <code><span>--affected</span></code> also runs imported tests reached by <span><code>impact <span>--tests</span></code>.</span> <code>-k</code> filters before test-driver generation.</p>
 <p>Run <code>qq test -t interp <span>--coverage</span> <span>--json</span> greeting.qq</code> on <a href="reference/#a-program-and-a-test">the first example</a>. The test passes. Why is coverage only 50%? The test calls <code>twice</code> directly. In <code>coverage.uncovered</code> you’ll find two entries for <span><code>main</code>,</span> one for the function and one for the call to <span><code>print_u</code>.</span></p>
 <p>Add <code><span>--min-coverage</span> 51</code> and run the command again. The test still passes, but the command exits with status 1 because coverage falls short. <code>coverage.minimum_met</code> is <span><code>false</code>.</span></p>
