@@ -8,6 +8,14 @@ const modules = [...document.querySelectorAll('#modules details')].map(section =
   section, id:moduleId(section),
   entries: [...section.querySelectorAll('dl>div')].map(row => [row,row.id.toLowerCase()])
 }))
+const moduleSections = new Map(modules.map(({id,section})=>[id,section]))
+const guideSections = new Map()
+for (const {section} of modules) {
+  for (const topic of section.dataset.guide?.split(' ') ?? []) {
+    if (!guideSections.has(topic)) guideSections.set(topic,[])
+    guideSections.get(topic).push(section)
+  }
+}
 const declarationPrefix = /^(?:@zero_valid )?(?:@non_exhaustive |packed )?(?:struct|enum|iface|type|const|mut|extern) (?:"[^"]+" )?/
 // A title inside a declaration can keep a bookmark for a name that has since changed.
 function declarationRow(id) {
@@ -36,7 +44,7 @@ function sourceQuery(text) {
   if (!file) return
   const [,module,line,signature] = file
   // A file can supply public declarations without having a module of its own.
-  if (!line && modules.some(m=>m.id===module)) return {q:module,matches:(_,name)=>name===module}
+  if (!line && moduleSections.has(module)) return {q:module,matches:(_,name)=>name===module}
   if (!signature) {
     const links = document.querySelectorAll(line
       ? '#modules dt a[href$="/std/'+module+'.qq#L'+line+'"], #modules a[data-find~="'+text+'"]'
@@ -54,26 +62,66 @@ function symbolRow(path) {
   const row = declarationRow(name)
   return member && !hasMember(row,member) ? declarationRow(name+'.'+member) : row
 }
+// The SDK pages a listing by byte count. A pasted command opens the named modules.
+function docTargets(args) {
+  const roots = args.includes('--no-deps')
+  const paged = args.includes('-b') || args.includes('--bytes')
+  const flags = new Set(roots ? ['--no-deps'] : ['--compact','--all'])
+  if (paged && !roots && document.getElementById('modules').hasAttribute('data-doc-pages')) {
+    flags.add('--bytes')
+    flags.add('--after')
+  }
+  const paths = []
+  for (let i=0; i<args.length; i++) {
+    const arg = args[i]
+    if (!arg.startsWith('-')) {
+      paths.push(arg)
+      continue
+    }
+    const flag = arg==='-b' ? '--bytes' : arg
+    if (!flags.delete(flag)) return
+    if (flag==='--bytes' || flag==='--after') {
+      const n = args[++i]?.replace(/^0+(?=\d)/,'')
+      if (!/^\d{1,20}$/.test(n) || BigInt(n)>0xffffffffffffffffn || flag==='--bytes' && n==='0') return
+    }
+  }
+  return {paths,symbols:!roots && !paged && !args.includes('--all')}
+}
+function commandQuery(line, cmd, input) {
+  const args = input ? input.split(/\s+/) : []
+  const doc = cmd==='doc'
+  const miss = {q:line,matches:()=>false}
+  const targets = doc ? docTargets(args) : {paths:args}
+  if (!targets) return miss
+  let {paths,symbols} = targets
+  if (cmd==='guide' && paths[0]==='std') paths.shift()
+  if (cmd==='std') paths = paths.filter(arg=>!['--lines','--all','--json'].includes(arg))
+  // A command without a module lists the index. Leave the sections collapsed.
+  if (!doc && !paths.length) {
+    return {q:'',matches:node=>cmd==='std' || node.hasAttribute('data-guide')}
+  }
+  const rows = new Set()
+  for (const path of paths) {
+    // A bare file name in qq doc denotes a local file, outside the SDK.
+    const name = doc && !path.startsWith('std/') ? path : path.replace(/^std\//,'').replace(/\.qq$/,'')
+    if (cmd==='guide') {
+      const sections = guideSections.get(name)
+      if (!sections) return miss
+      for (const section of sections) rows.add(section)
+    } else {
+      const row = moduleSections.get(name)
+        || symbols && (symbolRow(path) || builtins.find(node=>'builtin/'+node.dataset.builtin===path))
+      if (!row) return miss
+      rows.add(row)
+    }
+  }
+  return {q:line,exact:true,matches:node=>rows.has(node)}
+}
 function libraryQuery(value) {
   const line = value.trim()
   // The Guide uses the installed path when the reader keeps PATH unchanged.
-  const command = /^(?:(?:\S*\/)?qq|& "[^"]*\\qq\.exe")\s+doc\s+(.+)$/.exec(line)
-  if (command) {
-    const args = command[1].split(/\s+/)
-    const flags = new Set(args.includes('--no-deps') ? ['--no-deps'] : ['--compact','--all'])
-    const modulesOnly = flags.has('--no-deps') || args.includes('--all')
-    const rows = new Set()
-    for (const path of args) {
-      if (flags.delete(path)) continue
-      // Search only the SDK. A bare name can match a whole module, never a local file or a symbol.
-      const name = /^std\/(\w+)(?:\.qq)?$/.exec(path)?.[1] ?? path
-      const row = modules.find(m=>m.id===name)?.section
-        || !modulesOnly && (symbolRow(path) || builtins.find(node=>'builtin/'+node.dataset.builtin===path))
-      if (!row) return {q:line,matches:()=>false}
-      rows.add(row)
-    }
-    return {q:line,exact:true,matches:node=>rows.has(node)}
-  }
+  const command = /^(?:(?:\S*\/)?qq|& "[^"]*\\qq\.exe")\s+(doc|std|guide)(?:\s+(.+))?$/.exec(line)
+  if (command) return commandQuery(...command)
   const builtin = /^builtin\/(\w+)(?:\s+\1\(.*\).*)?$/.exec(line)
   if (builtin) return {q:value,builtin:builtin[1],matches:()=>false}
   const text = line.split('(', 1)[0].replace(/<[^>]+>/g, '').trimEnd()
