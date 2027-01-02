@@ -193,13 +193,13 @@ cat "$view/cpu.folded"`)}
 <p>Use ordinary release builds to measure speed. The <a href="${repo}/blob/${version}/${profileDocs}">profiling guide</a> shows how to compare runs and count allocation requests.</p>`)
 }
 
-function guide({notice},{html,coverage,hasLineView}) {
+function guide({notice},{html,coverage,hasSymbol}) {
  const render = listings(html)
  const aliases = oldTitles('qq',21,'-cheatsheet')
  return `<div class="doc-top">${heading('language-guide','Language guide',aliases)}<a href="ai.txt">ai.txt for agents</a></div>
 ${previewNotice(notice,html)}${syntaxGuide(render,coverage)}
 ${ownershipGuide(render)}
-${toolsGuide(render,coverage,hasLineView)}
+${toolsGuide(render,coverage,hasSymbol)}
 <script src="install.js" defer></script>`
 }
 

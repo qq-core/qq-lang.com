@@ -14,6 +14,8 @@ async function inspectLookup(page,route) {
   const borrowedId = 'bufio.Reader.read_line_view', ownedId = 'bufio.Reader.read_line'
   await page.goto(library)
   const borrowed = await page.locator(`[id="${borrowedId}"]`).count()
+  const tcp = ['bufio_tcp.reader','bufio_tcp.Reader.read_line','bufio_tcp.Reader.write_str']
+  const hasTcp = await page.locator(tcp.map(id=>`[id="${id}"]`).join(',')).count()===tcp.length
   await page.goto(docs+'#lookup')
   const lookup = page.locator('details:has(> #lookup)')
   const ownedLink = lookup.getByRole('link',{name:'Reader.read_line in the standard library',exact:true})
@@ -31,6 +33,9 @@ async function inspectLookup(page,route) {
   await lines.press('Enter')
   await page.waitForURL(route('guide')+'#read-lines')
   await page.locator('#read-lines:target').waitFor()
+  const readers = page.getByRole('table',{name:'Choose a reader'})
+  const links = readers.locator('a[href*="#bufio_tcp."]')
+  assert.deepEqual(await links.evaluateAll(items=>items.map(a=>a.hash.slice(1))),hasTcp ? tcp : [])
   const example = page.locator('figure.listing').filter({hasText:modules.lines})
   assert.equal(await example.locator('pre code').textContent(),modules.lines)
   await example.getByRole('button',{name:'Copy code'}).press('Enter')

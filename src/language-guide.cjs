@@ -54,11 +54,13 @@ main() uses io:
  match pace(17):
   .fast: puts("fast")
   .slow: puts("slow")`,
-  times: `main() uses io:
+  times: `const LIMIT uint=20
+
+main() uses io:
  times uint[3]=[17,20,25]
- slow=0
+ slow uint=0
  for ms in times:
-  if ms>=20: slow+=1
+  if ms>=LIMIT: slow+=1
  print_u(slow)`,
   index: `main() uses io:
  times uint[3]=[17,20,25]
@@ -257,9 +259,10 @@ ${listing(examples.pace,'Choose a variant and match it')}
 <p>Change <code>pace(17)</code> to <code>pace(20)</code> and run it again. Now the second arm prints <code>slow</code>.</p>
 ${exercise('missing-arm',challenges['missing-arm'])}
 <h2 id="expressions-and-control-flow">Expressions and control flow</h2>
-<p>We used <code>if</code> to choose a value. You can also use it to decide whether to do something. Let’s count the slow requests in an array. Save this as <code>times.qq</code>.</p>
+<p>How many requests took at least 20 milliseconds? Let’s use <code>if</code> in a loop to count them. Save this as <code>times.qq</code>.</p>
 ${listing(examples.times,'Visit each time once')}
-<p>Run <code>qq run -t interp times.qq</code>. The array has three elements. The loop skips the increment for 17 and adds one each for 20 and 25. You get <code>2</code>.</p>
+<p>The <code>const</code> outside <code>main</code> fixes <code>LIMIT</code> at 20. The local counter can change. Write <code>slow uint=0</code> with a space before the type, or <code>slow=0</code> to let qq infer it.</p>
+<p>Run <code>qq run -t interp times.qq</code>. The loop visits each time in the array. It skips 17 and runs <code>slow+=1</code> for 20 and 25. You get <code>2</code>.</p>
 <p>Look at the indentation. One space puts the loop inside <code>main</code>. A second space puts the <code>if</code> inside the loop. Move <code>print_u(slow)</code> one space to the right and run it again to see the count after each request. You’ll get <code>0</code>, <code>1</code> and <code>2</code>.</p>
 <h3 id="first-slow-request">Find the first slow request</h3>
 <p>Two requests took at least 20 milliseconds. Let’s print the index of the first one. Save this as <code>index.qq</code>.</p>
@@ -341,7 +344,9 @@ function borrowLine() {
 </details></div>`
 }
 
-function toolsGuide({listing,exercise},coverage,hasLineView) {
+function toolsGuide({listing,exercise},coverage,hasSymbol=()=>false) {
+  const hasLineView = hasSymbol('bufio','Reader.read_line_view')
+  const hasTcp = ['reader','Reader.read_line','Reader.write_str'].every(name=>hasSymbol('bufio_tcp',name))
   return `<h2 id="modules-and-c">Modules and C calls</h2>
 <h3 id="modules">Split a program into two files</h3>
 <p>Let’s use our rule for slow requests in another file. Create a <code>modules</code> folder in your practice folder, outside any qq project. Keep your terminal in the practice folder. Save the type and the rule as <code>${moduleFiles.timing}</code>.</p>
@@ -372,6 +377,7 @@ ${exercise('trusted-print',challenges['trusted-print'])}
 <p>Where did the <a href="#read-a-log">log parser</a> get the bytes for <code>key</code>? <code>str</code> is part of the standard library and is available here without an import. Open <a href="library.html#str.split_once"><code>str.split_once</code></a> or run <code>qq doc std/str.split_once</code> to see that both halves of the pair borrow from the original line.</p>
 ${table('Choose a reader','Task','Function',[
   ['Read one line','<a href="library.html#bufio.Reader.read_line"><code>Reader.read_line</code></a> gives you an owned buffer or <code>none</code> at the end of the input.'],
+  ...(hasTcp ? [['Reply over TCP','Import <code>std/bufio_tcp</code>. <a href="library.html#bufio_tcp.reader"><code>bufio_tcp.reader</code></a> takes ownership of the stream. If two lines arrive together, use <a href="library.html#bufio_tcp.Reader.read_line"><code>read_line</code></a> for the first and <a href="library.html#bufio_tcp.Reader.write_str"><code>write_str</code></a> to reply. The next read still gets the second line.']] : []),
   ['Read a fixed number of bytes','<a href="library.html#bytes.Reader.take_str"><code>Reader.take_str</code></a> returns a view. Try the <a href="docs.html#changes">packet reader</a>.'],
   ['Read a number','<a href="library.html#str.parse_u64"><code>str.parse_u64</code></a> reports <code>badint</code> if the text isn’t an unsigned integer.']
 ])}

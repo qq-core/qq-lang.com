@@ -447,7 +447,7 @@ async function main() {
   }
   pages.push(libraryPage)
   require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,releaseRevision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
-    agent:copyPrompt,prompt,programs,editors,profile,coverage,hasLineView:libraryPage.hasSymbol('bufio','Reader.read_line_view')})
+    agent:copyPrompt,prompt,programs,editors,profile,coverage,hasSymbol:libraryPage.hasSymbol})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')
