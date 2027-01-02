@@ -94,6 +94,12 @@ function sdkCommands(text) {
   return text.replace("It delegates package operations, single-letter aliases,",
     "It delegates package commands such as `pkg-audit`, single-letter aliases, `dap`, `profile`,")
     .replace("- `qq -V|--version|version`", "$&\n- `qq help [COMMAND]`")
+    .replace(/^- `qq doc \[--html\] [^`]+ \| qq doc std\/<mod>\.<symbol>`$/m, [
+      "- `qq doc [--html] [--deps|--no-deps] [--no-std] [-o FILE] [files...]`",
+      "- `qq doc --compact [--all] <mod...>`",
+      "- `qq doc [--compact] std/<mod>.<symbol> [std/<mod>.<symbol>...]`"
+    ].join("\n"))
+    .replace(/^- `qq std \[mod\.\.\.\]`$/m, "- `qq std [mod...] [--all] [--lines] [--json]`")
     .replace(/^- `qq lsp`$/m, [
       "$&",
       "- `qq dap [--adapter auto|lldb|gdb] [--formatters DIR]`",
@@ -120,6 +126,13 @@ function sdkCommands(text) {
       "- `qq profile --report PATH [--top N] [--focus TEXT] [--folded PATH] [--json]`",
       "- `qq profile --compare BEFORE AFTER [--top N] [--focus TEXT] [--json]`"
     ].join("\n"))
+}
+
+// Both SDKs accept module names with or without the std prefix.
+function sdkLookup(text, origin) {
+  return text.replace(/^- `qq guide std \[mod\.\.\.\]`$/m, "- `qq guide [std] [mod...]`")
+    .replace(/^### Library lookups and code inspection$/m,
+      "$&\n\n- `qq guide bufio` lists common operations. Run `qq std bufio --lines` to find [`Reader.read_line_into`](" + origin + "library/#bufio.Reader.read_line_into) in the source.")
 }
 
 // The 0.8.25 manual predates some options in that release's help.
@@ -232,10 +245,11 @@ function serveManual(file, text) {
 }
 
 function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConstants} = {}) {
-  const sdk = !preview && sources.version === "v0.8.24"
+  const sdk24 = !preview && sources.version === "v0.8.24"
+  const sdk25 = !preview && sources.version === "v0.8.25"
   function read(file) {
     const text = fs.readFileSync(path.join(repo, file), "utf8")
-    return !preview && sources.version === "v0.8.25" ? serveManual(file, text) : text
+    return sdk25 ? serveManual(file, text) : text
   }
   const previewNotice = preview ? previewMessage : ""
   const url = (file, hash = "", download = false) => {
@@ -261,7 +275,7 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
     let text = read(file)
     // The tagged cheatsheet still uses the old spelling for match arms.
     if (file === cheatsheet && sources.version === "v0.8.24") text = text.replace('`match s { "ok" => 1, _ => 0 }`', '`match s {"ok": 1 _: 0}`')
-    if (sdk && file === skill && signatureConstants) text = explainGuide(text, signatureConstants)
+    if (sdk24 && file === skill && signatureConstants) text = explainGuide(text, signatureConstants)
     saveText(file, addPreviewNotice(text, previewNotice))
   }
   const anchors = new Set(), titles = new Map(), fragments = []
@@ -336,13 +350,14 @@ function docs(repo, sources, origin, save, preview, {moduleSizes, signatureConst
       },
     })
     let text = read(file)
-    if (sdk) text = sdkManual(slug, text)
+    if (sdk24) text = sdkManual(slug, text)
     if (slug === "examples") {
       // The released examples still describe the old encoder for large strings.
       text = text.replace("Larger inputs use fixed Huffman or stored blocks.", "Larger inputs use dynamic Huffman or stored blocks.")
     }
     if (slug === "reference") {
-      if (!preview && sources.version === "v0.8.25") text = sdkOptions(text)
+      if (sdk24 || sdk25) text = sdkLookup(text, origin)
+      if (sdk25) text = sdkOptions(text)
       // Older tags put the return type first and use the keyword fn as a function name.
       text = text.replace("`void T.close()`", "`T.close() void`")
         .replace("Prefix `!fn()`", "Prefix `!read_count()`")

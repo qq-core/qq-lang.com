@@ -133,6 +133,43 @@ test('the manuals match the SDK’s diagnostics and output checks',t => {
   }
 })
 
+test('lookup commands match each published SDK and leave previews alone', t => {
+  const {source} = docSource(t)
+  const {docs} = require('../src/markdown.cjs')
+  const oldGuide = '- `qq guide std [mod...]`'
+  const old24 = [
+    '- `qq doc [--html] [--no-deps] [--no-std] [-o out.md] [files...] | qq doc --compact [--all] <mod...> | qq doc std/<mod>.<symbol>`',
+    oldGuide, '- `qq std [mod...]`'
+  ]
+  const old25 = [
+    '- `qq doc [--html] [--deps|--no-deps] [--no-std] [-o FILE] [files...]`',
+    '- `qq doc --compact [--all] <mod...> | qq doc --all <mod...>`',
+    '- `qq doc [--compact] std/<mod>.<symbol> [std/<mod>.<symbol>...]`',
+    oldGuide, '- `qq std [mod...] [--all] [--lines] [--json]`'
+  ]
+  const cases = [
+    ['v0.8.24',old24,false], ['v0.8.25',old25,false],
+    ['v0.8.24',old24,true], ['v0.8.25',old25,true], ['v0.8.26',old25,false]
+  ]
+  for (const [version,rows,preview] of cases) {
+    fs.writeFileSync(path.join(source,'SPEC.md'), ['# Reference','### Library lookups and code inspection','',
+      oldGuide+' names the long form.', '', ...rows, '- `qq find [--all] [--json] <terms...>`'].join('\r\n'))
+    const pages = docs(source,{version},'https://qq-lang.com/',()=>{},preview)
+    const {body} = pages.find(page => page.slug === 'reference')
+    const release = !preview && version !== 'v0.8.26'
+    assert(body.includes('<code>qq guide std [mod...]</code> names the long form.'))
+    assert.equal(body.includes('<code>qq guide [std] [mod...]</code>'),release)
+    assert.equal(body.includes('qq guide bufio'),release)
+    assert.equal(body.includes('qq std bufio --lines'),release)
+    assert.equal(body.includes('library.html#bufio.Reader.read_line_into'),release)
+    assert.equal(body.includes('--after'),release && version === 'v0.8.25')
+    for (const text of ['[--deps|--no-deps]','qq doc [--compact] std/','[std/&lt;mod&gt;.&lt;symbol&gt;...]',
+      'qq std [mod...] [--all] [--lines] [--json]']) {
+      assert.equal(body.includes(text),rows === old25 || release,text)
+    }
+  }
+})
+
 test('the 0.8.25 command forms follow release help without changing a preview', t => {
   const {source} = docSource(t)
   const {docs} = require('../src/markdown.cjs')
