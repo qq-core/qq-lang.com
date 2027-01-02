@@ -494,7 +494,7 @@ main()!thread uses alloc sync io panic:
 </tr>
 <tr>
 <td><code id="E104" tabindex="-1">E104</code></td>
-<td>Undeclared error.</td>
+<td>A function can return an error missing from its <a href="reference/#typed-errors-and-effects">error set</a>.</td>
 </tr>
 <tr>
 <td><code id="E105" tabindex="-1">E105</code></td>
@@ -526,7 +526,7 @@ main()!thread uses alloc sync io panic:
 </tr>
 <tr>
 <td><code id="E112" tabindex="-1">E112</code></td>
-<td>Error from a fallible call went unhandled.</td>
+<td>A call can fail. <a href="reference/#typed-errors-and-effects">Handle the error</a> here or use <code>?</code> to pass it to the caller.</td>
 </tr>
 <tr>
 <td><code id="E113" tabindex="-1">E113</code></td>
