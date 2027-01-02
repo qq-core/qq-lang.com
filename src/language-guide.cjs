@@ -66,6 +66,14 @@ main() uses io:
   if times[i]>=20:
    print_u(i)
    break`,
+  count: `count(slow Fn(uint) bool) uint:
+ n=0
+ for ms in [17,20,25]:
+  if slow(ms): n+=1
+ n
+main() uses io:
+ limit uint=20
+ print_u(count(|ms| ms>=limit))`,
   fallback: `main() uses io:
  limit ?uint=none
  print_u(limit ?? 20)`,
@@ -260,6 +268,12 @@ ${listing(examples.index,'Stop the loop at the first match')}
 <p>Change <code>0..times.len</code> to <code>0..=times.len</code> and run it again. You still see <code>1</code>. Now change <code>&gt;=20</code> to <code>&gt;=30</code> and run it once more. Why do you get <code>trap 5 (bounds)</code>?</p>
 <p>This time the loop never reaches <code>break</code>. The range with <code>..=</code> includes <code>times.len</code>, so we try to read <code>times[3]</code>. The last index is <code>2</code>.</p>
 <p>Put <code>0..times.len</code> back and keep the limit at 30. Now the range stops before <code>3</code>. Run it again. No request took that long, so the program prints nothing.</p>
+<h2 id="scoped-closures">Scoped closures</h2>
+<p>Let’s put the loop in <code>count</code> and let <code>main</code> decide which requests count as slow. Save this as <code>count.qq</code>.</p>
+${listing(examples.count,'Count requests with a limit from main')}
+<p>Run <code>qq run -t interp count.qq</code>. You see <code>2</code>. Raise <code>limit</code> to <code>21</code> and run it again. Only the request that took 25 milliseconds counts, so you see <code>1</code>.</p>
+<p>Read <code>Fn(uint) bool</code> as “takes a <code>uint</code> and returns a <code>bool</code>”. In <code>|ms| ms&gt;=limit</code>, <code>|ms|</code> names the time that the loop passes to <code>slow</code>. The comparison also reads <code>limit</code> from <code>main</code>. We say the closure <em>captures</em> <code>limit</code>.</p>
+<p>Change <code>Fn</code> to <code>fn</code> and run <code>qq check count.qq</code>. You get <code>E108</code> at <code>limit</code>. A function pointer can’t capture a local variable. Put <code>Fn</code> back. <code>count</code> can use the <a href="reference.html#function-pointers-and-closures">scoped closure</a> until it returns.</p>
 <h2 id="optionals-and-errors">Optionals and typed errors</h2>
 <p>A missing setting can have a default. A missing time in a <a href="#read-a-log">log line</a> is an error.</p>
 <p>Let’s use 20 as the default limit. What if you set the limit to zero? Save this as <code>limit-setting.qq</code>.</p>

@@ -230,6 +230,7 @@ function withTopics(sections,html,label = title => title) {
 // Keep the runnable examples in the guide, next to the changes readers can try.
 const lessons = new Map([
   ['modules-and-visibility',['modules','split a program into two files']],
+  ['function-pointers-and-closures',['scoped-closures','count slow requests with a closure that reads a local limit']],
   ['generics-and-compile-time-reflection',['generic-functions','pass a slice of times and a slice of names to the same function']],
   ['typed-errors-and-effects',['read-a-log','tell a missing separator from an invalid number']],
   ['interfaces-and-contracts',['interfaces','print a seat number through an interface']],

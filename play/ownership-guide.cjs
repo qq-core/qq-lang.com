@@ -307,6 +307,11 @@ try {
   expectOutput('early break','index.qq',inclusive,'1')
   expectBounds('index.qq',inclusive.replace('>=20','>=30'))
   expectOutput('no slow request','index.qq',examples.index.replace('>=20','>=30'),'')
+  expectOutput('captured limit','count.qq',examples.count,'2')
+  const raised = examples.count.replace('limit uint=20','limit uint=21')
+  expectOutput('raised limit','count.qq',raised,'1')
+  expectError('function pointer','count.qq',raised.replace('Fn(','fn('),
+    "error[E108]: undefined identifier 'limit'. A 'fn' value cannot capture this binding. Use 'Fn' for a scoped closure")
   expectOutput('limit setting','limit-setting.qq',examples.fallback,'20')
   expectOutput('zero setting','limit-setting.qq',examples.fallback.replace('none','0'),'0')
   expectChallenge('read-only-slice',{
