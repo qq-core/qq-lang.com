@@ -176,12 +176,14 @@ qq test <span>-t</span> interp limit.qq</code></pre><button aria-label="Copy cod
   <details>
     <summary id="changes">Read a binary packet</summary>
     <p><a href="play/?example=packet" target="_blank" rel="noopener">Open the packet reader in a new tab</a>. Replace the contents of the Hex box with <code id="packet-input">0005436f636f6121</code> and press <strong>Run</strong>. You’ll see <span><code>5 B -&gt; Cocoa</code>.</span> Where did the last byte go?</p>
-    <p>The first two bytes say to read five. <a href="library/#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of those five bytes and leaves the cursor just before <span><code>21</code>,</span> an exclamation mark.</p>
-    <p>Replace the final line with these two and run it again.</p>
-    <div class="clip"><pre tabindex="0"><code id="packet-tail"> tail=r.take_str(1) !short: ""
+    <p>The packet starts with a length, <span><code>0005</code>.</span> <a href="library/#bytes.Reader.take_str"><code>take_str</code></a> gives you a view of the next five bytes, <span><code>Cocoa</code>.</span> That leaves <code>21</code> <span>(<code>!</code>)</span> unread.</p>
+    <p>What happens if you ask for two more bytes? Replace the last line and run it again.</p>
+    <div class="clip"><pre tabindex="0"><code id="packet-tail"> tail=r.take_str(2) !short {
+  r.take_str(1) !short: ""
+ }
  puts(f"{body}{tail}")</code></pre><button aria-label="Copy code" title="Copy code" hidden><svg class="" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8ZM16 8V3H3v13h5"/></svg></button></div>
-    <p>Now it prints <span><code>Cocoa!</code>.</span> The first view still works after you read the next byte.</p>
-    <p>Remove the final <code>21</code> from the Hex box and run it again. You see <span><code>Cocoa</code>.</span> There’s no byte left after the body, so <code>!short</code> gives <code>tail</code> the empty string.</p>
+    <p>You get <span><code>Cocoa!</code>.</span> The two-byte read returns <code>short</code> without moving the cursor, so the next read can still take <span><code>!</code>.</span> Your view of <code>Cocoa</code> stays valid.</p>
+    <p>Append <code>3f</code> in the Hex box and run again. The two-byte read succeeds and you see <span><code>Cocoa!?</code>.</span> Remove <code>213f</code> and both reads return <span><code>short</code>.</span> Now <code>tail</code> is empty and you see <span><code>Cocoa</code>.</span></p>
   </details>
   <details>
     <summary id="compression">Read compressed data in chunks</summary>
