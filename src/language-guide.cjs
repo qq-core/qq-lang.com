@@ -220,11 +220,12 @@ main():
 }
 
 // Older compilers offer coverage only through the native driver.
-function coverageCommand(help) {
-  if (!help.includes('--coverage')) return
+function testCommands(help) {
+  const doc = /(?:^|\s|\[)--doc(?=[\s\]]|$)/.test(help)
+  if (!help.includes('--coverage')) return {doc}
   const interp = /^(?:--)?coverage\b.*\binterp\b/im.test(help)
   const target = interp ? ['-t','interp'] : []
-  return {interp,args:['test',...target,'--coverage','--json']}
+  return {doc,coverage:{interp,args:['test',...target,'--coverage','--json']}}
 }
 
 function syntaxGuide({listing,exercise},coverage) {
@@ -322,6 +323,27 @@ const invalidTime = `test "invalid time":
   return
  assert(false)`
 
+const docExample = [
+  '/// ```qq test',
+  '/// import limit',
+  '/// test "example":',
+  '///  assert(limit.slow(20))',
+  '/// ```'
+].join('\n')
+
+function testComment() {
+  return `
+<details><summary id="test-a-comment">Does the example in a comment still work?</summary>
+<p>Open <a href="#write-and-test-a-program"><code>limit.qq</code></a> from the first lesson. Put these five lines just above <code>slow</code>.</p>
+${listingCode(docExample)}
+<p>The <code>///</code> lines form a documentation comment. Write <code>qq test</code> after the opening backticks to mark a block as a test. The block runs as a separate module, so it imports <code>limit</code> to call <code>slow</code>.</p>
+<pre>qq test --doc limit.qq
+qq test -t interp limit.qq</pre>
+<p>The first command runs <code>example</code>. The second runs <code>at the limit</code>. Both pass.</p>
+<p>Change only the 20 in the comment to 19. Run both commands again. The example fails on line 4 because <code>slow(19)</code> is false. The ordinary test still passes. Put 20 back.</p>
+</details>`
+}
+
 function coverageExercise({interp,args}) {
   const run = 'qq '+args.join(' ')
   return `
@@ -344,7 +366,7 @@ function borrowLine() {
 </details></div>`
 }
 
-function toolsGuide({listing,exercise},coverage,hasSymbol=()=>false) {
+function toolsGuide({listing,exercise},{coverage,doc}={},hasSymbol=()=>false) {
   const hasLineView = hasSymbol('bufio','Reader.read_line_view')
   const hasTcp = ['reader','Reader.read_line','Reader.write_str'].every(name=>hasSymbol('bufio_tcp',name))
   return `<h2 id="modules-and-c">Modules and C calls</h2>
@@ -360,7 +382,7 @@ ${listing(modules.main,'Use the timing module from main.qq')}
 <p>Undo the rename and put 25 back. Write <code>pkg slow</code> in <code>timing.qq</code>. Run <code>qq run -t interp ${moduleFiles.main}</code>. You see <code>db</code>. Both files belong to the same package.</p>
 <p>Copy <code>${moduleFiles.main}</code> to <code>caller.qq</code> one folder up. Add <code>import modules/timing</code> at the top of the copy. Run <code>qq check caller.qq</code>. The import finds the file, but the call fails. Outside a project, each folder is a separate package.</p>
 <p>Remove <code>pkg</code> from <code>timing.qq</code> and run <code>qq run -t interp caller.qq</code>. You see <code>db</code>.</p>
-</details></div>
+</details>${doc ? testComment() : ''}</div>
 <p>Functions are public by default. Start a name with <code>_</code> to keep it in one file. Use <code>pkg</code> to share a function within a package. In a new <code>qq init</code> project, that includes subfolders of <code>src</code>.</p>
 <h3 id="calling-c">Call a C function</h3>
 <p>How far is −17 from zero? Let’s ask the C library. On x86-64 Linux with Clang installed, save this as <code>${moduleFiles.distance}</code> in your practice folder.</p>
@@ -411,4 +433,4 @@ ${table('Check a change to the parser','What you want to know','Command',[
 <p>Commit <code>qq.toml</code> and <code>qq.lock</code> together. To <a href="packages.html#sync">reproduce the build</a> on another machine, copy <code>demo</code> and <code>units</code> side by side.</p>`
 }
 
-module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineSource,lineView,packageExample,challenges,invalidTime,coverageCommand,syntaxGuide,toolsGuide}
+module.exports = {listingCode,listings,table,exampleFile,examples,modules,moduleFiles,lineSource,lineView,packageExample,challenges,invalidTime,docExample,testCommands,syntaxGuide,toolsGuide}

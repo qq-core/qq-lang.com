@@ -13,7 +13,7 @@ const {run} = require('./play/worker.mjs')
 const {diagnosticsUseBytes,markColumns,previousFiles} = require('./src/playground-assets.cjs')
 const checkTree = require('./src/public-copy.cjs')
 const {docs} = require('./src/markdown.cjs')
-const {coverageCommand,packageExample} = require('./src/language-guide.cjs')
+const {testCommands,packageExample} = require('./src/language-guide.cjs')
 const readSpans = require('./src/read-worker.js')
 const {checkGitHubLinks,releaseFiles,requireReleaseCheckout} = require('./src/github_links.cjs')
 const {agentFiles,compressed,profileAvailable,profileGuide,standaloneVendor} = require('./src/guides.cjs')
@@ -134,7 +134,7 @@ if (!tagAvailable) {
   console.warn(`Release-specific editor and profiling instructions are hidden. Build from a Git checkout with the ${version} tag to include them.`)
 }
 const profile = profileAvailable(hasReleaseFile,root,qq)
-const coverage = coverageCommand(execFileSync(qq,['test','--help'],{cwd:root,encoding:'utf8',timeout:5000}))
+const tests = testCommands(execFileSync(qq,['test','--help'],{cwd:root,encoding:'utf8',timeout:5000}))
 const guide = read('llms.txt',root)
 assert.equal(guide.split('\n',1)[0], '# qq '+version)
 for (const [,pin] of guide.matchAll(/install\.(?:sh|ps1) --?version (\S+)/gi)) {
@@ -447,7 +447,7 @@ async function main() {
   }
   pages.push(libraryPage)
   require('./src/docs.cjs').render(pages,{headerWithCurrent,footer,version,revision,releaseRevision,repo,html,save,icons,vsix,checksums,gameRepo,clipboard,
-    agent:copyPrompt,prompt,programs,editors,profile,coverage,hasSymbol:libraryPage.hasSymbol})
+    agent:copyPrompt,prompt,programs,editors,profile,tests,hasSymbol:libraryPage.hasSymbol})
   const entries = urls.sort().map(url => '<url><loc>' + url + '</loc></url>').join('\n')
   fs.writeFileSync(path.join(site,'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '\n</urlset>\n')
   fs.writeFileSync(path.join(site,'robots.txt'), 'Sitemap: '+origin+'sitemap.xml\n')

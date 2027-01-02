@@ -6,7 +6,7 @@ const path = require('node:path')
 const {lexer} = require('marked')
 const {shortMessage,compressed,standaloneVendor} = require('../src/guides.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,coverageCommand} = require('../src/language-guide.cjs')
+const {examples,modules,moduleFiles,lineSource,lineView,exampleFile,packageExample,challenges,invalidTime,docExample,testCommands} = require('../src/language-guide.cjs')
 
 const [compiler,std,mode] = process.argv.slice(2)
 assert(compiler && std && (mode === undefined || mode === '--standalone-vendor') && process.argv.length <= 5,
@@ -91,8 +91,8 @@ function expectLines(name,source) {
   assert.equal(result.status,0,result.stdout+result.stderr)
   assert.equal(result.stdout.trimEnd(),'3\n0\n2',name+' from standard input')
 }
-function expectTests(file,source,count,failure) {
-  const test = call(['test','-t','interp','--json',put(file,source)])
+function expectTests(file,source,count,failure,flags=['-t','interp']) {
+  const test = call(['test',...flags,'--json',put(file,source)])
   assert.equal(test.status,failure ? 1 : 0,test.stdout+test.stderr)
   const {total,passed,cases} = JSON.parse(test.stdout)
   assert.equal(total,count)
@@ -102,6 +102,7 @@ function expectTests(file,source,count,failure) {
     assert(cases.find(t=>t.name===label)?.detail.startsWith(detail),test.stdout)
   }
   console.log(file+' produced '+(failure ? failure[1] : count+' passing tests'))
+  return cases
 }
 function expectPacket() {
   const guide = fs.readFileSync(path.resolve(std,'../llms.txt'),'utf8')
@@ -297,6 +298,16 @@ try {
     expectTests('limit.qq',changed,1,['at the limit','assert failed at limit.qq:'+line])
   }
   expectTests('limit.qq',examples.limit,1)
+  const {doc,coverage:command} = testCommands(success(['test','--help']))
+  if (doc) {
+    const file = 'limit.qq'
+    const source = docExample+'\n'+examples.limit
+    const stale = source.replace('limit.slow(20)','limit.slow(19)')
+    const run = (text,failure)=>expectTests(file,text,1,failure,['--doc'])
+    assert.equal(run(source)[0].name,'example')
+    run(stale,['example','assert failed at limit.qq:4'])
+    assert.equal(expectTests(file,stale,1)[0].name,'at the limit')
+  }
   expectChallenge('size-without-type',challenges['size-without-type'])
   expectChallenge('missing-arm',challenges['missing-arm'])
   expectOutput('slow variant','pace.qq',examples.pace.replace('pace(17)','pace(20)'),'slow')
@@ -441,7 +452,6 @@ try {
   assert.match(projectTests,/PASS\s+src[\\/]main\.qq :: "missing separator"/)
   assert.match(projectTests,/2 tests, 2 passed, 0 failed/)
   console.log('demo/src/main.qq passed both tests from the project directory')
-  const command = coverageCommand(success(['test','--help']))
   if (command && (command.interp || native)) {
     const uncovered = count => {
       const {passed,coverage} = JSON.parse(success(command.args,project))

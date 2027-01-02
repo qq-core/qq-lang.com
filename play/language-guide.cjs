@@ -4,7 +4,7 @@ const {pathToFileURL} = require('node:url')
 const inspectTaskSearch = require('./library-search.cjs')
 const serve = require('./site_server.cjs')
 const {samples,changes,borrowedField} = require('../src/ownership-guide.cjs')
-const {examples,modules,moduleFiles,lineSource,lineView,challenges} = require('../src/language-guide.cjs')
+const {examples,docExample,modules,moduleFiles,lineSource,lineView,challenges} = require('../src/language-guide.cjs')
 
 const root = path.resolve(process.env.QQ_SITE_ROOT || path.join(__dirname,'..'))
 const file = name=>pathToFileURL(path.join(root,'out',name+'.html')).href
@@ -253,6 +253,11 @@ async function inspect(browser,origin) {
         const files = article.locator('#modules ~ figure.listing')
         assert.equal(await copyListing(files.nth(0)),modules.timing+'\n')
         assert.equal(await copyListing(files.nth(1)),modules.main+'\n')
+        const comment = article.locator('details:has(> #test-a-comment)')
+        if (await comment.count()) {
+          await comment.locator('summary').press('Enter')
+          assert.equal(await copyListing(comment.locator('.clip').first()),docExample+'\n')
+        }
       }
       if (fragment==='optionals-and-errors') {
         await article.getByRole('link',{name:'log line',exact:true}).press('Enter')
